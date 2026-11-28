@@ -13,3 +13,5 @@ target/
 *.dump
 *.bak
 outputs/
+.vercel
+.env.local

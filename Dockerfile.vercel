@@ -1,0 +1,16 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -DskipTests clean package
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN groupadd --system app && useradd --system --gid app app
+COPY --from=build --chown=app:app /app/target/backend-0.0.1-SNAPSHOT.jar app.jar
+USER app
+# Spring Boot reads PORT (server.port: ${PORT:...}); Vercel routes traffic to it.
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:TieredStopAtLevel=1", "-jar", "app.jar"]
