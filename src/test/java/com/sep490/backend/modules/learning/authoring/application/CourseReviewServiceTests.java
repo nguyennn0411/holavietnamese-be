@@ -26,8 +26,8 @@ class CourseReviewServiceTests {
   private NotificationPort notifications;
   private CourseReviewService service;
 
-  private final LearnerPrincipal manager = actor(31L, "CONTENT");
-  private final LearnerPrincipal otherManager = actor(32L, "CONTENT_MANAGER");
+  private final LearnerPrincipal manager = actor(31L, "CONTENT_CREATOR");
+  private final LearnerPrincipal otherManager = actor(32L, "CONTENT_CREATOR");
   private final LearnerPrincipal admin = actor(1L, "ADMIN");
 
   @BeforeEach
@@ -129,32 +129,33 @@ class CourseReviewServiceTests {
     String sql = "SELECT c.created_by,c.submitted_by,c.status,u.role AS author_role FROM courses c"
         + " LEFT JOIN users u ON u.id=c.created_by WHERE c.id=?";
     when(db.one(sql, 9L))
-        .thenReturn(Map.of("createdBy", 31L, "status", "DRAFT", "authorRole", "CONTENT"));
+        .thenReturn(Map.of("createdBy", 31L, "status", "DRAFT", "authorRole", "CONTENT_CREATOR"));
     service.assertCanEdit(9L, manager);
 
     when(db.one(sql, 10L))
-        .thenReturn(Map.of("createdBy", 32L, "status", "DRAFT", "authorRole", "CONTENT"));
+        .thenReturn(Map.of("createdBy", 32L, "status", "DRAFT", "authorRole", "CONTENT_CREATOR"));
     assertCode(() -> service.assertCanEdit(10L, manager), "COURSE_NOT_OWNED");
 
     when(db.one(sql, 11L))
-        .thenReturn(Map.of("createdBy", 31L, "status", "PUBLISHED", "authorRole", "CONTENT"));
+        .thenReturn(Map.of("createdBy", 31L, "status", "PUBLISHED", "authorRole", "CONTENT_CREATOR"));
     assertCode(() -> service.assertCanEdit(11L, manager), "COURSE_NOT_EDITABLE");
   }
 
   @Test
   void readinessReportsEveryMissingPublicationRequirement() {
-    when(db.one("SELECT id FROM courses WHERE id=?", 9L)).thenReturn(Map.of("id", 9L));
+    when(db.one("SELECT status FROM courses WHERE id=?", 9L)).thenReturn(Map.of("status", "DRAFT"));
     when(db.count(anyString(), any(Object[].class)))
-        .thenReturn(0L, 0L, 1L, 1L, 1L, 1L, 1L);
+        .thenReturn(0L, 0L, 1L, 1L, 1L, 1L, 1L, 1L);
 
     assertThat(service.readiness(9L))
         .containsExactly(
             "Add at least one module.",
             "Add at least one lesson.",
             "Every module needs a lesson.",
-            "Publish every lesson before submitting.",
+            "Restore archived lessons to draft before submitting.",
             "Every lesson needs a published required learning activity.",
             "Every lesson needs a published quiz activity.",
+            "Publish all quizzes linked to published activities.",
             "Set a published final course quiz and attach it to a lesson.");
   }
 

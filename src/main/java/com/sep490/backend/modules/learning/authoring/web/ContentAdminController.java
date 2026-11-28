@@ -7,6 +7,7 @@ import com.sep490.backend.modules.learning.authoring.web.dto.ContentRequests;
 
 
 
+import com.sep490.backend.common.exception.ContentException;
 import com.sep490.backend.common.security.LearnerPrincipal;
 import jakarta.validation.Valid;
 import java.util.*;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping({"/api/admin", "/api/content"})
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','CONTENT')")
+@PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
 public class ContentAdminController {
   private final CourseContentService courses;
   private final ActivityService activities;
@@ -30,7 +31,7 @@ public class ContentAdminController {
   }
 
   @PostMapping("/courses")
-  @PreAuthorize("hasRole('CONTENT')")
+  @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Object create(
       @Valid @RequestBody ContentRequests.Course r, @AuthenticationPrincipal LearnerPrincipal u) {
     return courses.detail(courses.create(r, u.id()), null, true);
@@ -67,7 +68,7 @@ public class ContentAdminController {
   }
 
   @PostMapping("/courses/{id}/submit")
-  @PreAuthorize("hasRole('CONTENT')")
+  @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Object submit(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
     workflow.submit(id,u);
     return courses.detail(id,null,true);
@@ -91,7 +92,7 @@ public class ContentAdminController {
   }
 
   @PostMapping("/courses/{id}/edit-request")
-  @PreAuthorize("hasRole('CONTENT')")
+  @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Object requestEdit(@PathVariable long id,
       @Valid @RequestBody ContentRequests.CourseEditRequest r,
       @AuthenticationPrincipal LearnerPrincipal u) {
@@ -171,6 +172,10 @@ public class ContentAdminController {
   public Object lessonStatus(@PathVariable long id, @Valid @RequestBody ContentRequests.Status r,
       @AuthenticationPrincipal LearnerPrincipal u) {
     workflow.assertCanEdit(workflow.courseForLesson(id),u);
+    if (!workflow.isAdmin(u) && "PUBLISHED".equals(r.status())) {
+      throw ContentException.conflict("LESSON_PUBLISHED_ON_SUBMIT",
+          "Lessons are published when the course is submitted for review.");
+    }
     courses.lessonStatus(id, r.status());
     return activities.lesson(id,null,true);
   }

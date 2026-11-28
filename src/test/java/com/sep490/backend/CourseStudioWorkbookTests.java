@@ -2,6 +2,7 @@ package com.sep490.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.learning.importing.service.CourseWorkbookService;
 import com.sep490.backend.modules.learning.authoring.application.CourseReviewService;
 import com.sep490.backend.modules.learning.shared.infrastructure.query.ContentStore;
@@ -34,18 +35,25 @@ class CourseStudioWorkbookTests {
     }
     Map<String,Object> preview=workbooks.validate(sample,"course-studio-template.xlsx");
     assertThat(preview.get("valid")).isEqualTo(true);
-    long author=db.insert("INSERT INTO users(email,username,password_hash,enabled,status,role) VALUES(?,?,?,true,'ACTIVE','CONTENT_MANAGER')",
+    long author=db.insert("INSERT INTO users(email,username,password_hash,enabled,status,role) VALUES(?,?,?,true,'ACTIVE','CONTENT_CREATOR')",
         "workbook-"+UUID.randomUUID()+"@test","workbook-"+UUID.randomUUID(),"test");
     Map<String,Object> imported=workbooks.importDraft(sample,"course-studio-template.xlsx",author);
     long course=((Number)imported.get("courseId")).longValue();
     assertThat(db.one("SELECT status,created_by,thumbnail_url FROM courses WHERE id=?",course))
         .containsEntry("status","DRAFT").containsEntry("createdBy",author)
         .containsEntry("thumbnailUrl","/media/tv123/images/scans/cover.jpg");
-    assertThat(db.count("SELECT count(*) FROM lessons WHERE course_id=? AND publication_status='PUBLISHED'",course)).isEqualTo(2);
+    assertThat(db.count("SELECT count(*) FROM lessons WHERE course_id=? AND publication_status='DRAFT' AND published=false",course)).isEqualTo(2);
     assertThat(db.count("SELECT count(*) FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id WHERE l.course_id=? AND a.status='PUBLISHED'",course)).isEqualTo(6);
     assertThat(db.count("SELECT count(*) FROM quizzes WHERE course_id=? AND status='PUBLISHED'",course)).isEqualTo(3);
     assertThat(db.count("SELECT count(*) FROM quiz_questions qq JOIN quizzes q ON q.id=qq.quiz_id WHERE q.course_id=?",course)).isEqualTo(4);
     assertThat(db.count("SELECT count(DISTINCT qq.question_id) FROM quiz_questions qq JOIN quizzes q ON q.id=qq.quiz_id WHERE q.course_id=?",course)).isEqualTo(2);
     assertThat(reviews.readiness(course)).isEmpty();
+
+    reviews.submit(course, new LearnerPrincipal(author, "workbook@test", "", true, "CONTENT_CREATOR"));
+
+    assertThat(db.one("SELECT status FROM courses WHERE id=?", course))
+        .containsEntry("status", "REVIEW");
+    assertThat(db.count("SELECT count(*) FROM lessons WHERE course_id=? AND publication_status='PUBLISHED' AND published=true", course))
+        .isEqualTo(2);
   }
 }
