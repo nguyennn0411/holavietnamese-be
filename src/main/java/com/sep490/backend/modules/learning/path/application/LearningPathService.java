@@ -129,8 +129,8 @@ public class LearningPathService {
     var courseIds = requestedCourseIds == null ? List.<Long>of() : requestedCourseIds.stream()
         .filter(Objects::nonNull).distinct().limit(12).toList();
     if (courseIds.isEmpty()) throw new IllegalArgumentException("Lộ trình phải có ít nhất một khóa học");
-    var selectedCourses = courseIds.stream().map(courseId -> {
-      var selected = course(courseId);
+    List<Map<String,Object>> selectedCourses = courseIds.stream().map(courseId -> {
+      Map<String,Object> selected = course(courseId);
       if (selected == null) throw ContentException.missing("COURSE_NOT_PUBLISHED");
       return selected;
     }).toList();
