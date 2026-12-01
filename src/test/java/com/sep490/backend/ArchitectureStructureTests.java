@@ -23,15 +23,15 @@ class ArchitectureStructureTests {
     private static final Set<String> MODULES = Set.of(
             "admin", "ai", "auth", "culture", "explore", "learning", "vocabulary");
     private static final Map<String, Set<String>> LEARNING_SLICES = Map.of(
-            "authoring", Set.of("application", "web"),
-            "course", Set.of("application", "domain", "infrastructure", "web"),
-            "grammar", Set.of("application", "web"),
-            "importing", Set.of("controller", "dto", "exception", "repository", "service", "web"),
-            "lesson", Set.of("application", "domain", "infrastructure", "web"),
-            "path", Set.of("application", "web"),
-            "progress", Set.of("application", "domain", "infrastructure", "port", "web"),
-            "quiz", Set.of("application", "web"),
-            "shared", Set.of("application", "infrastructure", "web"));
+            "authoring", Set.of("controller", "dto", "service"),
+            "course", Set.of("controller", "dto", "entity", "enums", "mapper", "model", "repository", "service"),
+            "grammar", Set.of("controller", "service"),
+            "importing", Set.of("controller", "dto", "enums", "exception", "parser", "repository", "service", "validator"),
+            "lesson", Set.of("controller", "dto", "entity", "enums", "mapper", "model", "repository", "service"),
+            "path", Set.of("controller", "dto", "service"),
+            "progress", Set.of("controller", "dto", "entity", "event", "model", "port", "repository", "scheduler", "service", "util"),
+            "quiz", Set.of("controller", "service"),
+            "shared", Set.of("config", "dto", "interceptor", "repository", "util"));
     private static final Pattern PACKAGE = Pattern.compile("(?m)^package\\s+([\\w.]+)\\s*;");
     private static final Pattern MODULE_IMPORT = Pattern.compile(
             "(?m)^import\\s+(?:static\\s+)?com\\.sep490\\.backend\\.modules\\.([^.]+)[.;]");

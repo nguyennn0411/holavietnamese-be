@@ -2,9 +2,9 @@ package com.sep490.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sep490.backend.modules.learning.path.web.dto.LearningPathRequests;
-import com.sep490.backend.modules.learning.path.application.LearningPathService;
-import com.sep490.backend.modules.learning.shared.infrastructure.query.ContentStore;
+import com.sep490.backend.modules.learning.path.dto.LearningPathRequests;
+import com.sep490.backend.modules.learning.path.service.LearningPathService;
+import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
