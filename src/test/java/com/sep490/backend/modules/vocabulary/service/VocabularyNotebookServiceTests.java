@@ -142,6 +142,11 @@ class VocabularyNotebookServiceTests {
         assertThat(response.pronunciation()).isEqualTo("/sin chow/");
         assertThat(response.createdAt()).isEqualTo(now);
         verify(achievements).checkAndAwardBadges(user, "VOCAB_LEARNED", 12);
+
+        when(entries.existsByUser_IdAndWordIgnoreCase(7L, "XIN CHÀO")).thenReturn(true);
+        assertKind(
+                () -> service.add(7L, request(null, "  XIN CHÀO  ", "hello again", null)),
+                LearningException.Kind.CONFLICT);
     }
 
     @Test

@@ -1,8 +1,9 @@
 package com.sep490.backend.modules.ai.controller.admin;
 
+import com.sep490.backend.common.dto.ApiResponse;
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.ai.dto.request.AiScenarioRequest;
 import com.sep490.backend.modules.ai.dto.request.AiSettingUpdateRequest;
-import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.modules.ai.dto.response.AiReviewResponse;
 import com.sep490.backend.modules.ai.dto.response.AiScenarioResponse;
 import com.sep490.backend.modules.ai.dto.response.AiSettingResponse;
@@ -13,13 +14,14 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/admin/ai")
+@RequestMapping({"/api/admin/ai", "/api/content/ai"})
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR')")
@@ -27,9 +29,10 @@ public class AdminAiController {
 
     AdminAiService adminAiService;
 
-    // --- AI SETTINGS (UC-107) ---
+    // --- AI SETTINGS (UC-107, Admin Only) ---
 
     @GetMapping("/settings")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiSettingResponse> getSettings() {
         AiSettingResponse response = adminAiService.getAiSettings();
         return ApiResponse.<AiSettingResponse>builder()
@@ -38,6 +41,7 @@ public class AdminAiController {
     }
 
     @PutMapping("/settings")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiSettingResponse> updateSettings(@Valid @RequestBody AiSettingUpdateRequest request) {
         AiSettingResponse response = adminAiService.updateAiSettings(request);
         return ApiResponse.<AiSettingResponse>builder()
@@ -46,9 +50,10 @@ public class AdminAiController {
                 .build();
     }
 
-    // --- AI USAGE STATS (UC-108) ---
+    // --- AI USAGE STATS (UC-108, Admin Only) ---
 
     @GetMapping("/usage")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiUsageStatsResponse> getUsageStats() {
         AiUsageStatsResponse response = adminAiService.getUsageStatistics();
         return ApiResponse.<AiUsageStatsResponse>builder()
@@ -56,49 +61,90 @@ public class AdminAiController {
                 .build();
     }
 
-    // --- AI SCENARIOS BUILDER ---
+    // --- AI SCENARIOS AUTHORING (Content Creator) & REVIEW (Admin) ---
 
     @GetMapping("/scenarios")
-    public ApiResponse<List<AiScenarioResponse>> getAllScenarios() {
-        List<AiScenarioResponse> response = adminAiService.getAllScenarios();
+    public ApiResponse<List<AiScenarioResponse>> getAllScenarios(@AuthenticationPrincipal LearnerPrincipal actor) {
+        List<AiScenarioResponse> response = adminAiService.getAllScenarios(actor);
         return ApiResponse.<List<AiScenarioResponse>>builder()
                 .result(response)
                 .build();
     }
 
     @PostMapping("/scenarios")
-    public ApiResponse<AiScenarioResponse> saveScenario(@Valid @RequestBody AiScenarioRequest request) {
-        AiScenarioResponse response = adminAiService.saveScenario(request);
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
+    public ApiResponse<AiScenarioResponse> saveScenario(
+            @Valid @RequestBody AiScenarioRequest request,
+            @AuthenticationPrincipal LearnerPrincipal actor
+    ) {
+        AiScenarioResponse response = adminAiService.saveScenario(request, actor);
         return ApiResponse.<AiScenarioResponse>builder()
                 .result(response)
-                .message("Lưu kịch bản AI Roleplay thành công")
+                .message("Đã lưu bản nháp kịch bản AI")
+                .build();
+    }
+
+    @PostMapping("/scenarios/{id}/submit")
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
+    public ApiResponse<AiScenarioResponse> submitScenario(
+            @PathVariable String id,
+            @AuthenticationPrincipal LearnerPrincipal actor
+    ) {
+        AiScenarioResponse response = adminAiService.submitScenario(id, actor);
+        return ApiResponse.<AiScenarioResponse>builder()
+                .result(response)
+                .message("Đã gửi kịch bản AI cho Admin kiểm duyệt")
+                .build();
+    }
+
+    @PostMapping("/scenarios/{id}/review")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AiScenarioResponse> reviewScenario(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal actor
+    ) {
+        String decision = body.getOrDefault("decision", "");
+        String note = body.get("note");
+        AiScenarioResponse response = adminAiService.reviewScenario(id, decision, note, actor);
+        return ApiResponse.<AiScenarioResponse>builder()
+                .result(response)
+                .message("APPROVE".equalsIgnoreCase(decision)
+                        ? "Đã phê duyệt và xuất bản kịch bản AI"
+                        : "Đã gửi yêu cầu chỉnh sửa cho Content Creator")
                 .build();
     }
 
     @DeleteMapping("/scenarios/{id}")
-    public ApiResponse<Void> deleteScenario(@PathVariable String id) {
-        adminAiService.deleteScenario(id);
+    public ApiResponse<Void> deleteScenario(
+            @PathVariable String id,
+            @AuthenticationPrincipal LearnerPrincipal actor
+    ) {
+        adminAiService.deleteScenario(id, actor);
         return ApiResponse.<Void>builder()
                 .message("Đã xóa kịch bản")
                 .build();
     }
 
     @PatchMapping("/scenarios/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiScenarioResponse> updateScenarioStatus(
             @PathVariable String id,
-            @RequestBody Map<String, String> body
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal actor
     ) {
         String status = body.getOrDefault("status", "ACTIVE");
-        AiScenarioResponse response = adminAiService.updateScenarioStatus(id, status);
+        AiScenarioResponse response = adminAiService.updateScenarioStatus(id, status, actor);
         return ApiResponse.<AiScenarioResponse>builder()
                 .result(response)
                 .message("Cập nhật trạng thái kịch bản thành công")
                 .build();
     }
 
-    // --- AI REVIEWS & QUALITY AUDIT ---
+    // --- AI REVIEWS & QUALITY AUDIT (Admin Only) ---
 
     @GetMapping("/reviews")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<AiReviewResponse>> getReviews() {
         List<AiReviewResponse> response = adminAiService.getReviews();
         return ApiResponse.<List<AiReviewResponse>>builder()
@@ -107,6 +153,7 @@ public class AdminAiController {
     }
 
     @PatchMapping("/reviews/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiReviewResponse> updateReviewStatus(
             @PathVariable String id,
             @RequestBody Map<String, String> body

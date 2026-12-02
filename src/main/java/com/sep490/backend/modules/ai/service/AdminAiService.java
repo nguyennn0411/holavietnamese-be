@@ -12,7 +12,12 @@ import com.sep490.backend.modules.ai.entity.AiScenario;
 import com.sep490.backend.modules.ai.entity.AiSetting;
 import com.sep490.backend.modules.ai.entity.AiUsageLog;
 import com.sep490.backend.common.exception.AppException;
+import com.sep490.backend.common.exception.ContentException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationMessage;
+import com.sep490.backend.common.notification.NotificationPort;
+import com.sep490.backend.common.notification.NotificationType;
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.ai.repository.AiReviewRepository;
 import com.sep490.backend.modules.ai.repository.AiScenarioRepository;
 import com.sep490.backend.modules.ai.repository.AiSessionRepository;
@@ -42,6 +47,7 @@ public class AdminAiService {
     private final AiRoleplayService aiRoleplayService;
     private final AiProviderService aiProviderService;
     private final ObjectMapper objectMapper;
+    private final NotificationPort notifications;
 
     /**
      * UC-107: View AI Settings
@@ -266,18 +272,63 @@ public class AdminAiService {
     }
 
     /**
-     * Admin Scenarios CRUD (Scenario Builder)
+     * Content Creator Scenario Authoring & Admin Scenario Review Workflow
      */
-    public List<AiScenarioResponse> getAllScenarios() {
+    public boolean isAdmin(LearnerPrincipal actor) {
+        return actor != null && "ADMIN".equals(actor.role());
+    }
+
+    public boolean isContentCreator(LearnerPrincipal actor) {
+        return actor != null && "CONTENT_CREATOR".equals(actor.role());
+    }
+
+    public List<AiScenarioResponse> getAllScenarios(LearnerPrincipal actor) {
+        boolean admin = isAdmin(actor);
+        Long actorId = actor != null ? actor.id() : null;
         return scenarioRepository.findAllByOrderByCreatedAtDesc().stream()
+                .filter(sc -> admin
+                        || "ACTIVE".equalsIgnoreCase(sc.getStatus())
+                        || ((sc.getCreatedBy() == null || Objects.equals(sc.getCreatedBy(), actorId))
+                                && !"ARCHIVED".equalsIgnoreCase(sc.getStatus())))
                 .map(aiRoleplayService::toScenarioResponse)
                 .collect(Collectors.toList());
     }
 
     @Transactional
-    public AiScenarioResponse saveScenario(AiScenarioRequest req) {
-        String id = (req.getId() != null && !req.getId().isBlank()) ? req.getId() : "sc-" + UUID.randomUUID().toString().substring(0, 8);
-        AiScenario sc = scenarioRepository.findById(id).orElseGet(() -> AiScenario.builder().id(id).build());
+    public AiScenarioResponse saveScenario(AiScenarioRequest req, LearnerPrincipal actor) {
+        if (!isContentCreator(actor)) {
+            throw ContentException.forbidden(
+                    "CONTENT_CREATOR_REQUIRED",
+                    "Chỉ tài khoản Content Creator mới được thiết kế và chỉnh sửa kịch bản AI.");
+        }
+
+        String id = (req.getId() != null && !req.getId().isBlank())
+                ? req.getId().trim()
+                : "sc-" + UUID.randomUUID().toString().substring(0, 8);
+        Optional<AiScenario> existingOpt = scenarioRepository.findById(id);
+        AiScenario sc;
+        if (existingOpt.isPresent()) {
+            sc = existingOpt.get();
+            if (sc.getCreatedBy() != null && !Objects.equals(sc.getCreatedBy(), actor.id())) {
+                throw ContentException.forbidden(
+                        "SCENARIO_NOT_OWNED",
+                        "Bạn chỉ có thể chỉnh sửa kịch bản AI do mình tạo.");
+            }
+            if (!"DRAFT".equalsIgnoreCase(sc.getStatus()) && !"REJECTED".equalsIgnoreCase(sc.getStatus())) {
+                throw ContentException.conflict(
+                        "SCENARIO_NOT_EDITABLE",
+                        "Chỉ kịch bản ở trạng thái Bản nháp hoặc Cần chỉnh sửa mới được phép cập nhật.");
+            }
+            if (sc.getCreatedBy() == null) {
+                sc.setCreatedBy(actor.id());
+            }
+        } else {
+            sc = AiScenario.builder()
+                    .id(id)
+                    .createdBy(actor.id())
+                    .status("DRAFT")
+                    .build();
+        }
 
         sc.setTitle(req.getTitle());
         sc.setTitleVi(req.getTitleVi() != null ? req.getTitleVi() : req.getTitle());
@@ -310,23 +361,174 @@ public class AdminAiService {
 
         sc.setCulturalTip(req.getCulturalTip());
         sc.setMaxTurns(req.getMaxTurns() != null ? req.getMaxTurns() : 10);
-        sc.setStatus(req.getStatus() != null ? req.getStatus() : "ACTIVE");
 
         scenarioRepository.save(sc);
         return aiRoleplayService.toScenarioResponse(sc);
     }
 
     @Transactional
-    public void deleteScenario(String id) {
+    public AiScenarioResponse submitScenario(String id, LearnerPrincipal actor) {
+        if (!isContentCreator(actor)) {
+            throw ContentException.forbidden(
+                    "CONTENT_CREATOR_REQUIRED",
+                    "Chỉ tài khoản Content Creator mới có thể gửi kịch bản AI đi kiểm duyệt.");
+        }
+        AiScenario sc = scenarioRepository.findById(id)
+                .orElseThrow(() -> ContentException.missing("SCENARIO_NOT_FOUND"));
+        if (sc.getCreatedBy() != null && !Objects.equals(sc.getCreatedBy(), actor.id())) {
+            throw ContentException.forbidden(
+                    "SCENARIO_NOT_OWNED",
+                    "Bạn chỉ có thể gửi duyệt kịch bản AI do mình tạo.");
+        }
+        if (!"DRAFT".equalsIgnoreCase(sc.getStatus()) && !"REJECTED".equalsIgnoreCase(sc.getStatus())) {
+            throw ContentException.conflict(
+                    "SCENARIO_NOT_SUBMITTABLE",
+                    "Chỉ kịch bản ở trạng thái Bản nháp hoặc Cần chỉnh sửa mới có thể gửi duyệt.");
+        }
+
+        List<String> issues = validateScenarioReadiness(sc);
+        if (!issues.isEmpty()) {
+            throw ContentException.invalid(String.join(" ", issues));
+        }
+
+        if (sc.getCreatedBy() == null) {
+            sc.setCreatedBy(actor.id());
+        }
+        sc.setStatus("REVIEW");
+        sc.setSubmittedBy(actor.id());
+        sc.setSubmittedAt(LocalDateTime.now());
+        sc.setReviewedBy(null);
+        sc.setReviewedAt(null);
+        sc.setReviewNote(null);
+        scenarioRepository.save(sc);
+
+        notifications.sendToRole("ADMIN", NotificationMessage.mandatory(
+                "Kịch bản AI mới đang chờ duyệt",
+                "Kịch bản AI \"" + sc.getTitle() + "\" vừa được gửi để phê duyệt.",
+                NotificationType.CONTENT_REVIEW,
+                "/admin/ai-scenarios/" + sc.getId()));
+
+        return aiRoleplayService.toScenarioResponse(sc);
+    }
+
+    @Transactional
+    public AiScenarioResponse reviewScenario(String id, String decision, String note, LearnerPrincipal actor) {
+        if (!isAdmin(actor)) {
+            throw ContentException.forbidden(
+                    "ADMIN_REQUIRED",
+                    "Chỉ Admin mới có quyền phê duyệt kịch bản AI.");
+        }
+        AiScenario sc = scenarioRepository.findById(id)
+                .orElseThrow(() -> ContentException.missing("SCENARIO_NOT_FOUND"));
+        if (!"REVIEW".equalsIgnoreCase(sc.getStatus())) {
+            throw ContentException.conflict(
+                    "SCENARIO_NOT_IN_REVIEW",
+                    "Chỉ kịch bản đang chờ duyệt mới có thể phê duyệt hoặc yêu cầu chỉnh sửa.");
+        }
+
+        String normalizedDecision = decision != null ? decision.trim().toUpperCase(Locale.ROOT) : "";
+        boolean approved;
+        if ("APPROVE".equals(normalizedDecision)) {
+            List<String> issues = validateScenarioReadiness(sc);
+            if (!issues.isEmpty()) {
+                throw ContentException.invalid(String.join(" ", issues));
+            }
+            sc.setStatus("ACTIVE");
+            approved = true;
+        } else if ("REJECT".equals(normalizedDecision)) {
+            if (note == null || note.isBlank()) {
+                throw ContentException.invalid("Vui lòng nhập nhận xét cần chỉnh sửa khi từ chối kịch bản.");
+            }
+            sc.setStatus("REJECTED");
+            approved = false;
+        } else {
+            throw ContentException.invalid("Quyết định kiểm duyệt phải là APPROVE hoặc REJECT.");
+        }
+
+        String cleanNote = (note == null || note.isBlank()) ? null : note.trim();
+        sc.setReviewedBy(actor.id());
+        sc.setReviewedAt(LocalDateTime.now());
+        sc.setReviewNote(cleanNote);
+        scenarioRepository.save(sc);
+
+        Long recipientId = sc.getSubmittedBy() != null ? sc.getSubmittedBy() : sc.getCreatedBy();
+        if (recipientId != null) {
+            String detail = approved
+                    ? "Kịch bản AI \"" + sc.getTitle() + "\" đã được phê duyệt và xuất bản cho học viên."
+                    : "Kịch bản AI \"" + sc.getTitle() + "\" cần chỉnh sửa."
+                            + (cleanNote == null ? "" : " Phản hồi: " + cleanNote);
+            notifications.send(recipientId, NotificationMessage.mandatory(
+                    approved ? "Kịch bản AI đã được phê duyệt" : "Kịch bản AI cần chỉnh sửa",
+                    detail,
+                    NotificationType.CONTENT_REVIEW,
+                    "/content/ai-scenarios/" + sc.getId()));
+        }
+
+        return aiRoleplayService.toScenarioResponse(sc);
+    }
+
+    private List<String> validateScenarioReadiness(AiScenario sc) {
+        List<String> issues = new ArrayList<>();
+        if (sc.getTitle() == null || sc.getTitle().isBlank()) {
+            issues.add("Bổ sung tên kịch bản.");
+        }
+        if (sc.getAiRoleName() == null || sc.getAiRoleName().isBlank()) {
+            issues.add("Bổ sung tên nhân vật AI.");
+        }
+        if (sc.getAiRoleInitialGreeting() == null || sc.getAiRoleInitialGreeting().isBlank()) {
+            issues.add("Bổ sung câu chào mở đầu của AI.");
+        }
+        if (sc.getObjectivesJson() == null || sc.getObjectivesJson().isBlank() || "[]".equals(sc.getObjectivesJson().trim())) {
+            issues.add("Thêm ít nhất một nhiệm vụ đối thoại.");
+        }
+        return issues;
+    }
+
+    @Transactional
+    public void deleteScenario(String id, LearnerPrincipal actor) {
+        AiScenario sc = scenarioRepository.findById(id)
+                .orElseThrow(() -> ContentException.missing("SCENARIO_NOT_FOUND"));
+        if (isAdmin(actor)) {
+            if (!"ARCHIVED".equalsIgnoreCase(sc.getStatus()) && sc.getCreatedBy() != null) {
+                throw ContentException.conflict(
+                        "ARCHIVE_BEFORE_DELETE",
+                        "Chỉ có thể xóa kịch bản đã đưa vào lưu trữ.");
+            }
+        } else if (isContentCreator(actor)) {
+            if (sc.getCreatedBy() != null && !Objects.equals(sc.getCreatedBy(), actor.id())) {
+                throw ContentException.forbidden("SCENARIO_NOT_OWNED", "Bạn chỉ có thể xóa kịch bản do mình tạo.");
+            }
+            if (!"DRAFT".equalsIgnoreCase(sc.getStatus()) && !"REJECTED".equalsIgnoreCase(sc.getStatus())) {
+                throw ContentException.conflict(
+                        "SCENARIO_NOT_DELETABLE",
+                        "Chỉ kịch bản ở trạng thái Bản nháp hoặc Cần chỉnh sửa mới có thể xóa.");
+            }
+        } else {
+            throw ContentException.forbidden("FORBIDDEN", "Không có quyền xóa kịch bản.");
+        }
         sessionRepository.clearScenarioReference(id);
         scenarioRepository.deleteById(id);
     }
 
     @Transactional
-    public AiScenarioResponse updateScenarioStatus(String id, String status) {
+    public AiScenarioResponse updateScenarioStatus(String id, String status, LearnerPrincipal actor) {
+        if (!isAdmin(actor)) {
+            throw ContentException.forbidden("ADMIN_REQUIRED", "Chỉ Admin mới được đổi trạng thái xuất bản/lưu trữ.");
+        }
         AiScenario sc = scenarioRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        sc.setStatus(status);
+                .orElseThrow(() -> ContentException.missing("SCENARIO_NOT_FOUND"));
+        String next = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
+        if (!"ACTIVE".equals(next) && !"ARCHIVED".equals(next)) {
+            throw ContentException.invalid("Trạng thái chỉ hỗ trợ ACTIVE hoặc ARCHIVED.");
+        }
+        if ("DRAFT".equalsIgnoreCase(sc.getStatus())
+                || "REVIEW".equalsIgnoreCase(sc.getStatus())
+                || "REJECTED".equalsIgnoreCase(sc.getStatus())) {
+            throw ContentException.conflict(
+                    "SCENARIO_REVIEW_REQUIRED",
+                    "Kịch bản của Content Creator phải đi qua quy trình gửi duyệt và phê duyệt.");
+        }
+        sc.setStatus(next);
         scenarioRepository.save(sc);
         return aiRoleplayService.toScenarioResponse(sc);
     }

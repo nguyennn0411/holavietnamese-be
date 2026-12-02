@@ -192,6 +192,9 @@ public class VocabularyNotebookService {
                 throw new LearningException(
                         LearningException.Kind.CONFLICT, "Vocabulary already saved in notebook.");
             }
+        } else if (vocabulary.existsByUser_IdAndWordIgnoreCase(userId, request.word().trim())) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT, "Vocabulary already saved in notebook.");
         }
 
         VocabularyNotebookEntry entry = new VocabularyNotebookEntry();

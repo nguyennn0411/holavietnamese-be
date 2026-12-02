@@ -46,4 +46,10 @@ public class AiScenarioResponse {
     private Integer completionsCount;
     private Integer avgScore;
     private String status;
+    private Long createdBy;
+    private Long submittedBy;
+    private String submittedAt;
+    private Long reviewedBy;
+    private String reviewedAt;
+    private String reviewNote;
 }

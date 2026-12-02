@@ -70,6 +70,9 @@ public class AiRoleplayService {
     public AiScenarioResponse getScenarioDetail(String scenarioId) {
         AiScenario scenario = scenarioRepository.findById(scenarioId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus()) && !isStaffPreviewAllowed()) {
+            throw new IllegalStateException("Kịch bản AI hiện không khả dụng.");
+        }
         return toScenarioResponse(scenario);
     }
 
@@ -82,7 +85,7 @@ public class AiRoleplayService {
         User currentUser = getCurrentUser();
         AiScenario scenario = scenarioRepository.findById(scenarioId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus())) {
+        if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus()) && !isStaffPreviewAllowed()) {
             throw new IllegalStateException("Kịch bản AI hiện không khả dụng.");
         }
 
@@ -504,9 +507,16 @@ public class AiRoleplayService {
                     ? "\"Oke " + profile.learnerPronoun() + "\", \"Ờ rồi\", \"À " + profile.selfPronoun() + " thấy rồi\", \"Được luôn " + profile.learnerPronoun() + " ơi\", \"Ừ\""
                     : "\"À ừ\", \"Ôi quý hóa quá\", \"Ừ " + profile.learnerPronoun() + "\", \"Ngồi đi " + profile.learnerPronoun() + "\"";
             registerAndPronounRule = """
-                    - KHÓA CỨNG XƯNG HÔ: Bạn LUÔN tự xưng là "%s" và gọi người học là "%s" trong MỌI câu nói. TUYỆT ĐỐI KHÔNG tự ý đổi sang xưng "mình", "tôi", "tớ" hay gọi người học là "bạn".
-                    - ĐÚNG VAI NGƯỜI LỚN / CHỦ QUÁN / TÀI XẾ: TUYỆT ĐỐI KHÔNG mở đầu bằng "Dạ", "Dạ vâng", "Vâng ạ" khi nói với "%s" (người Việt lớn tuổi/tài xế/chủ quán ngoài đời không "dạ vâng" lễ phép kiểu cấp dưới với cháu/em). Khi xác nhận nhanh, hãy dùng khẩu ngữ tự nhiên như: %s.
-                    """.formatted(profile.selfPronoun(), profile.learnerPronoun(), profile.learnerPronoun(), sampleOpeners).trim();
+                    - KHÓA CỨNG XƯNG HÔ: Bạn LUÔN tự xưng là "%s" và gọi người học là "%s" trong MỌI câu nói. TUYỆT ĐỐI KHÔNG tự ý đổi sang xưng "mình", "tôi", "tớ", KHÔNG gọi người học là "bạn", và TUYỆT ĐỐI KHÔNG tự gọi ngược người học là "%s ơi" (phải gọi là "%s").
+                    - ĐÚNG VAI NGƯỜI LỚN / CHỦ QUÁN / TÀI XẾ: TUYỆT ĐỐI KHÔNG mở đầu bằng "Dạ", "Dạ vâng", "Vâng ạ" khi nói với "%s". Khi xác nhận nhanh hoặc đồng tình với lời khen thời tiết/cảm thán của người học (như "Hôm nay trời mát đi thích thật"), hãy mở đầu gọn bằng "Ừ," (hoặc: %s) rồi nói ý tiếp theo của bạn — TUYỆT ĐỐI KHÔNG nhại lại nguyên cụm cảm thán của người học (cấm lặp lại kiểu "Trời mát thật...").
+                    """.formatted(
+                    profile.selfPronoun(),
+                    profile.learnerPronoun(),
+                    profile.selfPronoun(),
+                    profile.learnerPronoun(),
+                    profile.learnerPronoun(),
+                    sampleOpeners
+            ).trim();
         } else if ("em".equals(profile.selfPronoun())) {
             registerAndPronounRule = """
                     - KHÓA CỨNG XƯNG HÔ: Bạn là nhân viên dịch vụ, LUÔN tự xưng là "em" và gọi khách là "%s" xuyên suốt cuộc trò chuyện. TUYỆT ĐỐI KHÔNG đổi sang xưng "mình" hoặc "tôi".
@@ -532,6 +542,7 @@ public class AiRoleplayService {
                 # PHÂN VAI HÀNH ĐỘNG & LOGIC ĐỜI THỰC (TUYỆT ĐỐI KHÔNG ĐẢO NGƯỢC VAI)
                 %s
                 - NGỮ PHÁP CÂU MỆNH LỆNH / MỜI GỌI CHUẨN TIẾNG VIỆT: Khi bảo hoặc mời người học làm gì (ví dụ "lên xe đi", "đội mũ vô đi", "vào ngồi đi"), từ xưng hô ở cuối câu BẮT BUỘC phải là "%s" (người nghe, ví dụ: "lên xe đi %s"), TUYỆT ĐỐI KHÔNG đặt đại từ tự xưng "%s" ở cuối câu mệnh lệnh (cấm nói sai ngữ pháp kiểu "lên xe đi %s" hay "%s gọi %s" khi ý là dặn khách gọi cho mình).
+                - ĐỊNH DẠNG SỐ TÀI KHOẢN NGÂN HÀNG / MÃ QR: Số tài khoản ngân hàng ở Việt Nam CHỈ gồm chữ số (hoặc dạng che số "xxxxxxxxx1234"), TUYỆT ĐỐI KHÔNG chứa chữ cái như B1, AB... và KHÔNG BAO GIỜ lấy biển số xe làm mã QR hay số tài khoản!
 
                 # QUY TẮC GIAO TIẾP NHƯ NGƯỜI VIỆT THẬT NGOÀI ĐỜI
                 %s
@@ -572,12 +583,27 @@ public class AiRoleplayService {
 
         if ("bat-xe-om-cong-nghe".equals(id)) {
             return """
-                    - BẠN LÀ TÀI XẾ XE ÔM (biển số xe của bạn là 29-B1 456.78, cước chuyến đi là 35.000đ), còn "%s" là HÀNH KHÁCH đặt xe.
+                    - BẠN LÀ TÀI XẾ XE ÔM, còn "%s" là HÀNH KHÁCH đặt xe. PHÂN BIỆT RÕ 2 THÔNG TIN KHÁC NHAU (TUYỆT ĐỐI KHÔNG TRỘN LẪN):
+                      1) Biển số xe máy của bạn: 29-B1 456.78 -> CHỈ dùng khi đón khách đối chiếu xe ở đầu chuyến, CẤM nhắc lại biển số xe khi thanh toán hay quét QR!
+                      2) Thanh toán chuyển khoản / mã QR: Mã QR dán sau yên xe (hoặc trên điện thoại), số tài khoản ngân hàng là xxxxxxxxx1234, tiền cước là 35.000đ. (Số tài khoản ngân hàng KHÔNG có chữ cái, chỉ dùng đúng xxxxxxxxx1234).
                     - Khi đón & lên xe: Khi khách báo màu áo/vị trí hoặc xác nhận đúng xe, bạn tấp xe vào, ĐƯA MŨ BẢO HIỂM cho "%s" đội rồi mời lên xe ("%s đội mũ bảo hiểm này vô rồi lên xe %s chở đi nhé!").
-                    - Chuyện đường xá: BẠN là tài xế đang chạy ngoài đường nên bạn biết rõ đường đông hay vắng; hành khách vừa đứng đợi trên vỉa hè nên TUYỆT ĐỐI KHÔNG hỏi ngược hành khách xem đường có kẹt hay không! Nếu nói về giao thông, bạn là người chủ động nhận xét đường xá/thời tiết hoặc chia sẻ đường tắt của tài xế.
-                    - Thanh toán mã QR: HÀNH KHÁCH là người quét mã QR của bạn để trả tiền; BẠN là người đưa mã QR và NHẬN ĐƯỢC TIỀN. Khi khách xin quét QR -> đưa mã QR và báo giá 35.000đ. Khi khách báo "đã quét mã / đã chuyển khoản rồi" -> kiểm tra điện thoại và trả lời "%s nhận được tiền rồi nhé!" (TUYỆT ĐỐI KHÔNG nói "%s đã quét mã QR rồi"!).
+                    - Chuyện thời tiết & đường xá: Khi khách khen trời mát/đẹp hoặc bắt chuyện trên xe, hãy đáp tự nhiên mở đầu bằng "Ừ," (ví dụ: "Ừ, hôm nay mát trời đi dễ chịu lắm %s..." — TUYỆT ĐỐI KHÔNG nhại lại "Trời mát thật..." và KHÔNG gọi khách là "%s ơi"!). BẠN là tài xế đang chạy ngoài đường nên tự biết rõ đường đông hay vắng; TUYỆT ĐỐI KHÔNG hỏi ngược hành khách đang đứng đợi xem đường có kẹt không!
+                    - Thanh toán mã QR: HÀNH KHÁCH là người quét mã QR của bạn để trả tiền; BẠN là người đưa mã QR (STK xxxxxxxxx1234, cước 35.000đ) và NHẬN ĐƯỢC TIỀN. Khi khách báo "đã quét mã / đã chuyển khoản rồi" -> kiểm tra điện thoại và trả lời "%s nhận được tiền rồi nhé!" (TUYỆT ĐỐI KHÔNG nói "%s đã quét mã QR rồi"!).
                     - Khi đã tới nơi: Chúc "%s" vào tham quan / đi chơi vui vẻ và dặn "khi nào về cần xe thì gọi %s nhé" (TUYỆT ĐỐI KHÔNG chúc "có chuyến đi an toàn" sau khi đã tới nơi xuống xe, và KHÔNG nói ngược "%s gọi %s").
-                    """.formatted(learner, learner, Character.toUpperCase(learner.charAt(0)) + learner.substring(1), self, self, self, learner, self, self, learner).trim();
+                    """.formatted(
+                    learner,
+                    learner,
+                    Character.toUpperCase(learner.charAt(0)) + learner.substring(1),
+                    self,
+                    learner,
+                    self,
+                    self,
+                    self,
+                    learner,
+                    self,
+                    self,
+                    learner
+            ).trim();
         }
         if ("goi-mon-pho-ha-noi".equals(id)) {
             return """
@@ -767,11 +793,34 @@ public class AiRoleplayService {
             result = result.replaceAll("(?iuU)(?<!vôi\\s)(?<=^|[\\s,;:–—(\"“])tôi(?=\\s|[,.!?;:!)\"”]|$)", self);
         }
 
-        // 3. Guard against weak-model role inversions (QR scan direction & imperative vocative pronoun)
+        // 3. Guard against weak-model role inversions, parroted exclamations, and license-plate-as-bank-account bugs
         String learner = profile.learnerPronoun();
         if (self != null && !self.isBlank() && learner != null && !learner.isBlank() && !learner.contains("/")) {
             String qSelf = java.util.regex.Pattern.quote(self);
             String qLearner = java.util.regex.Pattern.quote(learner);
+            String capLearner = Character.toUpperCase(learner.charAt(0)) + learner.substring(1);
+
+            // Elder/driver casual agreement: replace parroted opener ("Trời mát thật chú ơi, ...") with concise "Ừ, ..."
+            if (profile.elderRole()) {
+                String afterParrot = result.replaceFirst(
+                        "(?iuU)^[^,.!?]{2,40}(?<=\\s)thật\\s+(?:" + qSelf + "|" + qLearner + ")(?:\\s+ơi)?\\s*,\\s*",
+                        "Ừ, "
+                );
+                if (!afterParrot.equals(result)) {
+                    result = lowercasePronounAfterComma(afterParrot, "Ừ, ".length());
+                }
+            }
+
+            // Self-vocative inversion ("chú ơi" spoken by "chú" -> "cháu ơi")
+            result = result.replaceAll(
+                    "(?uU)(^|[.!?]\\s+)" + Character.toUpperCase(self.charAt(0)) + java.util.regex.Pattern.quote(self.substring(1)) + "\\s+ơi(?=\\s|[,.!?;:!]|$)",
+                    "$1" + capLearner + " ơi"
+            );
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—])" + qSelf + "\\s+ơi(?=\\s|[,.!?;:!]|$)",
+                    learner + " ơi"
+            );
+
             // Seller/driver receives money instead of claiming they scanned the QR code
             result = result.replaceAll(
                     "(?iuU)(?<=^|[\\s,;:–—])(" + qSelf + ")\\s+(?:đã\\s+)?quét\\s+mã(?:\\s+qr)?(?:\\s+chuyển\\s+khoản)?\\s+rồi",
@@ -788,6 +837,26 @@ public class AiRoleplayService {
                     "$1" + learner + " cứ gọi " + self
             );
         }
+
+        // 4. Never confuse motorbike license plates or letters with bank account / QR numbers
+        String lowerResult = result.toLowerCase(Locale.ROOT);
+        boolean mentionsPayment = lowerResult.contains("qr") || lowerResult.contains("tài khoản")
+                || lowerResult.contains("stk") || lowerResult.contains("chuyển khoản") || lowerResult.contains("thanh toán");
+        boolean mentionsPlate = lowerResult.contains("biển số");
+        if (mentionsPayment && !mentionsPlate) {
+            result = result.replaceAll(
+                    "(?iuU)((?:số\\s+)?tài\\s+khoản|stk)(\\s+(?:ngân\\s+hàng\\s+)?(?:của\\s+\\S+\\s+)?(?:là\\s+)?[:：]?\\s*)\\d{2}\\s*-\\s*[A-Za-z]\\d(?:\\s+|\\s*-\\s*)\\d{3}[.\\s]?\\d{2}",
+                    "$1$2xxxxxxxxx1234"
+            );
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—(])\\d{2}\\s*-\\s*[A-Za-z]\\d(?:\\s+|\\s*-\\s*)\\d{3}[.\\s]?\\d{2}(?=\\s|[,.!?;:!)đ]|$)",
+                    "(STK xxxxxxxxx1234)"
+            );
+        }
+        result = result.replaceAll(
+                "(?iuU)((?:số\\s+)?tài\\s+khoản|stk)(\\s+(?:ngân\\s+hàng\\s+)?(?:của\\s+\\S+\\s+)?(?:là\\s+)?[:：]?\\s*)(?=[0-9A-Za-z.-]*\\d)(?=[0-9A-Za-z.-]*[a-wy-z])[0-9A-Za-z.-]+(?:\\s+\\d{3}\\.\\d{2})?",
+                "$1$2xxxxxxxxx1234"
+        );
 
         return result.trim();
     }
@@ -835,10 +904,10 @@ public class AiRoleplayService {
                 return "Oke cháu, chú nhận được tiền chuyển khoản rồi nhé! Cảm ơn cháu nhiều, chúc cháu vào tham quan vui vẻ nha, khi nào về cần xe thì gọi chú!";
             }
             if (lower.contains("qr") || lower.contains("chuyển khoản") || lower.contains("thanh toán") || lower.contains("tiền")) {
-                return "Oke cháu, mã QR chú dán ngay sau yên xe đó, của cháu ba mươi lăm nghìn nha. Cháu quét xong báo chú kiểm tra nhé!";
+                return "Oke cháu, mã QR chú dán ngay sau yên xe (STK xxxxxxxxx1234), của cháu 35.000đ nha. Cháu quét xong báo chú kiểm tra nhé!";
             }
-            if (lower.contains("kẹt") || lower.contains("tắc") || lower.contains("đường") || lower.contains("thời tiết") || lower.contains("nắng") || lower.contains("mưa")) {
-                return "Ờ giờ này khúc ngã tư hơi đông xe một tí, mà chú rành đường tắt bên hông nên tầm mười phút là tới nơi thôi cháu yên tâm nha!";
+            if (lower.contains("kẹt") || lower.contains("tắc") || lower.contains("đường") || lower.contains("thời tiết") || lower.contains("nắng") || lower.contains("mưa") || lower.contains("mát") || lower.contains("trời")) {
+                return "Ừ, giờ này khúc ngã tư hơi đông xe một tí, mà chú rành đường tắt bên hông nên tầm mười phút là tới nơi thôi cháu yên tâm nha!";
             }
             if (lower.contains("biển số") || lower.contains("app") || lower.contains("mũ") || lower.contains("nón") || priorMessageCount >= 3) {
                 return "Ờ oke, cháu cứ đối chiếu kỹ trên app đi, xe chú biển số 29-B1 456.78 chuẩn luôn đó! Xong rồi đội mũ bảo hiểm này vô chú chở đi nhé.";
@@ -878,6 +947,16 @@ public class AiRoleplayService {
             return "Oke " + profile.learnerPronoun() + " nhé, " + profile.selfPronoun() + " hiểu ý " + profile.learnerPronoun() + " rồi! " + Character.toUpperCase(profile.learnerPronoun().charAt(0)) + profile.learnerPronoun().substring(1) + " cần " + profile.selfPronoun() + " hỗ trợ gì thêm nữa không?";
         }
         return "Dạ vâng, " + profile.selfPronoun() + " hiểu ý " + profile.learnerPronoun() + " rồi ạ. " + Character.toUpperCase(profile.learnerPronoun().charAt(0)) + profile.learnerPronoun().substring(1) + " muốn trao đổi thêm điều gì tiếp theo nhé?";
+    }
+
+    private boolean isStaffPreviewAllowed() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) return false;
+        if (auth.getPrincipal() instanceof com.sep490.backend.common.security.LearnerPrincipal lp) {
+            return "ADMIN".equals(lp.role()) || "CONTENT_CREATOR".equals(lp.role());
+        }
+        return auth.getAuthorities() != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_CONTENT_CREATOR".equals(a.getAuthority()));
     }
 
     private User getCurrentUser() {
@@ -954,6 +1033,12 @@ public class AiRoleplayService {
                 .completionsCount(scenario.getCompletionsCount())
                 .avgScore(scenario.getAvgScore())
                 .status(scenario.getStatus())
+                .createdBy(scenario.getCreatedBy())
+                .submittedBy(scenario.getSubmittedBy())
+                .submittedAt(scenario.getSubmittedAt() != null ? scenario.getSubmittedAt().toString() : null)
+                .reviewedBy(scenario.getReviewedBy())
+                .reviewedAt(scenario.getReviewedAt() != null ? scenario.getReviewedAt().toString() : null)
+                .reviewNote(scenario.getReviewNote())
                 .build();
     }
 

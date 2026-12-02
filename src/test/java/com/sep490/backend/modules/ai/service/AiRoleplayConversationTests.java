@@ -328,7 +328,7 @@ class AiRoleplayConversationTests {
         // Learner's own sample sentences must NOT be injected as AI hints (which caused AI to parrot them backwards)
         assertThat(systemPrompt)
                 .doesNotContain("Cụm từ / chi tiết gợi ý của kịch bản")
-                .containsIgnoringCase("KHÔNG hỏi ngược hành khách xem đường có kẹt")
+                .containsIgnoringCase("KHÔNG hỏi ngược hành khách đang đứng đợi xem đường có kẹt")
                 .containsIgnoringCase("nhận được tiền");
 
         // Post-processor must also catch inverted QR scanning and inverted imperative vocative
@@ -337,5 +337,70 @@ class AiRoleplayConversationTests {
                 .doesNotContain("chú đã quét mã QR")
                 .contains("lên xe đi cháu")
                 .contains("chú nhận được tiền rồi");
+    }
+
+    @Test
+    void driverScenarioUsesCasualUhAcknowledgementAndMaskedNumericBankAccountInsteadOfLicensePlate() {
+        AiScenario driverScenario = AiScenario.builder()
+                .id("bat-xe-om-cong-nghe")
+                .title("Đón xe ôm công nghệ & Chỉ đường đến điểm hẹn")
+                .destination("Hà Nội / TP.HCM")
+                .aiRoleName("Bác Hùng (Tài xế công nghệ)")
+                .aiRoleTitle("Tài xế xe ôm nhiều năm kinh nghiệm")
+                .aiRoleTone("Bình dân, hào sảng, luôn xưng chú - gọi cháu")
+                .aiRoleInitialGreeting("A lô, chú đang chạy tới gần rồi!")
+                .learnerRoleTitle("Hành khách")
+                .build();
+
+        AiSession session = AiSession.builder()
+                .id("s-weather-qr")
+                .user(learner)
+                .mode("roleplay")
+                .scenario(driverScenario)
+                .status("ACTIVE")
+                .build();
+
+        when(sessionRepository.findByIdAndUserId("s-weather-qr", 9L)).thenReturn(Optional.of(session));
+        when(messageRepository.findBySessionIdOrderByCreatedAtAsc("s-weather-qr")).thenReturn(List.of());
+        when(aiTutorService.isEnglishMessage(anyString())).thenReturn(false);
+
+        // Turn 1: Weak model parrots "Trời mát thật chú ơi, ..." with inverted vocative "chú ơi"
+        when(aiProviderService.generateMultiTurn(anyString(), anyList(), anyString()))
+                .thenReturn(new GeminiApiClient.GeminiResponse(
+                        "Trời mát thật chú ơi, hôm nay đi thoải mái lắm. Đoạn đường này chú quen nên thoáng lắm cháu yên tâm nhé!",
+                        80, 45, 150L, true));
+
+        AiMessageResponse weatherReply = service.sendRoleplayMessage(
+                "s-weather-qr",
+                AiMessageSendRequest.builder()
+                        .text("Hôm nay trời mát đi xe máy thích thật, đoạn đường này có hay tắc không chú?")
+                        .build());
+
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        verify(aiProviderService).generateMultiTurn(promptCaptor.capture(), anyList(), anyString());
+        assertThat(promptCaptor.getValue())
+                .contains("xxxxxxxxx1234")
+                .containsIgnoringCase("Ừ");
+
+        assertThat(weatherReply.getText())
+                .startsWith("Ừ,")
+                .doesNotContainIgnoringCase("chú ơi")
+                .doesNotContainIgnoringCase("Trời mát thật");
+
+        // Turn 2: Weak model stuffs license plate "29-B1 456.78" into QR / bank account reply
+        when(aiProviderService.generateMultiTurn(anyString(), anyList(), anyString()))
+                .thenReturn(new GeminiApiClient.GeminiResponse(
+                        "Đây mã QR của chú 29-B1 456.78 35.000đ, cháu quét cho chú xem nhé!",
+                        70, 35, 140L, true));
+
+        AiMessageResponse qrReply = service.sendRoleplayMessage(
+                "s-weather-qr",
+                AiMessageSendRequest.builder()
+                        .text("Tới nơi rồi, chú cho cháu quét mã QR chuyển khoản nhé. Cảm ơn chú nhiều ạ!")
+                        .build());
+
+        assertThat(qrReply.getText())
+                .doesNotContain("29-B1")
+                .contains("xxxxxxxxx1234");
     }
 }

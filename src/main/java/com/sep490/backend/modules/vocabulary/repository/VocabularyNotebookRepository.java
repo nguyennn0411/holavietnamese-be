@@ -51,6 +51,9 @@ public interface VocabularyNotebookRepository
     Optional<VocabularyNotebookEntry> findByUser_IdAndMasterVocabulary_Id(
             Long userId, Long masterVocabularyId);
 
+    /** Kiem tra tu/cum tu da ton tai trong so ca nhan cua nguoi dung (khong phan biet hoa thuong). */
+    boolean existsByUser_IdAndWordIgnoreCase(Long userId, String word);
+
     @Query(
             """
 select v from VocabularyNotebookEntry v left join v.lesson l
