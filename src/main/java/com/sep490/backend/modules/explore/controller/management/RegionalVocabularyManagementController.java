@@ -1,4 +1,4 @@
-package com.sep490.backend.modules.explore.controller.admin;
+package com.sep490.backend.modules.explore.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
@@ -6,7 +6,7 @@ import com.sep490.backend.common.security.ContentPermissions;
 import com.sep490.backend.modules.explore.dto.request.RegionalVocabularyRequest;
 import com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse;
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
-import com.sep490.backend.modules.explore.service.AdminRegionalVocabularyService;
+import com.sep490.backend.modules.explore.service.RegionalVocabularyManagementService;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 
 import jakarta.validation.Valid;
@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/api/admin/regional-language", "/api/content/regional-language"})
-public class AdminRegionalVocabularyController {
-    private final AdminRegionalVocabularyService service;
+public class RegionalVocabularyManagementController {
+    private final RegionalVocabularyManagementService service;
 
     /** Lay danh sach theo bo loc cua nguoi dung. */
     @PreAuthorize(ContentPermissions.VOCABULARY_READ_ACCESS)

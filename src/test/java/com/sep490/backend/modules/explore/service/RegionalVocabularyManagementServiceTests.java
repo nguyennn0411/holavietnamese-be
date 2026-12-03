@@ -17,7 +17,7 @@ import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.repository.RegionalVocabularyRepository;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyWord;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -29,16 +29,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
 /** Unit tests for regional vocabulary validation and the complete review state machine. */
-class AdminRegionalVocabularyServiceTests {
+class RegionalVocabularyManagementServiceTests {
     private RegionalVocabularyRepository repository;
-    private AdminVocabularyService masterWords;
-    private AdminRegionalVocabularyService service;
+    private VocabularyManagementService masterWords;
+    private RegionalVocabularyManagementService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(RegionalVocabularyRepository.class);
-        masterWords = mock(AdminVocabularyService.class);
-        service = new AdminRegionalVocabularyService(repository, masterWords);
+        masterWords = mock(VocabularyManagementService.class);
+        service = new RegionalVocabularyManagementService(repository, masterWords);
         when(repository.saveAndFlush(any(RegionalVocabulary.class)))
                 .thenAnswer(
                         invocation -> {

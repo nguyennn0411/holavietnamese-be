@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 class VocabularyCompatibilityTests extends ContentApiTestSupport {
-    @Autowired AdminVocabularyService admin;
+    @Autowired VocabularyManagementService admin;
     @Autowired VocabularyService catalog;
     @Autowired VocabularyNotebookService notebook;
     @Autowired VocabularyReviewService review;

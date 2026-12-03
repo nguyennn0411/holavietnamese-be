@@ -21,14 +21,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 /** Unit tests for destination normalization, duplicate checks and review workflow. */
-class AdminDestinationServiceTests {
+class DestinationManagementServiceTests {
     private DestinationRepository repository;
-    private AdminDestinationService service;
+    private DestinationManagementService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(DestinationRepository.class);
-        service = new AdminDestinationService(repository, mock(DestinationExploreService.class));
+        service = new DestinationManagementService(repository, mock(DestinationExploreService.class));
         when(repository.saveAndFlush(any(Destination.class)))
                 .thenAnswer(
                         invocation -> {

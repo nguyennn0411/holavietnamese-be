@@ -1,4 +1,4 @@
-package com.sep490.backend.modules.ai.controller.admin;
+package com.sep490.backend.modules.ai.controller.management;
 
 import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.ai.service.AiScenarioWorkbookService;
@@ -18,7 +18,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/api/admin/ai/scenarios/workbook", "/api/content/ai/scenarios/workbook"})
 @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
-public class AiScenarioWorkbookController {
+public class AiScenarioWorkbookManagementController {
 
     private static final MediaType XLSX = MediaType.parseMediaType(
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");

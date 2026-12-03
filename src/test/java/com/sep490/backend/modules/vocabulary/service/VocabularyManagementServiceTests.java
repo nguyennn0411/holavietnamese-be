@@ -25,16 +25,16 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Unit tests for validation, mapping and every admin vocabulary state transition. */
-class AdminVocabularyServiceTests {
+class VocabularyManagementServiceTests {
     private VocabularyRepository repository;
     private JdbcTemplate jdbc;
-    private AdminVocabularyService service;
+    private VocabularyManagementService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(VocabularyRepository.class);
         jdbc = mock(JdbcTemplate.class);
-        service = new AdminVocabularyService(repository, jdbc);
+        service = new VocabularyManagementService(repository, jdbc);
 
         // Return the same entity to emulate saveAndFlush without starting Spring/JPA.
         when(repository.saveAndFlush(any(VocabularyWord.class)))

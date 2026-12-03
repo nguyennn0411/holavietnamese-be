@@ -14,8 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-class AdminVocabularyWorkflowTests extends ContentApiTestSupport {
-    @Autowired AdminVocabularyService admin;
+class VocabularyManagementWorkflowTests extends ContentApiTestSupport {
+    @Autowired VocabularyManagementService admin;
     @Autowired VocabularyService catalog;
     @Autowired com.sep490.backend.modules.vocabulary.repository.VocabularyRepository repository;
 

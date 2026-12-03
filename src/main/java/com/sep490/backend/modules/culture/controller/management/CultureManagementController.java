@@ -1,4 +1,4 @@
-package com.sep490.backend.modules.culture.controller.admin;
+package com.sep490.backend.modules.culture.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.security.LearnerPrincipal;
@@ -6,7 +6,7 @@ import com.sep490.backend.modules.culture.dto.request.CultureArticleRequest;
 import com.sep490.backend.modules.culture.dto.request.CultureCategoryRequest;
 import com.sep490.backend.modules.culture.dto.response.CultureArticleResponse;
 import com.sep490.backend.modules.culture.dto.response.CultureCategoryResponse;
-import com.sep490.backend.modules.culture.service.AdminCultureService;
+import com.sep490.backend.modules.culture.service.CultureManagementService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +23,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR') or hasAnyAuthority('CULTURE_READ', 'CULTURE_WRITE', 'CULTURE_REVIEW', 'CULTURE_PUBLISH')")
-public class AdminCultureController {
+public class CultureManagementController {
 
-    AdminCultureService adminCultureService;
+    CultureManagementService CultureManagementService;
 
     // --- ARTICLES ---
 
@@ -36,14 +36,14 @@ public class AdminCultureController {
             @RequestParam(required = false, defaultValue = "all") String status
     ) {
         return ApiResponse.<List<CultureArticleResponse>>builder()
-                .result(adminCultureService.getAllArticles(search, category, status))
+                .result(CultureManagementService.getAllArticles(search, category, status))
                 .build();
     }
 
     @GetMapping("/articles/{id}")
     public ApiResponse<CultureArticleResponse> getArticle(@PathVariable String id) {
         return ApiResponse.<CultureArticleResponse>builder()
-                .result(adminCultureService.getArticle(id))
+                .result(CultureManagementService.getArticle(id))
                 .build();
     }
 
@@ -52,7 +52,7 @@ public class AdminCultureController {
             @Valid @RequestBody CultureArticleRequest request,
             @AuthenticationPrincipal LearnerPrincipal principal
     ) {
-        CultureArticleResponse response = adminCultureService.saveArticle(request, principal);
+        CultureArticleResponse response = CultureManagementService.saveArticle(request, principal);
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(response)
                 .message("Lưu bài viết văn hóa thành công")
@@ -66,7 +66,7 @@ public class AdminCultureController {
             @AuthenticationPrincipal LearnerPrincipal principal
     ) {
         request.setId(id);
-        CultureArticleResponse response = adminCultureService.saveArticle(request, principal);
+        CultureArticleResponse response = CultureManagementService.saveArticle(request, principal);
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(response)
                 .message("Cập nhật bài viết văn hóa thành công")
@@ -80,7 +80,7 @@ public class AdminCultureController {
             @AuthenticationPrincipal LearnerPrincipal principal
     ) {
         String status = body.getOrDefault("status", "PUBLISHED");
-        CultureArticleResponse response = adminCultureService.updateArticleStatus(id, status, principal);
+        CultureArticleResponse response = CultureManagementService.updateArticleStatus(id, status, principal);
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(response)
                 .message("Cập nhật trạng thái bài viết thành công")
@@ -89,7 +89,7 @@ public class AdminCultureController {
 
     @DeleteMapping("/articles/{id}")
     public ApiResponse<Void> deleteArticle(@PathVariable String id) {
-        adminCultureService.deleteArticle(id);
+        CultureManagementService.deleteArticle(id);
         return ApiResponse.<Void>builder()
                 .message("Đã xóa bài viết văn hóa")
                 .build();
@@ -100,13 +100,13 @@ public class AdminCultureController {
     @GetMapping("/categories")
     public ApiResponse<List<CultureCategoryResponse>> getAllCategories() {
         return ApiResponse.<List<CultureCategoryResponse>>builder()
-                .result(adminCultureService.getAllCategories())
+                .result(CultureManagementService.getAllCategories())
                 .build();
     }
 
     @PostMapping("/categories")
     public ApiResponse<CultureCategoryResponse> createCategory(@Valid @RequestBody CultureCategoryRequest request) {
-        CultureCategoryResponse response = adminCultureService.saveCategory(request);
+        CultureCategoryResponse response = CultureManagementService.saveCategory(request);
         return ApiResponse.<CultureCategoryResponse>builder()
                 .result(response)
                 .message("Thêm danh mục văn hóa thành công")
@@ -119,7 +119,7 @@ public class AdminCultureController {
             @Valid @RequestBody CultureCategoryRequest request
     ) {
         request.setId(id);
-        CultureCategoryResponse response = adminCultureService.saveCategory(request);
+        CultureCategoryResponse response = CultureManagementService.saveCategory(request);
         return ApiResponse.<CultureCategoryResponse>builder()
                 .result(response)
                 .message("Cập nhật danh mục thành công")
@@ -128,7 +128,7 @@ public class AdminCultureController {
 
     @DeleteMapping("/categories/{id}")
     public ApiResponse<Void> deleteCategory(@PathVariable String id) {
-        adminCultureService.deleteCategory(id);
+        CultureManagementService.deleteCategory(id);
         return ApiResponse.<Void>builder()
                 .message("Đã xóa danh mục văn hóa")
                 .build();

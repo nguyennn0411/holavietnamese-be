@@ -9,7 +9,7 @@ import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.mapper.RegionalVocabularyMapper;
 import com.sep490.backend.modules.explore.repository.RegionalVocabularyRepository;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
 import jakarta.persistence.criteria.Predicate;
@@ -29,9 +29,9 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class AdminRegionalVocabularyService {
+public class RegionalVocabularyManagementService {
     private final RegionalVocabularyRepository repository;
-    private final AdminVocabularyService vocabulary;
+    private final VocabularyManagementService vocabulary;
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     private List<RegionalVocabularyResponse> search(

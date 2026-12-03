@@ -1,4 +1,4 @@
-package com.sep490.backend.modules.ai.controller.admin;
+package com.sep490.backend.modules.ai.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.security.LearnerPrincipal;
@@ -8,7 +8,7 @@ import com.sep490.backend.modules.ai.dto.response.AiReviewResponse;
 import com.sep490.backend.modules.ai.dto.response.AiScenarioResponse;
 import com.sep490.backend.modules.ai.dto.response.AiSettingResponse;
 import com.sep490.backend.modules.ai.dto.response.AiUsageStatsResponse;
-import com.sep490.backend.modules.ai.service.AdminAiService;
+import com.sep490.backend.modules.ai.service.AiManagementService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,16 +25,16 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR')")
-public class AdminAiController {
+public class AiManagementController {
 
-    AdminAiService adminAiService;
+    AiManagementService AiManagementService;
 
     // --- AI SETTINGS (UC-107, Admin Only) ---
 
     @GetMapping("/settings")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiSettingResponse> getSettings() {
-        AiSettingResponse response = adminAiService.getAiSettings();
+        AiSettingResponse response = AiManagementService.getAiSettings();
         return ApiResponse.<AiSettingResponse>builder()
                 .result(response)
                 .build();
@@ -43,7 +43,7 @@ public class AdminAiController {
     @PutMapping("/settings")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiSettingResponse> updateSettings(@Valid @RequestBody AiSettingUpdateRequest request) {
-        AiSettingResponse response = adminAiService.updateAiSettings(request);
+        AiSettingResponse response = AiManagementService.updateAiSettings(request);
         return ApiResponse.<AiSettingResponse>builder()
                 .result(response)
                 .message("Cập nhật cấu hình AI thành công")
@@ -55,7 +55,7 @@ public class AdminAiController {
     @GetMapping("/usage")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiUsageStatsResponse> getUsageStats() {
-        AiUsageStatsResponse response = adminAiService.getUsageStatistics();
+        AiUsageStatsResponse response = AiManagementService.getUsageStatistics();
         return ApiResponse.<AiUsageStatsResponse>builder()
                 .result(response)
                 .build();
@@ -65,7 +65,7 @@ public class AdminAiController {
 
     @GetMapping("/scenarios")
     public ApiResponse<List<AiScenarioResponse>> getAllScenarios(@AuthenticationPrincipal LearnerPrincipal actor) {
-        List<AiScenarioResponse> response = adminAiService.getAllScenarios(actor);
+        List<AiScenarioResponse> response = AiManagementService.getAllScenarios(actor);
         return ApiResponse.<List<AiScenarioResponse>>builder()
                 .result(response)
                 .build();
@@ -77,7 +77,7 @@ public class AdminAiController {
             @Valid @RequestBody AiScenarioRequest request,
             @AuthenticationPrincipal LearnerPrincipal actor
     ) {
-        AiScenarioResponse response = adminAiService.saveScenario(request, actor);
+        AiScenarioResponse response = AiManagementService.saveScenario(request, actor);
         return ApiResponse.<AiScenarioResponse>builder()
                 .result(response)
                 .message("Đã lưu bản nháp kịch bản AI")
@@ -90,7 +90,7 @@ public class AdminAiController {
             @PathVariable String id,
             @AuthenticationPrincipal LearnerPrincipal actor
     ) {
-        AiScenarioResponse response = adminAiService.submitScenario(id, actor);
+        AiScenarioResponse response = AiManagementService.submitScenario(id, actor);
         return ApiResponse.<AiScenarioResponse>builder()
                 .result(response)
                 .message("Đã gửi kịch bản AI cho Admin kiểm duyệt")
@@ -106,7 +106,7 @@ public class AdminAiController {
     ) {
         String decision = body.getOrDefault("decision", "");
         String note = body.get("note");
-        AiScenarioResponse response = adminAiService.reviewScenario(id, decision, note, actor);
+        AiScenarioResponse response = AiManagementService.reviewScenario(id, decision, note, actor);
         return ApiResponse.<AiScenarioResponse>builder()
                 .result(response)
                 .message("APPROVE".equalsIgnoreCase(decision)
@@ -120,7 +120,7 @@ public class AdminAiController {
             @PathVariable String id,
             @AuthenticationPrincipal LearnerPrincipal actor
     ) {
-        adminAiService.deleteScenario(id, actor);
+        AiManagementService.deleteScenario(id, actor);
         return ApiResponse.<Void>builder()
                 .message("Đã xóa kịch bản")
                 .build();
@@ -134,7 +134,7 @@ public class AdminAiController {
             @AuthenticationPrincipal LearnerPrincipal actor
     ) {
         String status = body.getOrDefault("status", "ACTIVE");
-        AiScenarioResponse response = adminAiService.updateScenarioStatus(id, status, actor);
+        AiScenarioResponse response = AiManagementService.updateScenarioStatus(id, status, actor);
         return ApiResponse.<AiScenarioResponse>builder()
                 .result(response)
                 .message("Cập nhật trạng thái kịch bản thành công")
@@ -146,7 +146,7 @@ public class AdminAiController {
     @GetMapping("/reviews")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<AiReviewResponse>> getReviews() {
-        List<AiReviewResponse> response = adminAiService.getReviews();
+        List<AiReviewResponse> response = AiManagementService.getReviews();
         return ApiResponse.<List<AiReviewResponse>>builder()
                 .result(response)
                 .build();
@@ -160,7 +160,7 @@ public class AdminAiController {
     ) {
         String status = body.getOrDefault("status", "APPROVED");
         String adminNote = body.getOrDefault("adminNote", "");
-        AiReviewResponse response = adminAiService.updateReviewStatus(id, status, adminNote);
+        AiReviewResponse response = AiManagementService.updateReviewStatus(id, status, adminNote);
         return ApiResponse.<AiReviewResponse>builder()
                 .result(response)
                 .message("Đã kiểm duyệt đánh giá AI")

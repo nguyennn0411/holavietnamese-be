@@ -8,7 +8,7 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportResponse.*;
 import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportResponse.Error;
 import com.sep490.backend.modules.vocabulary.repository.VocabularyRepository;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
 import jakarta.validation.Validator;
@@ -34,7 +34,7 @@ public class VocabularyImportHandler {
         return type().id();
     }
 
-    private final AdminVocabularyService vocabulary;
+    private final VocabularyManagementService vocabulary;
     private final VocabularyRepository words;
     private final RegionalVariantImportPort regionalVariants;
     private final Validator validator;

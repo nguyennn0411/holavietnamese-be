@@ -15,7 +15,7 @@ import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportRespo
 import com.sep490.backend.modules.vocabulary.importing.service.RegionalVariantImportPort;
 import com.sep490.backend.modules.vocabulary.importing.service.VocabularyImportHandler;
 import com.sep490.backend.modules.vocabulary.repository.VocabularyRepository;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import jakarta.validation.Validator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,14 +26,14 @@ import org.mockito.ArgumentCaptor;
 
 /** Unit tests for row assembly and validation before an Excel import can write data. */
 class VocabularyImportHandlerTests {
-    private AdminVocabularyService vocabulary;
+    private VocabularyManagementService vocabulary;
     private VocabularyRepository words;
     private RegionalVariantImportPort regional;
     private VocabularyImportHandler handler;
 
     @BeforeEach
     void setUp() {
-        vocabulary = mock(AdminVocabularyService.class);
+        vocabulary = mock(VocabularyManagementService.class);
         words = mock(VocabularyRepository.class);
         regional = mock(RegionalVariantImportPort.class);
         handler = new VocabularyImportHandler(vocabulary, words, regional, mock(Validator.class));

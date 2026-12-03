@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AdminAiService {
+public class AiManagementService {
 
     private final AiSettingRepository settingRepository;
     private final AiScenarioRepository scenarioRepository;

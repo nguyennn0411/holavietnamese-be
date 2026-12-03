@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.UUID;
 
 class ExploreManagementTests extends ContentApiTestSupport {
-    @Autowired AdminDestinationService destinations;
-    @Autowired AdminRegionalVocabularyService regional;
+    @Autowired DestinationManagementService destinations;
+    @Autowired RegionalVocabularyManagementService regional;
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)

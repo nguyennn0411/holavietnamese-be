@@ -4,24 +4,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
-import com.sep490.backend.modules.vocabulary.controller.admin.AdminVocabularyController;
+import com.sep490.backend.modules.vocabulary.controller.management.VocabularyManagementController;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyMeaningRequest;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyRequest;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** Unit tests that verify every admin vocabulary endpoint delegates the correct command. */
-class AdminVocabularyControllerTests {
-    private AdminVocabularyService service;
-    private AdminVocabularyController controller;
+class VocabularyManagementControllerTests {
+    private VocabularyManagementService service;
+    private VocabularyManagementController controller;
 
     @BeforeEach
     void setUp() {
-        service = mock(AdminVocabularyService.class);
-        controller = new AdminVocabularyController(service);
+        service = mock(VocabularyManagementService.class);
+        controller = new VocabularyManagementController(service);
     }
 
     @Test

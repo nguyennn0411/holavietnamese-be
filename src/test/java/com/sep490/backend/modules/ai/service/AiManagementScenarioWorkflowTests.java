@@ -29,11 +29,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-class AdminAiScenarioWorkflowTests {
+class AiManagementScenarioWorkflowTests {
 
     private AiScenarioRepository scenarioRepository;
     private NotificationPort notifications;
-    private AdminAiService service;
+    private AiManagementService service;
     private final Map<String, AiScenario> store = new HashMap<>();
 
     private final LearnerPrincipal creator = new LearnerPrincipal(21L, "creator@hola.vn", "", true, "CONTENT_CREATOR");
@@ -59,7 +59,7 @@ class AdminAiScenarioWorkflowTests {
                 notifications
         );
 
-        service = new AdminAiService(
+        service = new AiManagementService(
                 mock(AiSettingRepository.class),
                 scenarioRepository,
                 mock(AiUsageLogRepository.class),

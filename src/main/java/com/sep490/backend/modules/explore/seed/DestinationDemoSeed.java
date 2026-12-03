@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.modules.explore.dto.request.DestinationRequest;
 import com.sep490.backend.modules.explore.repository.DestinationRepository;
-import com.sep490.backend.modules.explore.service.AdminDestinationService;
+import com.sep490.backend.modules.explore.service.DestinationManagementService;
 
 import jakarta.validation.Validator;
 
@@ -27,7 +27,7 @@ public class DestinationDemoSeed {
     private final ObjectMapper objectMapper;
     private final Validator validator;
     private final DestinationRepository repository;
-    private final AdminDestinationService service;
+    private final DestinationManagementService service;
 
     @Transactional
     public SeedResult seed() throws IOException {

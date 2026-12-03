@@ -24,7 +24,7 @@ import java.util.Locale;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class AdminDestinationService {
+public class DestinationManagementService {
 
     private final DestinationRepository repository;
     private final DestinationExploreService explore;

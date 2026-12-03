@@ -17,7 +17,7 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class RegionalVariantImportAdapter implements RegionalVariantImportPort {
     private final RegionalVocabularyRepository repository;
-    private final AdminRegionalVocabularyService service;
+    private final RegionalVocabularyManagementService service;
 
     /** Kiem tra bien the vung mien da ton tai cho tu chuan hay chua. */
     @Override

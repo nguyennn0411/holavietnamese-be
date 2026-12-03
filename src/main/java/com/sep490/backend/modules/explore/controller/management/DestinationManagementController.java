@@ -1,4 +1,4 @@
-package com.sep490.backend.modules.explore.controller.admin;
+package com.sep490.backend.modules.explore.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
@@ -9,7 +9,7 @@ import com.sep490.backend.modules.explore.dto.response.DestinationManagementResp
 import com.sep490.backend.modules.explore.dto.response.DestinationResponse;
 import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
-import com.sep490.backend.modules.explore.service.AdminDestinationService;
+import com.sep490.backend.modules.explore.service.DestinationManagementService;
 
 import jakarta.validation.Valid;
 
@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping({"/api/admin/destinations", "/api/content/destinations"})
 @RequiredArgsConstructor
-public class AdminDestinationController {
+public class DestinationManagementController {
 
-    private final AdminDestinationService service;
+    private final DestinationManagementService service;
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     @GetMapping

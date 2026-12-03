@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
-public class AdminCultureService {
+public class CultureManagementService {
 
     CultureArticleRepository articleRepository;
     CultureCategoryRepository categoryRepository;

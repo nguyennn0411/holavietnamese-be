@@ -21,7 +21,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class AdminVocabularyService {
+public class VocabularyManagementService {
 
     private final VocabularyRepository repository;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;

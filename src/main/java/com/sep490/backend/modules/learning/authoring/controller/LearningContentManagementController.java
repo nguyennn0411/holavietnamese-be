@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping({"/api/admin", "/api/content"})
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
-public class ContentAdminController {
+public class LearningContentManagementController {
   private final CourseContentService courses;
   private final ActivityService activities;
   private final CourseReviewService workflow;

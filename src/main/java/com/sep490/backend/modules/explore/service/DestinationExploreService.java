@@ -14,7 +14,7 @@ import com.sep490.backend.modules.explore.repository.DestinationRepository;
 import com.sep490.backend.modules.explore.repository.DestinationVocabularyRepository;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyWord;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -34,8 +34,8 @@ import java.util.*;
 public class DestinationExploreService {
     private final DestinationRepository destinations;
     private final DestinationVocabularyRepository links;
-    private final AdminVocabularyService words;
-    private final AdminRegionalVocabularyService adminRegional;
+    private final VocabularyManagementService words;
+    private final RegionalVocabularyManagementService adminRegional;
     private final AiScenarioRepository scenarios;
     private final CultureArticleRepository cultureArticles;
     private final RegionalVocabularyService regional;

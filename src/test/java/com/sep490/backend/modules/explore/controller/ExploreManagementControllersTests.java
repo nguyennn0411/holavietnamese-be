@@ -4,26 +4,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
-import com.sep490.backend.modules.explore.controller.admin.AdminDestinationController;
-import com.sep490.backend.modules.explore.controller.admin.AdminRegionalVocabularyController;
+import com.sep490.backend.modules.explore.controller.management.DestinationManagementController;
+import com.sep490.backend.modules.explore.controller.management.RegionalVocabularyManagementController;
 import com.sep490.backend.modules.explore.dto.request.DestinationManagementRequest;
 import com.sep490.backend.modules.explore.dto.request.DestinationExploreContentRequest;
 import com.sep490.backend.modules.explore.dto.request.DestinationRequest;
 import com.sep490.backend.modules.explore.dto.request.RegionalVocabularyRequest;
 import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
-import com.sep490.backend.modules.explore.service.AdminDestinationService;
-import com.sep490.backend.modules.explore.service.AdminRegionalVocabularyService;
+import com.sep490.backend.modules.explore.service.DestinationManagementService;
+import com.sep490.backend.modules.explore.service.RegionalVocabularyManagementService;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /** Exercises all thin admin Explore endpoint adapters and both review decision branches. */
-class ExploreAdminControllersTests {
+class ExploreManagementControllersTests {
     @Test
     void destinationAdminControllerDelegatesCrudManagementAndWorkflow() {
-        var service = mock(AdminDestinationService.class);
-        var controller = new AdminDestinationController(service);
+        var service = mock(DestinationManagementService.class);
+        var controller = new DestinationManagementController(service);
         var request = destination("hue");
         var management = new DestinationManagementRequest(
                 request, new DestinationExploreContentRequest(List.of(), List.of(), List.of()));
@@ -51,8 +51,8 @@ class ExploreAdminControllersTests {
 
     @Test
     void destinationReviewUsesDecisionSpecificMessages() {
-        var service = mock(AdminDestinationService.class);
-        var controller = new AdminDestinationController(service);
+        var service = mock(DestinationManagementService.class);
+        var controller = new DestinationManagementController(service);
 
         var approve = controller.review(
                 1L, new ContentReviewRequest(ContentReviewRequest.Decision.APPROVE));
@@ -67,8 +67,8 @@ class ExploreAdminControllersTests {
 
     @Test
     void regionalAdminControllerDelegatesEveryOperation() {
-        var service = mock(AdminRegionalVocabularyService.class);
-        var controller = new AdminRegionalVocabularyController(service);
+        var service = mock(RegionalVocabularyManagementService.class);
+        var controller = new RegionalVocabularyManagementController(service);
         var request = new RegionalVocabularyRequest(
                 9L, VietnamRegion.SOUTH, "thơm", "dứa", null, null, null,
                 null, null, null, null, VocabularyStatus.DRAFT);
@@ -96,8 +96,8 @@ class ExploreAdminControllersTests {
 
     @Test
     void regionalBulkApprovalReportsZeroAndPositiveCounts() {
-        var service = mock(AdminRegionalVocabularyService.class);
-        var controller = new AdminRegionalVocabularyController(service);
+        var service = mock(RegionalVocabularyManagementService.class);
+        var controller = new RegionalVocabularyManagementController(service);
         when(service.approveAllPending()).thenReturn(0, 3);
 
         assertThat(controller.approveAllPending().getMessage()).contains("No regional");

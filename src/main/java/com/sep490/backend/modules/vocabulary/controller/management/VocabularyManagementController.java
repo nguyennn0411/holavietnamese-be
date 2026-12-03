@@ -1,4 +1,4 @@
-package com.sep490.backend.modules.vocabulary.controller.admin;
+package com.sep490.backend.modules.vocabulary.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
@@ -6,7 +6,7 @@ import com.sep490.backend.common.security.ContentPermissions;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyRequest;
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyResponse;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 
 import jakarta.validation.Valid;
 
@@ -21,9 +21,9 @@ import java.util.List;
 @RestController
 @RequestMapping({"/api/admin/vocabulary", "/api/content/vocabulary"})
 @RequiredArgsConstructor
-public class AdminVocabularyController {
+public class VocabularyManagementController {
 
-    private final AdminVocabularyService service;
+    private final VocabularyManagementService service;
 
     /** Tim kiem va phan trang du lieu theo bo loc tu request. */
     @PreAuthorize(ContentPermissions.VOCABULARY_READ_ACCESS)
