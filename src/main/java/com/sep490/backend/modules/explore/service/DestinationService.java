@@ -22,7 +22,14 @@ public class DestinationService {
 
     /** Chi tra du lieu da xuat ban cho nguoi hoc. */
     public List<DestinationResponse> searchPublished(String keyword, VietnamRegion region) {
-        return repository.search(keyword, DestinationStatus.PUBLISHED, region).stream()
+        return searchPublished(keyword, region, null, null);
+    }
+
+    public List<DestinationResponse> searchPublished(
+            String keyword, VietnamRegion region, String level, String topic) {
+        return repository
+                .search(keyword, DestinationStatus.PUBLISHED, region, level, topic)
+                .stream()
                 .map(DestinationMapper::toResponse)
                 .toList();
     }

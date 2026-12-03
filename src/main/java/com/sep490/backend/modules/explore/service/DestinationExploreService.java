@@ -117,7 +117,11 @@ public class DestinationExploreService {
                 variantTotalElements,
                 variantTotalPages,
                 cultureIds,
-                scenarioRows);
+                scenarioRows,
+                jdbc.queryForList(
+                        "SELECT lesson_id FROM destination_lessons WHERE destination_id=? ORDER BY display_order,id",
+                        Long.class,
+                        id));
     }
 
     /**
@@ -150,6 +154,7 @@ public class DestinationExploreService {
         unique(request.vocabularyIds());
         unique(request.cultureIds());
         unique(request.scenarioIds());
+        unique(request.lessonIds());
         var selected =
                 words.findExistingWords(request.vocabularyIds()).stream()
                         .collect(java.util.stream.Collectors.toMap(VocabularyWord::getId, w -> w));
@@ -162,6 +167,11 @@ public class DestinationExploreService {
                 || selectedCultures.stream()
                         .anyMatch(article -> !"PUBLISHED".equals(article.getStatus())))
             throw LearningException.notFound("Published culture article");
+        for (Long lessonId : request.lessonIds()) {
+            Long count = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM lessons WHERE id=?", Long.class, lessonId);
+            if (count == null || count == 0) throw LearningException.notFound("Lesson");
+        }
         var previous =
                 links.findByDestinationIdOrderByDisplayOrderAscIdAsc(id).stream()
                         .collect(
@@ -182,6 +192,14 @@ public class DestinationExploreService {
         links.flush();
         replace(id, "CULTURE", request.cultureIds());
         replace(id, "SCENARIO", request.scenarioIds());
+        jdbc.update("DELETE FROM destination_lessons WHERE destination_id=?", id);
+        for (int i = 0; i < request.lessonIds().size(); i++) {
+            jdbc.update(
+                    "INSERT INTO destination_lessons(destination_id,lesson_id,display_order,is_required) VALUES(?,?,?,TRUE)",
+                    id,
+                    request.lessonIds().get(i),
+                    i);
+        }
         return content(id, true);
     }
 

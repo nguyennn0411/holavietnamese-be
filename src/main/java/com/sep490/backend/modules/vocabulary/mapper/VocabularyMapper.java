@@ -22,6 +22,8 @@ public final class VocabularyMapper {
                 entity.getWord(),
                 entity.getPronunciation(),
                 entity.getPartOfSpeech(),
+                entity.getCefrLevel(),
+                entity.getTopic(),
                 entity.getAudioUrl(),
                 entity.getStatus(),
                 entity.getPublishedAt(),
@@ -65,6 +67,8 @@ public final class VocabularyMapper {
         entity.setSearchWord(VocabularyText.searchKey(word.word()));
         entity.setPronunciation(word.pronunciation());
         entity.setPartOfSpeech(word.partOfSpeech());
+        entity.setCefrLevel(word.cefrLevel());
+        entity.setTopic(word.topic());
         entity.setAudioUrl(word.audioUrl());
         entity.setStatus(word.status());
         entity.setPublishedAt(word.publishedAt());

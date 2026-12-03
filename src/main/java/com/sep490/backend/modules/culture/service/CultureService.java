@@ -276,6 +276,8 @@ public class CultureService {
                 .readTimeVi(a.getReadTimeVi() != null ? a.getReadTimeVi() : a.getReadTime())
                 .readTimeEn(a.getReadTimeEn() != null ? a.getReadTimeEn() : a.getReadTime())
                 .coverImage(a.getCoverImage())
+                .recommendedLevel(a.getRecommendedLevel())
+                .topic(a.getTopic())
                 .status(a.getStatus())
                 .isFeatured(a.getIsFeatured())
                 .views(a.getViews())

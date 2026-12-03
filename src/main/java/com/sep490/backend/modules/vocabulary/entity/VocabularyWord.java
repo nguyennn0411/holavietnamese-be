@@ -42,6 +42,12 @@ public class VocabularyWord {
     @Column(name = "part_of_speech", nullable = false, length = 40)
     private String partOfSpeech;
 
+    @Column(name = "cefr_level", length = 10)
+    private String cefrLevel;
+
+    @Column(length = 100)
+    private String topic;
+
     @Column(name = "search_word", length = 200)
     private String searchWord;
 

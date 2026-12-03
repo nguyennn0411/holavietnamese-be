@@ -42,13 +42,28 @@ public class VocabularyService {
     public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
             String keyword, int page, int size, boolean exact) {
 
+        return searchPage(keyword, null, null, page, size, exact);
+    }
+
+    public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
+            String keyword, String level, String topic, int page, int size, boolean exact) {
+
         if (keyword != null && keyword.length() > 200) {
             throw new LearningException(
                     LearningException.Kind.INVALID, "Từ khóa tối đa 200 ký tự.");
         }
 
         return repository
-                .searchPage(keyword, VocabularyStatus.PUBLISHED, null, page, size, exact, false)
+                .searchPage(
+                        keyword,
+                        VocabularyStatus.PUBLISHED,
+                        null,
+                        level,
+                        topic,
+                        page,
+                        size,
+                        exact,
+                        false)
                 .map(VocabularyMapper::toResponse);
     }
 

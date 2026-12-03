@@ -78,6 +78,8 @@ public class DestinationManagementService {
                         trimToNull(request.descriptionVi()),
                         trimToNull(request.descriptionEn()),
                         trimToNull(request.imageUrl()),
+                        normalizeLevel(request.recommendedLevel()),
+                        trimToNull(request.topic()),
                         status,
                         status == DestinationStatus.PUBLISHED ? now : null,
                         status == DestinationStatus.ARCHIVED ? now : null,
@@ -138,6 +140,8 @@ public class DestinationManagementService {
                         trimToNull(request.descriptionVi()),
                         trimToNull(request.descriptionEn()),
                         trimToNull(request.imageUrl()),
+                        normalizeLevel(request.recommendedLevel()),
+                        trimToNull(request.topic()),
                         status,
                         publishedAt,
                         archivedAt,
@@ -170,6 +174,7 @@ public class DestinationManagementService {
         if (current.status() != DestinationStatus.DRAFT) {
             throw invalidTransition(current.status(), DestinationStatus.PENDING_REVIEW);
         }
+        requireLearningMetadata(current.recommendedLevel(), current.topic());
         return changeStatus(current, DestinationStatus.PENDING_REVIEW);
     }
 
@@ -211,6 +216,9 @@ public class DestinationManagementService {
                     LearningException.Kind.CONFLICT,
                     "Chỉ nội dung PENDING_REVIEW mới có thể được duyệt.");
         }
+        if (decision == ContentReviewRequest.Decision.APPROVE) {
+            requireLearningMetadata(current.recommendedLevel(), current.topic());
+        }
         return changeStatus(
                 current,
                 decision == ContentReviewRequest.Decision.APPROVE
@@ -234,6 +242,8 @@ public class DestinationManagementService {
                         current.descriptionVi(),
                         current.descriptionEn(),
                         current.imageUrl(),
+                        current.recommendedLevel(),
+                        current.topic(),
                         status,
                         status == DestinationStatus.PUBLISHED ? now : current.publishedAt(),
                         status == DestinationStatus.ARCHIVED ? now : current.archivedAt(),
@@ -277,6 +287,19 @@ public class DestinationManagementService {
 
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static String normalizeLevel(String value) {
+        String level = trimToNull(value);
+        return level == null ? null : level.toUpperCase(Locale.ROOT);
+    }
+
+    private static void requireLearningMetadata(String level, String topic) {
+        if (trimToNull(level) == null || trimToNull(topic) == null) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID,
+                    "Cần chọn trình độ CEFR và chủ đề trước khi gửi duyệt hoặc xuất bản địa điểm.");
+        }
     }
 
     /** Gan du lieu dia diem vao entity va luu trong transaction cua thao tac quan tri. */

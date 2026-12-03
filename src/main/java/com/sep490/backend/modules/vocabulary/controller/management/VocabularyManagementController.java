@@ -32,10 +32,12 @@ public class VocabularyManagementController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) VocabularyStatus status,
             @RequestParam(required = false) String partOfSpeech,
+            @RequestParam(required = false) String level,
+            @RequestParam(required = false) String topic,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.success(
-                service.searchPage(keyword, status, partOfSpeech, page, size, false));
+                service.searchPage(keyword, status, partOfSpeech, level, topic, page, size, false));
     }
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */

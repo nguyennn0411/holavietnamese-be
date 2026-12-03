@@ -140,6 +140,8 @@ public class CultureManagementService {
         article.setReadTimeVi(request.getReadTimeVi() != null ? request.getReadTimeVi() : "5 phút đọc");
         article.setReadTimeEn(request.getReadTimeEn() != null ? request.getReadTimeEn() : "5 min read");
         article.setCoverImage(request.getCoverImage());
+        article.setRecommendedLevel(normalizeLevel(request.getRecommendedLevel()));
+        article.setTopic(trimToNull(request.getTopic()));
 
         boolean isAdmin = principal == null || "ADMIN".equals(principal.role());
         String requestedStatus = request.getStatus() != null ? request.getStatus().trim().toUpperCase() : null;
@@ -156,6 +158,10 @@ public class CultureManagementService {
         } else {
             // Admin can set any status (defaults to PUBLISHED if not specified)
             article.setStatus(requestedStatus != null ? requestedStatus : (article.getStatus() != null ? article.getStatus() : "PUBLISHED"));
+        }
+
+        if ("IN_REVIEW".equals(article.getStatus()) || "PUBLISHED".equals(article.getStatus())) {
+            requireLearningMetadata(article);
         }
 
         article.setIsFeatured(request.getIsFeatured() != null ? request.getIsFeatured() : false);
@@ -199,6 +205,10 @@ public class CultureManagementService {
 
         if ("PUBLISHED".equals(targetStatus) && !isAdmin) {
             throw ContentException.forbidden("CULTURE_APPROVAL_REQUIRED", "Chỉ Quản trị viên (Admin) mới có quyền phê duyệt xuất bản bài viết văn hóa.");
+        }
+
+        if ("IN_REVIEW".equals(targetStatus) || "PUBLISHED".equals(targetStatus)) {
+            requireLearningMetadata(article);
         }
 
         article.setStatus(targetStatus);
@@ -265,5 +275,24 @@ public class CultureManagementService {
             throw new ContentException("NOT_FOUND", "Không tìm thấy danh mục: " + id, HttpStatus.NOT_FOUND);
         }
         categoryRepository.deleteById(id);
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static String normalizeLevel(String value) {
+        String level = trimToNull(value);
+        return level == null ? null : level.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private static void requireLearningMetadata(CultureArticle article) {
+        if (trimToNull(article.getRecommendedLevel()) == null
+                || trimToNull(article.getTopic()) == null) {
+            throw ContentException.invalid(
+                    "Cần chọn trình độ CEFR và chủ đề trước khi gửi duyệt hoặc xuất bản bài văn hóa.");
+        }
     }
 }

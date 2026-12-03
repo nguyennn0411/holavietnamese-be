@@ -8,6 +8,7 @@ import com.sep490.backend.modules.vocabulary.dto.request.VocabularyReviewRequest
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyReviewRating;
 import com.sep490.backend.modules.vocabulary.service.VocabularyNotebookService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyReviewService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyMasterySummaryService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyService;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -22,12 +23,12 @@ class VocabularyControllersTests {
         var service = mock(VocabularyService.class);
         var controller = new VocabularyController(service);
 
-        controller.page("xin", 1, 25, true);
+        controller.page("xin", null, null, 1, 25, true);
         controller.search("chào");
         controller.findById(8L);
         controller.links(8L);
 
-        verify(service).searchPage("xin", 1, 25, true);
+        verify(service).searchPage("xin", null, null, 1, 25, true);
         verify(service).searchPublished("chào", null);
         verify(service).findPublishedById(8L);
         verify(service).links(8L);
@@ -61,7 +62,7 @@ class VocabularyControllersTests {
     @Test
     void reviewControllerForwardsSessionAndRatingWithLearnerId() {
         var service = mock(VocabularyReviewService.class);
-        var controller = new VocabularyReviewController(service);
+        var controller = new VocabularyReviewController(service, mock(VocabularyMasterySummaryService.class));
         var sessionId = UUID.randomUUID();
         var request = new VocabularyReviewRequest(sessionId, VocabularyReviewRating.GOOD);
 

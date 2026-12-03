@@ -17,10 +17,10 @@ class ExploreControllersTests {
         var service = mock(DestinationService.class);
         var controller = new DestinationController(service);
 
-        controller.search("Hà", VietnamRegion.NORTH);
+        controller.search("Hà", VietnamRegion.NORTH, null, null);
         controller.findById(2L);
 
-        verify(service).searchPublished("Hà", VietnamRegion.NORTH);
+        verify(service).searchPublished("Hà", VietnamRegion.NORTH, null, null);
         verify(service).findPublishedById(2L);
     }
 

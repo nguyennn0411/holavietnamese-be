@@ -54,6 +54,8 @@ public class VocabularyManagementService {
                         VocabularyText.normalize(request.word()),
                         trimToNull(request.pronunciation()),
                         request.partOfSpeech().trim(),
+                        normalizeLevel(request.cefrLevel()),
+                        trimToNull(request.topic()),
                         trimToNull(request.audioUrl()),
                         status,
                         status == VocabularyStatus.PUBLISHED ? now : null,
@@ -105,6 +107,8 @@ public class VocabularyManagementService {
                         VocabularyText.normalize(request.word()),
                         trimToNull(request.pronunciation()),
                         request.partOfSpeech().trim(),
+                        normalizeLevel(request.cefrLevel()),
+                        trimToNull(request.topic()),
                         trimToNull(request.audioUrl()),
                         status,
                         publishedAt,
@@ -150,6 +154,8 @@ public class VocabularyManagementService {
         if (current.status() != VocabularyStatus.DRAFT) {
             throw invalidTransition(current.status(), VocabularyStatus.PENDING_REVIEW);
         }
+
+        requireLearningMetadata(current.cefrLevel(), current.topic());
 
         return changeStatus(current, VocabularyStatus.PENDING_REVIEW);
     }
@@ -206,6 +212,10 @@ public class VocabularyManagementService {
                     "Chỉ nội dung PENDING_REVIEW mới có thể được duyệt.");
         }
 
+        if (decision == ContentReviewRequest.Decision.APPROVE) {
+            requireLearningMetadata(current.cefrLevel(), current.topic());
+        }
+
         return changeStatus(
                 current,
                 decision == ContentReviewRequest.Decision.APPROVE
@@ -230,6 +240,8 @@ public class VocabularyManagementService {
                         current.word(),
                         current.pronunciation(),
                         current.partOfSpeech(),
+                        current.cefrLevel(),
+                        current.topic(),
                         current.audioUrl(),
                         status,
                         status == VocabularyStatus.PUBLISHED ? now : current.publishedAt(),
@@ -262,6 +274,19 @@ public class VocabularyManagementService {
 
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static String normalizeLevel(String value) {
+        String level = trimToNull(value);
+        return level == null ? null : level.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private static void requireLearningMetadata(String level, String topic) {
+        if (trimToNull(level) == null || trimToNull(topic) == null) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID,
+                    "Cần chọn trình độ CEFR và chủ đề trước khi gửi duyệt hoặc xuất bản từ vựng.");
+        }
     }
 
     /** Khoa module va kiem tra trung tu, tu loai, bao toan dau tieng Viet. */
@@ -323,6 +348,20 @@ public class VocabularyManagementService {
 
         return repository
                 .searchPage(keyword, status, part, page, size, exact, true)
+                .map(VocabularyMapper::toResponse);
+    }
+
+    public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
+            String keyword,
+            VocabularyStatus status,
+            String part,
+            String level,
+            String topic,
+            int page,
+            int size,
+            boolean exact) {
+        return repository
+                .searchPage(keyword, status, part, level, topic, page, size, exact, true)
                 .map(VocabularyMapper::toResponse);
     }
 

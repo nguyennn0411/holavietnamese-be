@@ -57,6 +57,12 @@ public class Destination {
     @Column(name = "image_url", length = 2048)
     private String imageUrl;
 
+    @Column(name = "recommended_level", length = 10)
+    private String recommendedLevel;
+
+    @Column(length = 100)
+    private String topic;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private DestinationStatus status = DestinationStatus.DRAFT;

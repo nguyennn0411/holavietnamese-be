@@ -26,11 +26,11 @@ class VocabularyManagementControllerTests {
 
     @Test
     void readEndpointsForwardEveryFilterAndIdentifier() {
-        controller.page("xin", VocabularyStatus.DRAFT, "noun", 2, 15);
+        controller.page("xin", VocabularyStatus.DRAFT, "noun", null, null, 2, 15);
         controller.search("chào", VocabularyStatus.PUBLISHED, "phrase");
         controller.findById(9L);
 
-        verify(service).searchPage("xin", VocabularyStatus.DRAFT, "noun", 2, 15, false);
+        verify(service).searchPage("xin", VocabularyStatus.DRAFT, "noun", null, null, 2, 15, false);
         verify(service).search("chào", VocabularyStatus.PUBLISHED, "phrase");
         verify(service).findById(9L);
     }
