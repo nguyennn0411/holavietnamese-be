@@ -23,6 +23,11 @@ import java.util.*;
 @Component
 @RequiredArgsConstructor
 public class VocabularyImportHandler {
+    private static final Set<String> CEFR_LEVELS = Set.of("A1", "A2", "B1", "B2", "C1", "C2");
+    private static final Set<String> TOPICS =
+            Set.of(
+                    "FOOD", "TRAVEL", "DAILY_LIFE", "WORK", "FAMILY", "CULTURE",
+                    "HISTORY", "EDUCATION", "TRANSPORTATION", "SHOPPING");
     public record WriteResult(int importedRows, Map<String, Object> summary) {
         public WriteResult {
             summary = summary == null ? Map.of() : Map.copyOf(summary);
@@ -87,7 +92,7 @@ public class VocabularyImportHandler {
                 "Từ vựng · Excel",
                 "VOCABULARY",
                 COLUMNS,
-                List.of("word", "part_of_speech"),
+                List.of("word", "part_of_speech", "cefr_level", "topic"),
                 "xlsx",
                 "Các dòng cùng word và part_of_speech được gom thành một mục từ. meaning_order phân"
                     + " biệt nghĩa; example_order sắp xếp ví dụ, tính từ 0. Mỗi nghĩa cần thông tin"
@@ -238,6 +243,18 @@ public class VocabularyImportHandler {
             assembleRegional(entry, row, errors);
         }
         for (var entry : entries.values()) {
+            String level = entry.fields.getOrDefault("cefr_level", "").strip().toUpperCase(Locale.ROOT);
+            String topic = entry.fields.getOrDefault("topic", "").strip().toUpperCase(Locale.ROOT);
+            if (level.isBlank())
+                errors.add(error(entry.first, "cefr_level", "Trình độ là bắt buộc khi import từ vựng."));
+            else if (!CEFR_LEVELS.contains(level))
+                errors.add(error(entry.first, "cefr_level", "Trình độ hợp lệ: A1, A2, B1, B2, C1 hoặc C2."));
+            else entry.fields.put("cefr_level", level);
+            if (topic.isBlank())
+                errors.add(error(entry.first, "topic", "Chủ đề là bắt buộc khi import từ vựng."));
+            else if (!TOPICS.contains(topic))
+                errors.add(error(entry.first, "topic", "Chủ đề không thuộc danh sách được hỗ trợ."));
+            else entry.fields.put("topic", topic);
             String status = entry.fields.getOrDefault("status", "");
             try {
                 entry.status =
@@ -378,7 +395,11 @@ public class VocabularyImportHandler {
 
     /** Chuyen thong tin tu chuan sang muc ket qua import. */
     private Map<String, Object> wordItem(Entry entry) {
-        return Map.of("word", entry.word, "partOfSpeech", entry.part);
+        return Map.of(
+                "word", entry.word,
+                "partOfSpeech", entry.part,
+                "cefrLevel", entry.fields.getOrDefault("cefr_level", ""),
+                "topic", entry.fields.getOrDefault("topic", ""));
     }
 
     /** Chuyen bien the vung mien sang muc ket qua import. */
