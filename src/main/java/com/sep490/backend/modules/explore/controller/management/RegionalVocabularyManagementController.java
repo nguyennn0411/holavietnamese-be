@@ -69,6 +69,20 @@ public class RegionalVocabularyManagementController {
         return ApiResponse.success(service.submitReview(id));
     }
 
+    /** Gui toan bo bien the ban nhap sang cho duyet trong cung mot thao tac. */
+    @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)
+    @PostMapping("/review/submit-all")
+    public ApiResponse<Integer> submitAllDrafts() {
+        int submitted = service.submitAllDrafts();
+        return ApiResponse.<Integer>builder()
+                .result(submitted)
+                .message(
+                        submitted == 0
+                                ? "No draft regional vocabulary variants are available for review."
+                                : submitted + " regional vocabulary variants submitted for review.")
+                .build();
+    }
+
     /** Luu tru noi dung theo quy tac chuyen trang thai hien tai. */
     @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)
     @PostMapping("/{id}/archive")

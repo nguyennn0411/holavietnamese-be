@@ -181,6 +181,21 @@ class RegionalVocabularyManagementServiceTests {
                 any(Instant.class));
     }
 
+    @Test
+    void submitAllDelegatesOnlyDraftToPendingBulkUpdate() {
+        when(repository.submitAllDrafts(
+                        eq(VocabularyStatus.DRAFT),
+                        eq(VocabularyStatus.PENDING_REVIEW),
+                        any(Instant.class)))
+                .thenReturn(6);
+
+        assertThat(service.submitAllDrafts()).isEqualTo(6);
+        verify(repository).submitAllDrafts(
+                eq(VocabularyStatus.DRAFT),
+                eq(VocabularyStatus.PENDING_REVIEW),
+                any(Instant.class));
+    }
+
     private static RegionalVocabularyRequest request(
             long masterId, String word, VocabularyStatus status) {
         return new RegionalVocabularyRequest(

@@ -223,6 +223,13 @@ public class RegionalVocabularyManagementService {
                 VocabularyStatus.PENDING_REVIEW, VocabularyStatus.PUBLISHED, Instant.now());
     }
 
+    /** Gui tat ca bien the ban nhap sang cho Admin duyet. */
+    @Transactional
+    public int submitAllDrafts() {
+        return repository.submitAllDrafts(
+                VocabularyStatus.DRAFT, VocabularyStatus.PENDING_REVIEW, Instant.now());
+    }
+
     /** Kiem tra va luu cac lien ket theo dung thu tu trong request. */
     private RegionalVocabularyResponse save(
             RegionalVocabulary row, RegionalVocabularyRequest input) {
