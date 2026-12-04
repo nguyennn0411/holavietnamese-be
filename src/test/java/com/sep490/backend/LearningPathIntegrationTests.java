@@ -1,8 +1,14 @@
 package com.sep490.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.modules.auth.dto.request.UserRegisterRequest;
+import com.sep490.backend.modules.auth.service.UserService;
 import com.sep490.backend.modules.learning.path.dto.LearningPathRequests;
+import com.sep490.backend.modules.learning.path.service.LearningPathAssessmentService;
 import com.sep490.backend.modules.learning.path.service.LearningPathService;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.time.Instant;
@@ -19,6 +25,91 @@ import org.springframework.transaction.annotation.Transactional;
 class LearningPathIntegrationTests {
   @Autowired ContentStore db;
   @Autowired LearningPathService paths;
+  @Autowired LearningPathAssessmentService assessments;
+  @Autowired UserService users;
+
+  @Test
+  void gradesTheActivePathAndUnlocksTheNextLevelOnce() {
+    db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
+    long learner = user("A1");
+    long first = course("PATH-A1-1", "Greetings", "A1", "PUBLISHED");
+    long second = course("PATH-A1-2", "Introductions", "A1", "PUBLISHED");
+    long next = course("PATH-A2", "Conversations", "A2", "PUBLISHED");
+    long firstLesson = lesson(first, module(first, "PATH-M1"), "PATH-L1", 1);
+    long secondLesson = lesson(second, module(second, "PATH-M2"), "PATH-L2", 1);
+    lesson(next, module(next, "PATH-M3"), "PATH-L3", 1);
+    long question1 = addPathQuestion(first, firstLesson, "How do you say hello?");
+    long question2 = addPathQuestion(second, secondLesson, "How do you introduce yourself?");
+
+    var active = paths.apply(learner, List.of(first, second));
+    long revision = ((Number) pref(active, "pathRevision")).longValue();
+    completeLesson(learner, first, firstLesson);
+    assertThat(cast(assessments.me(learner).get("finalAssessment"))).containsEntry("status", "LOCKED");
+    assertThatThrownBy(() -> assessments.start(learner, revision)).isInstanceOf(ContentException.class);
+    assertThatThrownBy(() -> assessments.advance(learner, revision)).isInstanceOf(ContentException.class);
+    completeLesson(learner, second, secondLesson);
+
+    var attempt = assessments.start(learner, revision);
+    var publicQuestions = (List<?>) attempt.get("questions");
+    assertThat(publicQuestions).hasSize(2);
+    assertThat(cast(publicQuestions.getFirst())).doesNotContainKeys("correctAnswer", "correctAnswerJson");
+    long firstAttempt = ((Number) attempt.get("attemptNumber")).longValue();
+    JsonNode right = db.json("{\"optionIds\":[\"yes\"]}");
+    JsonNode wrong = db.json("{\"optionIds\":[\"no\"]}");
+    var failed = assessments.submit(learner, new LearningPathRequests.AssessmentSubmission(
+        revision, firstAttempt, Map.of(question1, right, question2, wrong)));
+    var failedAssessment = cast(failed.get("finalAssessment"));
+    assertThat(failedAssessment).containsEntry("status", "NEEDS_REVIEW").containsEntry("score", 50);
+    assertThat(((JsonNode) failedAssessment.get("review")).get(0).path("lesson").path("id").asLong())
+        .isEqualTo(secondLesson);
+
+    var retry = assessments.start(learner, revision);
+    long secondAttempt = ((Number) retry.get("attemptNumber")).longValue();
+    assertThat(secondAttempt).isGreaterThan(firstAttempt);
+    assertThatThrownBy(() -> assessments.submit(learner, new LearningPathRequests.AssessmentSubmission(
+        revision, firstAttempt, Map.of(question1, right, question2, right)))).isInstanceOf(ContentException.class);
+    var submission = new LearningPathRequests.AssessmentSubmission(
+        revision, secondAttempt, Map.of(question1, right, question2, right));
+    assertThat(assessments.submit(learner, submission)).containsEntry("pathStatus", "COMPLETED");
+    assertThat(cast(assessments.submit(learner, submission).get("finalAssessment"))).containsEntry("nextLevel", "A2");
+    assertThat(db.count("SELECT COUNT(*) FROM notifications WHERE user_id=? AND event_key=?",
+        learner, "LEARNING_PATH_COMPLETED:" + learner + ":" + revision)).isEqualTo(1);
+
+    var advanced = assessments.advance(learner, revision);
+    assertThat(courseId(advanced, "activeCourse")).isEqualTo(next);
+    assertThat(advanced).containsEntry("pathStatus", "IN_PROGRESS");
+    assertThat(db.count("SELECT COUNT(*) FROM learning_path_assessments WHERE user_id=? AND status='COMPLETED'",
+        learner)).isEqualTo(1);
+  }
+
+  @Test
+  void savesOnlyTheGradedTrialResultOnRegistration() {
+    String username = "trial_" + UUID.randomUUID().toString().substring(0, 8);
+    var learner = users.register(UserRegisterRequest.builder()
+        .username(username).email(username + "@learning-path.test").password("Dawn!River482")
+        .trialAnswers(List.of(1, 2, 2)).build());
+    long user = ((Number) db.one("SELECT id FROM users WHERE username=?", learner.getUsername()).get("id")).longValue();
+    assertThat(cast(assessments.me(user).get("trialResult")))
+        .containsEntry("correctAnswers", 2).containsEntry("totalQuestions", 3);
+  }
+
+  private long addPathQuestion(long course, long lesson, String prompt) {
+    long quiz = db.insert("INSERT INTO quizzes(title,quiz_type,course_id,lesson_id,passing_score,status)"
+        + " VALUES(?,'LESSON',?,?,70,'PUBLISHED')", prompt, course, lesson);
+    long question = db.insert("INSERT INTO questions(question_type,prompt,difficulty,status)"
+        + " VALUES('MULTIPLE_CHOICE',?,'A1','PUBLISHED')", prompt);
+    long version = db.insert("INSERT INTO question_versions(question_id,version_number,question_type,prompt,"
+        + " difficulty,correct_answer_json,options_snapshot_json) VALUES(?,1,'MULTIPLE_CHOICE',?,'A1',?,?)",
+        question, prompt, "{\"optionIds\":[\"yes\"]}", "[{\"id\":\"yes\",\"text\":\"Yes\"},{\"id\":\"no\",\"text\":\"No\"}]");
+    db.update("INSERT INTO quiz_questions(quiz_id,question_id,order_index,points) VALUES(?,?,1,1)", quiz, question);
+    return version;
+  }
+
+  private void completeLesson(long user, long course, long lesson) {
+    long enrollment = ((Number) db.one("SELECT id FROM enrollments WHERE user_id=? AND course_id=?", user, course).get("id")).longValue();
+    db.insert("INSERT INTO lesson_progress(enrollment_id,lesson_id,status,started_at,completed_at,progress_percent)"
+        + " VALUES(?,?,'COMPLETED',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,100)", enrollment, lesson);
+  }
 
   @Test
   void resolvesLevelPriorityAndRecommendsPublishedCourseRanges() {
