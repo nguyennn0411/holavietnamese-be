@@ -64,6 +64,22 @@ public interface VocabularyRepository
         return searchPage(keyword, status, part, page, size, exact, true);
     }
 
+    default org.springframework.data.domain.Page<VocabularyWord> searchPage(
+            String keyword,
+            VocabularyStatus status,
+            String part,
+            String level,
+            String topic,
+            int page,
+            int size,
+            boolean exact,
+            boolean includeDefinitions) {
+        return findAll(
+                specification(keyword, status, part, level, topic, exact, includeDefinitions),
+                org.springframework.data.domain.PageRequest.of(
+                        Math.max(0, page), Math.max(1, Math.min(size, 100))));
+    }
+
     /** Truy van co phan trang va tach pham vi public khoi tim kiem quan tri. */
     default org.springframework.data.domain.Page<VocabularyWord> searchPage(
             String keyword,
@@ -74,7 +90,7 @@ public interface VocabularyRepository
             boolean exact,
             boolean includeDefinitions) {
         return findAll(
-                specification(keyword, status, part, exact, includeDefinitions),
+                specification(keyword, status, part, null, null, exact, includeDefinitions),
                 org.springframework.data.domain.PageRequest.of(
                         Math.max(0, page), Math.max(1, Math.min(size, 100))));
     }
@@ -84,6 +100,17 @@ public interface VocabularyRepository
             String keyword,
             VocabularyStatus status,
             String part,
+            boolean exact,
+            boolean includeDefinitions) {
+        return specification(keyword, status, part, null, null, exact, includeDefinitions);
+    }
+
+    private Specification<VocabularyWord> specification(
+            String keyword,
+            VocabularyStatus status,
+            String part,
+            String level,
+            String topic,
             boolean exact,
             boolean includeDefinitions) {
         String text =
@@ -97,6 +124,10 @@ public interface VocabularyRepository
                         cb.equal(
                                 cb.lower(root.get("partOfSpeech")),
                                 part.strip().toLowerCase(Locale.ROOT)));
+            if (level != null && !level.isBlank())
+                predicates.add(cb.equal(root.get("cefrLevel"), level.strip().toUpperCase(Locale.ROOT)));
+            if (topic != null && !topic.isBlank())
+                predicates.add(cb.equal(root.get("topic"), topic.strip().toUpperCase(Locale.ROOT)));
             if (!text.isEmpty()) {
                 var senses = query.subquery(Integer.class);
                 var meaning = senses.from(VocabularyMeaning.class);

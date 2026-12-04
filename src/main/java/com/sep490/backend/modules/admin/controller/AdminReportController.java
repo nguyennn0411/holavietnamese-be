@@ -1,7 +1,7 @@
 package com.sep490.backend.modules.admin.controller;
-import com.sep490.backend.modules.learning.course.infrastructure.persistence.CourseRepository;
-import com.sep490.backend.modules.learning.lesson.infrastructure.persistence.LessonRepository;
-import com.sep490.backend.modules.learning.shared.infrastructure.query.ContentStore;
+import com.sep490.backend.modules.learning.course.repository.CourseRepository;
+import com.sep490.backend.modules.learning.lesson.repository.LessonRepository;
+import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 
 
 

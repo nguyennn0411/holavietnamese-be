@@ -42,10 +42,12 @@ public class CultureController {
     public ApiResponse<List<CultureArticleResponse>> listArticles(
             @RequestParam(required = false) String search,
             @RequestParam(required = false, defaultValue = "all") String category,
-            @RequestParam(required = false, defaultValue = "all") String destination
+            @RequestParam(required = false, defaultValue = "all") String destination,
+            @RequestParam(required = false) String level,
+            @RequestParam(required = false) String topic
     ) {
         return ApiResponse.<List<CultureArticleResponse>>builder()
-                .result(cultureService.listArticles(search, category, destination))
+                .result(cultureService.listArticles(search, category, destination, level, topic))
                 .build();
     }
 

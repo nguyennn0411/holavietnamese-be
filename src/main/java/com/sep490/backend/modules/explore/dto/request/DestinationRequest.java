@@ -17,4 +17,38 @@ public record DestinationRequest(
         String descriptionVi,
         String descriptionEn,
         @Size(max = 2048) String imageUrl,
-        DestinationStatus status) {}
+        @jakarta.validation.constraints.Pattern(
+                        regexp = "^(A1|A2|B1|B2|C1|C2)?$",
+                        message = "Trình độ phải là A1, A2, B1, B2, C1 hoặc C2")
+                String recommendedLevel,
+        @jakarta.validation.constraints.Pattern(
+                        regexp = "^(FOOD|TRAVEL|DAILY_LIFE|WORK|FAMILY|CULTURE|HISTORY|EDUCATION|TRANSPORTATION|SHOPPING)?$",
+                        message = "Chủ đề không hợp lệ")
+                String topic,
+        DestinationStatus status) {
+    public DestinationRequest(
+            String nameVi,
+            String nameEn,
+            String slug,
+            VietnamRegion region,
+            String shortDescriptionVi,
+            String shortDescriptionEn,
+            String descriptionVi,
+            String descriptionEn,
+            String imageUrl,
+            DestinationStatus status) {
+        this(
+                nameVi,
+                nameEn,
+                slug,
+                region,
+                shortDescriptionVi,
+                shortDescriptionEn,
+                descriptionVi,
+                descriptionEn,
+                imageUrl,
+                null,
+                null,
+                status);
+    }
+}

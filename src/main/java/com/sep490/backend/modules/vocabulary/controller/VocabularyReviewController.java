@@ -4,6 +4,8 @@ import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyReviewRequest;
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyReviewResultResponse;
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyReviewSessionResponse;
+import com.sep490.backend.modules.vocabulary.dto.response.VocabularyMasterySummaryResponse;
+import com.sep490.backend.modules.vocabulary.service.VocabularyMasterySummaryService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyReviewService;
 
 import jakarta.validation.Valid;
@@ -20,6 +22,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class VocabularyReviewController {
     private final VocabularyReviewService reviews;
+    private final VocabularyMasterySummaryService summaries;
+
+    @GetMapping("/summary")
+    public VocabularyMasterySummaryResponse summary(
+            @AuthenticationPrincipal LearnerPrincipal user) {
+        return summaries.summary(user.id());
+    }
 
     /** Tao hoac tiep tuc phien on tap voi cac tu den han. */
     @GetMapping("/review")

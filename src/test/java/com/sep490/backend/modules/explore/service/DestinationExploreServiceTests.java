@@ -25,7 +25,7 @@ import com.sep490.backend.modules.explore.repository.DestinationRepository;
 import com.sep490.backend.modules.explore.repository.DestinationVocabularyRepository;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyWord;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.util.List;
@@ -40,8 +40,8 @@ import org.springframework.data.domain.PageRequest;
 class DestinationExploreServiceTests {
     private DestinationRepository destinations;
     private DestinationVocabularyRepository links;
-    private AdminVocabularyService words;
-    private AdminRegionalVocabularyService adminRegional;
+    private VocabularyManagementService words;
+    private RegionalVocabularyManagementService adminRegional;
     private AiScenarioRepository scenarios;
     private CultureArticleRepository cultures;
     private RegionalVocabularyService regional;
@@ -53,8 +53,8 @@ class DestinationExploreServiceTests {
     void setUp() {
         destinations = mock(DestinationRepository.class);
         links = mock(DestinationVocabularyRepository.class);
-        words = mock(AdminVocabularyService.class);
-        adminRegional = mock(AdminRegionalVocabularyService.class);
+        words = mock(VocabularyManagementService.class);
+        adminRegional = mock(RegionalVocabularyManagementService.class);
         scenarios = mock(AiScenarioRepository.class);
         cultures = mock(CultureArticleRepository.class);
         regional = mock(RegionalVocabularyService.class);

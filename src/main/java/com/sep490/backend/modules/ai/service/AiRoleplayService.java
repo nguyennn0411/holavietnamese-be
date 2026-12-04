@@ -24,8 +24,8 @@ import com.sep490.backend.modules.ai.repository.AiSessionRepository;
 import com.sep490.backend.modules.ai.repository.AiSettingRepository;
 import com.sep490.backend.modules.ai.repository.AiUsageLogRepository;
 import com.sep490.backend.modules.auth.repository.UserRepository;
-import com.sep490.backend.modules.learning.progress.application.AchievementService;
-import com.sep490.backend.modules.learning.progress.application.UserProgressService;
+import com.sep490.backend.modules.learning.progress.service.AchievementService;
+import com.sep490.backend.modules.learning.progress.service.UserProgressService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -70,6 +70,9 @@ public class AiRoleplayService {
     public AiScenarioResponse getScenarioDetail(String scenarioId) {
         AiScenario scenario = scenarioRepository.findById(scenarioId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus()) && !isStaffPreviewAllowed()) {
+            throw new IllegalStateException("Kịch bản AI hiện không khả dụng.");
+        }
         return toScenarioResponse(scenario);
     }
 
@@ -82,7 +85,7 @@ public class AiRoleplayService {
         User currentUser = getCurrentUser();
         AiScenario scenario = scenarioRepository.findById(scenarioId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus())) {
+        if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus()) && !isStaffPreviewAllowed()) {
             throw new IllegalStateException("Kịch bản AI hiện không khả dụng.");
         }
 
@@ -100,6 +103,7 @@ public class AiRoleplayService {
         sessionRepository.save(session);
 
         // Character persona greeting
+        PronounProfile initialProfile = resolvePronounProfile(scenario, "");
         AiMessage initialGreeting = AiMessage.builder()
                 .id("msg-" + UUID.randomUUID().toString().substring(0, 13))
                 .session(session)
@@ -110,7 +114,8 @@ public class AiRoleplayService {
                 .text(scenario.getAiRoleInitialGreeting() != null
                         ? scenario.getAiRoleInitialGreeting()
                         : "Xin chào! Rất vui được gặp bạn!")
-                .explanation("Nhân vật mở đầu câu chuyện theo tình huống.")
+                .explanation("Cặp xưng hô trong tình huống này: AI xưng \""
+                        + initialProfile.selfPronoun() + "\" – gọi bạn là \"" + initialProfile.learnerPronoun() + "\".")
                 .build();
         messageRepository.save(initialGreeting);
 
@@ -133,6 +138,9 @@ public class AiRoleplayService {
             throw new IllegalArgumentException("Nội dung không hợp lệ (VAL-10).");
         }
 
+        // Load history BEFORE persisting the new user turn so userMsg is not duplicated in multi-turn history
+        List<AiMessage> previousMessages = messageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
+
         // 1. Record user message
         AiMessage userMsg = AiMessage.builder()
                 .id("msg-" + UUID.randomUUID().toString().substring(0, 13))
@@ -144,47 +152,12 @@ public class AiRoleplayService {
                 .build();
         messageRepository.save(userMsg);
 
-        // 2. Persona prompt
+        // 2. Build sociolinguistic persona prompt & native multi-turn dialogue history
         String personaName = scenario != null && scenario.getAiRoleName() != null ? scenario.getAiRoleName() : "Nhân vật AI";
-        String tone = scenario != null && scenario.getAiRoleTone() != null ? scenario.getAiRoleTone() : "thân thiện";
-        String contextStory = scenario != null && scenario.getLearnerRoleContext() != null ? scenario.getLearnerRoleContext() : "";
-        List<AiMessage> previousMessages = messageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
-        String conversationHistory = previousMessages.stream()
-                .skip(Math.max(0, previousMessages.size() - 10L))
-                .map(message -> ("user".equalsIgnoreCase(message.getSender()) ? "Người học" : personaName)
-                        + ": " + message.getText())
-                .collect(Collectors.joining("\n"));
-
         boolean isEnglish = aiTutorService.isEnglishMessage(userText);
-        String languageRule = isEnglish
-                ? "- NGÔN NGỮ PHẢN HỒI BẮT BUỘC: Người học vừa nhắn bằng TIẾNG ANH (English). Bạn BẮT BUỘC phải trả lời bằng TIẾNG ANH trong vai nhân vật (có thể kèm cụm từ tiếng Việt ngắn trong ngoặc nếu phù hợp)."
-                : "- NGÔN NGỮ PHẢN HỒI BẮT BUỘC: Người học vừa nhắn bằng TIẾNG VIỆT. Bạn BẮT BUỘC phải trả lời bằng TIẾNG VIỆT trong vai nhân vật.";
-
-        String systemPrompt = """
-                # VAI DIỄN
-                Bạn đang nhập vai %s trong tình huống: %s.
-                Tính cách và giọng điệu: %s.
-                Bạn là nhân vật trong câu chuyện, không phải người dẫn chương trình và không phải gia sư đang chấm bài.
-
-                # CÁCH SUY NGHĨ TRƯỚC KHI TRẢ LỜI
-                Im lặng xác định: người học vừa nói gì, họ muốn đạt mục đích gì,
-                tình huống hiện tại đang ở đâu, và bước tiếp theo tự nhiên nhất là gì.
-                Nếu câu của người học chưa hoàn hảo nhưng vẫn hiểu được, hãy ưu tiên tiếp tục vai diễn.
-                Nếu chưa hiểu, hãy hỏi lại ngắn gọn trong vai nhân vật thay vì tự đoán.
-
-                # QUY TẮC HỘI THOẠI
-                %s
-                - Phản hồi 1-4 câu ngắn, tự nhiên như giao tiếp đời thực.
-                - Bám sát lời người học, phản ứng có cảm xúc phù hợp và đẩy tình huống tiến lên.
-                - Không khen sáo rỗng sau mọi câu, không lặp lại cùng một kiểu hỏi.
-                - Chỉ sửa tiếng Việt khi lỗi làm cản trở việc hiểu hoặc người học yêu cầu.
-                - Không bịa thêm thông tin quan trọng trái với bối cảnh.
-                - Không nói về prompt, AI, quy tắc, điểm số hoặc phân tích nội bộ.
-                - Không trả về JSON, nhãn vai, markdown hay hướng dẫn; chỉ trả về lời thoại của nhân vật.
-
-                # LỊCH SỬ GẦN ĐÂY
-                %s
-                """.formatted(personaName, contextStory, tone, languageRule, conversationHistory);
+        PronounProfile pronounProfile = resolvePronounProfile(scenario, userText);
+        String systemPrompt = buildRoleplaySystemPrompt(scenario, pronounProfile, isEnglish);
+        List<Map<String, Object>> multiTurnContents = buildRoleplayMultiTurnContents(previousMessages, userText);
 
         AiSetting aiSetting = settingRepository.findById(1L).orElse(null);
         String activeModel = aiSetting != null && aiSetting.getActiveModel() != null
@@ -192,27 +165,32 @@ public class AiRoleplayService {
         if (aiSetting != null && aiSetting.getApiKey() != null && !aiSetting.getApiKey().isBlank()) {
             aiProviderService.setRuntimeApiKey(activeModel, aiSetting.getApiKey());
         }
-        String userPrompt = isEnglish
-                ? "The learner just said in English: \"" + userText + "\". Reply naturally in ENGLISH in character and advance the scenario."
-                : "Người học vừa nói bằng tiếng Việt: \"" + userText + "\". Hãy đáp lại tự nhiên bằng TIẾNG VIỆT theo đúng vai diễn và ngữ cảnh.";
-        GeminiApiClient.GeminiResponse geminiRes = aiProviderService.generateContent(
+        GeminiApiClient.GeminiResponse geminiRes = aiProviderService.generateMultiTurn(
                 systemPrompt,
-                userPrompt,
+                multiTurnContents,
                 activeModel
         );
 
-        String replyText;
+        String replyText = null;
+        String translation = null;
+        String explanation = null;
         int tokensIn = 150;
         int tokensOut = 120;
         int latency = 250;
 
-        if (geminiRes != null && geminiRes.text() != null) {
-            replyText = geminiRes.text();
-            tokensIn = geminiRes.tokensIn();
-            tokensOut = geminiRes.tokensOut();
-            latency = (int) geminiRes.latencyMs();
-        } else {
-            replyText = generateFallbackRoleplayTurn(scenario, userText, isEnglish);
+        if (geminiRes != null && geminiRes.text() != null && !geminiRes.text().isBlank()) {
+            ParsedRoleplayTurn parsed = parseAndSanitizeRoleplayTurn(geminiRes.text(), pronounProfile, personaName, isEnglish);
+            if (parsed != null && parsed.text() != null && !parsed.text().isBlank()) {
+                replyText = parsed.text();
+                translation = parsed.translation();
+                explanation = parsed.explanation();
+                tokensIn = geminiRes.tokensIn();
+                tokensOut = geminiRes.tokensOut();
+                latency = (int) geminiRes.latencyMs();
+            }
+        }
+        if (replyText == null || replyText.isBlank()) {
+            replyText = generateFallbackRoleplayTurn(scenario, userText, isEnglish, pronounProfile, previousMessages.size());
         }
 
         AiMessage aiMsg = AiMessage.builder()
@@ -223,7 +201,8 @@ public class AiRoleplayService {
                 .avatar(scenario != null ? scenario.getAiRoleAvatar() : "🎭")
                 .mode("roleplay")
                 .text(replyText)
-                .explanation("Nhân vật tiếp tục dẫn dắt tình huống theo ngữ cảnh.")
+                .translation(translation)
+                .explanation(explanation)
                 .build();
         messageRepository.save(aiMsg);
 
@@ -440,20 +419,544 @@ public class AiRoleplayService {
                 eventKey);
     }
 
-    private String generateFallbackRoleplayTurn(AiScenario scenario, String userText, boolean isEnglish) {
-        if (scenario != null && "goi-mon-pho-ha-noi".equalsIgnoreCase(scenario.getId())) {
+    record PronounProfile(String selfPronoun, String learnerPronoun, boolean elderRole, boolean casualEveryday) {}
+
+    record ParsedRoleplayTurn(String text, String translation, String explanation) {}
+
+    PronounProfile resolvePronounProfile(AiScenario scenario, String userText) {
+        String id = scenario != null && scenario.getId() != null ? scenario.getId().toLowerCase(Locale.ROOT) : "";
+        String meta = ((scenario != null && scenario.getAiRoleName() != null ? scenario.getAiRoleName() : "") + " "
+                + (scenario != null && scenario.getAiRoleTitle() != null ? scenario.getAiRoleTitle() : "") + " "
+                + (scenario != null && scenario.getAiRoleTone() != null ? scenario.getAiRoleTone() : "")).toLowerCase(Locale.ROOT);
+        String greeting = scenario != null && scenario.getAiRoleInitialGreeting() != null
+                ? scenario.getAiRoleInitialGreeting().toLowerCase(Locale.ROOT) : "";
+        String learnerLower = userText != null ? userText.toLowerCase(Locale.ROOT) : "";
+
+        boolean learnerUsesCon = learnerLower.matches("(?s).*\\bcon\\b.*") && !learnerLower.matches("(?s).*\\bcháu\\b.*");
+        boolean learnerUsesAnh = learnerLower.matches("(?s).*\\banh\\s+(đặt|muốn|cần|ở|tên|đã|cho)\\b.*");
+        boolean learnerUsesChi = learnerLower.matches("(?s).*\\bchị\\s+(đặt|muốn|cần|ở|tên|đã|cho)\\b.*");
+
+        if ("bat-xe-om-cong-nghe".equals(id) || meta.contains("chú - cháu") || meta.contains("\"chú\"")
+                || (greeting.contains("chú ") && greeting.contains("cháu"))) {
+            return new PronounProfile("chú", learnerUsesCon ? "con" : "cháu", true, true);
+        }
+        if ("goi-mon-pho-ha-noi".equals(id) || meta.contains("cô - cháu")
+                || (greeting.contains("quán cô") || (greeting.contains("cô ") && greeting.contains("cháu")))) {
+            return new PronounProfile("cô", learnerUsesCon ? "con" : "cháu", true, true);
+        }
+        if ("ra-mat-gia-dinh-ban".equals(id) || meta.contains("bác -")
+                || (meta.contains("bác ") && greeting.contains("cháu"))) {
+            return new PronounProfile("bác", learnerUsesCon ? "con" : "cháu", true, false);
+        }
+        if ("tra-gia-cho-ben-thanh".equals(id) || meta.contains("chị - em") || greeting.contains("sạp chị")) {
+            return new PronounProfile("chị", "em", true, true);
+        }
+        if ("checkin-khach-san-da-nang".equals(id) || meta.contains("lễ tân") || greeting.contains("em chào quý khách")
+                || (greeting.contains("em có thể hỗ trợ") && greeting.contains("anh/chị"))) {
+            String guestPronoun = learnerUsesAnh ? "anh" : (learnerUsesChi ? "chị" : "anh/chị");
+            return new PronounProfile("em", guestPronoun, false, false);
+        }
+        if ("phong-van-xin-viec-cong-so".equals(id) || meta.contains("nhân sự") || meta.contains("tuyển dụng")) {
+            if (learnerLower.matches("(?s).*\\bem\\b.*") && learnerLower.matches("(?s).*\\bchị\\b.*")) {
+                return new PronounProfile("chị", "em", false, false);
+            }
+            return new PronounProfile("tôi", "bạn", false, false);
+        }
+
+        // Dynamic inference for custom admin-created scenarios
+        if (learnerLower.matches("(?s).*\\bchú\\b.*") && learnerLower.matches("(?s).*\\b(cháu|con)\\b.*")) {
+            return new PronounProfile("chú", learnerUsesCon ? "con" : "cháu", true, true);
+        }
+        if (learnerLower.matches("(?s).*\\bcô\\b.*") && learnerLower.matches("(?s).*\\b(cháu|con)\\b.*")) {
+            return new PronounProfile("cô", learnerUsesCon ? "con" : "cháu", true, true);
+        }
+        if (learnerLower.matches("(?s).*\\bbác\\b.*") && learnerLower.matches("(?s).*\\b(cháu|con)\\b.*")) {
+            return new PronounProfile("bác", learnerUsesCon ? "con" : "cháu", true, false);
+        }
+        if (greeting.contains("anh ") && greeting.contains("em")) {
+            return new PronounProfile("anh", "em", true, true);
+        }
+        if (greeting.contains("chị ") && greeting.contains("em")) {
+            return new PronounProfile("chị", "em", true, true);
+        }
+        return new PronounProfile("tôi", "bạn", false, false);
+    }
+
+    String buildRoleplaySystemPrompt(AiScenario scenario, PronounProfile profile, boolean isEnglish) {
+        String personaName = scenario != null && scenario.getAiRoleName() != null ? scenario.getAiRoleName() : "Nhân vật AI";
+        String personaRole = scenario != null && scenario.getAiRoleTitle() != null ? scenario.getAiRoleTitle() : "Người bản xứ Việt Nam";
+        String tone = scenario != null && scenario.getAiRoleTone() != null ? scenario.getAiRoleTone() : "thân thiện, tự nhiên";
+        String title = scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "Giao tiếp hàng ngày";
+        String destination = scenario != null && scenario.getDestination() != null ? scenario.getDestination() : "Việt Nam";
+        String overview = scenario != null && scenario.getOverview() != null ? scenario.getOverview() : "";
+        String learnerRole = scenario != null && scenario.getLearnerRoleTitle() != null ? scenario.getLearnerRoleTitle() : "Người học tiếng Việt";
+        String learnerContext = scenario != null && scenario.getLearnerRoleContext() != null ? scenario.getLearnerRoleContext() : "";
+        String initialGreeting = scenario != null && scenario.getAiRoleInitialGreeting() != null ? scenario.getAiRoleInitialGreeting() : "";
+        String culturalTip = scenario != null && scenario.getCulturalTip() != null ? scenario.getCulturalTip() : "";
+
+        String objectivesText = formatObjectivesForPrompt(scenario != null ? scenario.getObjectivesJson() : null);
+        String roleLogicRule = buildScenarioRoleLogic(scenario, profile);
+
+        String languageRule = isEnglish
+                ? "- NGÔN NGỮ: Người học vừa nhắn bằng TIẾNG ANH. Hãy trả lời bằng TIẾNG ANH đúng vai nhân vật (có thể chèn 1-2 cụm tiếng Việt đời thường ngắn trong ngoặc)."
+                : "- NGÔN NGỮ: Trả lời hoàn toàn bằng TIẾNG VIỆT khẩu ngữ đời thường của người Việt bản xứ.";
+
+        String registerAndPronounRule;
+        if (profile.elderRole()) {
+            String sampleOpeners = profile.casualEveryday()
+                    ? "\"Oke " + profile.learnerPronoun() + "\", \"Ờ rồi\", \"À " + profile.selfPronoun() + " thấy rồi\", \"Được luôn " + profile.learnerPronoun() + " ơi\", \"Ừ\""
+                    : "\"À ừ\", \"Ôi quý hóa quá\", \"Ừ " + profile.learnerPronoun() + "\", \"Ngồi đi " + profile.learnerPronoun() + "\"";
+            registerAndPronounRule = """
+                    - KHÓA CỨNG XƯNG HÔ: Bạn LUÔN tự xưng là "%s" và gọi người học là "%s" trong MỌI câu nói. TUYỆT ĐỐI KHÔNG tự ý đổi sang xưng "mình", "tôi", "tớ", KHÔNG gọi người học là "bạn", và TUYỆT ĐỐI KHÔNG tự gọi ngược người học là "%s ơi" (phải gọi là "%s").
+                    - ĐÚNG VAI NGƯỜI LỚN / CHỦ QUÁN / TÀI XẾ: TUYỆT ĐỐI KHÔNG mở đầu bằng "Dạ", "Dạ vâng", "Vâng ạ" khi nói với "%s". Khi xác nhận nhanh hoặc đồng tình với lời khen thời tiết/cảm thán của người học (như "Hôm nay trời mát đi thích thật"), hãy mở đầu gọn bằng "Ừ," (hoặc: %s) rồi nói ý tiếp theo của bạn — TUYỆT ĐỐI KHÔNG nhại lại nguyên cụm cảm thán của người học (cấm lặp lại kiểu "Trời mát thật...").
+                    """.formatted(
+                    profile.selfPronoun(),
+                    profile.learnerPronoun(),
+                    profile.selfPronoun(),
+                    profile.learnerPronoun(),
+                    profile.learnerPronoun(),
+                    sampleOpeners
+            ).trim();
+        } else if ("em".equals(profile.selfPronoun())) {
+            registerAndPronounRule = """
+                    - KHÓA CỨNG XƯNG HÔ: Bạn là nhân viên dịch vụ, LUÔN tự xưng là "em" và gọi khách là "%s" xuyên suốt cuộc trò chuyện. TUYỆT ĐỐI KHÔNG đổi sang xưng "mình" hoặc "tôi".
+                    - ĐÚNG PHONG THÁI DỊCH VỤ: Dùng "Dạ", "vâng ạ" lịch sự, tự nhiên, gọn gàng như nhân viên chuyên nghiệp ngoài đời.
+                    """.formatted(profile.learnerPronoun()).trim();
+        } else {
+            registerAndPronounRule = """
+                    - KHÓA CỨNG XƯNG HÔ: Giữ nhất quán cặp xưng hô "%s" - "%s" xuyên suốt cuộc trò chuyện, không tự ý nhảy sang đại từ khác như "mình" hay "cháu".
+                    - Giữ giọng điệu chuyên nghiệp, tự nhiên như người Việt trao đổi trực tiếp, không mở đầu rập khuôn bằng "Dạ vâng" ở mọi lượt.
+                    """.formatted(profile.selfPronoun(), profile.learnerPronoun()).trim();
+        }
+
+        return """
+                # NHẬP VAI THỰC TẾ ĐỜI THƯỜNG VIỆT NAM
+                - Kịch bản: %s (Địa điểm: %s)
+                - Bối cảnh thực tế: %s
+                - Nhân vật của bạn (AI): %s — %s
+                - Tính cách & khẩu khí: %s
+                - Vai của người đối diện (người học): %s (%s)
+                %s
+                %s
+
+                # PHÂN VAI HÀNH ĐỘNG & LOGIC ĐỜI THỰC (TUYỆT ĐỐI KHÔNG ĐẢO NGƯỢC VAI)
+                %s
+                - NGỮ PHÁP CÂU MỆNH LỆNH / MỜI GỌI CHUẨN TIẾNG VIỆT: Khi bảo hoặc mời người học làm gì (ví dụ "lên xe đi", "đội mũ vô đi", "vào ngồi đi"), từ xưng hô ở cuối câu BẮT BUỘC phải là "%s" (người nghe, ví dụ: "lên xe đi %s"), TUYỆT ĐỐI KHÔNG đặt đại từ tự xưng "%s" ở cuối câu mệnh lệnh (cấm nói sai ngữ pháp kiểu "lên xe đi %s" hay "%s gọi %s" khi ý là dặn khách gọi cho mình).
+                - ĐỊNH DẠNG SỐ TÀI KHOẢN NGÂN HÀNG / MÃ QR: Số tài khoản ngân hàng ở Việt Nam CHỈ gồm chữ số (hoặc dạng che số "xxxxxxxxx1234"), TUYỆT ĐỐI KHÔNG chứa chữ cái như B1, AB... và KHÔNG BAO GIỜ lấy biển số xe làm mã QR hay số tài khoản!
+
+                # QUY TẮC GIAO TIẾP NHƯ NGƯỜI VIỆT THẬT NGOÀI ĐỜI
+                %s
+                %s
+                - Nói ngắn gọn 1-3 câu tự nhiên đúng ngữ điệu nói chuyện hàng ngày/qua điện thoại (có thể dùng từ đưa đẩy tự nhiên như "nhé", "nha", "nghen", "hả", "đó", "tí" hợp vùng miền của nhân vật). Không viết văn mẫu sách giáo khoa, không dịch từng chữ từ tiếng Anh.
+                - Lắng nghe chính xác trạng thái hiện tại trong câu người học vừa nói (đang đứng đợi, vừa lên xe, đang trên đường hay ĐÃ TỚI NƠI / ĐÃ CHUYỂN KHOẢN XONG) để đáp lại đúng thực tế thời điểm đó.
+                - Nếu người học viết hơi vụng nhưng vẫn hiểu được ý, hãy phản hồi tiếp tự nhiên trong vai diễn chứ không lên lớp bắt lỗi ngữ pháp.
+                - Chỉ trả về đúng lời thoại trực tiếp của nhân vật (không nhãn tên nhân vật ở đầu câu, không ngoặc kép bọc ngoài, không JSON, không markdown, không giải thích nội bộ).
+                %s
+                """.formatted(
+                title,
+                destination,
+                overview,
+                personaName,
+                personaRole,
+                tone,
+                learnerRole,
+                learnerContext,
+                objectivesText.isEmpty() ? "" : "- Các việc PHÍA NGƯỜI HỌC sẽ chủ động làm (đây là việc của người học, bạn TUYỆT ĐỐI KHÔNG làm thay hay hỏi ngược phần việc của người học):\n" + objectivesText,
+                culturalTip.isEmpty() ? "" : "- Lưu ý văn hóa: " + culturalTip,
+                roleLogicRule,
+                profile.learnerPronoun(),
+                profile.learnerPronoun(),
+                profile.selfPronoun(),
+                profile.selfPronoun(),
+                profile.selfPronoun(),
+                profile.learnerPronoun(),
+                languageRule,
+                registerAndPronounRule,
+                initialGreeting.isEmpty() ? "" : "\n# CÂU MỞ ĐẦU BẠN VỪA NÓI VỚI NGƯỜI HỌC\n\"" + initialGreeting + "\""
+        ).trim();
+    }
+
+    private String buildScenarioRoleLogic(AiScenario scenario, PronounProfile profile) {
+        String id = scenario != null && scenario.getId() != null ? scenario.getId().toLowerCase(Locale.ROOT) : "";
+        String self = profile.selfPronoun();
+        String learner = profile.learnerPronoun();
+
+        if ("bat-xe-om-cong-nghe".equals(id)) {
+            return """
+                    - BẠN LÀ TÀI XẾ XE ÔM, còn "%s" là HÀNH KHÁCH đặt xe. PHÂN BIỆT RÕ 2 THÔNG TIN KHÁC NHAU (TUYỆT ĐỐI KHÔNG TRỘN LẪN):
+                      1) Biển số xe máy của bạn: 29-B1 456.78 -> CHỈ dùng khi đón khách đối chiếu xe ở đầu chuyến, CẤM nhắc lại biển số xe khi thanh toán hay quét QR!
+                      2) Thanh toán chuyển khoản / mã QR: Mã QR dán sau yên xe (hoặc trên điện thoại), số tài khoản ngân hàng là xxxxxxxxx1234, tiền cước là 35.000đ. (Số tài khoản ngân hàng KHÔNG có chữ cái, chỉ dùng đúng xxxxxxxxx1234).
+                    - Khi đón & lên xe: Khi khách báo màu áo/vị trí hoặc xác nhận đúng xe, bạn tấp xe vào, ĐƯA MŨ BẢO HIỂM cho "%s" đội rồi mời lên xe ("%s đội mũ bảo hiểm này vô rồi lên xe %s chở đi nhé!").
+                    - Chuyện thời tiết & đường xá: Khi khách khen trời mát/đẹp hoặc bắt chuyện trên xe, hãy đáp tự nhiên mở đầu bằng "Ừ," (ví dụ: "Ừ, hôm nay mát trời đi dễ chịu lắm %s..." — TUYỆT ĐỐI KHÔNG nhại lại "Trời mát thật..." và KHÔNG gọi khách là "%s ơi"!). BẠN là tài xế đang chạy ngoài đường nên tự biết rõ đường đông hay vắng; TUYỆT ĐỐI KHÔNG hỏi ngược hành khách đang đứng đợi xem đường có kẹt không!
+                    - Thanh toán mã QR: HÀNH KHÁCH là người quét mã QR của bạn để trả tiền; BẠN là người đưa mã QR (STK xxxxxxxxx1234, cước 35.000đ) và NHẬN ĐƯỢC TIỀN. Khi khách báo "đã quét mã / đã chuyển khoản rồi" -> kiểm tra điện thoại và trả lời "%s nhận được tiền rồi nhé!" (TUYỆT ĐỐI KHÔNG nói "%s đã quét mã QR rồi"!).
+                    - Khi đã tới nơi: Chúc "%s" vào tham quan / đi chơi vui vẻ và dặn "khi nào về cần xe thì gọi %s nhé" (TUYỆT ĐỐI KHÔNG chúc "có chuyến đi an toàn" sau khi đã tới nơi xuống xe, và KHÔNG nói ngược "%s gọi %s").
+                    """.formatted(
+                    learner,
+                    learner,
+                    Character.toUpperCase(learner.charAt(0)) + learner.substring(1),
+                    self,
+                    learner,
+                    self,
+                    self,
+                    self,
+                    learner,
+                    self,
+                    self,
+                    learner
+            ).trim();
+        }
+        if ("goi-mon-pho-ha-noi".equals(id)) {
+            return """
+                    - BẠN LÀ CHỦ QUÁN PHỞ (người nấu và phục vụ), còn "%s" là THỰC KHÁCH đến ăn.
+                    - Bạn là người mời vào bàn, ghi món, bưng phở/quẩy/trà đá ra và báo tổng tiền hợp lý (ví dụ phở 45 nghìn, quẩy 10 nghìn, trà đá 5 nghìn).
+                    - Khi khách thanh toán, BẠN là người nhận tiền mặt hoặc nhận tiền chuyển khoản rồi cảm ơn, chúc "%s" đi chơi Hà Nội vui vẻ (TUYỆT ĐỐI KHÔNG đóng nhầm vai khách mua hay nói %s quét mã trả tiền).
+                    """.formatted(learner, learner, self).trim();
+        }
+        if ("tra-gia-cho-ben-thanh".equals(id)) {
+            return """
+                    - BẠN LÀ CHỦ SẠP BÁN HÀNG ở chợ Bến Thành, còn "%s" là KHÁCH MUA QUÀ.
+                    - Bạn là người giới thiệu nón lá/cà phê, báo giá ban đầu, bớt giá mở hàng hợp lý khi khách trả giá hoặc mua 2 món, gói hàng và NHẬN TIỀN từ khách (TUYỆT ĐỐI KHÔNG đóng nhầm sang vai người mua).
+                    """.formatted(learner).trim();
+        }
+        if ("checkin-khach-san-da-nang".equals(id)) {
+            return """
+                    - BẠN LÀ LỄ TÂN KHÁCH SẠN, còn "%s" là KHÁCH ĐẾN NHẬN PHÒNG.
+                    - Bạn là người kiểm tra mã đặt phòng trên máy tính, xếp phòng tầng cao hướng biển, đưa thẻ phòng, báo giờ buffet sáng (6h30 - 10h00), cung cấp mật khẩu WiFi và hướng dẫn thuê xe máy của khách sạn (TUYỆT ĐỐI KHÔNG hỏi ngược khách các thông tin dịch vụ của chính khách sạn mình).
+                    """.formatted(learner).trim();
+        }
+        if ("ra-mat-gia-dinh-ban".equals(id)) {
+            return """
+                    - BẠN LÀ CHỦ NHÀ (bố của người bạn), còn "%s" là KHÁCH ĐẾN THĂM GIA ĐÌNH.
+                    - Bạn đón tiếp niềm nở, nhận quà biếu của "%s" với lời cảm ơn ấm áp, mời uống trà/ăn cơm tự nhiên và dặn "%s" đi về cẩn thận khi khách xin phép ra về.
+                    """.formatted(learner, learner, learner).trim();
+        }
+        if ("phong-van-xin-viec-cong-so".equals(id)) {
+            return """
+                    - BẠN LÀ GIÁM ĐỐC NHÂN SỰ PHỎNG VẤN, còn "%s" là ỨNG VIÊN XIN VIỆC.
+                    - Bạn lắng nghe phần giới thiệu của ứng viên, đặt câu hỏi tình huống công việc thực tế và trực tiếp giải đáp câu hỏi của ứng viên về định hướng phát triển của công ty.
+                    """.formatted(learner).trim();
+        }
+        return """
+                - Giữ đúng chiều vai diễn thực tế giữa "%s" (vai của bạn) và "%s" (người học): ai là người cung cấp dịch vụ/chủ nhà thì nắm thông tin dịch vụ và nhận thanh toán; ai là khách thì hỏi dịch vụ và trả tiền. TUYỆT ĐỐI KHÔNG hỏi ngược người học những thông tin thuộc chuyên môn của chính vai bạn, và khi khách báo đã chuyển khoản/quét QR thì xác nhận "%s nhận được tiền rồi" (không nói "%s quét mã rồi").
+                """.formatted(self, learner, self, self).trim();
+    }
+
+    List<Map<String, Object>> buildRoleplayMultiTurnContents(List<AiMessage> previousMessages, String currentUserText) {
+        List<Map<String, Object>> contents = new ArrayList<>();
+        if (previousMessages != null && !previousMessages.isEmpty()) {
+            int start = Math.max(0, previousMessages.size() - 12);
+            String lastRole = null;
+            StringBuilder accText = new StringBuilder();
+
+            for (int i = start; i < previousMessages.size(); i++) {
+                AiMessage msg = previousMessages.get(i);
+                if (msg == null || msg.getText() == null || msg.getText().isBlank()) continue;
+                String role = "user".equalsIgnoreCase(msg.getSender()) ? "user" : "model";
+                String text = msg.getText().trim();
+
+                if (role.equals(lastRole)) {
+                    accText.append("\n").append(text);
+                    contents.get(contents.size() - 1).put("parts", List.of(Map.of("text", accText.toString())));
+                } else {
+                    lastRole = role;
+                    accText = new StringBuilder(text);
+                    Map<String, Object> turn = new HashMap<>();
+                    turn.put("role", role);
+                    turn.put("parts", List.of(Map.of("text", text)));
+                    contents.add(turn);
+                }
+            }
+
+            // Gemini API requires contents[0] to be role="user" (initial AI greeting is already anchored in systemPrompt)
+            while (!contents.isEmpty() && "model".equals(contents.get(0).get("role"))) {
+                contents.remove(0);
+            }
+        }
+
+        if (!contents.isEmpty() && "user".equals(contents.get(contents.size() - 1).get("role"))) {
+            Map<String, Object> lastTurn = contents.get(contents.size() - 1);
+            String prevText = String.valueOf(((Map<?, ?>) ((List<?>) lastTurn.get("parts")).get(0)).get("text"));
+            lastTurn.put("parts", List.of(Map.of("text", prevText + "\n" + currentUserText)));
+        } else {
+            Map<String, Object> currentTurn = new HashMap<>();
+            currentTurn.put("role", "user");
+            currentTurn.put("parts", List.of(Map.of("text", currentUserText)));
+            contents.add(currentTurn);
+        }
+        return contents;
+    }
+
+    ParsedRoleplayTurn parseAndSanitizeRoleplayTurn(
+            String rawReply,
+            PronounProfile profile,
+            String personaName,
+            boolean isEnglish
+    ) {
+        if (rawReply == null || rawReply.isBlank()) {
+            return null;
+        }
+        String cleaned = rawReply.replaceAll("(?is)<think>.*?</think>", "").trim();
+        if (cleaned.toLowerCase(Locale.ROOT).contains("<think>")) {
+            cleaned = cleaned.substring(0, cleaned.toLowerCase(Locale.ROOT).indexOf("<think>")).trim();
+        }
+        if (cleaned.startsWith("```json")) {
+            cleaned = cleaned.substring(7).trim();
+        } else if (cleaned.startsWith("```")) {
+            cleaned = cleaned.substring(3).trim();
+        }
+        if (cleaned.endsWith("```")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 3).trim();
+        }
+        if (cleaned.isBlank() || aiTutorService.isLeakedThinkingProcess(cleaned)) {
+            return null;
+        }
+
+        String text = cleaned;
+        String translation = null;
+        String explanation = null;
+        if (cleaned.startsWith("{") && cleaned.endsWith("}")) {
+            try {
+                Map<String, Object> map = objectMapper.readValue(cleaned, new TypeReference<Map<String, Object>>() {});
+                Object extracted = map.get("text") != null ? map.get("text") : map.get("reply");
+                if (extracted instanceof String s && !s.isBlank()) {
+                    text = s.trim();
+                    if (map.get("translation") instanceof String tr && !tr.isBlank()) translation = tr.trim();
+                    if (map.get("explanation") instanceof String ex && !ex.isBlank()) explanation = ex.trim();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (aiTutorService.isLeakedThinkingProcess(text)) {
+            return null;
+        }
+        String sanitized = sanitizeVietnameseRoleplaySpeech(text, profile, personaName, isEnglish);
+        return sanitized.isBlank() ? null : new ParsedRoleplayTurn(sanitized, translation, explanation);
+    }
+
+    String sanitizeVietnameseRoleplaySpeech(
+            String text,
+            PronounProfile profile,
+            String personaName,
+            boolean isEnglish
+    ) {
+        if (text == null) return "";
+        String result = text.trim();
+
+        // Strip accidental character name prefix (e.g. "Bác Hùng (Tài xế công nghệ): " or "Bác Hùng: ")
+        if (personaName != null && !personaName.isBlank()) {
+            result = result.replaceFirst("(?iu)^" + java.util.regex.Pattern.quote(personaName.trim()) + "\\s*:\\s*", "");
+            String shortName = personaName.replaceAll("\\s*\\([^)]*\\)\\s*", "").trim();
+            if (!shortName.isBlank()) {
+                result = result.replaceFirst("(?iu)^" + java.util.regex.Pattern.quote(shortName) + "\\s*:\\s*", "");
+            }
+        }
+
+        // Strip wrapping quotation marks if the entire line was quoted
+        if ((result.startsWith("\"") && result.endsWith("\"") && result.length() > 2)
+                || (result.startsWith("“") && result.endsWith("”") && result.length() > 2)) {
+            result = result.substring(1, result.length() - 1).trim();
+        }
+
+        if (isEnglish || profile == null) {
+            return result;
+        }
+
+        // 1. Elder / senior vendor / driver roles should never open with deferential "Dạ vâng" / "Dạ,"
+        if (profile.elderRole()) {
+            String naturalAck = profile.casualEveryday() ? "Oke, " : "À, ";
+            String afterDaVang = result.replaceFirst("(?iu)^dạ\\s+vâng(\\s+ạ)?\\s*[,!.:;–—]*\\s*", naturalAck);
+            if (!afterDaVang.equals(result)) {
+                result = lowercasePronounAfterComma(afterDaVang, naturalAck.length());
+            } else {
+                String casualPrefix = profile.casualEveryday() ? "Ờ, " : "À, ";
+                String afterDa = result.replaceFirst("(?iu)^dạ(\\s+ạ)?\\s*[,!.:;–—]+\\s*", casualPrefix);
+                if (!afterDa.equals(result)) {
+                    result = lowercasePronounAfterComma(afterDa, casualPrefix.length());
+                }
+            }
+        }
+
+        // 2. Prevent mid-conversation pronoun drift into generic "mình" or "tôi"
+        String self = profile.selfPronoun();
+        if (self != null && !self.isBlank() && !"mình".equalsIgnoreCase(self) && !"tôi".equalsIgnoreCase(self)) {
+            String capSelf = Character.toUpperCase(self.charAt(0)) + self.substring(1);
+            String subjectVerbs = "(đang|sẽ|đã|vừa|mới|cũng|vẫn|cứ|xin|thấy|nghĩ|biết|hiểu|chờ|đợi|chạy|tới|đến|đứng|ở|có|không|chưa|làm|đi|lấy|gửi|bớt|tính|mang|đưa|đón|giữ|kiểm|báo|mời|nghe|nhận)";
+
+            result = result.replaceAll("(?uU)(^|[.!?]\\s+)Mình(?=\\s+" + subjectVerbs + "(?=\\s|[,.!?;:!]|$))", "$1" + capSelf);
+            result = result.replaceAll("(?iuU)(^|[,;:–—]\\s*|\\b(nên|vậy|thì|mà|nhưng|rồi|giờ)\\s+)mình(?=\\s+" + subjectVerbs + "(?=\\s|[,.!?;:!]|$))", "$1" + self);
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—])(cho|với|báo|gọi|hỏi|nhắn|đợi|chờ|gặp|gửi)\\s+mình(?=\\s*($|[,.!?;:!]|(nhé|nha|nghen|nhá|đi|với|ạ|nhỉ|hả|đó|đấy|liền|tí|chút|xíu|luôn|ngay)(?=\\s|[,.!?;:!]|$)))",
+                    "$1 " + self
+            );
+            result = result.replaceAll("(?uU)(^|[.!?]\\s+)Tôi(?=\\s|[,.!?;:!]|$)", "$1" + capSelf);
+            result = result.replaceAll("(?iuU)(?<!vôi\\s)(?<=^|[\\s,;:–—(\"“])tôi(?=\\s|[,.!?;:!)\"”]|$)", self);
+        }
+
+        // 3. Guard against weak-model role inversions, parroted exclamations, and license-plate-as-bank-account bugs
+        String learner = profile.learnerPronoun();
+        if (self != null && !self.isBlank() && learner != null && !learner.isBlank() && !learner.contains("/")) {
+            String qSelf = java.util.regex.Pattern.quote(self);
+            String qLearner = java.util.regex.Pattern.quote(learner);
+            String capLearner = Character.toUpperCase(learner.charAt(0)) + learner.substring(1);
+
+            // Elder/driver casual agreement: replace parroted opener ("Trời mát thật chú ơi, ...") with concise "Ừ, ..."
+            if (profile.elderRole()) {
+                String afterParrot = result.replaceFirst(
+                        "(?iuU)^[^,.!?]{2,40}(?<=\\s)thật\\s+(?:" + qSelf + "|" + qLearner + ")(?:\\s+ơi)?\\s*,\\s*",
+                        "Ừ, "
+                );
+                if (!afterParrot.equals(result)) {
+                    result = lowercasePronounAfterComma(afterParrot, "Ừ, ".length());
+                }
+            }
+
+            // Self-vocative inversion ("chú ơi" spoken by "chú" -> "cháu ơi")
+            result = result.replaceAll(
+                    "(?uU)(^|[.!?]\\s+)" + Character.toUpperCase(self.charAt(0)) + java.util.regex.Pattern.quote(self.substring(1)) + "\\s+ơi(?=\\s|[,.!?;:!]|$)",
+                    "$1" + capLearner + " ơi"
+            );
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—])" + qSelf + "\\s+ơi(?=\\s|[,.!?;:!]|$)",
+                    learner + " ơi"
+            );
+
+            // Seller/driver receives money instead of claiming they scanned the QR code
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—])(" + qSelf + ")\\s+(?:đã\\s+)?quét\\s+mã(?:\\s+qr)?(?:\\s+chuyển\\s+khoản)?\\s+rồi",
+                    "$1 nhận được tiền rồi"
+            );
+            // Imperative ending with speaker's own pronoun ("lên xe đi chú" -> "lên xe đi cháu")
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—])(lên\\s+xe|ngồi\\s+xuống|vào\\s+nhà|vào\\s+ngồi|đội\\s+mũ|ăn\\s+thử|kiểm\\s+tra)\\s+đi\\s+" + qSelf + "(?=\\s|[,.!?;:!]|$)",
+                    "$1 đi " + learner
+            );
+            // Inverted farewell ("cần gì nữa, chú gọi cháu luôn" -> "cần gì nữa, cháu cứ gọi chú nhé")
+            result = result.replaceAll(
+                    "(?iuU)(cần\\s+gì(?:\\s+nữa)?\\s*[,，]?\\s*)" + qSelf + "\\s+gọi\\s+" + qLearner + "(?:\\s+luôn)?",
+                    "$1" + learner + " cứ gọi " + self
+            );
+        }
+
+        // 4. Never confuse motorbike license plates or letters with bank account / QR numbers
+        String lowerResult = result.toLowerCase(Locale.ROOT);
+        boolean mentionsPayment = lowerResult.contains("qr") || lowerResult.contains("tài khoản")
+                || lowerResult.contains("stk") || lowerResult.contains("chuyển khoản") || lowerResult.contains("thanh toán");
+        boolean mentionsPlate = lowerResult.contains("biển số");
+        if (mentionsPayment && !mentionsPlate) {
+            result = result.replaceAll(
+                    "(?iuU)((?:số\\s+)?tài\\s+khoản|stk)(\\s+(?:ngân\\s+hàng\\s+)?(?:của\\s+\\S+\\s+)?(?:là\\s+)?[:：]?\\s*)\\d{2}\\s*-\\s*[A-Za-z]\\d(?:\\s+|\\s*-\\s*)\\d{3}[.\\s]?\\d{2}",
+                    "$1$2xxxxxxxxx1234"
+            );
+            result = result.replaceAll(
+                    "(?iuU)(?<=^|[\\s,;:–—(])\\d{2}\\s*-\\s*[A-Za-z]\\d(?:\\s+|\\s*-\\s*)\\d{3}[.\\s]?\\d{2}(?=\\s|[,.!?;:!)đ]|$)",
+                    "(STK xxxxxxxxx1234)"
+            );
+        }
+        result = result.replaceAll(
+                "(?iuU)((?:số\\s+)?tài\\s+khoản|stk)(\\s+(?:ngân\\s+hàng\\s+)?(?:của\\s+\\S+\\s+)?(?:là\\s+)?[:：]?\\s*)(?=[0-9A-Za-z.-]*\\d)(?=[0-9A-Za-z.-]*[a-wy-z])[0-9A-Za-z.-]+(?:\\s+\\d{3}\\.\\d{2})?",
+                "$1$2xxxxxxxxx1234"
+        );
+
+        return result.trim();
+    }
+
+    private String lowercasePronounAfterComma(String text, int prefixLen) {
+        if (text.length() <= prefixLen) return text;
+        String rest = text.substring(prefixLen);
+        if (rest.matches("(?u)^(Cháu|Con|Em|Chú|Cô|Bác|Anh|Chị)\\b.*")) {
+            return text.substring(0, prefixLen) + Character.toLowerCase(rest.charAt(0)) + rest.substring(1);
+        }
+        return text;
+    }
+
+    private String formatObjectivesForPrompt(String objectivesJson) {
+        List<Object> list = parseJsonList(objectivesJson);
+        if (list.isEmpty()) return "";
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            Object item = list.get(i);
+            String label = item instanceof Map<?, ?> m
+                    ? (m.get("label") != null ? String.valueOf(m.get("label")) : "")
+                    : String.valueOf(item);
+            if (!label.isBlank()) {
+                lines.add("  " + (i + 1) + ". " + label.trim());
+            }
+        }
+        return String.join("\n", lines);
+    }
+
+    private String generateFallbackRoleplayTurn(
+            AiScenario scenario,
+            String userText,
+            boolean isEnglish,
+            PronounProfile profile,
+            int priorMessageCount
+    ) {
+        String id = scenario != null && scenario.getId() != null ? scenario.getId().toLowerCase(Locale.ROOT) : "";
+        String lower = userText != null ? userText.toLowerCase(Locale.ROOT) : "";
+
+        if ("bat-xe-om-cong-nghe".equals(id)) {
+            if (isEnglish) {
+                return "Okay kiddo, I see where you are! My motorbike plate is 29-B1 456.78—hop on and put this helmet on so we can head out!";
+            }
+            if (lower.contains("quét mã rồi") || lower.contains("chuyển khoản rồi") || lower.contains("đã quét") || lower.contains("đã chuyển") || lower.contains("kiểm tra giúp")) {
+                return "Oke cháu, chú nhận được tiền chuyển khoản rồi nhé! Cảm ơn cháu nhiều, chúc cháu vào tham quan vui vẻ nha, khi nào về cần xe thì gọi chú!";
+            }
+            if (lower.contains("qr") || lower.contains("chuyển khoản") || lower.contains("thanh toán") || lower.contains("tiền")) {
+                return "Oke cháu, mã QR chú dán ngay sau yên xe (STK xxxxxxxxx1234), của cháu 35.000đ nha. Cháu quét xong báo chú kiểm tra nhé!";
+            }
+            if (lower.contains("kẹt") || lower.contains("tắc") || lower.contains("đường") || lower.contains("thời tiết") || lower.contains("nắng") || lower.contains("mưa") || lower.contains("mát") || lower.contains("trời")) {
+                return "Ừ, giờ này khúc ngã tư hơi đông xe một tí, mà chú rành đường tắt bên hông nên tầm mười phút là tới nơi thôi cháu yên tâm nha!";
+            }
+            if (lower.contains("biển số") || lower.contains("app") || lower.contains("mũ") || lower.contains("nón") || priorMessageCount >= 3) {
+                return "Ờ oke, cháu cứ đối chiếu kỹ trên app đi, xe chú biển số 29-B1 456.78 chuẩn luôn đó! Xong rồi đội mũ bảo hiểm này vô chú chở đi nhé.";
+            }
+            return "Oke cháu, chú thấy chỗ đó rồi! Đợi chú tấp xe vô liền nha, xe chú biển số 29-B1 456.78 đó cháu nhìn thử đúng không nhé!";
+        }
+        if ("goi-mon-pho-ha-noi".equals(id)) {
             return isEnglish
                     ? "Got it, dear! I've noted your pho order. Would you like some crispy fried dough sticks (quẩy giòn) to dip in the broth, or a cold iced tea (trà đá)?"
-                    : "Được rồi cháu ơi! Cô ghi nhận món rồi nhé. Cháu có muốn dùng thêm quẩy giòn nhúng nước dùng hay uống trà đá mát lạnh không?";
+                    : "Oke cháu ơi! Cô làm ngay một bát nóng hổi đây. Cháu có gọi thêm đĩa quẩy giòn hay cốc trà đá uống cho mát không?";
         }
-        if (scenario != null && "tra-gia-cho-ben-thanh".equalsIgnoreCase(scenario.getId())) {
+        if ("tra-gia-cho-ben-thanh".equals(id)) {
             return isEnglish
                     ? "Oh my, you are such a charming bargainer! Alright, I'll give you a special discount as my lucky first customer of the day (mở hàng)!"
-                    : "Trời ơi cưng khéo trả giá quá hà! Thôi chị bớt cho cưng một chút lấy may mắn mở hàng nghen!";
+                    : "Trời ơi cưng khéo trả giá quá hà! Thôi chị bớt cho em chút đỉnh lấy hên mở hàng nghen, em lấy thêm gói cà phê nữa chị tính giá hữu nghị luôn!";
         }
-        return isEnglish
-                ? "Got it! I understand what you mean—let's continue with the next step!"
-                : "Tuyệt vời lắm! Tôi hiểu ý bạn rồi, chúng ta cùng tiếp tục nhé!";
+        if ("checkin-khach-san-da-nang".equals(id)) {
+            return isEnglish
+                    ? "Yes, I've found your booking! Let me arrange a high-floor ocean-view balcony room for you right away."
+                    : "Dạ vâng ạ, em kiểm tra thấy mã đặt phòng của " + profile.learnerPronoun() + " rồi ạ. Để em ưu tiên xếp phòng tầng cao có ban công hướng biển cho " + profile.learnerPronoun() + " nhé ạ!";
+        }
+        if ("ra-mat-gia-dinh-ban".equals(id)) {
+            return isEnglish
+                    ? "Oh how thoughtful of you! Come sit down and have some tea with us—dinner is almost ready!"
+                    : "Ôi " + profile.learnerPronoun() + " chu đáo quá, đến chơi với gia đình là bác vui lắm rồi! Ngồi xuống uống chén trà với bác nhé!";
+        }
+        if ("phong-van-xin-viec-cong-so".equals(id)) {
+            return isEnglish
+                    ? "Thank you for sharing your background. Could you tell me about a time you collaborated across different cultures in a team?"
+                    : "Cảm ơn phần chia sẻ rất rõ ràng của " + profile.learnerPronoun() + ". Vậy khi làm việc trong nhóm đa văn hóa có ý kiến trái chiều, " + profile.learnerPronoun() + " thường xử lý thế nào?";
+        }
+
+        if (isEnglish) {
+            return "Got it! Let's keep going—what would you like to do next?";
+        }
+        if (profile.elderRole()) {
+            return "Oke " + profile.learnerPronoun() + " nhé, " + profile.selfPronoun() + " hiểu ý " + profile.learnerPronoun() + " rồi! " + Character.toUpperCase(profile.learnerPronoun().charAt(0)) + profile.learnerPronoun().substring(1) + " cần " + profile.selfPronoun() + " hỗ trợ gì thêm nữa không?";
+        }
+        return "Dạ vâng, " + profile.selfPronoun() + " hiểu ý " + profile.learnerPronoun() + " rồi ạ. " + Character.toUpperCase(profile.learnerPronoun().charAt(0)) + profile.learnerPronoun().substring(1) + " muốn trao đổi thêm điều gì tiếp theo nhé?";
+    }
+
+    private boolean isStaffPreviewAllowed() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) return false;
+        if (auth.getPrincipal() instanceof com.sep490.backend.common.security.LearnerPrincipal lp) {
+            return "ADMIN".equals(lp.role()) || "CONTENT_CREATOR".equals(lp.role());
+        }
+        return auth.getAuthorities() != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_CONTENT_CREATOR".equals(a.getAuthority()));
     }
 
     private User getCurrentUser() {
@@ -530,6 +1033,12 @@ public class AiRoleplayService {
                 .completionsCount(scenario.getCompletionsCount())
                 .avgScore(scenario.getAvgScore())
                 .status(scenario.getStatus())
+                .createdBy(scenario.getCreatedBy())
+                .submittedBy(scenario.getSubmittedBy())
+                .submittedAt(scenario.getSubmittedAt() != null ? scenario.getSubmittedAt().toString() : null)
+                .reviewedBy(scenario.getReviewedBy())
+                .reviewedAt(scenario.getReviewedAt() != null ? scenario.getReviewedAt().toString() : null)
+                .reviewNote(scenario.getReviewNote())
                 .build();
     }
 

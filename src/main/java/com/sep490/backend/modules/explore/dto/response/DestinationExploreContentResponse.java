@@ -10,7 +10,8 @@ public record DestinationExploreContentResponse(
         long regionalTotalElements,
         int regionalTotalPages,
         List<String> cultureIds,
-        List<Scenario> scenarios) {
+        List<Scenario> scenarios,
+        List<Long> lessonIds) {
     public record Word(Long id, String word, String pronunciation, String status) {}
 
     public record Scenario(

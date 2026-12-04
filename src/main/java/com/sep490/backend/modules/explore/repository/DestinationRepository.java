@@ -40,8 +40,17 @@ public interface DestinationRepository
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     default List<Destination> search(
             String keyword, DestinationStatus status, VietnamRegion region) {
+        return search(keyword, status, region, null, null);
+    }
+
+    default List<Destination> search(
+            String keyword,
+            DestinationStatus status,
+            VietnamRegion region,
+            String level,
+            String topic) {
         return findAll(
-                        specification(keyword, status, region),
+                        specification(keyword, status, region, level, topic),
                         Sort.by(Sort.Order.asc("nameVi"), Sort.Order.asc("id")))
                 .stream()
                 .toList();
@@ -55,12 +64,21 @@ public interface DestinationRepository
                         Math.max(0, page),
                         Math.max(1, Math.min(size, 100)),
                         Sort.by(Sort.Order.asc("nameVi"), Sort.Order.asc("id")));
-        return findAll(specification(keyword, status, region), pageable);
+        return findAll(specification(keyword, status, region, null, null), pageable);
     }
 
     /** Tao dieu kien truy van theo cac bo loc ma van giu thu tu sap xep cu. */
     private Specification<Destination> specification(
             String keyword, DestinationStatus status, VietnamRegion region) {
+        return specification(keyword, status, region, null, null);
+    }
+
+    private Specification<Destination> specification(
+            String keyword,
+            DestinationStatus status,
+            VietnamRegion region,
+            String level,
+            String topic) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -76,6 +94,16 @@ public interface DestinationRepository
             }
             if (region != null) {
                 predicates.add(cb.equal(root.get("region"), region));
+            }
+            if (level != null && !level.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                root.get("recommendedLevel"),
+                                level.trim().toUpperCase(Locale.ROOT)));
+            }
+            if (topic != null && !topic.isBlank()) {
+                predicates.add(
+                        cb.equal(root.get("topic"), topic.trim().toUpperCase(Locale.ROOT)));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };

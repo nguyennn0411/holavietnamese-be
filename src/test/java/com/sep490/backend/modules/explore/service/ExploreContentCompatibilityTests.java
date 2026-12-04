@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 class ExploreContentCompatibilityTests extends ContentApiTestSupport {
-    @Autowired AdminDestinationService destinations;
+    @Autowired DestinationManagementService destinations;
     @Autowired DestinationExploreService content;
 
     private long word(String status) {

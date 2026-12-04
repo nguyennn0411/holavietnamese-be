@@ -114,7 +114,25 @@ public class AiScenario {
 
     @Column(length = 20, nullable = false)
     @Builder.Default
-    private String status = "ACTIVE";
+    private String status = "DRAFT";
+
+    @Column(name = "created_by")
+    private Long createdBy;
+
+    @Column(name = "submitted_by")
+    private Long submittedBy;
+
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
+    @Column(name = "reviewed_by")
+    private Long reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
+    @Column(name = "review_note", columnDefinition = "TEXT")
+    private String reviewNote;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

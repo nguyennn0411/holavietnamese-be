@@ -49,6 +49,8 @@ public class CultureArticleResponse {
     private String readTimeEn;
 
     private String coverImage;
+    private String recommendedLevel;
+    private String topic;
     private String status;
     private Boolean isFeatured;
     private Long views;

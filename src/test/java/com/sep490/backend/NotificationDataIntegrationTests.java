@@ -8,7 +8,7 @@ import com.sep490.backend.common.notification.NotificationProperties;
 import com.sep490.backend.common.notification.NotificationType;
 import com.sep490.backend.modules.auth.service.NotificationMaintenanceService;
 import com.sep490.backend.modules.auth.service.NotificationService;
-import com.sep490.backend.modules.learning.shared.infrastructure.query.ContentStore;
+import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.time.LocalDateTime;

@@ -20,13 +20,13 @@ import org.mockito.ArgumentCaptor;
 /** Verifies the boundary between vocabulary import and Explore regional content. */
 class RegionalVariantImportAdapterTests {
     private RegionalVocabularyRepository repository;
-    private AdminRegionalVocabularyService regionalService;
+    private RegionalVocabularyManagementService regionalService;
     private RegionalVariantImportAdapter adapter;
 
     @BeforeEach
     void setUp() {
         repository = mock(RegionalVocabularyRepository.class);
-        regionalService = mock(AdminRegionalVocabularyService.class);
+        regionalService = mock(RegionalVocabularyManagementService.class);
         adapter = new RegionalVariantImportAdapter(repository, regionalService);
     }
 

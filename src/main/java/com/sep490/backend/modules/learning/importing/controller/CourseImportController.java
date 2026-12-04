@@ -2,7 +2,7 @@ package com.sep490.backend.modules.learning.importing.controller;
 
 
 import com.sep490.backend.modules.learning.importing.dto.CourseImportPreview;
-import com.sep490.backend.modules.learning.importing.dto.ImportMode;
+import com.sep490.backend.modules.learning.importing.enums.ImportMode;
 import com.sep490.backend.modules.learning.importing.service.CourseImportService;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.learning.importing.service.CourseWorkbookService;
-import com.sep490.backend.modules.learning.authoring.application.CourseReviewService;
-import com.sep490.backend.modules.learning.shared.infrastructure.query.ContentStore;
+import com.sep490.backend.modules.learning.authoring.service.CourseReviewService;
+import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.io.ByteArrayInputStream;
 import java.util.Map;
 import java.util.UUID;

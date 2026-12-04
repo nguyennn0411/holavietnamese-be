@@ -21,11 +21,13 @@ public class VocabularyController {
     @GetMapping("/search")
     public ApiResponse<org.springframework.data.domain.Page<VocabularyResponse>> page(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String level,
+            @RequestParam(required = false) String topic,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "false") boolean exact) {
 
-        return ApiResponse.success(service.searchPage(keyword, page, size, exact));
+        return ApiResponse.success(service.searchPage(keyword, level, topic, page, size, exact));
     }
 
     /** Lay cac tu cung cach viet va cac tu lien quan da xuat ban. */

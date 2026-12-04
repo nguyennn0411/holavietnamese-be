@@ -46,6 +46,14 @@ public class CultureArticleRequest {
     private String readTimeEn;
 
     private String coverImage;
+    @jakarta.validation.constraints.Pattern(
+            regexp = "^(A1|A2|B1|B2|C1|C2)?$",
+            message = "Trình độ phải là A1, A2, B1, B2, C1 hoặc C2")
+    private String recommendedLevel;
+    @jakarta.validation.constraints.Pattern(
+            regexp = "^(FOOD|TRAVEL|DAILY_LIFE|WORK|FAMILY|CULTURE|HISTORY|EDUCATION|TRANSPORTATION|SHOPPING)?$",
+            message = "Chủ đề không hợp lệ")
+    private String topic;
     private String status; // PUBLISHED, IN_REVIEW, DRAFT, ARCHIVED
     private Boolean isFeatured;
 

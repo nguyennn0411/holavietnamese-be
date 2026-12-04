@@ -1,6 +1,7 @@
 package com.sep490.backend.modules.learning.importing.exception;
 
 import com.sep490.backend.common.dto.ApiResponse;
+import com.sep490.backend.modules.learning.importing.exception.CourseImportRejected;
 import com.sep490.backend.modules.learning.importing.dto.CourseImportPreview;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;

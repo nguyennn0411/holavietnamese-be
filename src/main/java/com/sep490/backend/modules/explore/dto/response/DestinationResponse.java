@@ -16,6 +16,8 @@ public record DestinationResponse(
         String descriptionVi,
         String descriptionEn,
         String imageUrl,
+        String recommendedLevel,
+        String topic,
         DestinationStatus status,
         Instant publishedAt,
         Instant archivedAt,

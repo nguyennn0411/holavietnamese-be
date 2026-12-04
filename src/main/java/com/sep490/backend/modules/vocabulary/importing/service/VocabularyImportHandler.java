@@ -8,7 +8,7 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportResponse.*;
 import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportResponse.Error;
 import com.sep490.backend.modules.vocabulary.repository.VocabularyRepository;
-import com.sep490.backend.modules.vocabulary.service.AdminVocabularyService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
 import jakarta.validation.Validator;
@@ -34,7 +34,7 @@ public class VocabularyImportHandler {
         return type().id();
     }
 
-    private final AdminVocabularyService vocabulary;
+    private final VocabularyManagementService vocabulary;
     private final VocabularyRepository words;
     private final RegionalVariantImportPort regionalVariants;
     private final Validator validator;
@@ -42,6 +42,8 @@ public class VocabularyImportHandler {
             List.of(
                     "word",
                     "part_of_speech",
+                    "cefr_level",
+                    "topic",
                     "pronunciation",
                     "audio_url",
                     "status",
@@ -90,7 +92,9 @@ public class VocabularyImportHandler {
                 "Các dòng cùng word và part_of_speech được gom thành một mục từ. meaning_order phân"
                     + " biệt nghĩa; example_order sắp xếp ví dụ, tính từ 0. Mỗi nghĩa cần thông tin"
                     + " nghĩa Việt hoặc Anh. labels: mỗi nhãn một dòng trong ô. Nhóm regional_* tạo"
-                    + " biến thể NORTH/CENTRAL/SOUTH. Trạng thái trống là DRAFT. Mục đã có được"
+                    + " biến thể NORTH/CENTRAL/SOUTH. cefr_level nhận A1-C2; topic nhận FOOD,"
+                    + " TRAVEL, DAILY_LIFE, WORK, FAMILY, CULTURE, HISTORY, EDUCATION,"
+                    + " TRANSPORTATION hoặc SHOPPING. Trạng thái trống là DRAFT. Mục đã có được"
                     + " liệt kê và bỏ qua, không ghi đè.");
     }
 
@@ -191,7 +195,11 @@ public class VocabularyImportHandler {
                     part = value(row, "part_of_speech");
             String key = word.toLowerCase(Locale.ROOT) + "\u0000" + part.toLowerCase(Locale.ROOT);
             var entry = entries.computeIfAbsent(key, ignored -> new Entry(row, word, part));
-            merge(entry.fields, row, List.of("pronunciation", "audio_url", "status"), errors);
+            merge(
+                    entry.fields,
+                    row,
+                    List.of("cefr_level", "topic", "pronunciation", "audio_url", "status"),
+                    errors);
             int order = order(row, "meaning_order", 0, errors);
             var meaning = entry.meanings.computeIfAbsent(order, ignored -> new Meaning(order));
             merge(
@@ -423,6 +431,8 @@ public class VocabularyImportHandler {
                     word,
                     fields.get("pronunciation"),
                     part,
+                    fields.get("cefr_level"),
+                    fields.get("topic"),
                     fields.get("audio_url"),
                     status,
                     meanings.values().stream().map(Meaning::request).toList());

@@ -21,6 +21,8 @@ public final class DestinationMapper {
                 entity.getDescriptionVi(),
                 entity.getDescriptionEn(),
                 entity.getImageUrl(),
+                entity.getRecommendedLevel(),
+                entity.getTopic(),
                 entity.getStatus(),
                 entity.getPublishedAt(),
                 entity.getArchivedAt(),
@@ -40,6 +42,8 @@ public final class DestinationMapper {
         entity.setDescriptionVi(destination.descriptionVi());
         entity.setDescriptionEn(destination.descriptionEn());
         entity.setImageUrl(destination.imageUrl());
+        entity.setRecommendedLevel(destination.recommendedLevel());
+        entity.setTopic(destination.topic());
 
         entity.setStatus(destination.status());
         entity.setPublishedAt(destination.publishedAt());

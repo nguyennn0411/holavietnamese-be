@@ -22,9 +22,11 @@ public class DestinationController {
     @GetMapping
     public ApiResponse<List<DestinationResponse>> search(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) VietnamRegion region) {
+            @RequestParam(required = false) VietnamRegion region,
+            @RequestParam(required = false) String level,
+            @RequestParam(required = false) String topic) {
         return ApiResponse.<List<DestinationResponse>>builder()
-                .result(service.searchPublished(keyword, region))
+                .result(service.searchPublished(keyword, region, level, topic))
                 .build();
     }
 

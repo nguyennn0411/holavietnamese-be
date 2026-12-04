@@ -103,6 +103,12 @@ public class CultureArticle {
     @Column(name = "cover_image", length = 1000)
     private String coverImage;
 
+    @Column(name = "recommended_level", length = 10)
+    private String recommendedLevel;
+
+    @Column(length = 100)
+    private String topic;
+
     @Column(length = 50, nullable = false)
     @Builder.Default
     private String status = "PUBLISHED"; // DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED

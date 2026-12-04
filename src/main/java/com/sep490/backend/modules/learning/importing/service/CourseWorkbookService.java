@@ -1,12 +1,12 @@
 package com.sep490.backend.modules.learning.importing.service;
-import com.sep490.backend.modules.learning.authoring.application.ActivityService;
-import com.sep490.backend.modules.learning.authoring.application.CourseContentService;
-import com.sep490.backend.modules.learning.authoring.web.dto.ContentRequests;
-import com.sep490.backend.modules.learning.quiz.application.QuestionBankService;
-import com.sep490.backend.modules.learning.quiz.application.QuestionScoring;
-import com.sep490.backend.modules.learning.quiz.application.QuizService;
-import com.sep490.backend.modules.learning.shared.application.ContentRules;
-import com.sep490.backend.modules.learning.shared.infrastructure.query.ContentStore;
+import com.sep490.backend.modules.learning.authoring.service.ActivityService;
+import com.sep490.backend.modules.learning.authoring.service.CourseContentService;
+import com.sep490.backend.modules.learning.authoring.dto.ContentRequests;
+import com.sep490.backend.modules.learning.quiz.service.QuestionBankService;
+import com.sep490.backend.modules.learning.quiz.service.QuestionScoring;
+import com.sep490.backend.modules.learning.quiz.service.QuizService;
+import com.sep490.backend.modules.learning.shared.util.ContentRules;
+import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 
 
 

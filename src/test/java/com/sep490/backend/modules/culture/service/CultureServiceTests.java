@@ -48,6 +48,25 @@ class CultureServiceTests {
     }
 
     @Test
+    void learnerCatalogFiltersPublishedCultureByLevelAndTopic() {
+        var matching = article("hanoi-a2", "PUBLISHED");
+        matching.setRecommendedLevel("A2");
+        matching.setTopic("CULTURE");
+        var wrongLevel = article("hanoi-b1", "PUBLISHED");
+        wrongLevel.setRecommendedLevel("B1");
+        wrongLevel.setTopic("CULTURE");
+        var wrongTopic = article("food-a2", "PUBLISHED");
+        wrongTopic.setRecommendedLevel("A2");
+        wrongTopic.setTopic("FOOD");
+        when(articles.findByStatusOrderByPublishedAtDesc("PUBLISHED"))
+                .thenReturn(List.of(matching, wrongLevel, wrongTopic));
+
+        assertThat(service.listArticles(null, "all", "all", "a2", "culture"))
+                .extracting(response -> response.getId())
+                .containsExactly("hanoi-a2");
+    }
+
+    @Test
     void getArticleCountsOneRealViewPerViewerAndDeduplicatesReloads() {
         var published = article("van-hoa-ca-phe-viet-nam", "PUBLISHED");
         published.setViews(0L);

@@ -12,7 +12,7 @@ import com.sep490.backend.modules.explore.entity.Destination;
 import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.repository.DestinationRepository;
-import com.sep490.backend.modules.explore.service.AdminDestinationService;
+import com.sep490.backend.modules.explore.service.DestinationManagementService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.io.InputStream;
@@ -27,7 +27,7 @@ class DestinationDemoSeedTests {
     private ObjectMapper json;
     private Validator validator;
     private DestinationRepository repository;
-    private AdminDestinationService destinations;
+    private DestinationManagementService destinations;
     private DestinationDemoSeed seed;
 
     @BeforeEach
@@ -35,7 +35,7 @@ class DestinationDemoSeedTests {
         json = mock(ObjectMapper.class);
         validator = mock(Validator.class);
         repository = mock(DestinationRepository.class);
-        destinations = mock(AdminDestinationService.class);
+        destinations = mock(DestinationManagementService.class);
         seed = new DestinationDemoSeed(json, validator, repository, destinations);
     }
 
