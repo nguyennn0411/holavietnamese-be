@@ -31,6 +31,11 @@ public class LearnerLearningContextController {
         return ApiResponse.success(service.lessonsForCulture(cultureId));
     }
 
+    @GetMapping("/culture/{cultureId}/vocabulary")
+    public ApiResponse<List<Map<String, Object>>> cultureVocabulary(@PathVariable String cultureId) {
+        return ApiResponse.success(service.vocabularyForCulture(cultureId));
+    }
+
     @GetMapping("/vocabulary/{vocabularyId}/lessons")
     public ApiResponse<List<Map<String, Object>>> vocabulary(@PathVariable long vocabularyId) {
         return ApiResponse.success(service.lessonsForVocabulary(vocabularyId));

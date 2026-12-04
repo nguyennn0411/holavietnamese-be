@@ -68,6 +68,12 @@ public class CultureService {
 
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> listArticles(String search, String category, String destination) {
+        return listArticles(search, category, destination, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CultureArticleResponse> listArticles(
+            String search, String category, String destination, String level, String topic) {
         List<CultureArticle> articles = articleRepository.findByStatusOrderByPublishedAtDesc("PUBLISHED");
 
         return articles.stream()
@@ -93,6 +99,15 @@ public class CultureService {
                         if (dest == null || !dest.equalsIgnoreCase(destination.trim())) {
                             return false;
                         }
+                    }
+                    if (level != null && !level.isBlank()
+                            && (a.getRecommendedLevel() == null
+                            || !a.getRecommendedLevel().equalsIgnoreCase(level.trim()))) {
+                        return false;
+                    }
+                    if (topic != null && !topic.isBlank()
+                            && (a.getTopic() == null || !a.getTopic().equalsIgnoreCase(topic.trim()))) {
+                        return false;
                     }
                     return true;
                 })

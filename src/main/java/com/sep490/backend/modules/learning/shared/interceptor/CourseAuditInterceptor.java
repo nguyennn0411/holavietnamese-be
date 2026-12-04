@@ -68,6 +68,8 @@ public class CourseAuditInterceptor implements HandlerInterceptor {
         if ("PUT".equals(method) && path.matches("/api/admin/lessons/\\d+")) return "UPDATE_COURSE_LESSON";
         if ("PATCH".equals(method) && path.matches("/api/admin/lessons/\\d+/status")) return "CHANGE_COURSE_LESSON_STATUS";
         if ("DELETE".equals(method) && path.matches("/api/admin/lessons/\\d+")) return "DELETE_COURSE_LESSON";
+        if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/lessons/\\d+")) return "UPDATE_LESSON_CONTENT_LINKS";
+        if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/destinations/\\d+")) return "UPDATE_DESTINATION_LESSON_LINKS";
 
         if ("POST".equals(method) && path.matches("/api/admin/lessons/\\d+/activities")) return "CREATE_COURSE_ACTIVITY";
         if ("PUT".equals(method) && path.matches("/api/admin/lessons/\\d+/activities/reorder")) return "REORDER_COURSE_ACTIVITIES";

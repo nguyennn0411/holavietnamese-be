@@ -48,6 +48,12 @@ public class LearnerLearningContextService {
                 cultureId);
     }
 
+    public List<Map<String, Object>> vocabularyForCulture(String cultureId) {
+        return jdbc.queryForList(
+                "SELECT DISTINCT v.id,v.word,v.pronunciation,v.part_of_speech partOfSpeech,v.cefr_level cefrLevel,v.topic,(SELECT COALESCE(m.definition_vi,m.translation_en,m.definition_en) FROM vocabulary_meanings m WHERE m.vocabulary_id=v.id ORDER BY m.display_order,m.id LIMIT 1) meaning FROM lesson_culture_articles lc JOIN lessons l ON l.id=lc.lesson_id JOIN courses c ON c.id=l.course_id JOIN lesson_vocabularies lv ON lv.lesson_id=l.id JOIN vocabularies v ON v.id=lv.vocabulary_id WHERE lc.culture_article_id=? AND l.published=TRUE AND c.status='PUBLISHED' AND v.status='PUBLISHED' ORDER BY v.word",
+                cultureId);
+    }
+
     public List<Map<String, Object>> lessonsForVocabulary(long vocabularyId) {
         return jdbc.queryForList(
                 "SELECT l.id lessonId,l.title lessonTitle,c.id courseId,c.title courseTitle,c.level FROM lesson_vocabularies x JOIN lessons l ON l.id=x.lesson_id JOIN courses c ON c.id=l.course_id WHERE x.vocabulary_id=? AND l.published=TRUE AND c.status='PUBLISHED' ORDER BY x.display_order,x.id",

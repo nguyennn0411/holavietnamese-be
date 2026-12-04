@@ -6,6 +6,7 @@ import com.sep490.backend.modules.explore.dto.request.DestinationExploreContentR
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.service.DestinationExploreService;
 import com.sep490.backend.modules.explore.service.DestinationService;
+import com.sep490.backend.modules.explore.service.LearnerLearningContextService;
 import com.sep490.backend.modules.explore.service.RegionalVocabularyService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -56,5 +57,23 @@ class ExploreControllersTests {
         verify(service).content(3L, false, 2);
         verify(service).content(3L, true);
         verify(service).save(3L, request);
+    }
+
+    @Test
+    void learningContextControllerDelegatesBothDirectionsOfEveryLearningLink() {
+        var service = mock(LearnerLearningContextService.class);
+        var controller = new LearnerLearningContextController(service);
+
+        controller.lesson(1L);
+        controller.destination(2L);
+        controller.culture("culture-3");
+        controller.cultureVocabulary("culture-3");
+        controller.vocabulary(4L);
+
+        verify(service).forLesson(1L);
+        verify(service).lessonsForDestination(2L);
+        verify(service).lessonsForCulture("culture-3");
+        verify(service).vocabularyForCulture("culture-3");
+        verify(service).lessonsForVocabulary(4L);
     }
 }

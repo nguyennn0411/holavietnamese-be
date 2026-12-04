@@ -25,6 +25,8 @@ public class CourseAuditWebConfig implements WebMvcConfigurer {
                         "/api/content/modules/**", "/api/content/lessons/**",
                         "/api/content/activities/**", "/api/content/quizzes",
                         "/api/content/quizzes/**", "/api/content/questions",
-                        "/api/content/questions/**");
+                        "/api/content/questions/**",
+                        "/api/admin/learning-content-links/**",
+                        "/api/content/learning-content-links/**");
     }
 }
