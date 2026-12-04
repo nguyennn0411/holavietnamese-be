@@ -54,10 +54,12 @@ class VocabularyServiceTests {
                         LearningException.class,
                         error -> assertThat(error.kind()).isEqualTo(LearningException.Kind.INVALID));
 
-        when(repository.searchPage("xin", VocabularyStatus.PUBLISHED, null, -1, 500, true, false))
+        when(repository.searchPage(
+                        "xin", VocabularyStatus.PUBLISHED, null, null, null, -1, 500, true, false))
                 .thenReturn(new PageImpl<>(List.of(word(1L, "xin", "verb", VocabularyStatus.PUBLISHED))));
         assertThat(service.searchPage("xin", -1, 500, true).getContent()).hasSize(1);
-        verify(repository).searchPage("xin", VocabularyStatus.PUBLISHED, null, -1, 500, true, false);
+        verify(repository).searchPage(
+                "xin", VocabularyStatus.PUBLISHED, null, null, null, -1, 500, true, false);
     }
 
     @Test

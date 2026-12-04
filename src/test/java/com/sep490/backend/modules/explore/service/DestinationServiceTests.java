@@ -29,11 +29,11 @@ class DestinationServiceTests {
 
     @Test
     void searchAlwaysAddsPublishedStatusFilter() {
-        when(repository.search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH))
+        when(repository.search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null))
                 .thenReturn(List.of(destination(1L, DestinationStatus.PUBLISHED)));
 
         assertThat(service.searchPublished("Hà", VietnamRegion.NORTH)).hasSize(1);
-        verify(repository).search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH);
+        verify(repository).search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null);
     }
 
     @Test

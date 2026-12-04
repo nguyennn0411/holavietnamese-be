@@ -27,6 +27,8 @@ class VocabularyManagementWorkflowTests extends ContentApiTestSupport {
                         "metadata-refactor",
                         null,
                         "phrase",
+                        "A1",
+                        "CULTURE",
                         null,
                         VocabularyStatus.DRAFT,
                         List.of(meaning));
@@ -54,6 +56,8 @@ class VocabularyManagementWorkflowTests extends ContentApiTestSupport {
                         "refactor-workflow",
                         null,
                         "phrase",
+                        "A1",
+                        "CULTURE",
                         null,
                         VocabularyStatus.DRAFT,
                         List.of(meaning));
@@ -142,6 +146,8 @@ class VocabularyManagementWorkflowTests extends ContentApiTestSupport {
                         word,
                         null,
                         "noun",
+                        "A1",
+                        "CULTURE",
                         null,
                         VocabularyStatus.DRAFT,
                         List.of(

@@ -28,6 +28,8 @@ class VocabularyCompatibilityTests extends ContentApiTestSupport {
                 name,
                 null,
                 "noun",
+                "A1",
+                "CULTURE",
                 null,
                 status,
                 List.of(new VocabularyMeaningRequest("hello", "greeting", null, 0, List.of())));

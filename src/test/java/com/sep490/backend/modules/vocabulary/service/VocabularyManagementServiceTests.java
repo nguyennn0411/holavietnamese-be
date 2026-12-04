@@ -192,6 +192,8 @@ class VocabularyManagementServiceTests {
                 text,
                 null,
                 "noun",
+                "A1",
+                "CULTURE",
                 null,
                 status,
                 List.of(new VocabularyMeaningRequest("meaning", null, null, 0, List.of())));
@@ -202,6 +204,8 @@ class VocabularyManagementServiceTests {
         word.setId(id);
         word.setWord(text);
         word.setPartOfSpeech("noun");
+        word.setCefrLevel("A1");
+        word.setTopic("CULTURE");
         word.setStatus(status);
         return word;
     }

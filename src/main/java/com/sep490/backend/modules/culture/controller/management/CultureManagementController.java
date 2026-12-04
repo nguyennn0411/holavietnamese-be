@@ -1,6 +1,8 @@
 package com.sep490.backend.modules.culture.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
+import com.sep490.backend.common.dto.request.ContentReviewRequest;
+import com.sep490.backend.common.security.ContentPermissions;
 import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.culture.dto.request.CultureArticleRequest;
 import com.sep490.backend.modules.culture.dto.request.CultureCategoryRequest;
@@ -16,13 +18,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping({"/api/admin/culture", "/api/content/culture"})
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR') or hasAnyAuthority('CULTURE_READ', 'CULTURE_WRITE', 'CULTURE_REVIEW', 'CULTURE_PUBLISH')")
 public class CultureManagementController {
 
     CultureManagementService CultureManagementService;
@@ -30,6 +30,7 @@ public class CultureManagementController {
     // --- ARTICLES ---
 
     @GetMapping("/articles")
+    @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<List<CultureArticleResponse>> getAllArticles(
             @RequestParam(required = false) String search,
             @RequestParam(required = false, defaultValue = "all") String category,
@@ -41,6 +42,7 @@ public class CultureManagementController {
     }
 
     @GetMapping("/articles/{id}")
+    @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<CultureArticleResponse> getArticle(@PathVariable String id) {
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(CultureManagementService.getArticle(id))
@@ -48,6 +50,7 @@ public class CultureManagementController {
     }
 
     @PostMapping("/articles")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> createArticle(
             @Valid @RequestBody CultureArticleRequest request,
             @AuthenticationPrincipal LearnerPrincipal principal
@@ -60,6 +63,7 @@ public class CultureManagementController {
     }
 
     @PutMapping("/articles/{id}")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> updateArticle(
             @PathVariable String id,
             @Valid @RequestBody CultureArticleRequest request,
@@ -73,31 +77,48 @@ public class CultureManagementController {
                 .build();
     }
 
-    @PatchMapping("/articles/{id}/status")
-    public ApiResponse<CultureArticleResponse> updateStatus(
-            @PathVariable String id,
-            @RequestBody Map<String, String> body,
-            @AuthenticationPrincipal LearnerPrincipal principal
-    ) {
-        String status = body.getOrDefault("status", "PUBLISHED");
-        CultureArticleResponse response = CultureManagementService.updateArticleStatus(id, status, principal);
+    @PostMapping("/articles/{id}/submit-review")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    public ApiResponse<CultureArticleResponse> submitReview(@PathVariable String id) {
+        CultureArticleResponse response = CultureManagementService.submitReview(id);
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(response)
-                .message("Cập nhật trạng thái bài viết thành công")
+                .message("Đã gửi bài viết văn hóa đi duyệt")
                 .build();
     }
 
-    @DeleteMapping("/articles/{id}")
-    public ApiResponse<Void> deleteArticle(@PathVariable String id) {
-        CultureManagementService.deleteArticle(id);
-        return ApiResponse.<Void>builder()
-                .message("Đã xóa bài viết văn hóa")
+    @PostMapping("/articles/{id}/withdraw-review")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    public ApiResponse<CultureArticleResponse> withdrawReview(@PathVariable String id) {
+        return ApiResponse.success(CultureManagementService.withdrawReview(id));
+    }
+
+    @PostMapping("/articles/{id}/review")
+    @PreAuthorize(ContentPermissions.CULTURE_REVIEW_ACCESS)
+    public ApiResponse<CultureArticleResponse> review(
+            @PathVariable String id, @Valid @RequestBody ContentReviewRequest request) {
+        return ApiResponse.success(CultureManagementService.review(id, request.decision()));
+    }
+
+    @PostMapping("/articles/{id}/archive")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    public ApiResponse<CultureArticleResponse> archive(@PathVariable String id) {
+        return ApiResponse.<CultureArticleResponse>builder()
+                .result(CultureManagementService.archive(id))
+                .message("Đã lưu trữ bài viết văn hóa")
                 .build();
+    }
+
+    @PostMapping("/articles/{id}/restore")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    public ApiResponse<CultureArticleResponse> restore(@PathVariable String id) {
+        return ApiResponse.success(CultureManagementService.restore(id));
     }
 
     // --- CATEGORIES ---
 
     @GetMapping("/categories")
+    @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<List<CultureCategoryResponse>> getAllCategories() {
         return ApiResponse.<List<CultureCategoryResponse>>builder()
                 .result(CultureManagementService.getAllCategories())
@@ -105,6 +126,7 @@ public class CultureManagementController {
     }
 
     @PostMapping("/categories")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureCategoryResponse> createCategory(@Valid @RequestBody CultureCategoryRequest request) {
         CultureCategoryResponse response = CultureManagementService.saveCategory(request);
         return ApiResponse.<CultureCategoryResponse>builder()
@@ -114,6 +136,7 @@ public class CultureManagementController {
     }
 
     @PutMapping("/categories/{id}")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureCategoryResponse> updateCategory(
             @PathVariable String id,
             @Valid @RequestBody CultureCategoryRequest request
@@ -127,6 +150,7 @@ public class CultureManagementController {
     }
 
     @DeleteMapping("/categories/{id}")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<Void> deleteCategory(@PathVariable String id) {
         CultureManagementService.deleteCategory(id);
         return ApiResponse.<Void>builder()

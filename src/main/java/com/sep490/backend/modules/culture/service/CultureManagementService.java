@@ -2,6 +2,8 @@ package com.sep490.backend.modules.culture.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sep490.backend.common.audit.AuditLogPort;
+import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.exception.ContentException;
 import com.sep490.backend.common.security.LearnerPrincipal;
 import org.springframework.http.HttpStatus;
@@ -36,6 +38,7 @@ public class CultureManagementService {
     CultureCategoryRepository categoryRepository;
     CultureService cultureService;
     ObjectMapper objectMapper;
+    AuditLogPort auditLog;
 
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> getAllArticles(String search, String category, String status) {
@@ -98,8 +101,15 @@ public class CultureManagementService {
             articleId = articleId.trim().toLowerCase().replaceAll("[^a-z0-9_-]", "-");
         }
 
-        CultureArticle article = articleRepository.findById(articleId)
-                .orElse(CultureArticle.builder().id(articleId).build());
+        CultureArticle article = articleRepository.findById(articleId).orElse(null);
+        boolean creating = article == null;
+        if (creating) {
+            article = CultureArticle.builder().id(articleId).status("DRAFT").build();
+        } else if (!"DRAFT".equals(article.getStatus())) {
+            throw ContentException.conflict(
+                    "CULTURE_NOT_EDITABLE",
+                    "Chỉ bài viết DRAFT mới được chỉnh sửa.");
+        }
 
         article.setTitle(request.getTitle());
         article.setTitleVi(request.getTitleVi() != null ? request.getTitleVi() : request.getTitle());
@@ -143,26 +153,12 @@ public class CultureManagementService {
         article.setRecommendedLevel(normalizeLevel(request.getRecommendedLevel()));
         article.setTopic(trimToNull(request.getTopic()));
 
-        boolean isAdmin = principal == null || "ADMIN".equals(principal.role());
         String requestedStatus = request.getStatus() != null ? request.getStatus().trim().toUpperCase() : null;
-
-        if (!isAdmin) {
-            // Content creator can only set DRAFT or IN_REVIEW; cannot directly set PUBLISHED
-            if ("PUBLISHED".equals(requestedStatus)) {
-                article.setStatus("IN_REVIEW");
-            } else if (requestedStatus != null) {
-                article.setStatus(requestedStatus);
-            } else if (article.getStatus() == null) {
-                article.setStatus("DRAFT");
-            }
-        } else {
-            // Admin can set any status (defaults to PUBLISHED if not specified)
-            article.setStatus(requestedStatus != null ? requestedStatus : (article.getStatus() != null ? article.getStatus() : "PUBLISHED"));
+        if (requestedStatus != null && !"DRAFT".equals(requestedStatus)) {
+            throw ContentException.invalid(
+                    "Hãy dùng thao tác gửi duyệt thay vì thay đổi trạng thái trong biểu mẫu.");
         }
-
-        if ("IN_REVIEW".equals(article.getStatus()) || "PUBLISHED".equals(article.getStatus())) {
-            requireLearningMetadata(article);
-        }
+        article.setStatus("DRAFT");
 
         article.setIsFeatured(request.getIsFeatured() != null ? request.getIsFeatured() : false);
 
@@ -187,44 +183,60 @@ public class CultureManagementService {
         }
 
         CultureArticle saved = articleRepository.save(article);
+        auditLog.record(
+                creating ? "CREATE_CULTURE_ARTICLE" : "UPDATE_CULTURE_ARTICLE",
+                "/api/content/culture/articles/" + saved.getId(),
+                "status=" + saved.getStatus(),
+                null);
         return cultureService.toArticleResponse(saved);
     }
 
     @Transactional
-    public CultureArticleResponse updateArticleStatus(String id, String status) {
-        return updateArticleStatus(id, status, null);
+    public CultureArticleResponse submitReview(String id) {
+        CultureArticle article = findArticle(id);
+        requireStatus(article, "DRAFT");
+        requireLearningMetadata(article);
+        return changeStatus(article, "IN_REVIEW", "SUBMIT_CULTURE_ARTICLE");
     }
 
     @Transactional
-    public CultureArticleResponse updateArticleStatus(String id, String status, LearnerPrincipal principal) {
-        CultureArticle article = articleRepository.findById(id)
-                .orElseThrow(() -> new ContentException("NOT_FOUND", "Không tìm thấy bài viết: " + id, HttpStatus.NOT_FOUND));
+    public CultureArticleResponse withdrawReview(String id) {
+        CultureArticle article = findArticle(id);
+        requireStatus(article, "IN_REVIEW");
+        return changeStatus(article, "DRAFT", "WITHDRAW_CULTURE_REVIEW");
+    }
 
-        String targetStatus = status != null ? status.trim().toUpperCase() : "DRAFT";
-        boolean isAdmin = principal == null || "ADMIN".equals(principal.role());
-
-        if ("PUBLISHED".equals(targetStatus) && !isAdmin) {
-            throw ContentException.forbidden("CULTURE_APPROVAL_REQUIRED", "Chỉ Quản trị viên (Admin) mới có quyền phê duyệt xuất bản bài viết văn hóa.");
-        }
-
-        if ("IN_REVIEW".equals(targetStatus) || "PUBLISHED".equals(targetStatus)) {
+    @Transactional
+    public CultureArticleResponse review(String id, ContentReviewRequest.Decision decision) {
+        CultureArticle article = findArticle(id);
+        requireStatus(article, "IN_REVIEW");
+        if (decision == ContentReviewRequest.Decision.APPROVE) {
             requireLearningMetadata(article);
         }
-
-        article.setStatus(targetStatus);
-        if ("PUBLISHED".equalsIgnoreCase(targetStatus) && article.getPublishedAt() == null) {
-            article.setPublishedAt(LocalDateTime.now());
-        }
-        CultureArticle saved = articleRepository.save(article);
-        return cultureService.toArticleResponse(saved);
+        return changeStatus(
+                article,
+                decision == ContentReviewRequest.Decision.APPROVE ? "PUBLISHED" : "DRAFT",
+                decision == ContentReviewRequest.Decision.APPROVE
+                        ? "APPROVE_CULTURE_ARTICLE"
+                        : "REJECT_CULTURE_ARTICLE");
     }
 
     @Transactional
-    public void deleteArticle(String id) {
-        if (!articleRepository.existsById(id)) {
-            throw new ContentException("NOT_FOUND", "Không tìm thấy bài viết: " + id, HttpStatus.NOT_FOUND);
+    public CultureArticleResponse archive(String id) {
+        CultureArticle article = findArticle(id);
+        if ("IN_REVIEW".equals(article.getStatus())) {
+            throw ContentException.conflict(
+                    "CULTURE_IN_REVIEW", "Bài viết đang chờ duyệt không thể lưu trữ.");
         }
-        articleRepository.deleteById(id);
+        if ("ARCHIVED".equals(article.getStatus())) return cultureService.toArticleResponse(article);
+        return changeStatus(article, "ARCHIVED", "ARCHIVE_CULTURE_ARTICLE");
+    }
+
+    @Transactional
+    public CultureArticleResponse restore(String id) {
+        CultureArticle article = findArticle(id);
+        requireStatus(article, "ARCHIVED");
+        return changeStatus(article, "DRAFT", "RESTORE_CULTURE_ARTICLE");
     }
 
     // --- CATEGORY MANAGEMENT ---
@@ -263,6 +275,11 @@ public class CultureManagementService {
         category.setDisplayOrder(request.getDisplayOrder() != null ? request.getDisplayOrder() : 0);
 
         CultureCategory saved = categoryRepository.save(category);
+        auditLog.record(
+                "SAVE_CULTURE_CATEGORY",
+                "/api/content/culture/categories/" + saved.getId(),
+                "slug=" + saved.getSlug(),
+                null);
         CultureCategoryResponse resp = cultureService.toCategoryResponse(saved);
         long count = articleRepository.findAll().stream().filter(a -> cultureService.matchesCategory(a, saved)).count();
         resp.setArticleCount(count);
@@ -275,6 +292,11 @@ public class CultureManagementService {
             throw new ContentException("NOT_FOUND", "Không tìm thấy danh mục: " + id, HttpStatus.NOT_FOUND);
         }
         categoryRepository.deleteById(id);
+        auditLog.record(
+                "DELETE_CULTURE_CATEGORY",
+                "/api/content/culture/categories/" + id,
+                null,
+                null);
     }
 
     private static String trimToNull(String value) {
@@ -294,5 +316,34 @@ public class CultureManagementService {
             throw ContentException.invalid(
                     "Cần chọn trình độ CEFR và chủ đề trước khi gửi duyệt hoặc xuất bản bài văn hóa.");
         }
+    }
+
+    private CultureArticle findArticle(String id) {
+        return articleRepository.findById(id)
+                .orElseThrow(() -> new ContentException(
+                        "NOT_FOUND", "Không tìm thấy bài viết: " + id, HttpStatus.NOT_FOUND));
+    }
+
+    private static void requireStatus(CultureArticle article, String expected) {
+        if (!expected.equals(article.getStatus())) {
+            throw ContentException.conflict(
+                    "CULTURE_INVALID_TRANSITION",
+                    "Chỉ bài viết " + expected + " mới được thực hiện thao tác này.");
+        }
+    }
+
+    private CultureArticleResponse changeStatus(
+            CultureArticle article, String status, String auditAction) {
+        article.setStatus(status);
+        if ("PUBLISHED".equals(status) && article.getPublishedAt() == null) {
+            article.setPublishedAt(LocalDateTime.now());
+        }
+        CultureArticle saved = articleRepository.save(article);
+        auditLog.record(
+                auditAction,
+                "/api/culture/articles/" + saved.getId(),
+                "status=" + status,
+                null);
+        return cultureService.toArticleResponse(saved);
     }
 }
