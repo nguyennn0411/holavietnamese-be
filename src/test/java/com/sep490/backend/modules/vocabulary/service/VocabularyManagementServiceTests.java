@@ -170,6 +170,21 @@ class VocabularyManagementServiceTests {
     }
 
     @Test
+    void bulkSubmissionDelegatesDraftToPendingTransition() {
+        when(repository.submitAllDrafts(
+                        org.mockito.ArgumentMatchers.eq(VocabularyStatus.DRAFT),
+                        org.mockito.ArgumentMatchers.eq(VocabularyStatus.PENDING_REVIEW),
+                        any(java.time.Instant.class)))
+                .thenReturn(4);
+
+        assertThat(service.submitAllDrafts()).isEqualTo(4);
+        verify(repository).submitAllDrafts(
+                org.mockito.ArgumentMatchers.eq(VocabularyStatus.DRAFT),
+                org.mockito.ArgumentMatchers.eq(VocabularyStatus.PENDING_REVIEW),
+                any(java.time.Instant.class));
+    }
+
+    @Test
     void searchPageValidatesKeywordAndReferenceLookupsDelegateToRepository() {
         assertKind(
                 () -> service.searchPage("x".repeat(201), null, null, 0, 20, false),

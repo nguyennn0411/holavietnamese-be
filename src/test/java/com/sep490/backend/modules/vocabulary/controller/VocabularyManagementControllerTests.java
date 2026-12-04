@@ -57,6 +57,18 @@ class VocabularyManagementControllerTests {
     }
 
     @Test
+    void bulkSubmissionReturnsCountSpecificMessages() {
+        when(service.submitAllDrafts()).thenReturn(0, 3);
+
+        var none = controller.submitAllDrafts();
+        var three = controller.submitAllDrafts();
+
+        assertThat(none.getMessage()).contains("No valid draft");
+        assertThat(three.getMessage()).contains("3 vocabulary");
+        verify(service, times(2)).submitAllDrafts();
+    }
+
+    @Test
     void reviewAndBulkApprovalReturnDecisionSpecificMessages() {
         var approved = controller.review(
                 3L, new ContentReviewRequest(ContentReviewRequest.Decision.APPROVE));
