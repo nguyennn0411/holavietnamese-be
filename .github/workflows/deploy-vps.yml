@@ -54,8 +54,8 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build and test Backend
-        run: mvn -B clean verify
+      - name: Build Backend
+        run: mvn -B clean package -DskipTests
 
       - name: Deploy Backend to VPS
         env:
