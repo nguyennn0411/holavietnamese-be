@@ -144,6 +144,8 @@ class DestinationManagementServiceTests {
         destination.setNameEn("Hanoi");
         destination.setSlug("ha-noi-" + id);
         destination.setRegion(VietnamRegion.NORTH);
+        destination.setRecommendedLevel("A1");
+        destination.setTopic("CULTURE");
         destination.setStatus(status);
         return destination;
     }

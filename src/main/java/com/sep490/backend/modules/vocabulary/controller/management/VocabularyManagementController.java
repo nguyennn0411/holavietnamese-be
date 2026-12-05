@@ -91,6 +91,20 @@ public class VocabularyManagementController {
                 .build();
     }
 
+    /** Gui toan bo ban nhap hop le sang cho duyet trong cung mot thao tac. */
+    @PostMapping("/review/submit-all")
+    @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)
+    public ApiResponse<Integer> submitAllDrafts() {
+        int submitted = service.submitAllDrafts();
+        return ApiResponse.<Integer>builder()
+                .result(submitted)
+                .message(
+                        submitted == 0
+                                ? "No valid draft vocabulary entries are available for review."
+                                : submitted + " vocabulary entries submitted for review.")
+                .build();
+    }
+
     /** Luu tru noi dung theo quy tac chuyen trang thai hien tai. */
     @PostMapping("/{id}/archive")
     @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)

@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,7 @@ public class UserService {
     CloudinarySignatureService cloudinarySignatureService;
     NotificationPort notifications;
     PasswordPolicyValidator passwordPolicyValidator;
+    JdbcTemplate jdbc;
 
     /**
      * Public registration has no role input: every newly created account is a
@@ -78,6 +80,16 @@ public class UserService {
         user.setEmailVerified(false);
 
         User savedUser = userRepository.save(user);
+        if (request.getTrialAnswers() != null) {
+            // This introductory score is saved independently of the placement and path assessments.
+            var answerKey = List.of(1, 0, 2);
+            int correct = 0;
+            for (int index = 0; index < answerKey.size(); index++) {
+                if (answerKey.get(index).equals(request.getTrialAnswers().get(index))) correct++;
+            }
+            jdbc.update("INSERT INTO learner_trial_results(user_id,correct_answers,total_questions) VALUES(?,?,?)",
+                    savedUser.getId(), correct, answerKey.size());
+        }
         String developmentOtp = authenticationService.sendRegistrationVerificationOtp(savedUser);
         log.info("Learner [{}] registered successfully", savedUser.getUsername());
 

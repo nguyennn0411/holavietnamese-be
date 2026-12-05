@@ -38,9 +38,9 @@ public final class ContentPermissions {
     public static final String EXPLORE_REVIEW_ACCESS =
             "hasRole('ADMIN') or hasAnyAuthority('EXPLORE_REVIEW','EXPLORE_PUBLISH')";
     public static final String CULTURE_READ_ACCESS =
-            "hasAnyRole('CONTENT','ADMIN') or hasAnyAuthority('CULTURE_READ','CULTURE_WRITE','CULTURE_REVIEW','CULTURE_PUBLISH')";
+            "hasAnyRole('CONTENT_CREATOR','ADMIN') or hasAnyAuthority('CULTURE_READ','CULTURE_WRITE','CULTURE_REVIEW','CULTURE_PUBLISH')";
     public static final String CULTURE_WRITE_ACCESS =
-            "hasAnyRole('CONTENT','ADMIN') or hasAuthority('CULTURE_WRITE')";
+            "hasRole('CONTENT_CREATOR') or hasAuthority('CULTURE_WRITE')";
     public static final String CULTURE_REVIEW_ACCESS =
             "hasRole('ADMIN') or hasAnyAuthority('CULTURE_REVIEW','CULTURE_PUBLISH')";
 

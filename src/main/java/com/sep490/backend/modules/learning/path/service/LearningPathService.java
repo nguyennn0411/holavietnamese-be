@@ -74,9 +74,10 @@ public class LearningPathService {
 
   @Transactional
   public Map<String,Object> updatePreferences(long user, LearningPathRequests.Preferences request) {
-    ensureRow(user);
     if ((request.level() == null) != (request.levelSource() == null))
       throw new IllegalArgumentException("Trình độ và nguồn xác định trình độ phải được cập nhật cùng nhau");
+    db.one("SELECT id FROM users WHERE id=? FOR UPDATE", user);
+    ensureRow(user);
     String goals = request.learningGoals() == null ? null : db.encode(request.learningGoals().stream()
         .map(String::trim).filter(s -> !s.isBlank()).distinct().toList());
     String source = request.levelSource();
@@ -152,7 +153,7 @@ public class LearningPathService {
     long firstCourseId = courseIds.getFirst();
     boolean pathStateChanged = !Objects.equals(active, firstCourseId) || pathChanged;
     if (pathStateChanged)
-      db.update("UPDATE learning_path_preferences SET active_course_id=?,"
+      db.update("UPDATE learning_path_preferences SET active_course_id=?,path_revision=path_revision+1,"
           + " preference_version=preference_version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=?",
           firstCourseId, user);
 
@@ -219,6 +220,25 @@ public class LearningPathService {
     result.put("courses", exact);
     result.put("nearestCourses", exact.isEmpty() ? courses.stream().limit(3).toList() : List.of());
     return result;
+  }
+
+  String assessedLevel(List<Map<String,Object>> courses) {
+    int highest = courses.stream().mapToInt(course -> range(course)[1]).max().orElseThrow();
+    return LEVELS.get(highest);
+  }
+
+  Map<String,Object> nextLevelRecommendation(long user, String assessedLevel, List<Long> completedCourses) {
+    int nextIndex = LEVELS.indexOf(assessedLevel) + 1;
+    if (nextIndex == LEVELS.size()) return Map.of("recommendedPath", List.of());
+    String nextLevel = LEVELS.get(nextIndex);
+    var preferences = resolvedPreferences(user);
+    preferences.put("level", nextLevel);
+    var recommendation = recommendationFor(user, preferences);
+    var courses = ((List<?>) recommendation.get("courses")).stream()
+        .map(course -> cast((Map<?, ?>) course))
+        .filter(course -> !completedCourses.contains(id(course, "id")) && bool(course.get("prerequisitesSatisfied")))
+        .limit(8).toList();
+    return Map.of("level", nextLevel, "recommendedPath", courses);
   }
 
   private List<Map<String,Object>> activePath(long user) {

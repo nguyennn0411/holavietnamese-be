@@ -39,6 +39,24 @@ public interface VocabularyRepository
             @Param("published") VocabularyStatus published,
             @Param("publishedAt") Instant publishedAt);
 
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            """
+            update VocabularyWord word
+               set word.status = :pending,
+                   word.updatedAt = :updatedAt
+             where word.status = :draft
+               and word.cefrLevel is not null
+               and trim(word.cefrLevel) <> ''
+               and word.topic is not null
+               and trim(word.topic) <> ''
+            """)
+    /** Gui toan bo ban nhap du metadata sang trang thai cho duyet. */
+    int submitAllDrafts(
+            @Param("draft") VocabularyStatus draft,
+            @Param("pending") VocabularyStatus pending,
+            @Param("updatedAt") Instant updatedAt);
+
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     default List<VocabularyWord> search(String keyword, VocabularyStatus status, String part) {
         return search(keyword, status, part, true);

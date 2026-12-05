@@ -42,9 +42,22 @@ class VocabularyImportHandlerTests {
     @Test
     void metadataDeclaresVocabularyLockAndRequiredColumns() {
         assertThat(handler.lockModule()).isEqualTo("VOCABULARY");
-        assertThat(handler.type().requiredColumns()).containsExactly("word", "part_of_speech");
+        assertThat(handler.type().requiredColumns())
+                .containsExactly("word", "part_of_speech", "cefr_level", "topic");
         assertThat(handler.type().columns())
                 .contains("meaning_order", "example_vi", "region", "regional_word");
+    }
+
+    @Test
+    void validateRequiresLevelAndTopicForEveryImportedWord() {
+        var errors = handler.validate(List.of(row(
+                2,
+                "word", "xin chào",
+                "part_of_speech", "phrase",
+                "translation_en", "hello")));
+
+        assertThat(errors).extracting(error -> error.column())
+                .contains("cefr_level", "topic");
     }
 
     @Test
@@ -54,6 +67,8 @@ class VocabularyImportHandlerTests {
                         2,
                         "word", "xin chào",
                         "part_of_speech", "phrase",
+                        "cefr_level", "A1",
+                        "topic", "DAILY_LIFE",
                         "meaning_order", "not-a-number",
                         "translation_en", "hello",
                         "status", "PUBLISHED",
@@ -83,6 +98,8 @@ class VocabularyImportHandlerTests {
                         2,
                         "word", "xin chào",
                         "part_of_speech", "phrase",
+                        "cefr_level", "A1",
+                        "topic", "DAILY_LIFE",
                         "pronunciation", "a",
                         "translation_en", "hello",
                         "meaning_order", "0",
@@ -93,6 +110,8 @@ class VocabularyImportHandlerTests {
                         3,
                         "word", "xin chào",
                         "part_of_speech", "phrase",
+                        "cefr_level", "A1",
+                        "topic", "DAILY_LIFE",
                         "pronunciation", "b",
                         "translation_en", "hello",
                         "meaning_order", "0",
@@ -106,7 +125,7 @@ class VocabularyImportHandlerTests {
 
     @Test
     void writeRejectsInvalidWorkbookBeforeAnyDatabaseWrite() {
-        var invalid = row(2, "word", "xin", "part_of_speech", "noun", "status", "ARCHIVED");
+        var invalid = row(2, "word", "xin", "part_of_speech", "noun", "cefr_level", "A1", "topic", "DAILY_LIFE", "status", "ARCHIVED");
 
         assertThatThrownBy(() -> handler.write(List.of(invalid)))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -122,6 +141,8 @@ class VocabularyImportHandlerTests {
                         2,
                         "word", "quả dứa",
                         "part_of_speech", "noun",
+                        "cefr_level", "a1",
+                        "topic", "food",
                         "translation_en", "pineapple",
                         "region", "SOUTH",
                         "regional_word", "Thơm",
@@ -140,6 +161,10 @@ class VocabularyImportHandlerTests {
         verify(regional).createDraft(org.mockito.ArgumentMatchers.eq(10L), variant.capture());
         assertThat(variant.getValue().region()).isEqualTo("SOUTH");
         assertThat(variant.getValue().word()).isEqualTo("Thơm");
+        var request = ArgumentCaptor.forClass(com.sep490.backend.modules.vocabulary.dto.request.VocabularyRequest.class);
+        verify(vocabulary).create(request.capture());
+        assertThat(request.getValue().cefrLevel()).isEqualTo("A1");
+        assertThat(request.getValue().topic()).isEqualTo("FOOD");
 
         // On a retry, an existing master and variant are reported but not written again.
         var existing = new VocabularyWord();

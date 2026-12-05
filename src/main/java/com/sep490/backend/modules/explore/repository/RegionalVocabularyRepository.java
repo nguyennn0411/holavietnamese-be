@@ -5,6 +5,7 @@ import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -65,4 +66,18 @@ public interface RegionalVocabularyRepository
             """)
     /** Phe duyet cac noi dung dang cho duyet trong cung mot thao tac. */
     int approveAllPending(VocabularyStatus pending, VocabularyStatus published, Instant updatedAt);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            """
+            update RegionalVocabulary variant
+               set variant.status = :pending,
+                   variant.updatedAt = :updatedAt
+             where variant.status = :draft
+            """)
+    /** Gui tat ca bien the ban nhap sang trang thai cho duyet. */
+    int submitAllDrafts(
+            @Param("draft") VocabularyStatus draft,
+            @Param("pending") VocabularyStatus pending,
+            @Param("updatedAt") Instant updatedAt);
 }

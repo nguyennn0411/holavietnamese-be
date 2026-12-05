@@ -1,8 +1,10 @@
 package com.sep490.backend.modules.learning.path.dto;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.*;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 public final class LearningPathRequests {
   private LearningPathRequests() {}
@@ -15,4 +17,11 @@ public final class LearningPathRequests {
       Instant placementTakenAt) {}
 
   public record Apply(Long courseId, List<@NotNull Long> courseIds) {}
+
+  public record PathRevision(@NotNull @PositiveOrZero Long revision) {}
+
+  public record AssessmentSubmission(
+      @NotNull @PositiveOrZero Long revision,
+      @NotNull @Positive Long attemptNumber,
+      @NotNull @Size(max = 24) Map<@Positive Long, JsonNode> answers) {}
 }

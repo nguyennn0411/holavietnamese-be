@@ -2,6 +2,10 @@ package com.sep490.backend.modules.auth.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import java.util.List;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -43,4 +47,7 @@ public class UserRegisterRequest extends RoleMutationProtectedRequest {
      * Trình độ mục tiêu (e.g., "A1", "A2", "B1")
      */
     String targetLevel;
+
+    @Size(min = 3, max = 3)
+    List<@NotNull @Min(0) @Max(2) Integer> trialAnswers;
 }

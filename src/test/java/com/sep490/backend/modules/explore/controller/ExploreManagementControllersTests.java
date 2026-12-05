@@ -104,6 +104,16 @@ class ExploreManagementControllersTests {
         assertThat(controller.approveAllPending().getMessage()).contains("3 regional");
     }
 
+    @Test
+    void regionalBulkSubmissionReportsZeroAndPositiveCounts() {
+        var service = mock(RegionalVocabularyManagementService.class);
+        var controller = new RegionalVocabularyManagementController(service);
+        when(service.submitAllDrafts()).thenReturn(0, 5);
+
+        assertThat(controller.submitAllDrafts().getMessage()).contains("No draft regional");
+        assertThat(controller.submitAllDrafts().getMessage()).contains("5 regional");
+    }
+
     private static DestinationRequest destination(String slug) {
         return new DestinationRequest(
                 "Huế", "Hue", slug, VietnamRegion.CENTRAL,

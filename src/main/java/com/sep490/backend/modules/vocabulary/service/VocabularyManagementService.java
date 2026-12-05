@@ -230,6 +230,13 @@ public class VocabularyManagementService {
                 VocabularyStatus.PENDING_REVIEW, VocabularyStatus.PUBLISHED, Instant.now());
     }
 
+    /** Gui toan bo ban nhap co du trinh do va chu de sang cho Admin duyet. */
+    @Transactional
+    public int submitAllDrafts() {
+        return repository.submitAllDrafts(
+                VocabularyStatus.DRAFT, VocabularyStatus.PENDING_REVIEW, Instant.now());
+    }
+
     /** Doi trang thai va thoi diem xuat ban hoac luu tru theo quy tac cu. */
     private VocabularyResponse changeStatus(VocabularyResponse current, VocabularyStatus status) {
         var now = Instant.now();
