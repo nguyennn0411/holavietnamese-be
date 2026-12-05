@@ -115,6 +115,39 @@ public class AiManagementController {
                 .build();
     }
 
+    @PostMapping("/scenarios/{id}/edit-request")
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
+    public ApiResponse<AiScenarioResponse> requestScenarioEdit(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal actor
+    ) {
+        String reason = body.getOrDefault("reason", "");
+        AiScenarioResponse response = AiManagementService.requestScenarioEdit(id, reason, actor);
+        return ApiResponse.<AiScenarioResponse>builder()
+                .result(response)
+                .message("Đã gửi yêu cầu mở chỉnh sửa cho Admin")
+                .build();
+    }
+
+    @PostMapping("/scenarios/{id}/edit-request/review")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<AiScenarioResponse> reviewScenarioEditRequest(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal actor
+    ) {
+        String decision = body.getOrDefault("decision", "");
+        String note = body.get("note");
+        AiScenarioResponse response = AiManagementService.reviewScenarioEditRequest(id, decision, note, actor);
+        return ApiResponse.<AiScenarioResponse>builder()
+                .result(response)
+                .message("APPROVE".equalsIgnoreCase(decision)
+                        ? "Đã duyệt và mở khóa kịch bản về Bản nháp"
+                        : "Đã từ chối yêu cầu mở chỉnh sửa")
+                .build();
+    }
+
     @DeleteMapping("/scenarios/{id}")
     public ApiResponse<Void> deleteScenario(
             @PathVariable String id,

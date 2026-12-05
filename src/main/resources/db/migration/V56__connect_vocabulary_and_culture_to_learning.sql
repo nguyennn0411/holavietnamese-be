@@ -4,11 +4,15 @@ ALTER TABLE vocabularies
     ADD COLUMN topic VARCHAR(100) NULL AFTER cefr_level;
 
 ALTER TABLE destinations
-    ADD COLUMN recommended_level VARCHAR(10) NULL AFTER image_url,
+    ADD COLUMN recommended_level VARCHAR(10) NULL AFTER image_url;
+
+ALTER TABLE destinations
     ADD COLUMN topic VARCHAR(100) NULL AFTER recommended_level;
 
 ALTER TABLE culture_articles
-    ADD COLUMN recommended_level VARCHAR(10) NULL AFTER cover_image,
+    ADD COLUMN recommended_level VARCHAR(10) NULL AFTER cover_image;
+
+ALTER TABLE culture_articles
     ADD COLUMN topic VARCHAR(100) NULL AFTER recommended_level;
 
 CREATE INDEX idx_vocabularies_level_topic

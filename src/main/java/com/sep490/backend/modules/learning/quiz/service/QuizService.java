@@ -369,6 +369,29 @@ public class QuizService {
       }
     }
     a.put("courseId", courseIdObj);
+    a.put("quizType", q.get("quizType"));
+
+    if (courseIdObj != null) {
+      // Lets the result page send learners to the course final test instead of the course page.
+      var finalQuiz = db.rows(
+          "SELECT q.id FROM courses c"
+              + " JOIN quizzes q ON (q.id = c.final_assessment_quiz_id OR (q.course_id = c.id AND q.quiz_type = 'COURSE'))"
+              + " WHERE c.id = ? AND q.status = 'PUBLISHED'"
+              + " ORDER BY CASE WHEN q.id = c.final_assessment_quiz_id THEN 0 ELSE 1 END, q.id LIMIT 1",
+          courseIdObj);
+      if (!finalQuiz.isEmpty()) {
+        long finalQuizId = id(finalQuiz.getFirst(), "id");
+        a.put("courseFinalQuizId", finalQuizId);
+        a.put("isCourseFinalQuiz", finalQuizId == id(a, "quizId"));
+        a.put(
+            "courseFinalQuizPassed",
+            db.count(
+                    "SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status='SUBMITTED' AND passed=true",
+                    a.get("userId"),
+                    finalQuizId)
+                > 0);
+      }
+    }
 
     if (lessonIdObj != null && courseIdObj != null) {
       long currentLessonId = id(a, "lessonId");

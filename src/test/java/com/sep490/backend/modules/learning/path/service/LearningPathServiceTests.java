@@ -66,4 +66,36 @@ class LearningPathServiceTests {
         .containsEntry("recommendedCourse", null);
     assertThat((List<?>) result.get("courses")).isEmpty();
   }
+
+  @Test
+  void resolvesNextCefrLevelAcrossA1ToC2AndStopsAtC2() {
+    assertThat(service.nextLevelAfter("A1")).isEqualTo("A2");
+    assertThat(service.nextLevelAfter("A2")).isEqualTo("B1");
+    assertThat(service.nextLevelAfter("b1")).isEqualTo("B2");
+    assertThat(service.nextLevelAfter("C1")).isEqualTo("C2");
+    assertThat(service.nextLevelAfter("C2")).isNull();
+    assertThat(service.nextLevelAfter(null)).isNull();
+    assertThat(service.nextLevelAfter("INVALID")).isNull();
+  }
+
+  @Test
+  void remainingRequirementsTracksIncompleteLessonsAndPendingCourseQuiz() {
+    var doneCourse = Map.<String, Object>of(
+        "id", 1L, "title", "A2 Intro", "level", "A2",
+        "totalLessons", 3L, "completedLessons", 3L,
+        "courseCompleted", true);
+    var pendingQuizCourse = Map.<String, Object>of(
+        "id", 2L, "title", "A2 Conversation", "titleVi", "Hội thoại A2", "level", "A2",
+        "totalLessons", 4L, "completedLessons", 4L,
+        "finalQuizId", 77L, "finalQuizTitle", "A2 Final Quiz", "finalQuizPassed", false,
+        "courseCompleted", false);
+    var remaining = service.remainingRequirements(List.of(doneCourse, pendingQuizCourse));
+
+    assertThat(remaining).singleElement().satisfies(item -> {
+      assertThat(item.get("id")).isEqualTo(2L);
+      assertThat(item.get("remainingLessons")).isEqualTo(0L);
+      assertThat(item.get("quizPending")).isEqualTo(true);
+      assertThat(item.get("finalQuizId")).isEqualTo(77L);
+    });
+  }
 }

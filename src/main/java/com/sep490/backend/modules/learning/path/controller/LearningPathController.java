@@ -21,13 +21,20 @@ public class LearningPathController {
   private final LearningPathAssessmentService assessments;
 
   @GetMapping("/me")
-  public Object me(@AuthenticationPrincipal LearnerPrincipal user) {
-    return assessments.me(user.id());
+  public Object me(
+      @RequestParam(required = false) Long courseId,
+      @AuthenticationPrincipal LearnerPrincipal user) {
+    return assessments.me(user.id(), courseId);
   }
 
   @GetMapping("/recommendation")
   public Object recommendation(@AuthenticationPrincipal LearnerPrincipal user) {
     return paths.recommendation(user.id());
+  }
+
+  @GetMapping("/next-recommendation")
+  public Object nextRecommendation(@AuthenticationPrincipal LearnerPrincipal user) {
+    return assessments.nextRecommendation(user.id());
   }
 
   @PostMapping("/apply")
@@ -58,8 +65,8 @@ public class LearningPathController {
   }
 
   @PostMapping("/next")
-  public Object next(@Valid @RequestBody LearningPathRequests.PathRevision request,
+  public Object next(@Valid @RequestBody LearningPathRequests.NextPath request,
       @AuthenticationPrincipal LearnerPrincipal user) {
-    return assessments.advance(user.id(), request.revision());
+    return assessments.advance(user.id(), request.revision(), request.courseIds());
   }
 }

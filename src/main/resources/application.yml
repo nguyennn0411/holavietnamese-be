@@ -9,6 +9,14 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    # TiDB Cloud drops idle connections; recycle and ping them before the server closes them.
+    hikari:
+      max-lifetime: ${DB_POOL_MAX_LIFETIME_MS:300000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT_MS:120000}
+      keepalive-time: ${DB_POOL_KEEPALIVE_MS:60000}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT_MS:30000}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   flyway:

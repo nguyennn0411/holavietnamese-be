@@ -25,4 +25,6 @@ public class AiMessageResponse {
     private String feedbackJson;
     private java.util.List<java.util.Map<String, String>> savedWords;
     private LocalDateTime timestamp;
+    // Roleplay only: objective ids the learner has completed so far in this session.
+    private java.util.List<String> completedTasks;
 }

@@ -174,6 +174,13 @@ public class AiTutorController {
                 .build();
     }
 
+    @PostMapping("/roleplay/sessions/{id}/review")
+    public ApiResponse<Map<String, Object>> reviewRoleplay(@PathVariable String id) {
+        return ApiResponse.<Map<String, Object>>builder()
+                .result(aiRoleplayService.reviewRoleplay(id))
+                .build();
+    }
+
     @PostMapping("/roleplay/sessions/{id}/finish")
     public ApiResponse<Map<String, Object>> finishRoleplay(
             @PathVariable String id,

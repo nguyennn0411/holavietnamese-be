@@ -42,15 +42,22 @@ public class LearningPathService {
 
   @Transactional(readOnly = true)
   public Map<String,Object> me(long user) {
+    return me(user, null);
+  }
+
+  @Transactional(readOnly = true)
+  public Map<String,Object> me(long user, Long selectedCourseId) {
     var preferences = resolvedPreferences(user);
     var recommendation = recommendationFor(user, preferences);
     Long activeId = nullableId(preferences.get("activeCourseId"));
     Map<String,Object> active = activeId == null ? null : course(activeId);
     var activePath = activePath(user);
-    if (activePath.isEmpty() && active != null) activePath = List.of(active);
-    Map<String,Object> roadmapCourse = active;
-    if (roadmapCourse == null && recommendation.get("recommendedCourse") instanceof Map<?,?> candidate)
-      roadmapCourse = cast(candidate);
+    if (activePath.isEmpty() && active != null) {
+      var fallbackActive = new LinkedHashMap<>(active);
+      enrichCourseProgress(user, fallbackActive);
+      activePath = List.of(fallbackActive);
+    }
+    Map<String,Object> roadmapCourse = selectRoadmapCourse(activePath, active, recommendation, selectedCourseId);
 
     var result = new LinkedHashMap<String,Object>();
     result.put("preferences", preferences);
@@ -62,8 +69,7 @@ public class LearningPathService {
     result.put("roadmapPreview", active == null && roadmapCourse != null);
     result.put("continueLearning", continueLearning(user));
     result.put("roadmap", roadmapCourse == null ? List.of() : roadmap(user, id(roadmapCourse,"id")));
-    result.put("progress", activePath.isEmpty() ? emptyProgress()
-        : pathProgress(user, activePath.stream().map(item -> id(item,"id")).toList()));
+    result.put("progress", activePath.isEmpty() ? emptyProgress() : pathProgress(user, activePath));
     return result;
   }
 
@@ -222,30 +228,161 @@ public class LearningPathService {
     return result;
   }
 
+  List<String> allLevels() {
+    return LEVELS;
+  }
+
+  String nextLevelAfter(String currentLevel) {
+    if (currentLevel == null) return null;
+    int currentIndex = LEVELS.indexOf(currentLevel.trim().toUpperCase(Locale.ROOT));
+    if (currentIndex < 0 || currentIndex + 1 >= LEVELS.size()) return null;
+    return LEVELS.get(currentIndex + 1);
+  }
+
   String assessedLevel(List<Map<String,Object>> courses) {
     int highest = courses.stream().mapToInt(course -> range(course)[1]).max().orElseThrow();
     return LEVELS.get(highest);
   }
 
   Map<String,Object> nextLevelRecommendation(long user, String assessedLevel, List<Long> completedCourses) {
-    int nextIndex = LEVELS.indexOf(assessedLevel) + 1;
-    if (nextIndex == LEVELS.size()) return Map.of("recommendedPath", List.of());
-    String nextLevel = LEVELS.get(nextIndex);
+    String nextLevel = nextLevelAfter(assessedLevel);
+    if (nextLevel == null) {
+      return Map.of("recommendedPath", List.of(), "nearestCourses", List.of());
+    }
+    var excludedIds = new HashSet<Long>(completedCourses == null ? List.of() : completedCourses);
+    db.rows("SELECT DISTINCT course_id FROM enrollments WHERE user_id=? AND status='COMPLETED'", user)
+        .forEach(row -> excludedIds.add(id(row, "courseId")));
     var preferences = resolvedPreferences(user);
     preferences.put("level", nextLevel);
     var recommendation = recommendationFor(user, preferences);
     var courses = ((List<?>) recommendation.get("courses")).stream()
         .map(course -> cast((Map<?, ?>) course))
-        .filter(course -> !completedCourses.contains(id(course, "id")) && bool(course.get("prerequisitesSatisfied")))
+        .filter(course -> !excludedIds.contains(id(course, "id")) && bool(course.get("prerequisitesSatisfied")))
         .limit(8).toList();
-    return Map.of("level", nextLevel, "recommendedPath", courses);
+    int currentIndex = LEVELS.indexOf(assessedLevel.trim().toUpperCase(Locale.ROOT));
+    var nearest = courses.isEmpty()
+        ? ((List<?>) recommendation.get("nearestCourses")).stream()
+            .map(course -> cast((Map<?, ?>) course))
+            .filter(course -> !excludedIds.contains(id(course, "id")) && range(course)[0] > currentIndex)
+            .limit(3).toList()
+        : List.<Map<String,Object>>of();
+    var out = new LinkedHashMap<String,Object>();
+    out.put("level", nextLevel);
+    out.put("recommendedPath", courses);
+    out.put("nearestCourses", nearest);
+    return out;
+  }
+
+  List<Map<String,Object>> remainingRequirements(List<Map<String,Object>> activePath) {
+    var remaining = new ArrayList<Map<String,Object>>();
+    for (var course : activePath) {
+      if (bool(course.get("courseCompleted"))) continue;
+      long totalLessons = ((Number) course.getOrDefault("totalLessons", 0L)).longValue();
+      long completedLessons = ((Number) course.getOrDefault("completedLessons", 0L)).longValue();
+      long remainingLessons = Math.max(0L, totalLessons - completedLessons);
+      Long finalQuizId = nullableId(course.get("finalQuizId"));
+      boolean finalQuizPassed = bool(course.get("finalQuizPassed"));
+      var item = new LinkedHashMap<String,Object>();
+      item.put("id", id(course, "id"));
+      item.put("title", course.get("title"));
+      item.put("titleVi", course.get("titleVi"));
+      item.put("level", course.get("level"));
+      item.put("totalLessons", totalLessons);
+      item.put("completedLessons", completedLessons);
+      item.put("remainingLessons", remainingLessons);
+      item.put("finalQuizId", finalQuizId);
+      item.put("finalQuizTitle", course.get("finalQuizTitle"));
+      item.put("finalQuizTitleVi", course.get("finalQuizTitleVi"));
+      item.put("quizPending", finalQuizId != null && !finalQuizPassed);
+      item.put("nextLesson", course.get("nextLesson"));
+      remaining.add(item);
+    }
+    return remaining;
+  }
+
+  private Map<String,Object> selectRoadmapCourse(
+      List<Map<String,Object>> activePath,
+      Map<String,Object> active,
+      Map<String,Object> recommendation,
+      Long selectedCourseId) {
+    if (selectedCourseId != null) {
+      var chosen = activePath.stream()
+          .filter(item -> id(item, "id") == selectedCourseId)
+          .findFirst().orElse(null);
+      if (chosen != null) return chosen;
+    }
+    if (!activePath.isEmpty()) {
+      return activePath.stream()
+          .filter(item -> !bool(item.get("courseCompleted")))
+          .findFirst()
+          .orElse(activePath.getLast());
+    }
+    if (active != null) return active;
+    if (recommendation.get("recommendedCourse") instanceof Map<?,?> candidate) return cast(candidate);
+    return null;
   }
 
   private List<Map<String,Object>> activePath(long user) {
-    return db.rows("SELECT c.id,c.code,c.slug,c.title,c.title_vi,c.description,c.description_vi,c.level,"
-        + "c.thumbnail_url,c.estimated_duration,c.learning_outcomes,c.is_free,p.position "
+    var courses = db.rows("SELECT c.id,c.code,c.slug,c.title,c.title_vi,c.description,c.description_vi,c.level,"
+        + "c.thumbnail_url,c.estimated_duration,c.learning_outcomes,c.is_free,c.final_assessment_quiz_id,p.position "
         + "FROM learning_path_courses p JOIN courses c ON c.id=p.course_id "
         + "WHERE p.user_id=? AND c.status='PUBLISHED' ORDER BY p.position", user);
+    courses.forEach(course -> enrichCourseProgress(user, course));
+    return courses;
+  }
+
+  private void enrichCourseProgress(long user, Map<String,Object> course) {
+    long courseId = id(course, "id");
+    var enrollmentRows = db.rows(
+        "SELECT id,status FROM enrollments WHERE user_id=? AND course_id=? AND status NOT IN ('CANCELLED','DROPPED') ORDER BY id DESC LIMIT 1",
+        user, courseId);
+    Long enrollmentId = enrollmentRows.isEmpty() ? null : id(enrollmentRows.getFirst(), "id");
+    long totalLessons = db.count("SELECT count(*) FROM lessons WHERE course_id=? AND published=true", courseId);
+    long completedLessons = enrollmentId == null ? 0L : db.count(
+        "SELECT count(*) FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id"
+            + " WHERE p.enrollment_id=? AND p.status='COMPLETED' AND l.published=true",
+        enrollmentId);
+    long inProgressLessons = enrollmentId == null ? 0L : db.count(
+        "SELECT count(*) FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id"
+            + " WHERE p.enrollment_id=? AND p.status<>'COMPLETED' AND l.published=true",
+        enrollmentId);
+    var quizRows = db.rows("""
+        SELECT q.id, q.title, q.title_vi, q.passing_score
+        FROM courses c
+        JOIN quizzes q ON (q.id = c.final_assessment_quiz_id OR (q.course_id = c.id AND q.quiz_type = 'COURSE'))
+        WHERE c.id = ? AND q.status = 'PUBLISHED'
+        ORDER BY CASE WHEN q.id = c.final_assessment_quiz_id THEN 0 ELSE 1 END, q.id
+        LIMIT 1
+        """, courseId);
+    Long finalQuizId = null;
+    boolean finalQuizPassed = false;
+    if (!quizRows.isEmpty()) {
+      var quiz = quizRows.getFirst();
+      finalQuizId = id(quiz, "id");
+      finalQuizPassed = db.count(
+          "SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status='SUBMITTED' AND passed=true",
+          user, finalQuizId) > 0;
+      course.put("finalQuizTitle", quiz.get("title"));
+      course.put("finalQuizTitleVi", quiz.get("titleVi"));
+      course.put("finalQuizPassingScore", quiz.get("passingScore"));
+    }
+    course.put("finalQuizId", finalQuizId);
+    course.put("finalQuizPassed", finalQuizPassed);
+    boolean allLessonsCompleted = totalLessons > 0 && completedLessons == totalLessons;
+    boolean courseCompleted = allLessonsCompleted && (finalQuizId == null || finalQuizPassed);
+    course.put("totalLessons", totalLessons);
+    course.put("completedLessons", completedLessons);
+    course.put("inProgressLessons", inProgressLessons);
+    course.put("progressPercentage", totalLessons == 0 ? 0L : completedLessons * 100 / totalLessons);
+    course.put("allLessonsCompleted", allLessonsCompleted);
+    course.put("courseCompleted", courseCompleted);
+    List<Map<String,Object>> nextLessons = enrollmentId == null
+        ? db.rows("SELECT id,title,title_vi FROM lessons WHERE course_id=? AND published=true ORDER BY lesson_order,id LIMIT 1", courseId)
+        : db.rows("SELECT l.id,l.title,l.title_vi FROM lessons l LEFT JOIN lesson_progress p"
+            + " ON p.lesson_id=l.id AND p.enrollment_id=? WHERE l.course_id=? AND l.published=true"
+            + " AND (p.status IS NULL OR p.status<>'COMPLETED') ORDER BY l.lesson_order,l.id LIMIT 1",
+            enrollmentId, courseId);
+    course.put("nextLesson", nextLessons.isEmpty() ? null : nextLessons.getFirst());
   }
 
   private List<Map<String,Object>> continueLearning(long user) {
@@ -312,7 +449,8 @@ public class LearningPathService {
     return modules;
   }
 
-  private Map<String,Object> pathProgress(long user,List<Long> courseIds) {
+  private Map<String,Object> pathProgress(long user, List<Map<String,Object>> activePath) {
+    List<Long> courseIds = activePath.stream().map(item -> id(item, "id")).toList();
     String placeholders=String.join(",",Collections.nCopies(courseIds.size(),"?"));
     Object[] courseArgs=courseIds.toArray();
     long total=db.count("SELECT count(*) FROM lessons WHERE course_id IN ("+placeholders+") AND published=true",courseArgs);
@@ -322,12 +460,39 @@ public class LearningPathService {
     long inProgress=db.count("SELECT count(*) FROM lesson_progress p JOIN enrollments e ON e.id=p.enrollment_id"
         + " JOIN lessons l ON l.id=p.lesson_id WHERE e.user_id=? AND e.course_id IN ("+placeholders+")"
         + " AND p.status<>'COMPLETED' AND l.published=true",prepend(user,courseArgs));
-    return Map.of("totalLessons",total,"completedLessons",done,"inProgressLessons",inProgress,
-        "percentage",total==0?0:done*100/total);
+    long totalCourses = activePath.size();
+    long completedCourses = activePath.stream().filter(item -> bool(item.get("courseCompleted"))).count();
+    long totalQuizzes = activePath.stream().filter(item -> item.get("finalQuizId") != null).count();
+    long passedQuizzes = activePath.stream()
+        .filter(item -> item.get("finalQuizId") != null && bool(item.get("finalQuizPassed")))
+        .count();
+    var out = new LinkedHashMap<String,Object>();
+    out.put("totalLessons", total);
+    out.put("completedLessons", done);
+    out.put("inProgressLessons", inProgress);
+    out.put("percentage", total == 0 ? 0L : done * 100 / total);
+    out.put("totalCourses", totalCourses);
+    out.put("completedCourses", completedCourses);
+    out.put("totalQuizzes", totalQuizzes);
+    out.put("passedQuizzes", passedQuizzes);
+    out.put("allCoursesCompleted", totalCourses > 0 && completedCourses == totalCourses);
+    return out;
   }
   private Object[] prepend(Object first,Object[] rest){Object[] values=new Object[rest.length+1];values[0]=first;System.arraycopy(rest,0,values,1,rest.length);return values;}
 
-  private Map<String,Object> emptyProgress(){ return Map.of("totalLessons",0,"completedLessons",0,"inProgressLessons",0,"percentage",0); }
+  private Map<String,Object> emptyProgress(){
+    var out = new LinkedHashMap<String,Object>();
+    out.put("totalLessons", 0L);
+    out.put("completedLessons", 0L);
+    out.put("inProgressLessons", 0L);
+    out.put("percentage", 0L);
+    out.put("totalCourses", 0L);
+    out.put("completedCourses", 0L);
+    out.put("totalQuizzes", 0L);
+    out.put("passedQuizzes", 0L);
+    out.put("allCoursesCompleted", false);
+    return out;
+  }
   private Map<String,Object> course(long id){ var r=db.rows("SELECT id,code,slug,title,title_vi,description,description_vi,level,thumbnail_url,estimated_duration,learning_outcomes,is_free FROM courses WHERE id=? AND status='PUBLISHED'",id); return r.isEmpty()?null:r.getFirst(); }
   private void ensureRow(long user){ db.update("INSERT IGNORE INTO learning_path_preferences(user_id) VALUES(?)",user); }
   private void score(Map<String,Object> course,String target,List<String> goals) {
