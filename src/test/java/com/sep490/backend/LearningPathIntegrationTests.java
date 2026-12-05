@@ -185,6 +185,60 @@ class LearningPathIntegrationTests {
   }
 
   @Test
+  void deduplicatesIdenticalQuestionsWithinAndAcrossCoursesAndSanitizesInProgressAttempts() {
+    db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
+    long learner = user("A1");
+    long course1 = course("DEDUP-A1-1", "A1 Foundations", "A1", "PUBLISHED");
+    long course2 = course("DEDUP-A1-2", "A1 Greetings", "A1", "PUBLISHED");
+    long lesson1 = lesson(course1, module(course1, "DEDUP-M1"), "DEDUP-L1", 1);
+    long lesson2 = lesson(course2, module(course2, "DEDUP-M2"), "DEDUP-L2", 1);
+
+    // Same question content added twice in course 1 (different question rows) and repeated in course 2.
+    long q1Original = addPathQuestion(course1, lesson1, "What does Xin chào mean?");
+    addPathQuestion(course1, lesson1, "  what does   Xin chào mean? ");
+    long q1Unique = addPathQuestion(course1, lesson1, "How do you say thank you?");
+    addPathQuestion(course2, lesson2, "What does Xin chào mean?");
+    long q2Unique = addPathQuestion(course2, lesson2, "How do you say goodbye?");
+
+    var applied = paths.apply(learner, List.of(course1, course2));
+    long revision = ((Number) pref(applied, "pathRevision")).longValue();
+    completeLesson(learner, course1, lesson1);
+    completeLesson(learner, course2, lesson2);
+
+    var attempt = assessments.start(learner, revision);
+    @SuppressWarnings("unchecked")
+    var questions = (List<Map<String, Object>>) attempt.get("questions");
+    assertThat(questions).hasSize(3);
+    assertThat(questions)
+        .extracting(q -> ((JsonNode) q.get("questionId")).asLong())
+        .containsExactlyInAnyOrder(q1Original, q1Unique, q2Unique);
+
+    // Simulate a legacy IN_PROGRESS snapshot containing duplicate content; resuming start() must clean it.
+    String duplicatedJson = db.encode(List.of(
+        Map.of("questionId", q1Original, "questionType", "MULTIPLE_CHOICE",
+            "prompt", "What does Xin chào mean?",
+            "options", List.of(Map.of("id", "yes", "text", "Yes"), Map.of("id", "no", "text", "No")),
+            "correctAnswer", Map.of("optionIds", List.of("yes")),
+            "courseId", course1, "lessonId", lesson1),
+        Map.of("questionId", 999999L, "questionType", "MULTIPLE_CHOICE",
+            "prompt", "What does Xin chào mean?",
+            "options", List.of(Map.of("id", "a", "text", "Yes"), Map.of("id", "b", "text", "No")),
+            "correctAnswer", Map.of("optionIds", List.of("a")),
+            "courseId", course2, "lessonId", lesson2)));
+    db.update("UPDATE learning_path_assessments SET questions_json=? WHERE user_id=? AND path_revision=?",
+        duplicatedJson, learner, revision);
+
+    var resumed = assessments.start(learner, revision);
+    @SuppressWarnings("unchecked")
+    var resumedQuestions = (List<Map<String, Object>>) resumed.get("questions");
+    assertThat(resumedQuestions).hasSize(3);
+    assertThat(resumedQuestions)
+        .extracting(q -> ((JsonNode) q.get("questionId")).asLong())
+        .doesNotHaveDuplicates()
+        .containsExactlyInAnyOrder(q1Original, q1Unique, q2Unique);
+  }
+
+  @Test
   void savesOnlyTheGradedTrialResultOnRegistration() {
     String username = "trial_" + UUID.randomUUID().toString().substring(0, 8);
     var learner = users.register(UserRegisterRequest.builder()

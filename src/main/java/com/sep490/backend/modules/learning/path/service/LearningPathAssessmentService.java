@@ -10,6 +10,7 @@ import com.sep490.backend.common.notification.NotificationType;
 import com.sep490.backend.modules.learning.path.dto.LearningPathRequests;
 import com.sep490.backend.modules.learning.quiz.service.QuestionScoring;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
+import java.text.Normalizer;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -129,7 +130,9 @@ public class LearningPathAssessmentService {
     var assessment = currentAssessment(user, context);
     if ("COMPLETED".equals(assessment.get("status"))) throw assessmentClosed();
     requireCompletedLessons(user, context);
-    if ("IN_PROGRESS".equals(assessment.get("status"))) return attempt(assessment);
+    if ("IN_PROGRESS".equals(assessment.get("status"))) {
+      return attempt(sanitizeInProgressAssessment(user, revision, context, assessment));
+    }
 
     var questions = questionSet(context.courseIds());
     if (questions.isEmpty()) {
@@ -317,27 +320,76 @@ public class LearningPathAssessmentService {
     return true;
   }
 
+  private Map<String, Object> sanitizeInProgressAssessment(
+      long user, long revision, PathContext context, Map<String, Object> assessment) {
+    JsonNode existing = db.json(assessment.get("questionsJson"));
+    if (existing == null || !existing.isArray() || !hasDuplicateSnapshots(existing)) {
+      return assessment;
+    }
+
+    var freshQuestions = questionSet(context.courseIds());
+    String sanitizedSnapshot;
+    if (!freshQuestions.isEmpty()) {
+      sanitizedSnapshot = db.encode(freshQuestions.stream().map(this::snapshot).toList());
+    } else {
+      var uniqueNodes = new ArrayList<JsonNode>();
+      var seenIds = new HashSet<Long>();
+      var seenKeys = new HashSet<String>();
+      for (var node : existing) {
+        long qId = node.path("questionId").asLong(-1L);
+        String key = snapshotDedupKey(node);
+        if ((qId > 0 && !seenIds.add(qId)) || !seenKeys.add(key)) continue;
+        uniqueNodes.add(node);
+      }
+      if (uniqueNodes.isEmpty()) return assessment;
+      sanitizedSnapshot = db.encode(uniqueNodes);
+    }
+
+    db.update(
+        "UPDATE learning_path_assessments SET questions_json=? WHERE user_id=? AND path_revision=?",
+        sanitizedSnapshot, user, revision);
+    return currentAssessment(user, context);
+  }
+
   private List<QuestionReference> questionSet(List<Long> courseIds) {
     var pools = courseIds.stream().map(this::courseQuestions).toList();
     if (pools.stream().anyMatch(List::isEmpty)) return List.of();
-    var selected = new LinkedHashMap<Long, QuestionReference>();
-    // Alternate courses so that the earliest courses cannot fill the assessment by themselves.
-    for (int round = 0; round < MAX_QUESTIONS && selected.size() < MAX_QUESTIONS; round++) {
-      for (var pool : pools) {
-        if (round >= pool.size()) continue;
-        var question = pool.get(round);
-        selected.putIfAbsent(question.questionId(), question);
-        if (selected.size() == MAX_QUESTIONS) break;
+    var selectedById = new LinkedHashMap<Long, QuestionReference>();
+    var seenKeys = new HashSet<String>();
+    int[] cursors = new int[pools.size()];
+    // Alternate courses with per-pool cursors so duplicate questions skipped from one course
+    // still allow pulling the next distinct question from that same course.
+    boolean progressed = true;
+    while (selectedById.size() < MAX_QUESTIONS && progressed) {
+      progressed = false;
+      for (int i = 0; i < pools.size() && selectedById.size() < MAX_QUESTIONS; i++) {
+        var pool = pools.get(i);
+        while (cursors[i] < pool.size()) {
+          var question = pool.get(cursors[i]++);
+          if (selectedById.containsKey(question.questionId())) continue;
+          if (!seenKeys.add(question.dedupKey())) continue;
+          selectedById.put(question.questionId(), question);
+          progressed = true;
+          break;
+        }
       }
     }
-    return List.copyOf(selected.values());
+    return List.copyOf(selectedById.values());
   }
 
   private List<QuestionReference> courseQuestions(long course) {
     var rows = db.rows("""
-        SELECT v.id AS question_id, CASE WHEN q.quiz_type<>'COURSE' THEN COALESCE(q.lesson_id,
-          (SELECT MIN(l.id) FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id
-           WHERE a.quiz_id=q.id AND a.status='PUBLISHED' AND l.published=true AND l.course_id=c.id)) END AS lesson_id
+        SELECT v.id AS question_id,
+          v.question_type,
+          v.prompt,
+          v.prompt_vi,
+          v.image_url,
+          v.audio_url,
+          v.options_snapshot_json,
+          v.correct_answer_json,
+          CASE WHEN q.quiz_type<>'COURSE' THEN COALESCE(q.lesson_id,
+            (SELECT MIN(l.id) FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id
+             WHERE a.quiz_id=q.id AND a.status='PUBLISHED' AND l.published=true AND l.course_id=c.id)) END AS lesson_id
         FROM courses c
         JOIN quizzes q ON q.id=c.final_assessment_quiz_id
           OR (q.course_id=c.id AND q.lesson_id IS NULL)
@@ -349,17 +401,126 @@ public class LearningPathAssessmentService {
         JOIN question_versions v ON v.question_id=b.id AND v.version_number=b.current_version
         WHERE c.id=? AND q.status='PUBLISHED' AND q.quiz_type<>'PLACEMENT'
         ORDER BY CASE WHEN q.id=c.final_assessment_quiz_id THEN 0 WHEN q.quiz_type='COURSE' THEN 1 ELSE 2 END,
-          qq.order_index,q.id
-        LIMIT 48
+          qq.order_index,q.id,v.id
+        LIMIT 250
         """, course);
-    var unique = new LinkedHashMap<Long, QuestionReference>();
+    var uniqueByKey = new LinkedHashMap<String, QuestionReference>();
+    var keyById = new HashMap<Long, String>();
     for (var row : rows) {
       long question = id(row, "questionId");
       Long lesson = row.get("lessonId") instanceof Number n ? n.longValue() : null;
-      unique.merge(question, new QuestionReference(question, course, lesson),
-          (original, duplicate) -> original.lessonId() == null ? duplicate : original);
+      String dedupKey = questionDedupKey(
+          stringValue(row.get("questionType")),
+          stringValue(row.get("prompt")),
+          stringValue(row.get("promptVi")),
+          stringValue(row.get("imageUrl")),
+          stringValue(row.get("audioUrl")),
+          db.json(row.get("optionsSnapshotJson")),
+          db.json(row.get("correctAnswerJson")));
+      String existingKey = keyById.getOrDefault(question, dedupKey);
+      QuestionReference existing = uniqueByKey.get(existingKey);
+      if (existing != null) {
+        if (existing.lessonId() == null && lesson != null) {
+          uniqueByKey.put(existingKey, new QuestionReference(
+              existing.questionId(), existing.courseId(), lesson, existing.dedupKey()));
+        }
+        continue;
+      }
+      var ref = new QuestionReference(question, course, lesson, dedupKey);
+      uniqueByKey.put(dedupKey, ref);
+      keyById.put(question, dedupKey);
     }
-    return List.copyOf(unique.values());
+    return List.copyOf(uniqueByKey.values());
+  }
+
+  static boolean hasDuplicateSnapshots(JsonNode questions) {
+    if (questions == null || !questions.isArray()) return false;
+    var seenIds = new HashSet<Long>();
+    var seenKeys = new HashSet<String>();
+    for (var node : questions) {
+      long qId = node.path("questionId").asLong(-1L);
+      if (qId > 0 && !seenIds.add(qId)) return true;
+      if (!seenKeys.add(snapshotDedupKey(node))) return true;
+    }
+    return false;
+  }
+
+  static String snapshotDedupKey(JsonNode node) {
+    return questionDedupKey(
+        node.path("questionType").asText(""),
+        node.path("prompt").asText(""),
+        node.path("promptVi").asText(""),
+        node.path("imageUrl").asText(""),
+        node.path("audioUrl").asText(""),
+        node.path("options"),
+        node.path("correctAnswer"));
+  }
+
+  static String questionDedupKey(
+      String questionType,
+      String prompt,
+      String promptVi,
+      String imageUrl,
+      String audioUrl,
+      JsonNode options,
+      JsonNode correctAnswer) {
+    String type = normalizeKeyText(questionType);
+    String rawEn = prompt == null ? "" : prompt;
+    String rawVi = promptVi == null ? "" : promptVi;
+    String en = normalizeKeyText(!rawEn.isBlank() ? rawEn : rawVi);
+    String vi = normalizeKeyText(!rawVi.isBlank() ? rawVi : rawEn);
+    String img = normalizeKeyUrl(imageUrl);
+    String aud = normalizeKeyUrl(audioUrl);
+    String optionsSig = normalizedOptionsSignature(options);
+    String answerSig = optionsSig.isEmpty() ? normalizedAnswerSignature(correctAnswer) : "";
+    return type + "|" + en + "|" + vi + "|" + img + "|" + aud + "|" + optionsSig + "|" + answerSig;
+  }
+
+  private static String normalizedOptionsSignature(JsonNode options) {
+    if (options == null || !options.isArray() || options.isEmpty()) return "";
+    var parts = new ArrayList<String>(options.size());
+    for (var option : options) {
+      String rawText = option.path("text").asText("");
+      String rawVi = option.path("textVi").asText("");
+      String rawEn = option.path("textEn").asText("");
+      String vi = normalizeKeyText(!rawVi.isBlank() ? rawVi : (!rawText.isBlank() ? rawText : rawEn));
+      String en = normalizeKeyText(!rawEn.isBlank() ? rawEn : (!rawText.isBlank() ? rawText : rawVi));
+      String img = normalizeKeyUrl(option.path("imageUrl").asText(""));
+      String aud = normalizeKeyUrl(option.path("audioUrl").asText(""));
+      String side = normalizeKeyText(option.path("side").asText(""));
+      parts.add(vi + "~" + en + "~" + img + "~" + aud + "~" + side);
+    }
+    Collections.sort(parts);
+    return String.join(",", parts);
+  }
+
+  private static String normalizedAnswerSignature(JsonNode correctAnswer) {
+    if (correctAnswer == null || !correctAnswer.isObject()) return "";
+    JsonNode accepted = correctAnswer.path("acceptedAnswers");
+    if (!accepted.isArray() || accepted.isEmpty()) return "";
+    var parts = new ArrayList<String>(accepted.size());
+    for (var item : accepted) {
+      String value = normalizeKeyText(item.asText(""));
+      if (!value.isEmpty()) parts.add(value);
+    }
+    Collections.sort(parts);
+    return String.join(",", parts);
+  }
+
+  private static String normalizeKeyText(String value) {
+    if (value == null) return "";
+    return Normalizer.normalize(value, Normalizer.Form.NFC)
+        .strip()
+        .replaceAll("\\s+", " ")
+        .toLowerCase(Locale.ROOT);
+  }
+
+  private static String normalizeKeyUrl(String value) {
+    return value == null ? "" : value.strip();
+  }
+
+  private static String stringValue(Object value) {
+    return value == null ? null : value.toString();
   }
 
   private Map<String, Object> attempt(Map<String, Object> assessment) {
@@ -421,5 +582,5 @@ public class LearningPathAssessmentService {
     }
   }
 
-  private record QuestionReference(long questionId, long courseId, Long lessonId) {}
+  private record QuestionReference(long questionId, long courseId, Long lessonId, String dedupKey) {}
 }
