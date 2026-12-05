@@ -107,6 +107,25 @@ class QuizServiceTests {
         BigDecimal.valueOf(70), 10, 2, false, "Bài kiểm tra", "Mô tả");
   }
 
+  @Test
+  void leavingOpenAttemptsClosesThemAsZeroPercentAttempts() {
+    when(db.rows("SELECT id FROM quiz_attempts WHERE user_id=? AND status='IN_PROGRESS' FOR UPDATE", 3L))
+        .thenReturn(List.of(Map.of("id", 7L), Map.of("id", 8L)));
+
+    var result = service.forfeitActiveAttempts(3L);
+
+    assertThat(result).containsEntry("forfeitedCount", 2);
+    verify(progress).lockUser(3L);
+    for (long attempt : List.of(7L, 8L)) {
+      verify(db).update("UPDATE quiz_answers SET is_correct=false,score=0 WHERE attempt_id=?", attempt);
+      verify(db).update(
+          eq("UPDATE quiz_attempts SET status='SUBMITTED',score=0,percentage=0,passed=false,submitted_at=?"
+              + " WHERE id=? AND status='IN_PROGRESS'"),
+          any(java.sql.Timestamp.class),
+          eq(attempt));
+    }
+  }
+
   private static void assertValidation(Runnable action, String message) {
     assertThatThrownBy(action::run)
         .isInstanceOfSatisfying(ContentException.class, error -> {

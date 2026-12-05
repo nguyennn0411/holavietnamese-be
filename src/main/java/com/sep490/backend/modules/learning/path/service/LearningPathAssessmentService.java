@@ -187,6 +187,29 @@ public class LearningPathAssessmentService {
     return me(user);
   }
 
+  /**
+   * The learner left the open path assessment: it is recorded as a 0% attempt
+   * (the attempt number was already increased when it started).
+   */
+  @Transactional
+  public Map<String, Object> forfeit(long user) {
+    db.one("SELECT id FROM users WHERE id=? FOR UPDATE", user);
+    for (var open : db.rows(
+        "SELECT path_revision,questions_json FROM learning_path_assessments WHERE user_id=? AND status='IN_PROGRESS'",
+        user)) {
+      var review = new ArrayList<Map<String, Object>>();
+      JsonNode questions = db.json(open.get("questionsJson"));
+      if (questions != null && questions.isArray()) {
+        for (var question : questions) review.add(reviewItem(question));
+      }
+      db.update("""
+          UPDATE learning_path_assessments SET status='NEEDS_REVIEW',score_percent=0,review_json=?,completed_at=NULL
+          WHERE user_id=? AND path_revision=? AND status='IN_PROGRESS'
+          """, db.encode(review), user, open.get("pathRevision"));
+    }
+    return me(user);
+  }
+
   @Transactional
   public Map<String, Object> advance(long user, long revision) {
     return advance(user, revision, null);

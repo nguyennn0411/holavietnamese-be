@@ -57,9 +57,11 @@ public class AiTutorService {
     private final AiProviderService aiProviderService;
     private final ObjectMapper objectMapper;
     private final IntentClassifier intentClassifier;
+    private final AiTestGuardService testGuard;
 
     public AiVocabularyEnrichmentResponse enrichVocabulary(AiVocabularyEnrichmentRequest request) {
         User user = getCurrentUser();
+        testGuard.assertNotInActiveTest(user.getId());
         AiSetting settings = getOrInitSettings();
         String model = settings.getActiveModel() != null ? settings.getActiveModel() : "openrouter/free";
         if (!aiProviderService.isApiKeyAvailable(model)) {
@@ -67,6 +69,11 @@ public class AiTutorService {
         }
 
         String selectedWord = request.word().trim();
+        // Looking up single words stays allowed; a whole test question selected in the lesson does not.
+        if (AiTestGuardService.fold(selectedWord).split(" ").length >= 4
+                && testGuard.matchViewedTestQuestion(selectedWord, testGuard.loadUnpassedViewedQuestions(user.getId())).isPresent()) {
+            throw new AppException(ErrorCode.AI_TEST_QUESTION_BLOCKED);
+        }
         String context = request.context() == null ? "" : request.context().trim();
         String lessonTitle = request.lessonTitle() == null ? "" : request.lessonTitle().trim();
         String prompt = "Selected Vietnamese text: " + selectedWord
@@ -133,6 +140,7 @@ public class AiTutorService {
     @Transactional
     public AiSessionResponse createSession(AiSessionCreateRequest request) {
         User currentUser = getCurrentUser();
+        testGuard.assertNotInActiveTest(currentUser.getId());
         AiSetting settings = getOrInitSettings();
 
         // Check daily session quota (BR-24)
@@ -270,6 +278,7 @@ public class AiTutorService {
     @Transactional
     public AiMessageResponse sendMessage(String sessionId, AiMessageSendRequest request) {
         User currentUser = getCurrentUser();
+        testGuard.assertNotInActiveTest(currentUser.getId());
         String resolvedSessionId = resolveUserSessionId(sessionId, currentUser.getId());
         AiSession session = sessionRepository.findByIdAndUserId(resolvedSessionId, currentUser.getId())
                 .orElseGet(() -> {
@@ -321,6 +330,25 @@ public class AiTutorService {
         String learningGoal = currentUser.getLearningGoal() != null ? currentUser.getLearningGoal() : "Everyday conversations";
         String mode = (request.getMode() != null && !request.getMode().isBlank()) ? request.getMode() : session.getMode();
 
+        // 2b. Never solve questions from tests the learner has not passed yet (no LLM call).
+        List<AiTestGuardService.ViewedQuestion> viewedQuestions = testGuard.loadUnpassedViewedQuestions(currentUser.getId());
+        if (testGuard.matchViewedTestQuestion(userText, viewedQuestions).isPresent()) {
+            AiMessage refusal = AiMessage.builder()
+                    .id("msg-" + UUID.randomUUID().toString().substring(0, 13))
+                    .session(session)
+                    .sender("ai")
+                    .name("Hola AI Tutor")
+                    .avatar(getModeIcon(mode))
+                    .mode(mode)
+                    .text(testGuard.refusalMessage("English".equalsIgnoreCase(nativeLang)))
+                    .build();
+            messageRepository.save(refusal);
+            session.setTurnsCount((session.getTurnsCount() == null ? 0 : session.getTurnsCount()) + 1);
+            session.setUpdatedAt(LocalDateTime.now());
+            sessionRepository.save(session);
+            return toMessageResponse(refusal);
+        }
+
         // Update working memory / context summary if needed
         updateContextSummaryIfNeeded(session, previousMessages, userText);
 
@@ -328,6 +356,7 @@ public class AiTutorService {
         if (settings.getSystemPrompt() != null && !settings.getSystemPrompt().isBlank()) {
             systemPrompt = systemPrompt + "\n\n# QUY TẮC HỆ THỐNG BỔ SUNG TỪ QUẢN TRỊ VIÊN\n" + settings.getSystemPrompt().trim();
         }
+        systemPrompt = systemPrompt + testGuard.buildAntiCheatPromptSection(viewedQuestions);
         List<Map<String, Object>> multiTurnContents = buildMultiTurnContents(previousMessages, userText, nativeLang);
 
         // 3. Invoke Gemini with official systemInstruction & native multi-turn conversation memory
@@ -575,6 +604,7 @@ public class AiTutorService {
                 ? Arrays.stream(settings.getEnabledModes().split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList())
                 : List.of("tutor", "grammar", "translation", "conversation", "culture_guide", "travel", "regional");
         statusMap.put("enabledModes", enabledModes);
+        statusMap.put("blockedByActiveTest", user != null && testGuard.isInActiveTest(user.getId()));
         return statusMap;
     }
 

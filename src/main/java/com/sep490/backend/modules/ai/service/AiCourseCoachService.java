@@ -41,6 +41,7 @@ public class AiCourseCoachService {
     private final UserRepository userRepository;
     private final AiProviderService aiProviderService;
     private final ObjectMapper objectMapper;
+    private final AiTestGuardService testGuard;
 
     private static final int MAX_LESSON_CONTENT_CHARS = 2000;
     private static final int MAX_HISTORY_MESSAGES = 10;
@@ -48,6 +49,7 @@ public class AiCourseCoachService {
     @Transactional
     public AiSessionResponse getOrCreateCoachSession(Long courseId, Long lessonId, String lessonTitle) {
         User user = getCurrentUser();
+        testGuard.assertNotInActiveTest(user.getId());
         String sessionId = "coach-" + courseId + "-" + lessonId + "-u" + user.getId();
 
         return sessionRepository.findByIdAndUserId(sessionId, user.getId())
@@ -72,6 +74,7 @@ public class AiCourseCoachService {
     @Transactional
     public AiMessageResponse sendCoachMessage(String sessionId, AiMessageSendRequest request) {
         User user = getCurrentUser();
+        testGuard.assertNotInActiveTest(user.getId());
         AiSession session = sessionRepository.findByIdAndUserId(sessionId, user.getId())
                 .orElseGet(() -> {
                     Long cId = request.getCourseId();
@@ -125,11 +128,18 @@ public class AiCourseCoachService {
                 .build();
         messageRepository.save(userMessage);
 
+        // 1b. Never solve questions from tests the learner has not passed yet (no LLM call).
+        List<AiTestGuardService.ViewedQuestion> viewedQuestions = testGuard.loadUnpassedViewedQuestions(user.getId());
+        if (testGuard.matchViewedTestQuestion(userText, viewedQuestions).isPresent()) {
+            return saveCoachReply(session, testGuard.refusalMessage("English".equalsIgnoreCase(language)), null);
+        }
+
         // 2. Fetch history
         List<AiMessage> history = messageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId());
 
         // 3. Build system instruction
-        String systemInstruction = buildCoachSystemPrompt(request, coachMode, language, user);
+        String systemInstruction = buildCoachSystemPrompt(request, coachMode, language, user)
+                + testGuard.buildAntiCheatPromptSection(viewedQuestions);
 
         // 4. Build multi-turn contents (role alternating: user/model)
         List<Map<String, Object>> multiTurnContents = buildMultiTurnContents(history, userText, language);
@@ -156,6 +166,10 @@ public class AiCourseCoachService {
         }
 
         // 6. Save AI message
+        return saveCoachReply(session, aiText, geminiRes);
+    }
+
+    private AiMessageResponse saveCoachReply(AiSession session, String aiText, GeminiApiClient.GeminiResponse geminiRes) {
         AiMessage aiMessage = AiMessage.builder()
                 .id("msg-" + UUID.randomUUID().toString().substring(0, 13))
                 .session(session)

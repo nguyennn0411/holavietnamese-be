@@ -98,7 +98,8 @@ class AiTutorServiceTests {
                 userRepository,
                 aiProviderService,
                 objectMapper,
-                intentClassifier
+                intentClassifier,
+                new AiTestGuardService(org.mockito.Mockito.mock(com.sep490.backend.modules.learning.shared.repository.ContentStore.class))
         );
 
         testUser = buildUser(1L, "learner", "learner@example.com", "A1", "English");

@@ -64,6 +64,11 @@ public class LearningPathController {
     return assessments.submit(user.id(), request);
   }
 
+  @PostMapping("/assessment/forfeit")
+  public Object forfeitAssessment(@AuthenticationPrincipal LearnerPrincipal user) {
+    return assessments.forfeit(user.id());
+  }
+
   @PostMapping("/next")
   public Object next(@Valid @RequestBody LearningPathRequests.NextPath request,
       @AuthenticationPrincipal LearnerPrincipal user) {
