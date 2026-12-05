@@ -63,4 +63,15 @@ public class CultureArticleResponse {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    // Review governance: filled only by the management (back-office) API, never for learners.
+    private Long createdBy;
+    private String reviewNote;
+    private LocalDateTime reviewedAt;
+    private LocalDateTime submittedAt;
+    private String editRequestStatus;
+    private String editRequestReason;
+    private LocalDateTime editRequestedAt;
+    private String editRequestReviewNote;
+    private LocalDateTime editRequestReviewedAt;
 }

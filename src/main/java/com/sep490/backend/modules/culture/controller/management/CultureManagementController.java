@@ -1,7 +1,6 @@
 package com.sep490.backend.modules.culture.controller.management;
 
 import com.sep490.backend.common.dto.ApiResponse;
-import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.security.ContentPermissions;
 import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.culture.dto.request.CultureArticleRequest;
@@ -18,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping({"/api/admin/culture", "/api/content/culture"})
@@ -79,8 +79,11 @@ public class CultureManagementController {
 
     @PostMapping("/articles/{id}/submit-review")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
-    public ApiResponse<CultureArticleResponse> submitReview(@PathVariable String id) {
-        CultureArticleResponse response = CultureManagementService.submitReview(id);
+    public ApiResponse<CultureArticleResponse> submitReview(
+            @PathVariable String id,
+            @AuthenticationPrincipal LearnerPrincipal principal
+    ) {
+        CultureArticleResponse response = CultureManagementService.submitReview(id, principal);
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(response)
                 .message("Đã gửi bài viết văn hóa đi duyệt")
@@ -93,15 +96,57 @@ public class CultureManagementController {
         return ApiResponse.success(CultureManagementService.withdrawReview(id));
     }
 
+    /** Body: {"decision": "APPROVE" | "REJECT", "note": "..."}; a note is required to reject. */
     @PostMapping("/articles/{id}/review")
     @PreAuthorize(ContentPermissions.CULTURE_REVIEW_ACCESS)
     public ApiResponse<CultureArticleResponse> review(
-            @PathVariable String id, @Valid @RequestBody ContentReviewRequest request) {
-        return ApiResponse.success(CultureManagementService.review(id, request.decision()));
+            @PathVariable String id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal principal
+    ) {
+        String decision = body != null ? body.getOrDefault("decision", "") : "";
+        String note = body != null ? body.get("note") : null;
+        return ApiResponse.<CultureArticleResponse>builder()
+                .result(CultureManagementService.review(id, decision, note, principal))
+                .message("APPROVE".equalsIgnoreCase(decision)
+                        ? "Đã phê duyệt và xuất bản bài viết văn hóa"
+                        : "Đã gửi yêu cầu chỉnh sửa cho Content Creator")
+                .build();
+    }
+
+    @PostMapping("/articles/{id}/edit-request")
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    public ApiResponse<CultureArticleResponse> requestEdit(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal principal
+    ) {
+        String reason = body != null ? body.get("reason") : null;
+        return ApiResponse.<CultureArticleResponse>builder()
+                .result(CultureManagementService.requestEdit(id, reason, principal))
+                .message("Đã gửi yêu cầu mở chỉnh sửa cho Admin")
+                .build();
+    }
+
+    @PostMapping("/articles/{id}/edit-request/review")
+    @PreAuthorize(ContentPermissions.CULTURE_REVIEW_ACCESS)
+    public ApiResponse<CultureArticleResponse> reviewEditRequest(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal principal
+    ) {
+        String decision = body != null ? body.getOrDefault("decision", "") : "";
+        String note = body != null ? body.get("note") : null;
+        return ApiResponse.<CultureArticleResponse>builder()
+                .result(CultureManagementService.reviewEditRequest(id, decision, note, principal))
+                .message("APPROVE".equalsIgnoreCase(decision)
+                        ? "Đã duyệt và mở khóa bài viết về Bản nháp"
+                        : "Đã từ chối yêu cầu mở chỉnh sửa")
+                .build();
     }
 
     @PostMapping("/articles/{id}/archive")
-    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS + " or " + ContentPermissions.CULTURE_REVIEW_ACCESS)
     public ApiResponse<CultureArticleResponse> archive(@PathVariable String id) {
         return ApiResponse.<CultureArticleResponse>builder()
                 .result(CultureManagementService.archive(id))
@@ -110,7 +155,7 @@ public class CultureManagementController {
     }
 
     @PostMapping("/articles/{id}/restore")
-    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
+    @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS + " or " + ContentPermissions.CULTURE_REVIEW_ACCESS)
     public ApiResponse<CultureArticleResponse> restore(@PathVariable String id) {
         return ApiResponse.success(CultureManagementService.restore(id));
     }
