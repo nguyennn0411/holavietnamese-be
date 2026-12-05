@@ -52,4 +52,11 @@ public class AiScenarioResponse {
     private Long reviewedBy;
     private String reviewedAt;
     private String reviewNote;
+    private String editRequestStatus;
+    private String editRequestReason;
+    private Long editRequestedBy;
+    private String editRequestedAt;
+    private Long editRequestReviewedBy;
+    private String editRequestReviewNote;
+    private String editRequestReviewedAt;
 }

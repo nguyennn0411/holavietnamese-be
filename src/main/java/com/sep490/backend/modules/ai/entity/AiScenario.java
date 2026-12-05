@@ -134,6 +134,27 @@ public class AiScenario {
     @Column(name = "review_note", columnDefinition = "TEXT")
     private String reviewNote;
 
+    @Column(name = "edit_request_status", length = 20)
+    private String editRequestStatus;
+
+    @Column(name = "edit_request_reason", length = 2000)
+    private String editRequestReason;
+
+    @Column(name = "edit_requested_by")
+    private Long editRequestedBy;
+
+    @Column(name = "edit_requested_at")
+    private LocalDateTime editRequestedAt;
+
+    @Column(name = "edit_request_reviewed_by")
+    private Long editRequestReviewedBy;
+
+    @Column(name = "edit_request_review_note", length = 2000)
+    private String editRequestReviewNote;
+
+    @Column(name = "edit_request_reviewed_at")
+    private LocalDateTime editRequestReviewedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

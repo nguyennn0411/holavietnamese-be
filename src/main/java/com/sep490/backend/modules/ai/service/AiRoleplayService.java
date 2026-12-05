@@ -1039,6 +1039,13 @@ public class AiRoleplayService {
                 .reviewedBy(scenario.getReviewedBy())
                 .reviewedAt(scenario.getReviewedAt() != null ? scenario.getReviewedAt().toString() : null)
                 .reviewNote(scenario.getReviewNote())
+                .editRequestStatus(scenario.getEditRequestStatus())
+                .editRequestReason(scenario.getEditRequestReason())
+                .editRequestedBy(scenario.getEditRequestedBy())
+                .editRequestedAt(scenario.getEditRequestedAt() != null ? scenario.getEditRequestedAt().toString() : null)
+                .editRequestReviewedBy(scenario.getEditRequestReviewedBy())
+                .editRequestReviewNote(scenario.getEditRequestReviewNote())
+                .editRequestReviewedAt(scenario.getEditRequestReviewedAt() != null ? scenario.getEditRequestReviewedAt().toString() : null)
                 .build();
     }
 

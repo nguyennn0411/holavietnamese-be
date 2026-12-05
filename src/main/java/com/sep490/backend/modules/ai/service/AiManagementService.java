@@ -400,6 +400,9 @@ public class AiManagementService {
         sc.setReviewedBy(null);
         sc.setReviewedAt(null);
         sc.setReviewNote(null);
+        sc.setEditRequestStatus(null);
+        sc.setEditRequestReason(null);
+        sc.setEditRequestReviewNote(null);
         scenarioRepository.save(sc);
 
         notifications.sendToRole("ADMIN", NotificationMessage.mandatory(
@@ -459,6 +462,113 @@ public class AiManagementService {
                             + (cleanNote == null ? "" : " Phản hồi: " + cleanNote);
             notifications.send(recipientId, NotificationMessage.mandatory(
                     approved ? "Kịch bản AI đã được phê duyệt" : "Kịch bản AI cần chỉnh sửa",
+                    detail,
+                    NotificationType.CONTENT_REVIEW,
+                    "/content/ai-scenarios/" + sc.getId()));
+        }
+
+        return aiRoleplayService.toScenarioResponse(sc);
+    }
+
+    @Transactional
+    public AiScenarioResponse requestScenarioEdit(String id, String reason, LearnerPrincipal actor) {
+        if (!isContentCreator(actor)) {
+            throw ContentException.forbidden(
+                    "CONTENT_CREATOR_REQUIRED",
+                    "Chỉ tài khoản Content Creator mới có thể yêu cầu chỉnh sửa kịch bản AI.");
+        }
+        if (reason == null || reason.isBlank()) {
+            throw ContentException.invalid("Vui lòng nhập lý do cần chỉnh sửa kịch bản.");
+        }
+        AiScenario sc = scenarioRepository.findById(id)
+                .orElseThrow(() -> ContentException.missing("SCENARIO_NOT_FOUND"));
+        if (sc.getCreatedBy() != null && !Objects.equals(sc.getCreatedBy(), actor.id())) {
+            throw ContentException.forbidden(
+                    "SCENARIO_NOT_OWNED",
+                    "Bạn chỉ có thể yêu cầu chỉnh sửa kịch bản AI do mình phụ trách.");
+        }
+        if (!"ACTIVE".equalsIgnoreCase(sc.getStatus())) {
+            throw ContentException.conflict(
+                    "SCENARIO_NOT_PUBLISHED",
+                    "Chỉ kịch bản đã xuất bản (ACTIVE) mới cần gửi yêu cầu mở chỉnh sửa.");
+        }
+        if ("PENDING".equalsIgnoreCase(sc.getEditRequestStatus())) {
+            throw ContentException.conflict(
+                    "EDIT_REQUEST_PENDING",
+                    "Yêu cầu mở chỉnh sửa của kịch bản này đang chờ Admin duyệt.");
+        }
+
+        String cleanReason = reason.trim();
+        sc.setEditRequestStatus("PENDING");
+        sc.setEditRequestReason(cleanReason);
+        sc.setEditRequestedBy(actor.id());
+        sc.setEditRequestedAt(LocalDateTime.now());
+        sc.setEditRequestReviewedBy(null);
+        sc.setEditRequestReviewNote(null);
+        sc.setEditRequestReviewedAt(null);
+        scenarioRepository.save(sc);
+
+        notifications.sendToRole("ADMIN", NotificationMessage.mandatory(
+                "Yêu cầu chỉnh sửa kịch bản AI đã xuất bản",
+                "Content Creator yêu cầu mở chỉnh sửa kịch bản AI \"" + sc.getTitle() + "\". Lý do: " + cleanReason,
+                NotificationType.CONTENT_REVIEW,
+                "/admin/ai-scenarios/" + sc.getId()));
+
+        return aiRoleplayService.toScenarioResponse(sc);
+    }
+
+    @Transactional
+    public AiScenarioResponse reviewScenarioEditRequest(String id, String decision, String note, LearnerPrincipal actor) {
+        if (!isAdmin(actor)) {
+            throw ContentException.forbidden(
+                    "ADMIN_REQUIRED",
+                    "Chỉ Admin mới có quyền xét duyệt yêu cầu chỉnh sửa kịch bản AI.");
+        }
+        AiScenario sc = scenarioRepository.findById(id)
+                .orElseThrow(() -> ContentException.missing("SCENARIO_NOT_FOUND"));
+        if (!"ACTIVE".equalsIgnoreCase(sc.getStatus())) {
+            throw ContentException.conflict(
+                    "SCENARIO_NOT_PUBLISHED",
+                    "Kịch bản này không còn ở trạng thái đã xuất bản.");
+        }
+        if (!"PENDING".equalsIgnoreCase(sc.getEditRequestStatus())) {
+            throw ContentException.conflict(
+                    "EDIT_REQUEST_NOT_PENDING",
+                    "Không có yêu cầu mở chỉnh sửa nào đang chờ duyệt cho kịch bản này.");
+        }
+
+        String normalizedDecision = decision != null ? decision.trim().toUpperCase(Locale.ROOT) : "";
+        String cleanNote = (note == null || note.isBlank()) ? null : note.trim();
+        boolean approved;
+        if ("APPROVE".equals(normalizedDecision)) {
+            sc.setEditRequestStatus("APPROVED");
+            sc.setStatus("DRAFT");
+            if (sc.getCreatedBy() == null && sc.getEditRequestedBy() != null) {
+                sc.setCreatedBy(sc.getEditRequestedBy());
+            }
+            approved = true;
+        } else if ("REJECT".equals(normalizedDecision)) {
+            if (cleanNote == null) {
+                throw ContentException.invalid("Vui lòng nhập phản hồi khi từ chối yêu cầu chỉnh sửa.");
+            }
+            sc.setEditRequestStatus("REJECTED");
+            approved = false;
+        } else {
+            throw ContentException.invalid("Quyết định phải là APPROVE hoặc REJECT.");
+        }
+
+        sc.setEditRequestReviewedBy(actor.id());
+        sc.setEditRequestReviewNote(cleanNote);
+        sc.setEditRequestReviewedAt(LocalDateTime.now());
+        scenarioRepository.save(sc);
+
+        Long recipientId = sc.getEditRequestedBy() != null ? sc.getEditRequestedBy() : sc.getCreatedBy();
+        if (recipientId != null) {
+            String detail = approved
+                    ? "Yêu cầu chỉnh sửa kịch bản AI \"" + sc.getTitle() + "\" đã được duyệt. Kịch bản đã chuyển về Bản nháp để bạn chỉnh sửa và gửi kiểm duyệt lại."
+                    : "Yêu cầu chỉnh sửa kịch bản AI \"" + sc.getTitle() + "\" đã bị từ chối. Phản hồi: " + cleanNote;
+            notifications.send(recipientId, NotificationMessage.mandatory(
+                    approved ? "Đã mở quyền chỉnh sửa kịch bản AI" : "Yêu cầu chỉnh sửa kịch bản AI bị từ chối",
                     detail,
                     NotificationType.CONTENT_REVIEW,
                     "/content/ai-scenarios/" + sc.getId()));
