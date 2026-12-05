@@ -20,6 +20,10 @@ public final class LearningPathRequests {
 
   public record PathRevision(@NotNull @PositiveOrZero Long revision) {}
 
+  public record NextPath(
+      @NotNull @PositiveOrZero Long revision,
+      List<@NotNull Long> courseIds) {}
+
   public record AssessmentSubmission(
       @NotNull @PositiveOrZero Long revision,
       @NotNull @Positive Long attemptNumber,

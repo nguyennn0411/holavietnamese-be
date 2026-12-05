@@ -83,6 +83,108 @@ class LearningPathIntegrationTests {
   }
 
   @Test
+  void enforcesCourseFinalQuizAndProposesB1PathAfterCompletingA2() {
+    db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
+    long learner = user("A2");
+    long a2First = course("A2-WORK-1", "A2 Daily Workplace", "A2", "PUBLISHED");
+    long a2Second = course("A2-WORK-2", "A2 Practical Life", "A2", "PUBLISHED");
+    long b1First = course("B1-WORK-1", "B1 Independent Vietnamese", "B1", "PUBLISHED");
+    long b1Second = course("B1-WORK-2", "B1 Workplace Communication", "B1", "PUBLISHED");
+
+    long a2Lesson1 = lesson(a2First, module(a2First, "A2-M1"), "A2-L1", 1);
+    long a2Lesson2 = lesson(a2Second, module(a2Second, "A2-M2"), "A2-L2", 1);
+    lesson(b1First, module(b1First, "B1-M1"), "B1-L1", 1);
+    lesson(b1Second, module(b1Second, "B1-M2"), "B1-L2", 1);
+
+    long q1 = addPathQuestion(a2First, a2Lesson1, "A2 review question 1?");
+    long q2 = addPathQuestion(a2Second, a2Lesson2, "A2 review question 2?");
+    long courseFinalQuiz = db.insert(
+        "INSERT INTO quizzes(title,quiz_type,course_id,passing_score,status) VALUES('A2 Final','COURSE',?,70,'PUBLISHED')",
+        a2First);
+    db.update("UPDATE courses SET final_assessment_quiz_id=? WHERE id=?", courseFinalQuiz, a2First);
+
+    var applied = paths.apply(learner, List.of(a2First, a2Second));
+    long revision = ((Number) pref(applied, "pathRevision")).longValue();
+    completeLesson(learner, a2First, a2Lesson1);
+    completeLesson(learner, a2Second, a2Lesson2);
+
+    // Course 1 still requires passing its course final quiz before unlocking path assessment.
+    var beforeQuiz = assessments.me(learner);
+    var beforeAssessment = cast(beforeQuiz.get("finalAssessment"));
+    var beforeProgression = cast(beforeQuiz.get("progression"));
+    assertThat(beforeAssessment).containsEntry("status", "LOCKED");
+    assertThat(beforeProgression).containsEntry("state", "IN_PROGRESS")
+        .containsEntry("currentLevel", "A2")
+        .containsEntry("nextLevel", "B1")
+        .containsEntry("canAdvance", false);
+    assertThat((List<Map<String, Object>>) beforeProgression.get("nextCourses"))
+        .extracting("id").containsExactlyInAnyOrder(b1First, b1Second);
+    assertThat((List<Map<String, Object>>) beforeProgression.get("remainingCourses"))
+        .singleElement()
+        .satisfies(item -> assertThat(item).containsEntry("id", a2First).containsEntry("quizPending", true));
+
+    // Pass course final quiz -> unlocks final path assessment.
+    db.insert("INSERT INTO quiz_attempts(quiz_id,user_id,quiz_version,quiz_title,passing_score,status,score,max_score,percentage,passed,started_at,submitted_at)"
+        + " VALUES(?,?,1,'A2 Final',70,'SUBMITTED',90,100,90,true,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", courseFinalQuiz, learner);
+
+    var afterQuiz = assessments.me(learner);
+    assertThat(cast(afterQuiz.get("finalAssessment"))).containsEntry("status", "AVAILABLE");
+    assertThat(cast(afterQuiz.get("progression"))).containsEntry("state", "READY_FOR_ASSESSMENT");
+    assertThat(cast(afterQuiz.get("progress")))
+        .containsEntry("allCoursesCompleted", true)
+        .containsEntry("passedQuizzes", 1L);
+
+    // Pass path final assessment -> unlocks B1 recommendation and allows choosing B1 courses.
+    var attempt = assessments.start(learner, revision);
+    long attemptNumber = ((Number) attempt.get("attemptNumber")).longValue();
+    JsonNode right = db.json("{\"optionIds\":[\"yes\"]}");
+    var passed = assessments.submit(learner, new LearningPathRequests.AssessmentSubmission(
+        revision, attemptNumber, Map.of(q1, right, q2, right)));
+    assertThat(cast(passed.get("progression")))
+        .containsEntry("state", "READY_TO_ADVANCE")
+        .containsEntry("canAdvance", true)
+        .containsEntry("nextLevel", "B1");
+
+    var advanced = assessments.advance(learner, revision, List.of(b1Second));
+    assertThat(pref(advanced, "level")).isEqualTo("B1");
+    assertThat(courseId(advanced, "activeCourse")).isEqualTo(b1Second);
+    assertThat((List<Map<String, Object>>) advanced.get("activePath")).extracting("id").containsExactly(b1Second);
+    assertThat(cast(advanced.get("progression")))
+        .containsEntry("currentLevel", "B1")
+        .containsEntry("nextLevel", "B2");
+    assertThat(db.count("SELECT COUNT(*) FROM notifications WHERE user_id=? AND event_key=?",
+        learner, "LEARNING_PATH_ADVANCED:" + learner + ":" + revision + ":B1")).isEqualTo(1);
+  }
+
+  @Test
+  void allowsDirectPromotionToNextLevelWhenCompletedPathHasNoAssessmentQuestions() {
+    db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
+    long learner = user("A2");
+    long a2Course = course("A2-NOQ", "A2 Listening Without Quiz", "A2", "PUBLISHED");
+    long b1Course = course("B1-NEXT", "B1 Next Step", "B1", "PUBLISHED");
+    long a2Lesson = lesson(a2Course, module(a2Course, "A2-NOQ-M1"), "A2-NOQ-L1", 1);
+    lesson(b1Course, module(b1Course, "B1-NEXT-M1"), "B1-NEXT-L1", 1);
+
+    var applied = paths.apply(learner, List.of(a2Course));
+    long revision = ((Number) pref(applied, "pathRevision")).longValue();
+    completeLesson(learner, a2Course, a2Lesson);
+
+    var state = assessments.me(learner);
+    assertThat(state).containsEntry("pathStatus", "COMPLETED");
+    assertThat(cast(state.get("finalAssessment")))
+        .containsEntry("status", "UNAVAILABLE")
+        .containsEntry("canAdvanceWithoutAssessment", true)
+        .containsEntry("nextLevel", "B1");
+    assertThat(cast(state.get("progression")))
+        .containsEntry("state", "READY_TO_ADVANCE")
+        .containsEntry("canAdvance", true);
+
+    var promoted = assessments.advance(learner, revision, null);
+    assertThat(pref(promoted, "level")).isEqualTo("B1");
+    assertThat(courseId(promoted, "activeCourse")).isEqualTo(b1Course);
+  }
+
+  @Test
   void savesOnlyTheGradedTrialResultOnRegistration() {
     String username = "trial_" + UUID.randomUUID().toString().substring(0, 8);
     var learner = users.register(UserRegisterRequest.builder()

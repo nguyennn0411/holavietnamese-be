@@ -28,32 +28,98 @@ public class LearningPathAssessmentService {
   private final NotificationPort notifications;
 
   public Map<String, Object> me(long user) {
-    return withAssessment(user, paths.me(user));
+    return me(user, null);
+  }
+
+  public Map<String, Object> me(long user, Long selectedCourseId) {
+    return withAssessment(user, paths.me(user, selectedCourseId));
+  }
+
+  public Map<String, Object> nextRecommendation(long user) {
+    var payload = me(user);
+    return castMap(payload.get("progression"));
   }
 
   public Map<String, Object> withAssessment(long user, Map<String, Object> path) {
     var context = context(path);
     var assessment = currentAssessment(user, context);
-    String status = status(user, context, assessment);
+    boolean allCoursesDone = lessonsComplete(user, context);
+    String status = status(user, context, assessment, allCoursesDone);
+    boolean canAdvanceDirectly = "UNAVAILABLE".equals(status) && allCoursesDone;
+
+    var preferences = castMap(path.get("preferences"));
+    String currentLevel = "COMPLETED".equals(status) && assessment.get("assessedLevel") != null
+        ? (String) assessment.get("assessedLevel")
+        : !context.courses().isEmpty()
+            ? paths.assessedLevel(context.courses())
+            : (String) preferences.get("level");
+    var next = currentLevel == null
+        ? Map.<String, Object>of("recommendedPath", List.of(), "nearestCourses", List.of())
+        : paths.nextLevelRecommendation(user, currentLevel, context.courseIds());
+    String nextLevel = (String) next.get("level");
+    List<?> nextCourses = (List<?>) next.getOrDefault("recommendedPath", List.of());
+    List<?> nearestNextCourses = (List<?>) next.getOrDefault("nearestCourses", List.of());
+
     var summary = new LinkedHashMap<String, Object>();
     summary.put("status", status);
     summary.put("revision", context.revision());
     summary.put("passingScore", PASS_PERCENT);
+    summary.put("canAdvanceWithoutAssessment", canAdvanceDirectly);
     if (assessment.get("scorePercent") != null) {
       summary.put("score", assessment.get("scorePercent"));
       summary.put("review", db.json(assessment.get("reviewJson")));
     }
-    if ("COMPLETED".equals(status)) {
-      summary.put("completedAt", assessment.get("completedAt"));
-      var next = paths.nextLevelRecommendation(user, (String) assessment.get("assessedLevel"), context.courseIds());
-      summary.put("nextLevel", next.get("level"));
-      summary.put("nextCourses", next.get("recommendedPath"));
+    if ("COMPLETED".equals(status) || canAdvanceDirectly) {
+      if (assessment.get("completedAt") != null) {
+        summary.put("completedAt", assessment.get("completedAt"));
+      }
+      summary.put("nextLevel", nextLevel);
+      summary.put("nextCourses", nextCourses);
     }
+
+    boolean pathCompleted = "COMPLETED".equals(status) || canAdvanceDirectly;
+    boolean canAdvance = pathCompleted && nextLevel != null && !nextCourses.isEmpty();
+    String progressionState;
+    if (context.courseIds().isEmpty()) {
+      progressionState = "NOT_STARTED";
+    } else if (!pathCompleted) {
+      progressionState = allCoursesDone ? "READY_FOR_ASSESSMENT" : "IN_PROGRESS";
+    } else if (nextLevel == null) {
+      progressionState = "MAX_LEVEL_COMPLETED";
+    } else if (!nextCourses.isEmpty()) {
+      progressionState = "READY_TO_ADVANCE";
+    } else {
+      progressionState = "NEXT_LEVEL_UNAVAILABLE";
+    }
+
+    var completedAssessments = db.rows("""
+        SELECT path_revision AS revision, assessed_level AS level, score_percent AS score, completed_at
+        FROM learning_path_assessments
+        WHERE user_id=? AND status='COMPLETED'
+        ORDER BY completed_at ASC, path_revision ASC
+        """, user);
+
+    var progression = new LinkedHashMap<String, Object>();
+    progression.put("state", progressionState);
+    progression.put("revision", context.revision());
+    progression.put("currentLevel", currentLevel);
+    progression.put("nextLevel", nextLevel);
+    progression.put("levels", paths.allLevels());
+    progression.put("completedAssessments", completedAssessments);
+    progression.put("allCoursesCompleted", allCoursesDone);
+    progression.put("requiresFinalAssessment", !pathCompleted && !"UNAVAILABLE".equals(status));
+    progression.put("canAdvance", canAdvance);
+    progression.put("canAdvanceWithoutAssessment", canAdvanceDirectly);
+    progression.put("nextCourses", nextCourses);
+    progression.put("nearestNextCourses", nearestNextCourses);
+    progression.put("remainingCourses", paths.remainingRequirements(context.courses()));
+
     var trial = db.rows("SELECT correct_answers,total_questions FROM learner_trial_results WHERE user_id=?", user);
     if (!trial.isEmpty()) path.put("trialResult", trial.getFirst());
-    path.put("pathStatus", "COMPLETED".equals(status) ? "COMPLETED"
+    path.put("pathStatus", pathCompleted ? "COMPLETED"
         : context.courseIds().isEmpty() ? "NOT_STARTED" : "IN_PROGRESS");
     path.put("finalAssessment", summary);
+    path.put("progression", progression);
     return path;
   }
 
@@ -120,20 +186,53 @@ public class LearningPathAssessmentService {
 
   @Transactional
   public Map<String, Object> advance(long user, long revision) {
+    return advance(user, revision, null);
+  }
+
+  @Transactional
+  public Map<String, Object> advance(long user, long revision, List<Long> requestedCourseIds) {
     var context = lockedContext(user, revision);
     var assessment = currentAssessment(user, context);
-    if (!"COMPLETED".equals(assessment.get("status"))) {
+    boolean passedAssessment = "COMPLETED".equals(assessment.get("status"));
+    boolean completedWithoutQuestions = !passedAssessment
+        && lessonsComplete(user, context)
+        && questionSet(context.courseIds()).isEmpty();
+    if (!passedAssessment && !completedWithoutQuestions) {
       throw ContentException.forbidden("PATH_ASSESSMENT_REQUIRED", "Pass the final assessment to start the next path.");
     }
-    var next = paths.nextLevelRecommendation(user, (String) assessment.get("assessedLevel"), context.courseIds());
-    var courses = (List<?>) next.get("recommendedPath");
-    if (courses.isEmpty()) {
+    String assessedLevel = passedAssessment && assessment.get("assessedLevel") != null
+        ? (String) assessment.get("assessedLevel")
+        : paths.assessedLevel(context.courses());
+    var next = paths.nextLevelRecommendation(user, assessedLevel, context.courseIds());
+    @SuppressWarnings("unchecked")
+    var recommendedCourses = (List<Map<String, Object>>) next.getOrDefault("recommendedPath", List.of());
+    if (recommendedCourses.isEmpty()) {
       throw ContentException.conflict("NEXT_PATH_UNAVAILABLE", "No published courses match the next level.");
     }
-    var courseIds = courses.stream().map(course -> ((Number) ((Map<?, ?>) course).get("id")).longValue()).toList();
+    var recommendedIds = recommendedCourses.stream()
+        .map(course -> ((Number) course.get("id")).longValue())
+        .toList();
+    List<Long> selectedCourseIds;
+    if (requestedCourseIds == null || requestedCourseIds.isEmpty()) {
+      selectedCourseIds = recommendedIds;
+    } else {
+      var allowed = new HashSet<>(recommendedIds);
+      selectedCourseIds = requestedCourseIds.stream().filter(Objects::nonNull).distinct().toList();
+      if (selectedCourseIds.isEmpty() || !allowed.containsAll(selectedCourseIds)) {
+        throw new IllegalArgumentException("Các khóa học được chọn không thuộc lộ trình đề xuất cho cấp độ tiếp theo.");
+      }
+    }
+    String nextLevel = (String) next.get("level");
     paths.updatePreferences(user, new LearningPathRequests.Preferences(
-        (String) next.get("level"), "USER_CONFIRMED", null, null, null));
-    return withAssessment(user, paths.apply(user, courseIds));
+        nextLevel, "USER_CONFIRMED", null, null, null));
+    var applied = paths.apply(user, selectedCourseIds);
+    notifications.sendOnce(user, NotificationMessage.standard(
+        "Chúc mừng bạn đã lên cấp " + nextLevel + "!",
+        "Lộ trình mới cấp " + nextLevel + " gồm " + selectedCourseIds.size() + " khóa học đã sẵn sàng cho bạn.",
+        NotificationType.COURSE,
+        "/learning-path"),
+        "LEARNING_PATH_ADVANCED:" + user + ":" + revision + ":" + nextLevel);
+    return withAssessment(user, applied);
   }
 
   private PathContext lockedContext(long user, long revision) {
@@ -160,16 +259,16 @@ public class LearningPathAssessmentService {
         .stream().findFirst().orElseGet(Map::of);
   }
 
-  private String status(long user, PathContext context, Map<String, Object> assessment) {
+  private String status(long user, PathContext context, Map<String, Object> assessment, boolean allCoursesDone) {
     if ("COMPLETED".equals(assessment.get("status"))) return "COMPLETED";
-    if (!lessonsComplete(user, context)) return "LOCKED";
+    if (!allCoursesDone) return "LOCKED";
     if (!assessment.isEmpty()) return (String) assessment.get("status");
     return questionSet(context.courseIds()).isEmpty() ? "UNAVAILABLE" : "AVAILABLE";
   }
 
   private void requireCompletedLessons(long user, PathContext context) {
     if (!lessonsComplete(user, context)) {
-      throw ContentException.forbidden("PATH_ASSESSMENT_LOCKED", "Complete all published lessons in the active path first.");
+      throw ContentException.forbidden("PATH_ASSESSMENT_LOCKED", "Complete all published lessons and required course quizzes in the active path first.");
     }
   }
 
@@ -188,6 +287,32 @@ public class LearningPathAssessmentService {
               AND NOT EXISTS (SELECT 1 FROM lesson_progress p
                 WHERE p.enrollment_id=e.id AND p.lesson_id=l.id AND p.status='COMPLETED'))
           """, user, course) == 0) return false;
+      if (db.count("""
+          SELECT COUNT(*) FROM courses c
+          WHERE c.id=?
+            AND (
+              (c.final_assessment_quiz_id IS NOT NULL AND EXISTS (
+                SELECT 1 FROM quizzes q
+                JOIN quiz_attempts a ON a.quiz_id=q.id
+                WHERE q.id=c.final_assessment_quiz_id AND q.status='PUBLISHED'
+                  AND a.user_id=? AND a.status='SUBMITTED' AND a.passed=true
+              ))
+              OR (c.final_assessment_quiz_id IS NOT NULL AND NOT EXISTS (
+                SELECT 1 FROM quizzes q WHERE q.id=c.final_assessment_quiz_id AND q.status='PUBLISHED'
+              ))
+              OR (c.final_assessment_quiz_id IS NULL AND (
+                NOT EXISTS (
+                  SELECT 1 FROM quizzes q WHERE q.course_id=c.id AND q.quiz_type='COURSE' AND q.status='PUBLISHED'
+                )
+                OR EXISTS (
+                  SELECT 1 FROM quizzes q
+                  JOIN quiz_attempts a ON a.quiz_id=q.id
+                  WHERE q.course_id=c.id AND q.quiz_type='COURSE' AND q.status='PUBLISHED'
+                    AND a.user_id=? AND a.status='SUBMITTED' AND a.passed=true
+                )
+              ))
+            )
+          """, course, user, user) == 0) return false;
     }
     return true;
   }
@@ -279,6 +404,11 @@ public class LearningPathAssessmentService {
       if (!lessons.isEmpty()) review.put("lesson", lessons.getFirst());
     }
     return review;
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> castMap(Object value) {
+    return value instanceof Map<?, ?> map ? (Map<String, Object>) map : Map.of();
   }
 
   private ContentException assessmentClosed() {
