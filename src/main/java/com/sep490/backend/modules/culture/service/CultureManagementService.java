@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.common.notification.NotificationMessage;
+import com.sep490.backend.common.notification.NotificationPort;
+import com.sep490.backend.common.notification.NotificationType;
 import com.sep490.backend.common.security.LearnerPrincipal;
 import org.springframework.http.HttpStatus;
 import com.sep490.backend.modules.culture.dto.request.CultureArticleRequest;
@@ -39,6 +42,7 @@ public class CultureManagementService {
     CultureService cultureService;
     ObjectMapper objectMapper;
     AuditLogPort auditLog;
+    NotificationPort notifications;
 
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> getAllArticles(String search, String category, String status) {
@@ -76,7 +80,7 @@ public class CultureManagementService {
                     }
                     return true;
                 })
-                .map(cultureService::toArticleResponse)
+                .map(this::toManagementResponse)
                 .collect(Collectors.toList());
     }
 
@@ -84,7 +88,7 @@ public class CultureManagementService {
     public CultureArticleResponse getArticle(String id) {
         CultureArticle article = articleRepository.findById(id)
                 .orElseThrow(() -> new ContentException("NOT_FOUND", "Không tìm thấy bài viết: " + id, HttpStatus.NOT_FOUND));
-        return cultureService.toArticleResponse(article);
+        return toManagementResponse(article);
     }
 
     @Transactional
@@ -103,12 +107,24 @@ public class CultureManagementService {
 
         CultureArticle article = articleRepository.findById(articleId).orElse(null);
         boolean creating = article == null;
+        // Same rule as AI scenarios: only DRAFT or REJECTED (needs revision) articles are editable.
+        String keptStatus = creating ? "DRAFT" : article.getStatus();
         if (creating) {
-            article = CultureArticle.builder().id(articleId).status("DRAFT").build();
-        } else if (!"DRAFT".equals(article.getStatus())) {
-            throw ContentException.conflict(
-                    "CULTURE_NOT_EDITABLE",
-                    "Chỉ bài viết DRAFT mới được chỉnh sửa.");
+            article = CultureArticle.builder()
+                    .id(articleId)
+                    .status("DRAFT")
+                    .createdBy(principal != null ? principal.id() : null)
+                    .build();
+        } else {
+            if (!"DRAFT".equals(keptStatus) && !"REJECTED".equals(keptStatus)) {
+                throw ContentException.conflict(
+                        "CULTURE_NOT_EDITABLE",
+                        "Chỉ bài viết Bản nháp (DRAFT) hoặc Cần chỉnh sửa (REJECTED) mới được chỉnh sửa. Bài đã xuất bản cần gửi yêu cầu chỉnh sửa cho Admin.");
+            }
+            requireOwner(article, principal, "Bạn chỉ có thể chỉnh sửa bài viết văn hóa do mình tạo.");
+            if (article.getCreatedBy() == null && principal != null) {
+                article.setCreatedBy(principal.id());
+            }
         }
 
         article.setTitle(request.getTitle());
@@ -154,11 +170,12 @@ public class CultureManagementService {
         article.setTopic(trimToNull(request.getTopic()));
 
         String requestedStatus = request.getStatus() != null ? request.getStatus().trim().toUpperCase() : null;
-        if (requestedStatus != null && !"DRAFT".equals(requestedStatus)) {
+        if (requestedStatus != null && !"DRAFT".equals(requestedStatus) && !"REJECTED".equals(requestedStatus)) {
             throw ContentException.invalid(
                     "Hãy dùng thao tác gửi duyệt thay vì thay đổi trạng thái trong biểu mẫu.");
         }
-        article.setStatus("DRAFT");
+        // A REJECTED article keeps its status (and the Admin note) until it is submitted again.
+        article.setStatus("REJECTED".equals(keptStatus) ? "REJECTED" : "DRAFT");
 
         article.setIsFeatured(request.getIsFeatured() != null ? request.getIsFeatured() : false);
 
@@ -188,15 +205,42 @@ public class CultureManagementService {
                 "/api/content/culture/articles/" + saved.getId(),
                 "status=" + saved.getStatus(),
                 null);
-        return cultureService.toArticleResponse(saved);
+        return toManagementResponse(saved);
     }
 
     @Transactional
     public CultureArticleResponse submitReview(String id) {
+        return submitReview(id, null);
+    }
+
+    @Transactional
+    public CultureArticleResponse submitReview(String id, LearnerPrincipal actor) {
         CultureArticle article = findArticle(id);
-        requireStatus(article, "DRAFT");
+        if (!"DRAFT".equals(article.getStatus()) && !"REJECTED".equals(article.getStatus())) {
+            throw ContentException.conflict(
+                    "CULTURE_INVALID_TRANSITION",
+                    "Chỉ bài viết Bản nháp hoặc Cần chỉnh sửa mới có thể gửi duyệt.");
+        }
+        requireOwner(article, actor, "Bạn chỉ có thể gửi duyệt bài viết văn hóa do mình tạo.");
         requireLearningMetadata(article);
-        return changeStatus(article, "IN_REVIEW", "SUBMIT_CULTURE_ARTICLE");
+
+        if (article.getCreatedBy() == null && actor != null) article.setCreatedBy(actor.id());
+        article.setSubmittedBy(actor != null ? actor.id() : article.getCreatedBy());
+        article.setSubmittedAt(LocalDateTime.now());
+        article.setReviewedBy(null);
+        article.setReviewedAt(null);
+        article.setReviewNote(null);
+        article.setEditRequestStatus(null);
+        article.setEditRequestReason(null);
+        article.setEditRequestReviewNote(null);
+        CultureArticleResponse response = changeStatus(article, "IN_REVIEW", "SUBMIT_CULTURE_ARTICLE");
+
+        notifications.sendToRole("ADMIN", NotificationMessage.mandatory(
+                "Bài viết văn hóa mới đang chờ duyệt",
+                "Bài viết văn hóa \"" + displayTitle(article) + "\" vừa được gửi để phê duyệt.",
+                NotificationType.CONTENT_REVIEW,
+                "/admin/culture/" + article.getId()));
+        return response;
     }
 
     @Transactional
@@ -208,17 +252,146 @@ public class CultureManagementService {
 
     @Transactional
     public CultureArticleResponse review(String id, ContentReviewRequest.Decision decision) {
+        return review(id, decision == null ? null : decision.name(), null, null);
+    }
+
+    /**
+     * Admin decision on an article in review. APPROVE publishes it; REJECT requires a note and moves
+     * it to REJECTED ("Cần chỉnh sửa") so the Content Creator sees what to fix.
+     */
+    @Transactional
+    public CultureArticleResponse review(String id, String decision, String note, LearnerPrincipal actor) {
         CultureArticle article = findArticle(id);
         requireStatus(article, "IN_REVIEW");
-        if (decision == ContentReviewRequest.Decision.APPROVE) {
+
+        String normalized = decision != null ? decision.trim().toUpperCase(java.util.Locale.ROOT) : "";
+        String cleanNote = trimToNull(note);
+        boolean approved;
+        if ("APPROVE".equals(normalized)) {
             requireLearningMetadata(article);
+            approved = true;
+        } else if ("REJECT".equals(normalized)) {
+            if (cleanNote == null) {
+                throw ContentException.invalid("Vui lòng nhập nhận xét cần chỉnh sửa khi từ chối bài viết.");
+            }
+            approved = false;
+        } else {
+            throw ContentException.invalid("Quyết định kiểm duyệt phải là APPROVE hoặc REJECT.");
         }
-        return changeStatus(
+
+        article.setReviewedBy(actor != null ? actor.id() : null);
+        article.setReviewedAt(LocalDateTime.now());
+        article.setReviewNote(cleanNote);
+        CultureArticleResponse response = changeStatus(
                 article,
-                decision == ContentReviewRequest.Decision.APPROVE ? "PUBLISHED" : "DRAFT",
-                decision == ContentReviewRequest.Decision.APPROVE
-                        ? "APPROVE_CULTURE_ARTICLE"
-                        : "REJECT_CULTURE_ARTICLE");
+                approved ? "PUBLISHED" : "REJECTED",
+                approved ? "APPROVE_CULTURE_ARTICLE" : "REJECT_CULTURE_ARTICLE");
+
+        Long recipientId = article.getSubmittedBy() != null ? article.getSubmittedBy() : article.getCreatedBy();
+        if (recipientId != null) {
+            notifications.send(recipientId, NotificationMessage.mandatory(
+                    approved ? "Bài viết văn hóa đã được phê duyệt" : "Bài viết văn hóa cần chỉnh sửa",
+                    approved
+                            ? "Bài viết \"" + displayTitle(article) + "\" đã được phê duyệt và xuất bản cho học viên."
+                            : "Bài viết \"" + displayTitle(article) + "\" cần chỉnh sửa. Phản hồi: " + cleanNote,
+                    NotificationType.CONTENT_REVIEW,
+                    "/content/culture/" + article.getId()));
+        }
+        return response;
+    }
+
+    /** Content Creator asks Admin to reopen a published article for editing. It stays live meanwhile. */
+    @Transactional
+    public CultureArticleResponse requestEdit(String id, String reason, LearnerPrincipal actor) {
+        String cleanReason = trimToNull(reason);
+        if (cleanReason == null) {
+            throw ContentException.invalid("Vui lòng nhập lý do cần chỉnh sửa bài viết.");
+        }
+        CultureArticle article = findArticle(id);
+        requireOwner(article, actor, "Bạn chỉ có thể yêu cầu chỉnh sửa bài viết văn hóa do mình phụ trách.");
+        if (!"PUBLISHED".equals(article.getStatus())) {
+            throw ContentException.conflict(
+                    "CULTURE_NOT_PUBLISHED",
+                    "Chỉ bài viết đã xuất bản mới cần gửi yêu cầu mở chỉnh sửa.");
+        }
+        if ("PENDING".equals(article.getEditRequestStatus())) {
+            throw ContentException.conflict(
+                    "EDIT_REQUEST_PENDING",
+                    "Yêu cầu mở chỉnh sửa của bài viết này đang chờ Admin duyệt.");
+        }
+
+        article.setEditRequestStatus("PENDING");
+        article.setEditRequestReason(cleanReason);
+        article.setEditRequestedBy(actor != null ? actor.id() : null);
+        article.setEditRequestedAt(LocalDateTime.now());
+        article.setEditRequestReviewedBy(null);
+        article.setEditRequestReviewNote(null);
+        article.setEditRequestReviewedAt(null);
+        CultureArticle saved = articleRepository.save(article);
+        auditLog.record("REQUEST_EDIT_CULTURE_ARTICLE", "/api/culture/articles/" + saved.getId(), "reason=" + cleanReason, null);
+
+        notifications.sendToRole("ADMIN", NotificationMessage.mandatory(
+                "Yêu cầu chỉnh sửa bài viết văn hóa đã xuất bản",
+                "Content Creator yêu cầu mở chỉnh sửa bài viết \"" + displayTitle(saved) + "\". Lý do: " + cleanReason,
+                NotificationType.CONTENT_REVIEW,
+                "/admin/culture/" + saved.getId()));
+        return toManagementResponse(saved);
+    }
+
+    /** Admin approves (article goes back to DRAFT for editing) or rejects (note required) an edit request. */
+    @Transactional
+    public CultureArticleResponse reviewEditRequest(String id, String decision, String note, LearnerPrincipal actor) {
+        CultureArticle article = findArticle(id);
+        if (!"PUBLISHED".equals(article.getStatus())) {
+            throw ContentException.conflict("CULTURE_NOT_PUBLISHED", "Bài viết này không còn ở trạng thái đã xuất bản.");
+        }
+        if (!"PENDING".equals(article.getEditRequestStatus())) {
+            throw ContentException.conflict(
+                    "EDIT_REQUEST_NOT_PENDING",
+                    "Không có yêu cầu mở chỉnh sửa nào đang chờ duyệt cho bài viết này.");
+        }
+
+        String normalized = decision != null ? decision.trim().toUpperCase(java.util.Locale.ROOT) : "";
+        String cleanNote = trimToNull(note);
+        boolean approved;
+        if ("APPROVE".equals(normalized)) {
+            article.setEditRequestStatus("APPROVED");
+            article.setStatus("DRAFT");
+            if (article.getCreatedBy() == null && article.getEditRequestedBy() != null) {
+                article.setCreatedBy(article.getEditRequestedBy());
+            }
+            approved = true;
+        } else if ("REJECT".equals(normalized)) {
+            if (cleanNote == null) {
+                throw ContentException.invalid("Vui lòng nhập phản hồi khi từ chối yêu cầu chỉnh sửa.");
+            }
+            article.setEditRequestStatus("REJECTED");
+            approved = false;
+        } else {
+            throw ContentException.invalid("Quyết định phải là APPROVE hoặc REJECT.");
+        }
+
+        article.setEditRequestReviewedBy(actor != null ? actor.id() : null);
+        article.setEditRequestReviewNote(cleanNote);
+        article.setEditRequestReviewedAt(LocalDateTime.now());
+        CultureArticle saved = articleRepository.save(article);
+        auditLog.record(
+                approved ? "APPROVE_CULTURE_EDIT_REQUEST" : "REJECT_CULTURE_EDIT_REQUEST",
+                "/api/culture/articles/" + saved.getId(),
+                "status=" + saved.getStatus(),
+                null);
+
+        Long recipientId = saved.getEditRequestedBy() != null ? saved.getEditRequestedBy() : saved.getCreatedBy();
+        if (recipientId != null) {
+            notifications.send(recipientId, NotificationMessage.mandatory(
+                    approved ? "Đã mở quyền chỉnh sửa bài viết văn hóa" : "Yêu cầu chỉnh sửa bài viết văn hóa bị từ chối",
+                    approved
+                            ? "Yêu cầu chỉnh sửa bài viết \"" + displayTitle(saved) + "\" đã được duyệt. Bài viết đã chuyển về Bản nháp để bạn chỉnh sửa và gửi duyệt lại."
+                            : "Yêu cầu chỉnh sửa bài viết \"" + displayTitle(saved) + "\" đã bị từ chối. Phản hồi: " + cleanNote,
+                    NotificationType.CONTENT_REVIEW,
+                    "/content/culture/" + saved.getId()));
+        }
+        return toManagementResponse(saved);
     }
 
     @Transactional
@@ -228,15 +401,19 @@ public class CultureManagementService {
             throw ContentException.conflict(
                     "CULTURE_IN_REVIEW", "Bài viết đang chờ duyệt không thể lưu trữ.");
         }
-        if ("ARCHIVED".equals(article.getStatus())) return cultureService.toArticleResponse(article);
+        if ("ARCHIVED".equals(article.getStatus())) return toManagementResponse(article);
         return changeStatus(article, "ARCHIVED", "ARCHIVE_CULTURE_ARTICLE");
     }
 
+    /** Restores an archived article: back to published if it had been published before, otherwise draft. */
     @Transactional
     public CultureArticleResponse restore(String id) {
         CultureArticle article = findArticle(id);
         requireStatus(article, "ARCHIVED");
-        return changeStatus(article, "DRAFT", "RESTORE_CULTURE_ARTICLE");
+        return changeStatus(
+                article,
+                article.getPublishedAt() != null ? "PUBLISHED" : "DRAFT",
+                "RESTORE_CULTURE_ARTICLE");
     }
 
     // --- CATEGORY MANAGEMENT ---
@@ -344,6 +521,33 @@ public class CultureManagementService {
                 "/api/culture/articles/" + saved.getId(),
                 "status=" + status,
                 null);
-        return cultureService.toArticleResponse(saved);
+        return toManagementResponse(saved);
+    }
+
+    /** Learner-facing response plus the review fields only the back office should see. */
+    private CultureArticleResponse toManagementResponse(CultureArticle a) {
+        CultureArticleResponse response = cultureService.toArticleResponse(a);
+        response.setCreatedBy(a.getCreatedBy());
+        response.setReviewNote(a.getReviewNote());
+        response.setReviewedAt(a.getReviewedAt());
+        response.setSubmittedAt(a.getSubmittedAt());
+        response.setEditRequestStatus(a.getEditRequestStatus());
+        response.setEditRequestReason(a.getEditRequestReason());
+        response.setEditRequestedAt(a.getEditRequestedAt());
+        response.setEditRequestReviewNote(a.getEditRequestReviewNote());
+        response.setEditRequestReviewedAt(a.getEditRequestReviewedAt());
+        return response;
+    }
+
+    /** Content Creators may only act on their own articles; legacy articles without an owner are open. */
+    private static void requireOwner(CultureArticle article, LearnerPrincipal actor, String message) {
+        if (actor == null || article.getCreatedBy() == null || "ADMIN".equals(actor.role())) return;
+        if (!java.util.Objects.equals(article.getCreatedBy(), actor.id())) {
+            throw ContentException.forbidden("CULTURE_NOT_OWNED", message);
+        }
+    }
+
+    private static String displayTitle(CultureArticle article) {
+        return article.getTitleVi() != null && !article.getTitleVi().isBlank() ? article.getTitleVi() : article.getTitle();
     }
 }

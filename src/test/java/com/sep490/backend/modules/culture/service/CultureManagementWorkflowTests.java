@@ -12,6 +12,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.common.notification.NotificationPort;
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.culture.dto.request.CultureArticleRequest;
 import com.sep490.backend.modules.culture.dto.response.CultureArticleResponse;
 import com.sep490.backend.modules.culture.entity.CultureArticle;
@@ -30,13 +32,14 @@ class CultureManagementWorkflowTests {
     @Mock CultureCategoryRepository categories;
     @Mock CultureService culture;
     @Mock AuditLogPort audit;
+    @Mock NotificationPort notifications;
 
     CultureManagementService service;
 
     @BeforeEach
     void setUp() {
         service = new CultureManagementService(
-                articles, categories, culture, new ObjectMapper(), audit);
+                articles, categories, culture, new ObjectMapper(), audit, notifications);
         lenient().when(articles.save(any(CultureArticle.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         lenient().when(culture.toArticleResponse(any(CultureArticle.class)))
@@ -88,6 +91,66 @@ class CultureManagementWorkflowTests {
         assertThatThrownBy(() -> service.archive("hanoi"))
                 .isInstanceOf(ContentException.class)
                 .hasMessageContaining("chờ duyệt");
+    }
+
+    @Test
+    void adminRejectNeedsNoteAndCreatorCanFixAndResubmit() {
+        CultureArticle pending = article("IN_REVIEW");
+        pending.setCreatedBy(7L);
+        when(articles.findById("hanoi")).thenReturn(Optional.of(pending));
+
+        assertThatThrownBy(() -> service.review("hanoi", "REJECT", "  ", admin()))
+                .isInstanceOf(ContentException.class)
+                .hasMessageContaining("nhận xét");
+
+        service.review("hanoi", "REJECT", "Thiếu nguồn tham khảo", admin());
+        assertThat(pending.getStatus()).isEqualTo("REJECTED");
+        assertThat(pending.getReviewNote()).isEqualTo("Thiếu nguồn tham khảo");
+
+        CultureArticleRequest fix = validRequest();
+        fix.setId("hanoi");
+        fix.setStatus("REJECTED");
+        service.saveArticle(fix, creator(7L));
+        assertThat(pending.getStatus()).isEqualTo("REJECTED");
+
+        assertThatThrownBy(() -> service.saveArticle(fix, creator(8L)))
+                .isInstanceOf(ContentException.class);
+
+        service.submitReview("hanoi", creator(7L));
+        assertThat(pending.getStatus()).isEqualTo("IN_REVIEW");
+        assertThat(pending.getReviewNote()).isNull();
+    }
+
+    @Test
+    void publishedArticleEditRequestReopensAsDraftOnlyWhenApproved() {
+        CultureArticle published = article("PUBLISHED");
+        published.setCreatedBy(7L);
+        when(articles.findById("hanoi")).thenReturn(Optional.of(published));
+
+        CultureArticleRequest edit = validRequest();
+        edit.setId("hanoi");
+        assertThatThrownBy(() -> service.saveArticle(edit, creator(7L)))
+                .isInstanceOf(ContentException.class);
+
+        service.requestEdit("hanoi", "Cập nhật giá vé", creator(7L));
+        assertThat(published.getEditRequestStatus()).isEqualTo("PENDING");
+        assertThat(published.getStatus()).isEqualTo("PUBLISHED");
+        assertThatThrownBy(() -> service.requestEdit("hanoi", "Lần nữa", creator(7L)))
+                .isInstanceOf(ContentException.class);
+
+        assertThatThrownBy(() -> service.reviewEditRequest("hanoi", "REJECT", "", admin()))
+                .isInstanceOf(ContentException.class);
+        service.reviewEditRequest("hanoi", "APPROVE", null, admin());
+        assertThat(published.getStatus()).isEqualTo("DRAFT");
+        assertThat(published.getEditRequestStatus()).isEqualTo("APPROVED");
+    }
+
+    private static LearnerPrincipal admin() {
+        return new LearnerPrincipal(1L, "admin@test", "x", true, "ADMIN");
+    }
+
+    private static LearnerPrincipal creator(Long id) {
+        return new LearnerPrincipal(id, "creator@test", "x", true, "CONTENT_CREATOR");
     }
 
     private static CultureArticle article(String status) {

@@ -130,6 +130,46 @@ public class CultureArticle {
     @Column(name = "related_article_ids", columnDefinition = "JSON")
     private String relatedArticleIdsJson;
 
+    // --- Review governance (same workflow as AI scenarios) ---
+    @Column(name = "created_by")
+    private Long createdBy;
+
+    @Column(name = "submitted_by")
+    private Long submittedBy;
+
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
+    @Column(name = "reviewed_by")
+    private Long reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
+    @Column(name = "review_note", length = 2000)
+    private String reviewNote;
+
+    @Column(name = "edit_request_status", length = 20)
+    private String editRequestStatus; // PENDING, APPROVED, REJECTED
+
+    @Column(name = "edit_request_reason", length = 2000)
+    private String editRequestReason;
+
+    @Column(name = "edit_requested_by")
+    private Long editRequestedBy;
+
+    @Column(name = "edit_requested_at")
+    private LocalDateTime editRequestedAt;
+
+    @Column(name = "edit_request_reviewed_by")
+    private Long editRequestReviewedBy;
+
+    @Column(name = "edit_request_review_note", length = 2000)
+    private String editRequestReviewNote;
+
+    @Column(name = "edit_request_reviewed_at")
+    private LocalDateTime editRequestReviewedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
