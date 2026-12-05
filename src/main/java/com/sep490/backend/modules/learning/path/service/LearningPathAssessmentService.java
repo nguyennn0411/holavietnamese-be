@@ -391,15 +391,17 @@ public class LearningPathAssessmentService {
             (SELECT MIN(l.id) FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id
              WHERE a.quiz_id=q.id AND a.status='PUBLISHED' AND l.published=true AND l.course_id=c.id)) END AS lesson_id
         FROM courses c
-        JOIN quizzes q ON q.id=c.final_assessment_quiz_id
-          OR (q.course_id=c.id AND q.lesson_id IS NULL)
-          OR q.lesson_id IN (SELECT l.id FROM lessons l WHERE l.course_id=c.id AND l.published=true)
-          OR q.id IN (SELECT a.quiz_id FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id
-            WHERE l.course_id=c.id AND l.published=true AND a.status='PUBLISHED')
+        CROSS JOIN quizzes q
         JOIN quiz_questions qq ON qq.quiz_id=q.id
         JOIN questions b ON b.id=qq.question_id AND b.status='PUBLISHED'
         JOIN question_versions v ON v.question_id=b.id AND v.version_number=b.current_version
         WHERE c.id=? AND q.status='PUBLISHED' AND q.quiz_type<>'PLACEMENT'
+          -- TiDB rejects subqueries inside JOIN ... ON, so the quiz filter lives in WHERE.
+          AND (q.id=c.final_assessment_quiz_id
+            OR (q.course_id=c.id AND q.lesson_id IS NULL)
+            OR q.lesson_id IN (SELECT l.id FROM lessons l WHERE l.course_id=c.id AND l.published=true)
+            OR q.id IN (SELECT a.quiz_id FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id
+              WHERE l.course_id=c.id AND l.published=true AND a.status='PUBLISHED'))
         ORDER BY CASE WHEN q.id=c.final_assessment_quiz_id THEN 0 WHEN q.quiz_type='COURSE' THEN 1 ELSE 2 END,
           qq.order_index,q.id,v.id
         LIMIT 250

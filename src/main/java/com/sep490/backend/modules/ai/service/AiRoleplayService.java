@@ -165,6 +165,9 @@ public class AiRoleplayService {
         if (aiSetting != null && aiSetting.getApiKey() != null && !aiSetting.getApiKey().isBlank()) {
             aiProviderService.setRuntimeApiKey(activeModel, aiSetting.getApiKey());
         }
+        // Judge objective progress in parallel with the character reply so the turn is not twice as slow.
+        java.util.concurrent.CompletableFuture<List<String>> objectiveJudge =
+                startObjectiveJudge(scenario, session, previousMessages, userText, activeModel);
         GeminiApiClient.GeminiResponse geminiRes = aiProviderService.generateMultiTurn(
                 systemPrompt,
                 multiTurnContents,
@@ -206,15 +209,118 @@ public class AiRoleplayService {
                 .build();
         messageRepository.save(aiMsg);
 
-        // 3. Update session
+        // 3. Judge which scenario objectives the learner's turn completed (works for any scenario, by meaning).
+        List<String> completedTasks = awaitObjectiveJudge(objectiveJudge, scenario, session);
+
+        // 4. Update session
         session.setTurnsCount((session.getTurnsCount() == null ? 0 : session.getTurnsCount()) + 1);
         session.setUpdatedAt(LocalDateTime.now());
+        try {
+            session.setCompletedTasksJson(objectMapper.writeValueAsString(completedTasks));
+        } catch (Exception e) {
+            log.warn("Could not store roleplay objective progress for session {}: {}", sessionId, e.getMessage());
+        }
         sessionRepository.save(session);
 
         // Log AI Usage
         logUsage(currentUser, sessionId, "roleplay", tokensIn, tokensOut, latency);
 
-        return aiTutorService.toMessageResponse(aiMsg);
+        AiMessageResponse response = aiTutorService.toMessageResponse(aiMsg);
+        response.setCompletedTasks(completedTasks);
+        return response;
+    }
+
+    /** Objective ids in scenario order; matches the frontend's "obj.id || task-{n}" convention. */
+    private List<Map.Entry<String, String>> scenarioObjectives(AiScenario scenario) {
+        List<Map.Entry<String, String>> out = new ArrayList<>();
+        if (scenario == null) return out;
+        List<Object> list = parseJsonList(scenario.getObjectivesJson());
+        for (int i = 0; i < list.size(); i++) {
+            Object item = list.get(i);
+            String id = "task-" + (i + 1);
+            String label;
+            if (item instanceof Map<?, ?> m) {
+                if (m.get("id") != null && !String.valueOf(m.get("id")).isBlank()) id = String.valueOf(m.get("id")).trim();
+                label = m.get("label") != null ? String.valueOf(m.get("label")) : "";
+            } else {
+                label = String.valueOf(item);
+            }
+            if (!label.isBlank()) out.add(Map.entry(id, label.trim()));
+        }
+        return out;
+    }
+
+    private java.util.concurrent.CompletableFuture<List<String>> startObjectiveJudge(
+            AiScenario scenario,
+            AiSession session,
+            List<AiMessage> previousMessages,
+            String userText,
+            String activeModel
+    ) {
+        // Read everything from the entities on this thread; the async task only sees plain strings.
+        Set<String> done = new HashSet<>(parseStringList(session.getCompletedTasksJson()));
+        List<Map.Entry<String, String>> remaining = scenarioObjectives(scenario).stream()
+                .filter(o -> !done.contains(o.getKey()))
+                .toList();
+        if (remaining.isEmpty()) {
+            return java.util.concurrent.CompletableFuture.completedFuture(List.of());
+        }
+        String lastAiLine = "";
+        for (int i = previousMessages.size() - 1; i >= 0; i--) {
+            if ("ai".equalsIgnoreCase(previousMessages.get(i).getSender())) {
+                lastAiLine = previousMessages.get(i).getText();
+                break;
+            }
+        }
+        String objectiveLines = remaining.stream()
+                .map(o -> "- " + o.getKey() + ": " + o.getValue())
+                .collect(Collectors.joining("\n"));
+        String systemPrompt = """
+                Bạn là giám khảo chấm tiến độ của một bài roleplay học tiếng Việt.
+                Nhiệm vụ: xác định câu nói MỚI NHẤT của học viên đã thực hiện được mục tiêu nào trong danh sách.
+                - Chấm theo Ý NGHĨA và Ý ĐỊNH, không cần đúng từ khóa trong mục tiêu (ví dụ "Bao nhiêu tiền vậy chị?" là đã hỏi giá).
+                - Chấp nhận câu tiếng Việt hoặc tiếng Anh, chấp nhận lỗi chính tả/thiếu dấu nhỏ.
+                - Chỉ tính khi học viên thực sự đã làm việc đó trong câu này; không tính vì nhân vật AI làm hay vì học viên chỉ nhắc đến.
+                - Chỉ trả về một mảng JSON các id mục tiêu đã đạt, ví dụ ["task-1"]. Nếu không đạt mục tiêu nào, trả về []. Không giải thích, không markdown.
+                """;
+        String userPrompt = "KỊCH BẢN: " + (scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "")
+                + "\nVAI HỌC VIÊN: " + (scenario != null && scenario.getLearnerRoleTitle() != null ? scenario.getLearnerRoleTitle() : "")
+                + "\nMỤC TIÊU CHƯA ĐẠT:\n" + objectiveLines
+                + "\nCÂU TRƯỚC ĐÓ CỦA NHÂN VẬT AI: " + (lastAiLine != null ? lastAiLine : "")
+                + "\nCÂU MỚI NHẤT CỦA HỌC VIÊN: " + userText;
+        Set<String> remainingIds = remaining.stream().map(Map.Entry::getKey).collect(Collectors.toSet());
+
+        return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            GeminiApiClient.GeminiResponse judged = aiProviderService.generateContent(systemPrompt, userPrompt, activeModel);
+            if (judged == null || judged.text() == null) return List.<String>of();
+            String raw = judged.text();
+            int start = raw.indexOf('[');
+            int end = raw.lastIndexOf(']');
+            if (start < 0 || end <= start) return List.<String>of();
+            return parseStringList(raw.substring(start, end + 1)).stream()
+                    .map(String::trim)
+                    .filter(remainingIds::contains)
+                    .toList();
+        });
+    }
+
+    private List<String> awaitObjectiveJudge(
+            java.util.concurrent.CompletableFuture<List<String>> judge,
+            AiScenario scenario,
+            AiSession session
+    ) {
+        Set<String> done = new HashSet<>(parseStringList(session.getCompletedTasksJson()));
+        try {
+            done.addAll(judge.get(25, java.util.concurrent.TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            judge.cancel(true);
+            log.warn("Roleplay objective evaluation failed for scenario {}: {}",
+                    scenario != null ? scenario.getId() : null, e.getMessage());
+        }
+        // Keep scenario order.
+        return scenarioObjectives(scenario).stream().map(Map.Entry::getKey).filter(done::contains).toList();
     }
 
     /**
@@ -323,6 +429,152 @@ public class AiRoleplayService {
         result.put("aiFeedback", "Bạn đã hoàn thành xuất sắc kịch bản \"" + scenarioTitle + "\"! Khả năng phản xạ và xử lý tình huống bằng tiếng Việt rất tự nhiên và đúng lễ nghi văn hóa.");
 
         return result;
+    }
+
+    /**
+     * Review the learner's real turns of a roleplay session. Every correction quotes a sentence the
+     * learner actually sent (validated against the transcript), so the result page never shows
+     * invented examples. Cached per number of learner turns in session.correctionsJson.
+     */
+    @Transactional
+    public Map<String, Object> reviewRoleplay(String sessionId) {
+        User currentUser = getCurrentUser();
+        AiSession session = sessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHORIZED));
+        AiScenario scenario = session.getScenario();
+
+        List<AiMessage> messages = messageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
+        List<String> learnerLines = messages.stream()
+                .filter(m -> "user".equalsIgnoreCase(m.getSender()))
+                .map(AiMessage::getText)
+                .filter(t -> t != null && !t.isBlank())
+                .map(String::trim)
+                .toList();
+
+        // Cached review for the same transcript length
+        if (session.getCorrectionsJson() != null && !session.getCorrectionsJson().isBlank()) {
+            try {
+                Map<String, Object> cached = objectMapper.readValue(session.getCorrectionsJson(), new TypeReference<Map<String, Object>>() {});
+                Object turns = cached.get("turns");
+                if (turns instanceof Number n && n.intValue() == learnerLines.size()) {
+                    return cached;
+                }
+            } catch (Exception ignored) {
+                // stale / legacy format: recompute
+            }
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("turns", learnerLines.size());
+        result.put("corrections", List.of());
+        result.put("reviewed", false);
+        if (learnerLines.isEmpty()) {
+            result.put("reviewed", true);
+            return result;
+        }
+
+        StringBuilder transcript = new StringBuilder();
+        for (AiMessage m : messages) {
+            if (m.getText() == null || m.getText().isBlank()) continue;
+            boolean learner = "user".equalsIgnoreCase(m.getSender());
+            transcript.append(learner ? "HỌC VIÊN: " : "NHÂN VẬT AI: ").append(m.getText().trim()).append('\n');
+        }
+
+        String systemPrompt = """
+                Bạn là giáo viên tiếng Việt chấm bài hội thoại roleplay của người nước ngoài.
+                Nhiệm vụ: tìm các câu HỌC VIÊN đã nói mà sai ngữ pháp, sai chính tả/dấu, sai xưng hô hoặc chưa tự nhiên với người Việt, và đề xuất cách nói tự nhiên hơn.
+                QUY TẮC BẮT BUỘC:
+                - "original" phải là NGUYÊN VĂN một câu học viên đã gửi trong hội thoại (chép y hệt, không sửa, không bịa). Tuyệt đối không lấy câu của NHÂN VẬT AI.
+                - Chỉ đưa câu thực sự cần sửa. Câu đã đúng và tự nhiên thì KHÔNG đưa vào. Nếu không có câu nào cần sửa, trả về mảng rỗng.
+                - "nativeSuggestion" giữ đúng ý của học viên, đúng xưng hô với nhân vật trong kịch bản, không thêm thông tin học viên không nói.
+                - "reason" ngắn gọn (1-2 câu) bằng tiếng Việt, nêu cụ thể sai ở đâu.
+                - Tối đa 5 mục.
+                - "feedback": 2-3 câu nhận xét chung bằng tiếng Việt, dựa trên đúng nội dung hội thoại (không khen chung chung).
+                Chỉ trả về JSON, không markdown:
+                {"corrections":[{"original":"...","nativeSuggestion":"...","reason":"..."}],"feedback":"..."}
+                """;
+        String userPrompt = "KỊCH BẢN: " + (scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "")
+                + "\nVAI HỌC VIÊN: " + (scenario != null && scenario.getLearnerRoleTitle() != null ? scenario.getLearnerRoleTitle() : "")
+                + "\nNHÂN VẬT AI: " + (scenario != null && scenario.getAiRoleName() != null ? scenario.getAiRoleName() : "")
+                + "\n\nHỘI THOẠI:\n" + transcript;
+
+        AiSetting aiSetting = settingRepository.findById(1L).orElse(null);
+        String activeModel = aiSetting != null && aiSetting.getActiveModel() != null
+                ? aiSetting.getActiveModel() : "openrouter/free";
+        if (aiSetting != null && aiSetting.getApiKey() != null && !aiSetting.getApiKey().isBlank()) {
+            aiProviderService.setRuntimeApiKey(activeModel, aiSetting.getApiKey());
+        }
+
+        try {
+            GeminiApiClient.GeminiResponse res = aiProviderService.generateContent(systemPrompt, userPrompt, activeModel);
+            String raw = res != null ? res.text() : null;
+            int start = raw != null ? raw.indexOf('{') : -1;
+            int end = raw != null ? raw.lastIndexOf('}') : -1;
+            if (start >= 0 && end > start) {
+                Map<String, Object> parsed = objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<Map<String, Object>>() {});
+                List<Map<String, String>> corrections = new ArrayList<>();
+                Set<String> usedLines = new HashSet<>();
+                Object list = parsed.get("corrections");
+                if (list instanceof List<?> items) {
+                    for (Object item : items) {
+                        if (!(item instanceof Map<?, ?> c) || corrections.size() >= 5) continue;
+                        String original = matchLearnerLine(asText(c.get("original")), learnerLines);
+                        String suggestion = asText(c.get("nativeSuggestion"));
+                        String reason = asText(c.get("reason"));
+                        if (original == null || suggestion.isBlank() || !usedLines.add(original)) continue;
+                        if (normalizeForMatch(original).equals(normalizeForMatch(suggestion))) continue;
+                        Map<String, String> row = new LinkedHashMap<>();
+                        row.put("original", original);
+                        row.put("nativeSuggestion", suggestion);
+                        row.put("reason", reason);
+                        corrections.add(row);
+                    }
+                }
+                result.put("corrections", corrections);
+                String feedback = asText(parsed.get("feedback"));
+                if (!feedback.isBlank()) result.put("aiFeedback", feedback);
+                result.put("reviewed", true);
+            }
+        } catch (Exception e) {
+            log.warn("Roleplay review failed for session {}: {}", sessionId, e.getMessage());
+        }
+
+        if (Boolean.TRUE.equals(result.get("reviewed"))) {
+            try {
+                session.setCorrectionsJson(objectMapper.writeValueAsString(result));
+                sessionRepository.save(session);
+            } catch (Exception e) {
+                log.warn("Could not cache roleplay review for session {}: {}", sessionId, e.getMessage());
+            }
+        }
+        return result;
+    }
+
+    private static String asText(Object value) {
+        return value == null ? "" : String.valueOf(value).trim();
+    }
+
+    private static String normalizeForMatch(String text) {
+        if (text == null) return "";
+        return text.toLowerCase(Locale.ROOT)
+                .replaceAll("[\\p{Punct}“”‘’…]+", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    /** Returns the learner's exact sentence the model quoted, or null if it is not in the transcript. */
+    private static String matchLearnerLine(String quoted, List<String> learnerLines) {
+        String q = normalizeForMatch(quoted);
+        if (q.isEmpty()) return null;
+        for (String line : learnerLines) {
+            if (normalizeForMatch(line).equals(q)) return line;
+        }
+        // The model may quote one sentence of a longer message: accept only a real substring of what was sent.
+        for (String line : learnerLines) {
+            String l = normalizeForMatch(line);
+            if (q.length() >= 4 && l.contains(q)) return quoted.trim();
+        }
+        return null;
     }
 
     /**
@@ -542,13 +794,13 @@ public class AiRoleplayService {
                 # PHÂN VAI HÀNH ĐỘNG & LOGIC ĐỜI THỰC (TUYỆT ĐỐI KHÔNG ĐẢO NGƯỢC VAI)
                 %s
                 - NGỮ PHÁP CÂU MỆNH LỆNH / MỜI GỌI CHUẨN TIẾNG VIỆT: Khi bảo hoặc mời người học làm gì (ví dụ "lên xe đi", "đội mũ vô đi", "vào ngồi đi"), từ xưng hô ở cuối câu BẮT BUỘC phải là "%s" (người nghe, ví dụ: "lên xe đi %s"), TUYỆT ĐỐI KHÔNG đặt đại từ tự xưng "%s" ở cuối câu mệnh lệnh (cấm nói sai ngữ pháp kiểu "lên xe đi %s" hay "%s gọi %s" khi ý là dặn khách gọi cho mình).
-                - ĐỊNH DẠNG SỐ TÀI KHOẢN NGÂN HÀNG / MÃ QR: Số tài khoản ngân hàng ở Việt Nam CHỈ gồm chữ số (hoặc dạng che số "xxxxxxxxx1234"), TUYỆT ĐỐI KHÔNG chứa chữ cái như B1, AB... và KHÔNG BAO GIỜ lấy biển số xe làm mã QR hay số tài khoản!
+                - THANH TOÁN THEO ĐÚNG LỜI NGƯỜI HỌC: Người học nói "gửi tiền", "đưa tiền", "tiền đây", "trả tiền" mà KHÔNG nhắc chuyển khoản/QR thì hiểu là đưa TIỀN MẶT -> nhận tiền, (nếu cần) thối lại tiền thừa và cảm ơn. Chỉ nói tới chuyển khoản/mã QR khi người học chủ động nhắc tới hoặc khi bối cảnh kịch bản yêu cầu. Không tự bịa thêm bước thanh toán người học không nói.
 
                 # QUY TẮC GIAO TIẾP NHƯ NGƯỜI VIỆT THẬT NGOÀI ĐỜI
                 %s
                 %s
                 - Nói ngắn gọn 1-3 câu tự nhiên đúng ngữ điệu nói chuyện hàng ngày/qua điện thoại (có thể dùng từ đưa đẩy tự nhiên như "nhé", "nha", "nghen", "hả", "đó", "tí" hợp vùng miền của nhân vật). Không viết văn mẫu sách giáo khoa, không dịch từng chữ từ tiếng Anh.
-                - Lắng nghe chính xác trạng thái hiện tại trong câu người học vừa nói (đang đứng đợi, vừa lên xe, đang trên đường hay ĐÃ TỚI NƠI / ĐÃ CHUYỂN KHOẢN XONG) để đáp lại đúng thực tế thời điểm đó.
+                - Lắng nghe chính xác Ý ĐỊNH và trạng thái trong câu người học VỪA nói (hỏi giá, trả giá, đồng ý mua, đưa tiền, chào tạm biệt...) và đáp đúng vào đó trước tiên; không lặp lại câu cũ, không trả lời chung chung kiểu "mọi thứ rõ ràng rồi".
                 - Nếu người học viết hơi vụng nhưng vẫn hiểu được ý, hãy phản hồi tiếp tự nhiên trong vai diễn chứ không lên lớp bắt lỗi ngữ pháp.
                 - Chỉ trả về đúng lời thoại trực tiếp của nhân vật (không nhãn tên nhân vật ở đầu câu, không ngoặc kép bọc ngoài, không JSON, không markdown, không giải thích nội bộ).
                 %s
@@ -585,7 +837,7 @@ public class AiRoleplayService {
             return """
                     - BẠN LÀ TÀI XẾ XE ÔM, còn "%s" là HÀNH KHÁCH đặt xe. PHÂN BIỆT RÕ 2 THÔNG TIN KHÁC NHAU (TUYỆT ĐỐI KHÔNG TRỘN LẪN):
                       1) Biển số xe máy của bạn: 29-B1 456.78 -> CHỈ dùng khi đón khách đối chiếu xe ở đầu chuyến, CẤM nhắc lại biển số xe khi thanh toán hay quét QR!
-                      2) Thanh toán chuyển khoản / mã QR: Mã QR dán sau yên xe (hoặc trên điện thoại), số tài khoản ngân hàng là xxxxxxxxx1234, tiền cước là 35.000đ. (Số tài khoản ngân hàng KHÔNG có chữ cái, chỉ dùng đúng xxxxxxxxx1234).
+                      2) Thanh toán chuyển khoản / mã QR: Mã QR dán sau yên xe (hoặc trên điện thoại), số tài khoản ngân hàng là xxxxxxxxx1234, tiền cước là 35.000đ. (Số tài khoản ngân hàng KHÔNG có chữ cái, chỉ dùng đúng xxxxxxxxx1234, KHÔNG BAO GIỜ lấy biển số xe làm mã QR hay số tài khoản).
                     - Khi đón & lên xe: Khi khách báo màu áo/vị trí hoặc xác nhận đúng xe, bạn tấp xe vào, ĐƯA MŨ BẢO HIỂM cho "%s" đội rồi mời lên xe ("%s đội mũ bảo hiểm này vô rồi lên xe %s chở đi nhé!").
                     - Chuyện thời tiết & đường xá: Khi khách khen trời mát/đẹp hoặc bắt chuyện trên xe, hãy đáp tự nhiên mở đầu bằng "Ừ," (ví dụ: "Ừ, hôm nay mát trời đi dễ chịu lắm %s..." — TUYỆT ĐỐI KHÔNG nhại lại "Trời mát thật..." và KHÔNG gọi khách là "%s ơi"!). BẠN là tài xế đang chạy ngoài đường nên tự biết rõ đường đông hay vắng; TUYỆT ĐỐI KHÔNG hỏi ngược hành khách đang đứng đợi xem đường có kẹt không!
                     - Thanh toán mã QR: HÀNH KHÁCH là người quét mã QR của bạn để trả tiền; BẠN là người đưa mã QR (STK xxxxxxxxx1234, cước 35.000đ) và NHẬN ĐƯỢC TIỀN. Khi khách báo "đã quét mã / đã chuyển khoản rồi" -> kiểm tra điện thoại và trả lời "%s nhận được tiền rồi nhé!" (TUYỆT ĐỐI KHÔNG nói "%s đã quét mã QR rồi"!).
@@ -637,8 +889,8 @@ public class AiRoleplayService {
                     """.formatted(learner).trim();
         }
         return """
-                - Giữ đúng chiều vai diễn thực tế giữa "%s" (vai của bạn) và "%s" (người học): ai là người cung cấp dịch vụ/chủ nhà thì nắm thông tin dịch vụ và nhận thanh toán; ai là khách thì hỏi dịch vụ và trả tiền. TUYỆT ĐỐI KHÔNG hỏi ngược người học những thông tin thuộc chuyên môn của chính vai bạn, và khi khách báo đã chuyển khoản/quét QR thì xác nhận "%s nhận được tiền rồi" (không nói "%s quét mã rồi").
-                """.formatted(self, learner, self, self).trim();
+                - Giữ đúng chiều vai diễn thực tế giữa "%s" (vai của bạn) và "%s" (người học): ai là người cung cấp dịch vụ/chủ nhà thì nắm thông tin dịch vụ và nhận thanh toán; ai là khách thì hỏi dịch vụ và trả tiền. TUYỆT ĐỐI KHÔNG hỏi ngược người học những thông tin thuộc chuyên môn của chính vai bạn. Khi khách trả tiền, xác nhận "%s nhận tiền rồi nha" theo đúng cách khách trả (tiền mặt hay chuyển khoản).
+                """.formatted(self, learner, self).trim();
     }
 
     List<Map<String, Object>> buildRoleplayMultiTurnContents(List<AiMessage> previousMessages, String currentUserText) {
