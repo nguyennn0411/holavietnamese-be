@@ -166,7 +166,7 @@ public class OpenAiApiClient {
             Map<String, Object> request = new HashMap<>();
             request.put("model", model);
             request.put("messages", messages);
-            request.put("temperature", 0.45);
+            request.put("temperature", 0.4);
             request.put("max_tokens", 4096);
             if (getEffectiveBaseUrl(apiKey).contains("openrouter.ai")) {
                 request.put("reasoning", Map.of("effort", "medium", "exclude", true));

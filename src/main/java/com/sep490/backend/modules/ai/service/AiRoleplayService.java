@@ -159,7 +159,8 @@ public class AiRoleplayService {
         String personaName = scenario != null && scenario.getAiRoleName() != null ? scenario.getAiRoleName() : "Nhân vật AI";
         boolean isEnglish = aiTutorService.isEnglishMessage(userText);
         PronounProfile pronounProfile = resolvePronounProfile(scenario, userText);
-        String systemPrompt = buildRoleplaySystemPrompt(scenario, pronounProfile, isEnglish);
+        String systemPrompt = buildRoleplaySystemPrompt(scenario, pronounProfile, isEnglish)
+                + AiPromptRules.VIETNAMESE_ACCURACY;
         List<Map<String, Object>> multiTurnContents = buildRoleplayMultiTurnContents(previousMessages, userText);
 
         AiSetting aiSetting = settingRepository.findById(1L).orElse(null);

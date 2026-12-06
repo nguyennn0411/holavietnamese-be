@@ -139,6 +139,7 @@ public class AiCourseCoachService {
 
         // 3. Build system instruction
         String systemInstruction = buildCoachSystemPrompt(request, coachMode, language, user)
+                + AiPromptRules.VIETNAMESE_ACCURACY
                 + testGuard.buildAntiCheatPromptSection(viewedQuestions);
 
         // 4. Build multi-turn contents (role alternating: user/model)
