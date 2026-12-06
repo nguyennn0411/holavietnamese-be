@@ -182,7 +182,10 @@ public class LearningPathAssessmentService {
       notifications.sendOnce(user, NotificationMessage.standard(
           "Chúc mừng bạn đã hoàn thành lộ trình!",
           "Bạn đã đạt bài kiểm tra tổng kết. Mở lộ trình học để xem gợi ý học tiếp.",
-          NotificationType.COURSE, "/learning-path"), "LEARNING_PATH_COMPLETED:" + user + ":" + context.revision());
+          NotificationType.COURSE, "/learning-path").withEnglish(
+          "Congratulations on completing your learning path!",
+          "You passed the final assessment. Open your learning path to see what to learn next."),
+          "LEARNING_PATH_COMPLETED:" + user + ":" + context.revision());
     }
     return me(user);
   }
@@ -256,7 +259,9 @@ public class LearningPathAssessmentService {
         "Chúc mừng bạn đã lên cấp " + nextLevel + "!",
         "Lộ trình mới cấp " + nextLevel + " gồm " + selectedCourseIds.size() + " khóa học đã sẵn sàng cho bạn.",
         NotificationType.COURSE,
-        "/learning-path"),
+        "/learning-path").withEnglish(
+        "Congratulations on reaching level " + nextLevel + "!",
+        "Your new " + nextLevel + " path with " + selectedCourseIds.size() + " courses is ready for you."),
         "LEARNING_PATH_ADVANCED:" + user + ":" + revision + ":" + nextLevel);
     return withAssessment(user, applied);
   }

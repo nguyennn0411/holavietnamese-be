@@ -670,7 +670,10 @@ public class AiRoleplayService {
                         "Bạn đã hoàn thành kịch bản \"" + scenarioTitle
                                 + "\" với điểm " + totalScore + "/100.",
                         NotificationType.SYSTEM,
-                        "/ai/roleplay/sessions/" + sessionId),
+                        "/ai/roleplay/sessions/" + sessionId).withEnglish(
+                        "Conversation practice completed",
+                        "You completed the scenario \"" + scenarioTitle
+                                + "\" with a score of " + totalScore + "/100."),
                 eventKey);
     }
 

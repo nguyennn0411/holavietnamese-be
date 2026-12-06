@@ -409,7 +409,9 @@ public class AiManagementService {
                 "Kịch bản AI mới đang chờ duyệt",
                 "Kịch bản AI \"" + sc.getTitle() + "\" vừa được gửi để phê duyệt.",
                 NotificationType.CONTENT_REVIEW,
-                "/admin/ai-scenarios/" + sc.getId()));
+                "/admin/ai-scenarios/" + sc.getId()).withEnglish(
+                "New AI scenario awaiting review",
+                "The AI scenario \"" + sc.getTitle() + "\" was submitted for approval."));
 
         return aiRoleplayService.toScenarioResponse(sc);
     }
@@ -460,11 +462,17 @@ public class AiManagementService {
                     ? "Kịch bản AI \"" + sc.getTitle() + "\" đã được phê duyệt và xuất bản cho học viên."
                     : "Kịch bản AI \"" + sc.getTitle() + "\" cần chỉnh sửa."
                             + (cleanNote == null ? "" : " Phản hồi: " + cleanNote);
+            String detailEn = approved
+                    ? "The AI scenario \"" + sc.getTitle() + "\" was approved and published for learners."
+                    : "The AI scenario \"" + sc.getTitle() + "\" needs changes."
+                            + (cleanNote == null ? "" : " Feedback: " + cleanNote);
             notifications.send(recipientId, NotificationMessage.mandatory(
                     approved ? "Kịch bản AI đã được phê duyệt" : "Kịch bản AI cần chỉnh sửa",
                     detail,
                     NotificationType.CONTENT_REVIEW,
-                    "/content/ai-scenarios/" + sc.getId()));
+                    "/content/ai-scenarios/" + sc.getId()).withEnglish(
+                    approved ? "AI scenario approved" : "AI scenario needs changes",
+                    detailEn));
         }
 
         return aiRoleplayService.toScenarioResponse(sc);
@@ -512,7 +520,9 @@ public class AiManagementService {
                 "Yêu cầu chỉnh sửa kịch bản AI đã xuất bản",
                 "Content Creator yêu cầu mở chỉnh sửa kịch bản AI \"" + sc.getTitle() + "\". Lý do: " + cleanReason,
                 NotificationType.CONTENT_REVIEW,
-                "/admin/ai-scenarios/" + sc.getId()));
+                "/admin/ai-scenarios/" + sc.getId()).withEnglish(
+                "Edit request for a published AI scenario",
+                "A Content Creator asked to edit the AI scenario \"" + sc.getTitle() + "\". Reason: " + cleanReason));
 
         return aiRoleplayService.toScenarioResponse(sc);
     }
@@ -567,11 +577,16 @@ public class AiManagementService {
             String detail = approved
                     ? "Yêu cầu chỉnh sửa kịch bản AI \"" + sc.getTitle() + "\" đã được duyệt. Kịch bản đã chuyển về Bản nháp để bạn chỉnh sửa và gửi kiểm duyệt lại."
                     : "Yêu cầu chỉnh sửa kịch bản AI \"" + sc.getTitle() + "\" đã bị từ chối. Phản hồi: " + cleanNote;
+            String detailEn = approved
+                    ? "Your edit request for the AI scenario \"" + sc.getTitle() + "\" was approved. The scenario is back in Draft so you can edit it and resubmit it for review."
+                    : "Your edit request for the AI scenario \"" + sc.getTitle() + "\" was rejected. Feedback: " + cleanNote;
             notifications.send(recipientId, NotificationMessage.mandatory(
                     approved ? "Đã mở quyền chỉnh sửa kịch bản AI" : "Yêu cầu chỉnh sửa kịch bản AI bị từ chối",
                     detail,
                     NotificationType.CONTENT_REVIEW,
-                    "/content/ai-scenarios/" + sc.getId()));
+                    "/content/ai-scenarios/" + sc.getId()).withEnglish(
+                    approved ? "AI scenario editing unlocked" : "AI scenario edit request rejected",
+                    detailEn));
         }
 
         return aiRoleplayService.toScenarioResponse(sc);

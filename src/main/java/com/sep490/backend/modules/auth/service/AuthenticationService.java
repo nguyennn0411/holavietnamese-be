@@ -184,7 +184,9 @@ public class AuthenticationService {
                     "Chào mừng đến với Hola Vietnamese!",
                     "Hồ sơ học tiếng Việt của bạn đã sẵn sàng. Hãy chọn mục tiêu và bắt đầu bài học đầu tiên.",
                     NotificationType.WELCOME,
-                    "/onboarding"));
+                    "/onboarding").withEnglish(
+                    "Welcome to Hola Vietnamese!",
+                    "Your Vietnamese learning profile is ready. Choose your goals and start your first lesson."));
         }
 
         if (!user.isEnabled() || !"ACTIVE".equals(user.getStatus())) {
@@ -267,7 +269,9 @@ public class AuthenticationService {
                 "Xác minh email thành công",
                 "Chào mừng bạn đến với Hola Vietnamese. Hãy hoàn thiện mục tiêu học tập để bắt đầu.",
                 NotificationType.WELCOME,
-                "/onboarding"));
+                "/onboarding").withEnglish(
+                "Email verified",
+                "Welcome to Hola Vietnamese. Set your learning goals to get started."));
     }
 
     @Transactional
@@ -353,7 +357,9 @@ public class AuthenticationService {
                 "Mật khẩu đã được đặt lại",
                 "Mật khẩu tài khoản của bạn vừa được đặt lại. Nếu không phải bạn thực hiện, hãy liên hệ hỗ trợ ngay.",
                 NotificationType.SECURITY,
-                "/settings"));
+                "/settings").withEnglish(
+                "Password reset",
+                "Your account password was just reset. If this was not you, contact support immediately."));
     }
 
     public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {

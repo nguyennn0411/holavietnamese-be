@@ -79,6 +79,7 @@ public class EmailService {
         }
     }
 
+    /** Notification emails are always written in English, whatever the interface language. */
     public boolean sendNotification(String to, String recipientName, NotificationMessage notification) {
         if (!isConfigured()) {
             log.debug("Mail is not configured; notification email to [{}] was not sent", to);
@@ -94,14 +95,14 @@ public class EmailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(mailUsername);
         message.setTo(to.trim());
-        message.setSubject("Hola Vietnamese: " + notification.title());
+        message.setSubject("Hola Vietnamese: " + notification.titleFor(true));
         message.setText("""
                 %s
 
                 %s
 
                 Open Hola Vietnamese to continue learning.
-                """.formatted(greeting, notification.message()));
+                """.formatted(greeting, notification.messageFor(true)));
 
         try {
             mailSender.send(message);

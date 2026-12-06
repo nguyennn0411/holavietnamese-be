@@ -186,10 +186,12 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
         notifications.send(user.getId(), NotificationMessage.mandatory(
-                "Password changed",
-                "Your account password was changed. Contact support immediately if this was not you.",
+                "Mật khẩu đã được thay đổi",
+                "Mật khẩu tài khoản của bạn vừa được thay đổi. Nếu không phải bạn thực hiện, hãy liên hệ hỗ trợ ngay.",
                 NotificationType.SECURITY,
-                "/settings"));
+                "/settings").withEnglish(
+                "Password changed",
+                "Your account password was changed. Contact support immediately if this was not you."));
         log.info("User [{}] changed password", username);
     }
 

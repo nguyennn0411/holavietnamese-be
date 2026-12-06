@@ -59,10 +59,12 @@ public class LearningReminderScheduler {
             long courseId = ContentStore.id(candidate, "courseId");
             String courseTitle = String.valueOf(candidate.get("courseTitle"));
             boolean created = notifications.sendOnce(userId, NotificationMessage.standard(
-                    "Ready for today's Vietnamese lesson?",
-                    "Continue \"" + courseTitle + "\" and keep your learning streak going.",
+                    "Sẵn sàng cho bài học tiếng Việt hôm nay?",
+                    "Tiếp tục khóa \"" + courseTitle + "\" để giữ vững chuỗi ngày học của bạn.",
                     NotificationType.LESSON,
-                    "/learn/" + courseId), "LEARNING_REMINDER:" + userId + ":" + reminderDate);
+                    "/learn/" + courseId).withEnglish(
+                    "Ready for today's Vietnamese lesson?",
+                    "Continue \"" + courseTitle + "\" and keep your learning streak going."), "LEARNING_REMINDER:" + userId + ":" + reminderDate);
             if (created) {
                 sent++;
             }

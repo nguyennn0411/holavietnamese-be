@@ -69,7 +69,9 @@ public class UserProgressService {
                         "Hoàn thành thiết lập mục tiêu! 🎯",
                         "Bạn đã hoàn tất bước khởi đầu. Chúc bạn có một hành trình học tiếng Việt thật hiệu quả cùng Hola Vietnamese!",
                         NotificationType.WELCOME,
-                        "/learning-path"),
+                        "/learning-path").withEnglish(
+                        "Goal setup complete! 🎯",
+                        "You finished the getting-started steps. Enjoy your Vietnamese learning journey with Hola Vietnamese!"),
                 "ONBOARDING_COMPLETED:" + user.getId());
 
         return mapToUserResponse(user);
@@ -209,7 +211,9 @@ public class UserProgressService {
                                 "Đã kích hoạt Đóng Băng Chuỗi! ❄️",
                                 "Bảo bối Đóng Băng Chuỗi đã tự động kích hoạt để bảo vệ chuỗi " + newStreak + " ngày của bạn hôm qua!",
                                 NotificationType.STREAK,
-                                "/profile"),
+                                "/profile").withEnglish(
+                                "Streak Freeze activated! ❄️",
+                                "Your Streak Freeze kicked in automatically to protect your " + newStreak + "-day streak yesterday!"),
                         "STREAK_FREEZE_USED:" + user.getId() + ":" + today);
             } else {
                 newStreak = 1;
@@ -232,7 +236,9 @@ public class UserProgressService {
                             "Hoàn thành mục tiêu học hôm nay! 🎯",
                             "Xuất sắc! Bạn đã đạt " + earnedToday + "/" + dailyGoalXp + " XP mục tiêu hôm nay. Hãy tiếp tục giữ vững phong độ nhé!",
                             NotificationType.ACHIEVEMENT,
-                            "/learning-path"),
+                            "/learning-path").withEnglish(
+                            "Today's learning goal complete! 🎯",
+                            "Excellent! You earned " + earnedToday + "/" + dailyGoalXp + " XP of today's goal. Keep up the great work!"),
                     "DAILY_GOAL_COMPLETED:" + user.getId() + ":" + today);
         }
 
@@ -277,7 +283,9 @@ public class UserProgressService {
                         "Đã trang bị Đóng Băng Chuỗi! ❄️",
                         "Bạn đã trang bị thành công 1 Đóng Băng Chuỗi bảo vệ streak. Hãy an tâm học tập!",
                         NotificationType.STREAK,
-                        "/profile"),
+                        "/profile").withEnglish(
+                        "Streak Freeze equipped! ❄️",
+                        "You equipped 1 Streak Freeze to protect your streak. Learn with peace of mind!"),
                 "STREAK_FREEZE_EQUIPPED:" + user.getId() + ":" + System.currentTimeMillis());
 
         return buildUserProgressResponse(user);
@@ -292,7 +300,9 @@ public class UserProgressService {
                             "Khởi động chuỗi học tập! 🔥",
                             "Bạn đã bắt đầu chuỗi ngày học tập hôm nay. Hãy quay lại vào ngày mai để tiếp tục giữ lửa nhé!",
                             NotificationType.STREAK,
-                            "/profile"),
+                            "/profile").withEnglish(
+                            "Learning streak started! 🔥",
+                            "You started your learning streak today. Come back tomorrow to keep it going!"),
                     eventKey);
         } else if (streak == 3 || streak == 7 || streak == 14 || streak == 30 || streak == 50 || streak == 100 || (streak > 30 && streak % 30 == 0)) {
             String eventKey = "STREAK:" + user.getId() + ":" + streak;
@@ -302,7 +312,9 @@ public class UserProgressService {
                             "Đạt chuỗi " + streak + " ngày học liên tục! 🔥",
                             "Xuất sắc! Bạn đã duy trì chuỗi học tập " + streak + " ngày liên tiếp. Tiếp tục phát huy nhé!",
                             NotificationType.STREAK,
-                            "/profile"),
+                            "/profile").withEnglish(
+                            streak + "-day learning streak! 🔥",
+                            "Excellent! You kept your learning streak for " + streak + " days in a row. Keep it up!"),
                     eventKey);
         }
     }

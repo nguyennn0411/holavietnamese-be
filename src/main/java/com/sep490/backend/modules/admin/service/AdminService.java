@@ -204,10 +204,12 @@ public class AdminService {
 
         if (!normalizedStatus.equalsIgnoreCase(nullToEmpty(previousStatus))) {
             notifications.send(user.getId(), NotificationMessage.mandatory(
-                    "Account status updated",
-                    "An administrator changed your account status to " + normalizedStatus + ".",
+                    "Trạng thái tài khoản đã thay đổi",
+                    "Quản trị viên đã chuyển trạng thái tài khoản của bạn thành " + normalizedStatus + ".",
                     NotificationType.SECURITY,
-                    "/settings"));
+                    "/settings").withEnglish(
+                    "Account status updated",
+                    "An administrator changed your account status to " + normalizedStatus + "."));
         }
         logAdminAction("TOGGLE_USER_STATUS", "User ID: " + id, "Set status to: " + normalizedStatus);
         return mapToAdminUserResponse(user);
@@ -241,10 +243,12 @@ public class AdminService {
         authenticationService.invalidateUserSessions(user.getEmail());
 
         notifications.send(user.getId(), NotificationMessage.mandatory(
-                "Account role updated",
-                "Your current role is " + requestedRole + ".",
+                "Vai trò tài khoản đã thay đổi",
+                "Vai trò hiện tại của bạn là " + requestedRole + ".",
                 NotificationType.SECURITY,
-                "/settings"));
+                "/settings").withEnglish(
+                "Account role updated",
+                "Your current role is " + requestedRole + "."));
         logAdminAction("UPDATE_USER_ROLE", "User ID: " + id, "Updated role to: " + requestedRole);
         return mapToAdminUserResponse(user);
     }

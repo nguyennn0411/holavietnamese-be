@@ -244,6 +244,8 @@ public class NotificationService implements NotificationPort {
         notification.setUser(user);
         notification.setTitle(requireLength(message.title(), 200, "title"));
         notification.setMessage(requireLength(message.message(), MAX_MESSAGE_LENGTH, "message"));
+        notification.setTitleEn(requireLength(message.titleEn(), 200, "titleEn"));
+        notification.setMessageEn(requireLength(message.messageEn(), MAX_MESSAGE_LENGTH, "messageEn"));
         notification.setType(message.type().name());
         notification.setLinkUrl(requireLength(message.linkUrl(), 500, "linkUrl"));
         notification.setEventKey(requireLength(eventKey, 200, "eventKey"));
@@ -299,6 +301,8 @@ public class NotificationService implements NotificationPort {
                 .id(notification.getId())
                 .title(notification.getTitle())
                 .message(notification.getMessage())
+                .titleEn(notification.getTitleEn())
+                .messageEn(notification.getMessageEn())
                 .type(notification.getType())
                 .linkUrl(notification.getLinkUrl())
                 .isRead(notification.getIsRead())

@@ -101,11 +101,15 @@ public class LearningNotificationProcessor {
                     entityId,
                     "Đăng ký khóa học thành công",
                     title -> "Bạn đã đăng ký khóa học \"" + title + "\".",
+                    "Course enrollment successful",
+                    title -> "You enrolled in the course \"" + title + "\".",
                     NotificationType.COURSE).map(message -> candidate(message, eventKey));
             case "COURSE_COMPLETED" -> courseMessage(
                     entityId,
                     "Chúc mừng bạn đã hoàn thành khóa học!",
                     title -> "Bạn đã hoàn thành khóa học \"" + title + "\".",
+                    "Congratulations on completing the course!",
+                    title -> "You completed the course \"" + title + "\".",
                     NotificationType.ACHIEVEMENT).map(message -> candidate(message, eventKey));
             case "LESSON_COMPLETED" -> lessonMessage(userId, entityId)
                     .map(message -> candidate(message, eventKey));
@@ -132,6 +136,8 @@ public class LearningNotificationProcessor {
             long courseId,
             String title,
             java.util.function.Function<String, String> message,
+            String titleEn,
+            java.util.function.Function<String, String> messageEn,
             NotificationType type) {
         var courses = db.rows("SELECT title FROM courses WHERE id=?", courseId);
         if (courses.isEmpty()) {
@@ -139,7 +145,8 @@ public class LearningNotificationProcessor {
         }
         String courseTitle = String.valueOf(courses.getFirst().get("title"));
         return Optional.of(NotificationMessage.standard(
-                title, message.apply(courseTitle), type, "/learn/" + courseId));
+                title, message.apply(courseTitle), type, "/learn/" + courseId)
+                .withEnglish(titleEn, messageEn.apply(courseTitle)));
     }
 
     private Optional<NotificationMessage> lessonMessage(long userId, long lessonId) {
@@ -158,7 +165,10 @@ public class LearningNotificationProcessor {
                 "Hoàn thành bài học",
                 "Bạn đã hoàn thành bài \"" + lesson.get("title") + "\".",
                 NotificationType.LESSON,
-                "/learn/" + courseId + "/lesson/" + lessonId));
+                "/learn/" + courseId + "/lesson/" + lessonId)
+                .withEnglish(
+                        "Lesson completed",
+                        "You completed the lesson \"" + lesson.get("title") + "\"."));
     }
 
     private Optional<NotificationMessage> quizMessage(
@@ -187,7 +197,11 @@ public class LearningNotificationProcessor {
                 perfect ? "Điểm tuyệt đối!" : "Đã vượt qua bài kiểm tra",
                 message,
                 perfect ? NotificationType.ACHIEVEMENT : NotificationType.QUIZ,
-                link));
+                link).withEnglish(
+                perfect ? "Perfect score!" : "Quiz passed",
+                perfect
+                        ? "You got a perfect score on the quiz \"" + quiz.get("title") + "\"."
+                        : "You passed the quiz \"" + quiz.get("title") + "\"."));
     }
 
     private boolean eventExists(String eventType, long userId, long entityId) {

@@ -30,6 +30,13 @@ public class Notification {
     @Column(name = "message", nullable = false, columnDefinition = "TEXT")
     private String message;
 
+    /** English title, shown when the user reads Hola Vietnamese in English. */
+    @Column(name = "title_en", length = 200)
+    private String titleEn;
+
+    @Column(name = "message_en", columnDefinition = "TEXT")
+    private String messageEn;
+
     @Column(name = "type", length = 50)
     private String type = "SYSTEM";
 

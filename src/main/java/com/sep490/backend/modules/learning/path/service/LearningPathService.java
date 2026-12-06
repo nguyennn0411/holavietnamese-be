@@ -119,7 +119,9 @@ public class LearningPathService {
           "Tùy chỉnh lộ trình học đã lưu",
           "Mục tiêu và trình độ học tập của bạn đã được cập nhật thành công.",
           NotificationType.COURSE,
-          "/learning-path"),
+          "/learning-path").withEnglish(
+          "Learning path preferences saved",
+          "Your learning goals and level were updated successfully."),
           "LP_PREF_UPDATED:" + user + ":" + (System.currentTimeMillis() / 120_000));
     }
 
@@ -174,7 +176,11 @@ public class LearningPathService {
             + (courseTitles.isBlank() ? "." : ": " + courseTitles + ".")
             + " Hãy bắt đầu khóa học đầu tiên ngay!",
         NotificationType.COURSE,
-        "/learning-path"),
+        "/learning-path").withEnglish(
+        "Learning path applied",
+        "Your path with " + courseIds.size() + (courseIds.size() == 1 ? " course" : " courses") + " is set up"
+            + (courseTitles.isBlank() ? "." : ": " + courseTitles + ".")
+            + " Start your first course now!"),
         "LEARNING_PATH_APPLIED:" + user + ":" + appliedVersion);
 
     return me(user);
