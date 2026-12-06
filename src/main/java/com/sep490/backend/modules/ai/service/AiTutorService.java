@@ -518,9 +518,11 @@ public class AiTutorService {
 
     private AiSetting getOrInitSettings() {
         AiSetting settings = settingRepository.findById(1L).orElseGet(() -> {
+            String initModel = aiProviderService.resolveEffectiveModel(null, null);
+            String modelToSave = (initModel != null && !initModel.isBlank()) ? initModel : "gemini-3.5-flash";
             AiSetting def = AiSetting.builder()
                     .id(1L)
-                    .activeModel("openrouter/free")
+                    .activeModel(modelToSave)
                     .systemPromptVersion("v2.2.0-stable")
                     .maxTurnsPerSession(25)
                     .maxTokensPerResponse(1024)
@@ -529,11 +531,22 @@ public class AiTutorService {
                     .monthlyBudgetCapUsd(new BigDecimal("150.00"))
                     .currentMonthSpendUsd(BigDecimal.ZERO)
                     .costAlertThresholdPercent(80)
-                    .apiKeyConfigured(aiProviderService.isApiKeyAvailable("openrouter/free"))
+                    .apiKeyConfigured(aiProviderService.isApiKeyAvailable(modelToSave))
                     .enabledModes("tutor,grammar,translation,conversation,culture_guide,travel,regional")
                     .build();
             return settingRepository.save(def);
         });
+        String resolvedModel = aiProviderService.resolveEffectiveModel(settings.getActiveModel(), settings.getApiKey());
+        if (resolvedModel != null && !resolvedModel.isBlank() && !resolvedModel.equals(settings.getActiveModel())) {
+            settings.setActiveModel(resolvedModel);
+            if (!aiProviderService.isOpenAiModel(resolvedModel)
+                    && settings.getApiKey() != null
+                    && settings.getApiKey().trim().toLowerCase(Locale.ROOT).startsWith("sk-")) {
+                settings.setApiKey(null);
+            }
+            settings.setApiKeyConfigured(aiProviderService.isApiKeyAvailable(resolvedModel));
+            settingRepository.save(settings);
+        }
         if (settings.getApiKey() != null && !settings.getApiKey().isBlank()) {
             aiProviderService.setRuntimeApiKey(settings.getActiveModel(), settings.getApiKey());
         }
@@ -661,6 +674,7 @@ public class AiTutorService {
         String normalized = apiKey.trim().toLowerCase(Locale.ROOT);
         if (normalized.startsWith("sk-or-")) return "openrouter/free";
         if (normalized.startsWith("sk-")) return "gpt-4o-mini";
+        if (normalized.startsWith("aq.") || normalized.startsWith("aiza")) return "gemini-3.5-flash";
         return null;
     }
 

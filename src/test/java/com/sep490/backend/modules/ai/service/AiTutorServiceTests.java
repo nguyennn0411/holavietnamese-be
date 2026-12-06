@@ -412,6 +412,21 @@ class AiTutorServiceTests {
         assertThat(enrichment.exampleSentence()).contains("Cảm ơn bạn");
     }
 
+    @Test
+    void configureApiKeyInfersGeminiFlashForNewGoogleAiStudioAqKeys() {
+        testSettings.setActiveModel("openrouter/free");
+        when(aiProviderService.isOpenAiModel("gemini-3.5-flash")).thenReturn(false);
+        when(aiProviderService.testApiKey("AQ.Ab8RN6TestKey12345", "gemini-3.5-flash")).thenReturn(true);
+
+        Map<String, Object> res = tutorService.configureApiKey("AQ.Ab8RN6TestKey12345", null);
+
+        assertThat(res.get("activeModel")).isEqualTo("gemini-3.5-flash");
+        assertThat(res.get("provider")).isEqualTo("Google Gemini");
+        assertThat(res.get("isValidLive")).isEqualTo(true);
+        assertThat(testSettings.getActiveModel()).isEqualTo("gemini-3.5-flash");
+        verify(aiProviderService).setRuntimeApiKey("gemini-3.5-flash", "AQ.Ab8RN6TestKey12345");
+    }
+
     // --- Helper Fixtures matching f9fac16 pattern ---
 
     private static User buildUser(Long id, String username, String email, String targetLevel, String nativeLang) {

@@ -47,10 +47,30 @@ public class AiProviderService {
 
     public void setRuntimeApiKey(String model, String key) {
         if (isOpenAiModel(model)) {
+            if (key != null && (key.trim().startsWith("AQ.") || key.trim().startsWith("AIza"))) {
+                return;
+            }
             openAiApiClient.setRuntimeApiKey(key);
         } else {
+            if (key != null && key.trim().toLowerCase().startsWith("sk-")) {
+                return;
+            }
             geminiApiClient.setRuntimeApiKey(key);
         }
+    }
+
+    public String resolveEffectiveModel(String savedModel, String savedApiKey) {
+        String envDefault = geminiApiClient.getDefaultModel();
+        if (envDefault != null && !envDefault.isBlank()
+                && !isOpenAiModel(envDefault)
+                && geminiApiClient.isApiKeyAvailable()
+                && (savedModel == null || savedModel.isBlank() || "openrouter/free".equalsIgnoreCase(savedModel))) {
+            return envDefault;
+        }
+        if (savedModel != null && !savedModel.isBlank()) {
+            return savedModel;
+        }
+        return (envDefault != null && !envDefault.isBlank()) ? envDefault : "gemini-3.5-flash";
     }
 
     public boolean isApiKeyAvailable(String model) {

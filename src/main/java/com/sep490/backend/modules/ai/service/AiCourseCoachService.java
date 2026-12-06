@@ -341,22 +341,35 @@ public class AiCourseCoachService {
     }
 
     private AiSetting getOrInitSettings() {
-        AiSetting settings = settingRepository.findById(1L).orElseGet(() ->
-                settingRepository.save(AiSetting.builder()
-                        .id(1L)
-                        .activeModel("openrouter/free")
-                        .systemPromptVersion("v2.2.0-stable")
-                        .maxTurnsPerSession(25)
-                        .maxTokensPerResponse(1024)
-                        .rateLimitPerMinute(30)
-                        .dailySessionsPerUser(40)
-                        .monthlyBudgetCapUsd(new java.math.BigDecimal("150.00"))
-                        .currentMonthSpendUsd(java.math.BigDecimal.ZERO)
-                        .costAlertThresholdPercent(80)
-                        .apiKeyConfigured(aiProviderService.isApiKeyAvailable("openrouter/free"))
-                        .enabledModes("tutor,grammar,translation,conversation,culture_guide,travel,regional")
-                        .build())
-        );
+        AiSetting settings = settingRepository.findById(1L).orElseGet(() -> {
+            String initModel = aiProviderService.resolveEffectiveModel(null, null);
+            String modelToSave = (initModel != null && !initModel.isBlank()) ? initModel : "gemini-3.5-flash";
+            return settingRepository.save(AiSetting.builder()
+                    .id(1L)
+                    .activeModel(modelToSave)
+                    .systemPromptVersion("v2.2.0-stable")
+                    .maxTurnsPerSession(25)
+                    .maxTokensPerResponse(1024)
+                    .rateLimitPerMinute(30)
+                    .dailySessionsPerUser(40)
+                    .monthlyBudgetCapUsd(new java.math.BigDecimal("150.00"))
+                    .currentMonthSpendUsd(java.math.BigDecimal.ZERO)
+                    .costAlertThresholdPercent(80)
+                    .apiKeyConfigured(aiProviderService.isApiKeyAvailable(modelToSave))
+                    .enabledModes("tutor,grammar,translation,conversation,culture_guide,travel,regional")
+                    .build());
+        });
+        String resolvedModel = aiProviderService.resolveEffectiveModel(settings.getActiveModel(), settings.getApiKey());
+        if (resolvedModel != null && !resolvedModel.isBlank() && !resolvedModel.equals(settings.getActiveModel())) {
+            settings.setActiveModel(resolvedModel);
+            if (!aiProviderService.isOpenAiModel(resolvedModel)
+                    && settings.getApiKey() != null
+                    && settings.getApiKey().trim().toLowerCase(Locale.ROOT).startsWith("sk-")) {
+                settings.setApiKey(null);
+            }
+            settings.setApiKeyConfigured(aiProviderService.isApiKeyAvailable(resolvedModel));
+            settingRepository.save(settings);
+        }
         if (settings.getApiKey() != null && !settings.getApiKey().isBlank()) {
             aiProviderService.setRuntimeApiKey(settings.getActiveModel(), settings.getApiKey());
         }

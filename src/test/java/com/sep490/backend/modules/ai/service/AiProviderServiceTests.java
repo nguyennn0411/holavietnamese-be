@@ -114,4 +114,16 @@ class AiProviderServiceTests {
         assertThat(providerService.isApiKeyAvailable("openrouter/free")).isTrue();
         assertThat(providerService.isApiKeyAvailable("gemini-2.0-flash")).isFalse();
     }
+
+    @Test
+    void resolveEffectiveModelUpgradesLegacyOpenRouterFreeWhenGeminiConfiguredAndGuardsMismatchedKeys() {
+        when(geminiApiClient.getDefaultModel()).thenReturn("gemini-3.8-flash");
+        when(geminiApiClient.isApiKeyAvailable()).thenReturn(true);
+
+        assertThat(providerService.resolveEffectiveModel("openrouter/free", null)).isEqualTo("gemini-3.8-flash");
+        assertThat(providerService.resolveEffectiveModel("gpt-4o-mini", null)).isEqualTo("gpt-4o-mini");
+
+        providerService.setRuntimeApiKey("gemini-3.8-flash", "sk-or-v1-stale-key");
+        verify(geminiApiClient, org.mockito.Mockito.never()).setRuntimeApiKey("sk-or-v1-stale-key");
+    }
 }
