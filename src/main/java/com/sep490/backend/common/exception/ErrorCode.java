@@ -36,6 +36,8 @@ public enum ErrorCode {
     AI_RATE_LIMIT_EXCEEDED(3002, "Tần suất gửi tin nhắn quá nhanh. Vui lòng thử lại sau.", HttpStatus.TOO_MANY_REQUESTS),
     AI_TURN_LIMIT_EXCEEDED(3003, "Phiên hội thoại đã đạt số lượt trao đổi tối đa.", HttpStatus.BAD_REQUEST),
     AI_UNAVAILABLE(3004, "AI hiện không thể xử lý từ vựng. Vui lòng thử lại sau.", HttpStatus.SERVICE_UNAVAILABLE),
+    AI_BLOCKED_DURING_TEST(3005, "Bạn không thể sử dụng Hola AI khi đang làm bài kiểm tra.", HttpStatus.CONFLICT),
+    AI_TEST_QUESTION_BLOCKED(3006, "Không thể tra cứu trực tiếp câu hỏi thuộc bài kiểm tra bạn chưa vượt qua.", HttpStatus.CONFLICT),
 
     // === Gamification (4xxx) ===
     INSUFFICIENT_XP(4001, "Bạn không đủ điểm XP để thực hiện thao tác này", HttpStatus.BAD_REQUEST),

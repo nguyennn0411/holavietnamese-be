@@ -71,7 +71,8 @@ class AiRoleplayConversationTests {
                 new ObjectMapper(),
                 achievementService,
                 userProgressService,
-                notifications
+                notifications,
+                new AiTestGuardService(org.mockito.Mockito.mock(com.sep490.backend.modules.learning.shared.repository.ContentStore.class))
         );
 
         learner = new User();

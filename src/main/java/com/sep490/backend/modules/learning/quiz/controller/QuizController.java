@@ -195,6 +195,16 @@ public class QuizController {
     return quizzes.restartAttempt(u.id(), id);
   }
 
+  @PostMapping("/api/quiz-attempts/{id}/forfeit")
+  public Object forfeitAttempt(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
+    return quizzes.forfeitAttempt(u.id(), id);
+  }
+
+  @PostMapping("/api/quiz-attempts/forfeit-active")
+  public Object forfeitActiveAttempts(@AuthenticationPrincipal LearnerPrincipal u) {
+    return quizzes.forfeitActiveAttempts(u.id());
+  }
+
   @GetMapping("/api/quiz-attempts/{id}")
   public Object attempt(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
     return quizzes.attempt(u.id(), id, false);

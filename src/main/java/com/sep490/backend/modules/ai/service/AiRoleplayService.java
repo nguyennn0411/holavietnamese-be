@@ -54,6 +54,7 @@ public class AiRoleplayService {
     private final AchievementService achievementService;
     private final UserProgressService userProgressService;
     private final NotificationPort notifications;
+    private final AiTestGuardService testGuard;
 
     /**
      * UC-105: Select Roleplay Scenario - List all active scenarios
@@ -83,6 +84,7 @@ public class AiRoleplayService {
     @Transactional
     public AiSessionResponse startRoleplay(String scenarioId) {
         User currentUser = getCurrentUser();
+        testGuard.assertNotInActiveTest(currentUser.getId());
         AiScenario scenario = scenarioRepository.findById(scenarioId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         if (!"ACTIVE".equalsIgnoreCase(scenario.getStatus()) && !isStaffPreviewAllowed()) {
@@ -128,6 +130,7 @@ public class AiRoleplayService {
     @Transactional
     public AiMessageResponse sendRoleplayMessage(String sessionId, AiMessageSendRequest request) {
         User currentUser = getCurrentUser();
+        testGuard.assertNotInActiveTest(currentUser.getId());
         AiSession session = sessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.UNAUTHORIZED));
 

@@ -75,7 +75,8 @@ class AiCourseCoachServiceTests {
                 settingRepository,
                 userRepository,
                 aiProviderService,
-                objectMapper
+                objectMapper,
+                new AiTestGuardService(org.mockito.Mockito.mock(com.sep490.backend.modules.learning.shared.repository.ContentStore.class))
         );
 
         testUser = buildUser(1L, "learner1", "learner@example.com", "Nguyễn Văn Học");

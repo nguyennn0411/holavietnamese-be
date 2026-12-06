@@ -56,7 +56,8 @@ class AiManagementScenarioWorkflowTests {
                 mapper,
                 mock(com.sep490.backend.modules.learning.progress.service.AchievementService.class),
                 mock(com.sep490.backend.modules.learning.progress.service.UserProgressService.class),
-                notifications
+                notifications,
+                new AiTestGuardService(org.mockito.Mockito.mock(com.sep490.backend.modules.learning.shared.repository.ContentStore.class))
         );
 
         service = new AiManagementService(

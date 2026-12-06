@@ -270,14 +270,10 @@ public class QuizService {
             quiz);
     if (!active.isEmpty()) {
       var a = active.getFirst();
-      if (restart) {
-        // Abandon current in-progress attempt so a fresh one can be started
-        db.update("UPDATE quiz_attempts SET status='ABANDONED' WHERE id=?", a.get("id"));
-      } else if (!expired(a)) {
-        return attempt(user, id(a, "id"), false);
-      } else {
-        db.update("UPDATE quiz_attempts SET status='ABANDONED' WHERE id=?", a.get("id"));
-      }
+      if (!restart && !expired(a)) return attempt(user, id(a, "id"), false);
+      // Restarting or running out of time closes the open attempt as one 0% attempt.
+      // Done before the attempt-limit check so the abandoned try counts towards it.
+      forfeitOpenAttempt(id(a, "id"));
     }
     if (q.get("maxAttempts") != null
         && db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status != 'ABANDONED'", user, quiz)
@@ -580,8 +576,36 @@ public class QuizService {
     var a = owned(user, attemptId, false, true);
     if (!"IN_PROGRESS".equals(a.get("status")))
       throw ContentException.conflict("ATTEMPT_NOT_IN_PROGRESS", "Only in-progress attempts can be restarted.");
-    db.update("UPDATE quiz_attempts SET status='ABANDONED' WHERE id=?", attemptId);
+    forfeitOpenAttempt(attemptId);
     return start(user, id(a, "quizId"), false);
+  }
+
+  /** The learner left the attempt: it is closed as one 0% attempt. Already closed attempts are returned as they are. */
+  @Transactional
+  public Map<String, Object> forfeitAttempt(long user, long attemptId) {
+    progress.lockUser(user);
+    var a = owned(user, attemptId, false, true);
+    if ("IN_PROGRESS".equals(a.get("status"))) forfeitOpenAttempt(attemptId);
+    return attempt(user, attemptId, false);
+  }
+
+  /** Closes every open attempt of the learner as 0% (e.g. the tab was closed in the middle of a test). */
+  @Transactional
+  public Map<String, Object> forfeitActiveAttempts(long user) {
+    progress.lockUser(user);
+    var open = db.rows(
+        "SELECT id FROM quiz_attempts WHERE user_id=? AND status='IN_PROGRESS' FOR UPDATE", user);
+    for (var a : open) forfeitOpenAttempt(id(a, "id"));
+    return Map.of("forfeitedCount", open.size());
+  }
+
+  private void forfeitOpenAttempt(long attemptId) {
+    db.update("UPDATE quiz_answers SET is_correct=false,score=0 WHERE attempt_id=?", attemptId);
+    db.update(
+        "UPDATE quiz_attempts SET status='SUBMITTED',score=0,percentage=0,passed=false,submitted_at=?"
+            + " WHERE id=? AND status='IN_PROGRESS'",
+        Timestamp.from(clock.instant()),
+        attemptId);
   }
 
   public Map<String, Object> result(long user, long attempt) {
