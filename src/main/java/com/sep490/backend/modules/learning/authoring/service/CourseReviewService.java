@@ -91,7 +91,9 @@ public class CourseReviewService {
         "Khóa học mới đang chờ duyệt",
         "Khóa học \"" + course.get("title") + "\" vừa được gửi để phê duyệt.",
         NotificationType.CONTENT_REVIEW,
-        "/admin/courses/" + courseId));
+        "/admin/courses/" + courseId).withEnglish(
+        "New course awaiting review",
+        "The course \"" + course.get("title") + "\" was submitted for approval."));
   }
 
   @Transactional
@@ -117,11 +119,17 @@ public class CourseReviewService {
           ? "Khóa học \"" + course.get("title") + "\" đã được phê duyệt và xuất bản."
           : "Khóa học \"" + course.get("title") + "\" cần chỉnh sửa."
               + (note == null || note.isBlank() ? "" : " Phản hồi: " + note.trim());
+      String detailEn = approved
+          ? "The course \"" + course.get("title") + "\" was approved and published."
+          : "The course \"" + course.get("title") + "\" needs changes."
+              + (note == null || note.isBlank() ? "" : " Feedback: " + note.trim());
       notifications.send(ContentStore.id(course,"recipientId"), NotificationMessage.mandatory(
           approved ? "Khóa học đã được phê duyệt" : "Khóa học cần chỉnh sửa",
           detail,
           NotificationType.CONTENT_REVIEW,
-          "/admin/courses/" + courseId));
+          "/admin/courses/" + courseId).withEnglish(
+          approved ? "Course approved" : "Course needs changes",
+          detailEn));
     }
   }
 
@@ -143,7 +151,9 @@ public class CourseReviewService {
         "Yêu cầu chỉnh sửa khóa học đã xuất bản",
         "Content Creator yêu cầu mở chỉnh sửa khóa học \"" + course.get("title") + "\". Lý do: " + reason.trim(),
         NotificationType.CONTENT_REVIEW,
-        "/content/courses/" + courseId + "?step=publish"));
+        "/content/courses/" + courseId + "?step=publish").withEnglish(
+        "Edit request for a published course",
+        "A Content Creator asked to edit the course \"" + course.get("title") + "\". Reason: " + reason.trim()));
   }
 
   @Transactional
@@ -170,11 +180,16 @@ public class CourseReviewService {
     String detail = approved
         ? "Yêu cầu chỉnh sửa khóa học \"" + course.get("title") + "\" đã được duyệt. Bạn có thể bắt đầu chỉnh sửa và gửi kiểm duyệt lại khi hoàn tất."
         : "Yêu cầu chỉnh sửa khóa học \"" + course.get("title") + "\" đã bị từ chối. Phản hồi: " + note.trim();
+    String detailEn = approved
+        ? "Your edit request for the course \"" + course.get("title") + "\" was approved. You can start editing and resubmit it for review when you are done."
+        : "Your edit request for the course \"" + course.get("title") + "\" was rejected. Feedback: " + note.trim();
     notifications.send(ContentStore.id(request, "requestedBy"), NotificationMessage.mandatory(
         approved ? "Đã mở quyền chỉnh sửa khóa học" : "Yêu cầu chỉnh sửa bị từ chối",
         detail,
         NotificationType.CONTENT_REVIEW,
-        "/content/courses/" + courseId));
+        "/content/courses/" + courseId).withEnglish(
+        approved ? "Course editing unlocked" : "Edit request rejected",
+        detailEn));
   }
 
   public List<String> readiness(long courseId) {

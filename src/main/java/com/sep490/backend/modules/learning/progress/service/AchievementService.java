@@ -120,7 +120,10 @@ public class AchievementService {
                                     "Chúc mừng! Bạn đã đạt huy hiệu \"" + badge.getName() + "\": "
                                             + badge.getDescription() + " (+" + badge.getXpReward() + " XP).",
                                     NotificationType.ACHIEVEMENT,
-                                    "/achievements?badgeId=" + badge.getId()),
+                                    "/achievements?badgeId=" + badge.getId()).withEnglish(
+                                    "Badge unlocked: " + badge.getName() + " 🏆",
+                                    "Congratulations! You earned the \"" + badge.getName() + "\" badge: "
+                                            + badge.getDescription() + " (+" + badge.getXpReward() + " XP)."),
                             eventKey);
                 } catch (Exception ex) {
                     log.warn("Could not auto-award badge {}: {}", badge.getCode(), ex.getMessage());
@@ -204,7 +207,10 @@ public class AchievementService {
                             "Chúc mừng! Bạn đã đạt huy hiệu \"" + badge.getName() + "\": "
                                      + badge.getDescription() + " (+" + badge.getXpReward() + " XP).",
                             NotificationType.ACHIEVEMENT,
-                            "/achievements?badgeId=" + badge.getId()),
+                            "/achievements?badgeId=" + badge.getId()).withEnglish(
+                                    "Badge unlocked: " + badge.getName() + " 🏆",
+                                    "Congratulations! You earned the \"" + badge.getName() + "\" badge: "
+                                            + badge.getDescription() + " (+" + badge.getXpReward() + " XP)."),
                     eventKey);
 
             log.info("Đã mở khóa huy hiệu [{}] cho người dùng ID: {}", badge.getCode(), user.getId());

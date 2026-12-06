@@ -239,7 +239,9 @@ public class CultureManagementService {
                 "Bài viết văn hóa mới đang chờ duyệt",
                 "Bài viết văn hóa \"" + displayTitle(article) + "\" vừa được gửi để phê duyệt.",
                 NotificationType.CONTENT_REVIEW,
-                "/admin/culture/" + article.getId()));
+                "/admin/culture/" + article.getId()).withEnglish(
+                "New culture article awaiting review",
+                "The culture article \"" + displayTitle(article) + "\" was submitted for approval."));
         return response;
     }
 
@@ -295,7 +297,11 @@ public class CultureManagementService {
                             ? "Bài viết \"" + displayTitle(article) + "\" đã được phê duyệt và xuất bản cho học viên."
                             : "Bài viết \"" + displayTitle(article) + "\" cần chỉnh sửa. Phản hồi: " + cleanNote,
                     NotificationType.CONTENT_REVIEW,
-                    "/content/culture/" + article.getId()));
+                    "/content/culture/" + article.getId()).withEnglish(
+                    approved ? "Culture article approved" : "Culture article needs changes",
+                    approved
+                            ? "The article \"" + displayTitle(article) + "\" was approved and published for learners."
+                            : "The article \"" + displayTitle(article) + "\" needs changes. Feedback: " + cleanNote));
         }
         return response;
     }
@@ -334,7 +340,9 @@ public class CultureManagementService {
                 "Yêu cầu chỉnh sửa bài viết văn hóa đã xuất bản",
                 "Content Creator yêu cầu mở chỉnh sửa bài viết \"" + displayTitle(saved) + "\". Lý do: " + cleanReason,
                 NotificationType.CONTENT_REVIEW,
-                "/admin/culture/" + saved.getId()));
+                "/admin/culture/" + saved.getId()).withEnglish(
+                "Edit request for a published culture article",
+                "A Content Creator asked to edit the article \"" + displayTitle(saved) + "\". Reason: " + cleanReason));
         return toManagementResponse(saved);
     }
 
@@ -389,7 +397,11 @@ public class CultureManagementService {
                             ? "Yêu cầu chỉnh sửa bài viết \"" + displayTitle(saved) + "\" đã được duyệt. Bài viết đã chuyển về Bản nháp để bạn chỉnh sửa và gửi duyệt lại."
                             : "Yêu cầu chỉnh sửa bài viết \"" + displayTitle(saved) + "\" đã bị từ chối. Phản hồi: " + cleanNote,
                     NotificationType.CONTENT_REVIEW,
-                    "/content/culture/" + saved.getId()));
+                    "/content/culture/" + saved.getId()).withEnglish(
+                    approved ? "Culture article editing unlocked" : "Culture article edit request rejected",
+                    approved
+                            ? "Your edit request for the article \"" + displayTitle(saved) + "\" was approved. The article is back in Draft so you can edit it and resubmit it for review."
+                            : "Your edit request for the article \"" + displayTitle(saved) + "\" was rejected. Feedback: " + cleanNote));
         }
         return toManagementResponse(saved);
     }
