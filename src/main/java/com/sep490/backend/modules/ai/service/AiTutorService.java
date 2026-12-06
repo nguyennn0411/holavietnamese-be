@@ -711,6 +711,7 @@ public class AiTutorService {
                 .replace("{{learningGoal}}", goal)
                 .replace("{{detectedIntent}}", detectedIntent)
                 .replace("{{contextMemory}}", contextMemory)
+                + AiPromptRules.VIETNAMESE_ACCURACY
                 + ("English".equalsIgnoreCase(preferredLanguage)
                 ? "\n\n# MANDATORY LANGUAGE INSTRUCTION\nThe learner asked in ENGLISH. Write `text` and any optional `explanation` in ENGLISH. If you include examples, use '**Example:**' (never '**Ví dụ:**'), and end `text` with a natural follow-up question in ENGLISH. Never include chain-of-thought or reasoning steps."
                 : "\n\n# QUY TẮC NGÔN NGỮ BẮT BUỘC\nNgười học đang nhắn bằng TIẾNG VIỆT. Hãy viết `text` và `explanation` (nếu có) hoàn toàn bằng TIẾNG VIỆT. Khi đưa ví dụ thì dùng '**Ví dụ:**' (không dùng '**Example:**') và kết thúc `text` bằng một câu hỏi gợi mở tự nhiên bằng tiếng Việt. Tuyệt đối không xuất quá trình suy nghĩ (thinking process).");

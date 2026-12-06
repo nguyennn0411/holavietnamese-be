@@ -134,7 +134,7 @@ public class GeminiApiClient {
 
             // 3. Generation config
             requestBody.put("generationConfig", Map.of(
-                    "temperature", 0.75,
+                    "temperature", 0.4,
                     "maxOutputTokens", 1024
             ));
 
