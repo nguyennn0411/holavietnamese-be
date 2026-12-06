@@ -54,9 +54,11 @@ public class AiManagementService {
      */
     public AiSettingResponse getAiSettings() {
         AiSetting setting = settingRepository.findById(1L).orElseGet(() -> {
+            String initModel = aiProviderService.resolveEffectiveModel(null, null);
+            String modelToSave = (initModel != null && !initModel.isBlank()) ? initModel : "gemini-3.5-flash";
             AiSetting def = AiSetting.builder()
                     .id(1L)
-                    .activeModel("openrouter/free")
+                    .activeModel(modelToSave)
                     .systemPromptVersion("v2.2.0-stable")
                     .systemPrompt("Phản hồi phải dựa trên lịch sử hội thoại thực tế của người học. Không sinh điểm số phát âm ảo gây hiểu lầm cho người học.")
                     .maxTurnsPerSession(25)
@@ -66,7 +68,7 @@ public class AiManagementService {
                     .monthlyBudgetCapUsd(new BigDecimal("150.00"))
                     .currentMonthSpendUsd(BigDecimal.ZERO)
                     .costAlertThresholdPercent(80)
-                    .apiKeyConfigured(aiProviderService.isApiKeyAvailable("openrouter/free"))
+                    .apiKeyConfigured(aiProviderService.isApiKeyAvailable(modelToSave))
                     .enabledModes("tutor,grammar,translation,conversation,culture_guide,travel,regional")
                     .contextOptions("learner_level,course,destination,vocabulary")
                     .moderationEnabled(true)
@@ -74,11 +76,23 @@ public class AiManagementService {
             return settingRepository.save(def);
         });
 
+        String effectiveModel = aiProviderService.resolveEffectiveModel(setting.getActiveModel(), setting.getApiKey());
+        if (effectiveModel != null && !effectiveModel.isBlank() && !effectiveModel.equals(setting.getActiveModel())) {
+            setting.setActiveModel(effectiveModel);
+            if (!aiProviderService.isOpenAiModel(effectiveModel)
+                    && setting.getApiKey() != null
+                    && setting.getApiKey().trim().toLowerCase(Locale.ROOT).startsWith("sk-")) {
+                setting.setApiKey(null);
+            }
+            setting.setApiKeyConfigured(aiProviderService.isApiKeyAvailable(effectiveModel));
+            settingRepository.save(setting);
+        }
+
         List<Map<String, Object>> allowedModels = List.of(
-                Map.of("id", "openrouter/free", "name", "OpenRouter Free (Đang dùng - miễn phí)", "provider", "OpenRouter", "costPer1kTokens", 0.0, "isDefault", true),
-                Map.of("id", "gemini-1.5-pro", "name", "Gemini 1.5 Pro (Nâng cao - Suy luận sâu cho ngữ pháp & văn hóa)", "provider", "Google", "costPer1kTokens", 0.0035, "isDefault", false),
-                Map.of("id", "gpt-4o-mini", "name", "GPT-4o Mini (Đa ngôn ngữ phản xạ)", "provider", "OpenAI", "costPer1kTokens", 0.0006, "isDefault", false),
-                Map.of("id", "claude-3-5-sonnet", "name", "Claude 3.5 Sonnet (Chính xác văn bản)", "provider", "Anthropic", "costPer1kTokens", 0.006, "isDefault", false)
+                Map.of("id", "gemini-3.5-flash", "name", "Gemini 3.5 Flash (Mặc định - Ổn định, phản hồi nhanh)", "provider", "Google", "costPer1kTokens", 0.0, "isDefault", true),
+                Map.of("id", "gemini-3.8-flash", "name", "Gemini 3.8 Flash (Mới - có lúc quá tải, phản hồi chậm)", "provider", "Google", "costPer1kTokens", 0.0, "isDefault", false),
+                Map.of("id", "openrouter/free", "name", "OpenRouter Free (Dự phòng miễn phí)", "provider", "OpenRouter", "costPer1kTokens", 0.0, "isDefault", false),
+                Map.of("id", "gpt-4o-mini", "name", "GPT-4o Mini (Đa ngôn ngữ phản xạ)", "provider", "OpenAI", "costPer1kTokens", 0.0006, "isDefault", false)
         );
 
         List<Map<String, Object>> promptHistory = new ArrayList<>();

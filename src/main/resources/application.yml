@@ -120,6 +120,8 @@ app:
       enabled: ${APP_DESTINATION_SEED_ENABLED:true}
   ai:
     gemini-api-key: ${GEMINI_API_KEY:${GOOGLE_AI_API_KEY:}}
+    # Tried in order when the active Gemini model is overloaded, rate limited or too slow.
+    gemini-fallback-models: ${AI_GEMINI_FALLBACK_MODELS:gemini-3.5-flash-lite}
     openai-api-key: ${OPENAI_API_KEY:}
     openai-base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
     default-model: ${AI_DEFAULT_MODEL:openrouter/free}

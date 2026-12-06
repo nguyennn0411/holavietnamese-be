@@ -5,7 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
@@ -14,21 +17,45 @@ import java.util.*;
 @Slf4j
 public class GeminiApiClient {
 
+    /** The learner-facing request (FE) gives up after 60s: answer, or fail, well before that. */
+    private static final long TOTAL_BUDGET_MS = 50_000;
+    private static final int CONNECT_TIMEOUT_MS = 8_000;
+    /** Longest a single model may take before the next fallback model is tried. */
+    private static final int PER_MODEL_READ_TIMEOUT_MS = 25_000;
+    private static final int MIN_ATTEMPT_MS = 5_000;
+
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
     private final String configuredApiKey;
     private final String defaultModel;
+    private final List<String> fallbackModels;
     private volatile String runtimeApiKey = null;
 
     public GeminiApiClient(
             @Value("${app.ai.gemini-api-key:}") String configuredApiKey,
-            @Value("${app.ai.default-model:openrouter/free}") String defaultModel,
+            @Value("${app.ai.default-model:gemini-3.5-flash}") String defaultModel,
+            @Value("${app.ai.gemini-fallback-models:gemini-3.5-flash-lite}") String fallbackModels,
             ObjectMapper objectMapper
     ) {
-        this.restTemplate = new RestTemplate();
+        this.restTemplate = buildRestTemplate(PER_MODEL_READ_TIMEOUT_MS);
         this.objectMapper = objectMapper;
         this.configuredApiKey = configuredApiKey != null ? configuredApiKey.trim() : "";
-        this.defaultModel = defaultModel != null && !defaultModel.isBlank() ? defaultModel : "openrouter/free";
+        this.defaultModel = defaultModel != null && !defaultModel.isBlank() ? defaultModel.trim() : "gemini-3.5-flash";
+        this.fallbackModels = fallbackModels == null ? List.of() : Arrays.stream(fallbackModels.split(","))
+                .map(String::trim)
+                .filter(m -> m.toLowerCase(Locale.ROOT).startsWith("gemini-"))
+                .toList();
+    }
+
+    private static RestTemplate buildRestTemplate(int readTimeoutMs) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        factory.setReadTimeout(readTimeoutMs);
+        return new RestTemplate(factory);
+    }
+
+    public String getDefaultModel() {
+        return defaultModel;
     }
 
     public String getEffectiveApiKey() {
@@ -46,6 +73,39 @@ public class GeminiApiClient {
         if (googleKey != null && !googleKey.isBlank()) {
             return googleKey.trim();
         }
+        String dotEnvGemini = readDotEnvKey("GEMINI_API_KEY");
+        if (!dotEnvGemini.isBlank()) {
+            return dotEnvGemini;
+        }
+        return readDotEnvKey("GOOGLE_AI_API_KEY");
+    }
+
+    private static String readDotEnvKey(String keyName) {
+        try {
+            java.nio.file.Path[] candidates = new java.nio.file.Path[]{
+                    java.nio.file.Paths.get(".env"),
+                    java.nio.file.Paths.get(System.getProperty("user.dir", "."), ".env"),
+                    java.nio.file.Paths.get("..", ".env")
+            };
+            for (java.nio.file.Path p : candidates) {
+                if (java.nio.file.Files.isRegularFile(p)) {
+                    List<String> lines = java.nio.file.Files.readAllLines(p, java.nio.charset.StandardCharsets.UTF_8);
+                    for (String line : lines) {
+                        String trimmed = line.trim();
+                        if (trimmed.startsWith(keyName + "=")) {
+                            String val = trimmed.substring((keyName + "=").length()).trim();
+                            if ((val.startsWith("\"") && val.endsWith("\"")) || (val.startsWith("'") && val.endsWith("'"))) {
+                                val = val.substring(1, val.length() - 1);
+                            }
+                            if (!val.isBlank()) {
+                                return val.trim();
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
         return "";
     }
 
@@ -60,7 +120,10 @@ public class GeminiApiClient {
     public boolean testApiKey(String key) {
         if (key == null || key.isBlank()) return false;
         try {
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + defaultModel + ":generateContent";
+            String probeModel = (defaultModel != null && defaultModel.toLowerCase(Locale.ROOT).startsWith("gemini-"))
+                    ? defaultModel
+                    : "gemini-3.5-flash";
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + probeModel + ":generateContent";
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("x-goog-api-key", key.trim());
@@ -103,8 +166,9 @@ public class GeminiApiClient {
             List<Map<String, Object>> contents,
             String modelOverride
     ) {
-        String model = (modelOverride != null && !modelOverride.isBlank()) ? modelOverride : defaultModel;
-        long startTime = System.currentTimeMillis();
+        String model = (modelOverride != null && !modelOverride.isBlank() && modelOverride.toLowerCase(Locale.ROOT).startsWith("gemini-"))
+                ? modelOverride
+                : (defaultModel != null && defaultModel.toLowerCase(Locale.ROOT).startsWith("gemini-") ? defaultModel : "gemini-3.5-flash");
         String apiKey = getEffectiveApiKey();
 
         if (apiKey.isBlank()) {
@@ -112,8 +176,43 @@ public class GeminiApiClient {
             return null;
         }
 
+        // The configured model first, then the fallbacks when it is overloaded, rate limited or too slow.
+        LinkedHashSet<String> models = new LinkedHashSet<>();
+        models.add(model);
+        models.addAll(fallbackModels);
+
+        long startTime = System.currentTimeMillis();
+        for (String candidate : models) {
+            long remaining = TOTAL_BUDGET_MS - (System.currentTimeMillis() - startTime);
+            if (remaining < MIN_ATTEMPT_MS) {
+                log.warn("Gemini time budget used up before trying model={}", candidate);
+                break;
+            }
+            Attempt attempt = callModel(candidate, systemInstruction, contents, apiKey, (int) Math.min(PER_MODEL_READ_TIMEOUT_MS, remaining), startTime);
+            if (attempt.response() != null) {
+                if (!candidate.equals(model)) {
+                    log.info("Gemini model={} unavailable; answered with fallback model={}", model, candidate);
+                }
+                return attempt.response();
+            }
+            if (!attempt.tryNextModel()) {
+                break;
+            }
+        }
+        return null;
+    }
+
+    private record Attempt(GeminiResponse response, boolean tryNextModel) {}
+
+    private Attempt callModel(
+            String model,
+            String systemInstruction,
+            List<Map<String, Object>> contents,
+            String apiKey,
+            int readTimeoutMs,
+            long startTime
+    ) {
         try {
-            // Google Gemini API URL
             String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
 
             HttpHeaders headers = new HttpHeaders();
@@ -132,14 +231,19 @@ public class GeminiApiClient {
             // 2. Multi-turn conversation contents
             requestBody.put("contents", contents);
 
-            // 3. Generation config
-            requestBody.put("generationConfig", Map.of(
-                    "temperature", 0.4,
-                    "maxOutputTokens", 1024
-            ));
+            // 3. Generation config. Gemini 3 thinks at length by default, which makes even "Xin chào"
+            // slow; a chat reply needs only light reasoning.
+            Map<String, Object> generationConfig = new HashMap<>();
+            generationConfig.put("temperature", 0.4);
+            generationConfig.put("maxOutputTokens", 4096);
+            if (model.toLowerCase(Locale.ROOT).startsWith("gemini-3")) {
+                generationConfig.put("thinkingConfig", Map.of("thinkingLevel", "low"));
+            }
+            requestBody.put("generationConfig", generationConfig);
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
-            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            RestTemplate client = readTimeoutMs >= PER_MODEL_READ_TIMEOUT_MS ? restTemplate : buildRestTemplate(readTimeoutMs);
+            ResponseEntity<String> response = client.exchange(url, HttpMethod.POST, entity, String.class);
 
             long latencyMs = System.currentTimeMillis() - startTime;
 
@@ -150,21 +254,36 @@ public class GeminiApiClient {
                     JsonNode first = candidates.get(0);
                     JsonNode parts = first.path("content").path("parts");
                     if (parts.isArray() && !parts.isEmpty()) {
-                        String reply = parts.get(0).path("text").asText();
+                        String reply = "";
+                        for (JsonNode part : parts) {
+                            if (!part.path("thought").asBoolean(false) && !part.path("text").asText("").isBlank()) {
+                                reply = part.path("text").asText();
+                                break;
+                            }
+                        }
+                        if (reply.isBlank()) {
+                            reply = parts.get(0).path("text").asText();
+                        }
                         int promptTokens = root.path("usageMetadata").path("promptTokenCount").asInt(100);
                         int candidatesTokens = root.path("usageMetadata").path("candidatesTokenCount").asInt(150);
 
-                        return new GeminiResponse(reply, promptTokens, candidatesTokens, latencyMs, true);
+                        return new Attempt(new GeminiResponse(reply, promptTokens, candidatesTokens, latencyMs, true), false);
                     }
                 }
             }
-        } catch (org.springframework.web.client.HttpStatusCodeException e) {
+            return new Attempt(null, false);
+        } catch (HttpStatusCodeException e) {
+            int status = e.getStatusCode().value();
             log.error("Gemini API rejected model={} with status={} body={}",
                     model, e.getStatusCode(), e.getResponseBodyAsString());
+            // 404: model retired or unknown; 429: rate limited; 5xx: overloaded ("high demand").
+            return new Attempt(null, status == 404 || status == 429 || status >= 500);
+        } catch (ResourceAccessException e) {
+            log.error("Gemini model={} did not answer in {} ms: {}", model, readTimeoutMs, e.getMessage());
+            return new Attempt(null, true);
         } catch (Exception e) {
             log.error("Failed to invoke Google Gemini Multi-Turn API with model={}: {}", model, e.getMessage());
+            return new Attempt(null, false);
         }
-
-        return null;
     }
 }

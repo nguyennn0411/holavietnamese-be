@@ -164,10 +164,14 @@ public class AiRoleplayService {
         List<Map<String, Object>> multiTurnContents = buildRoleplayMultiTurnContents(previousMessages, userText);
 
         AiSetting aiSetting = settingRepository.findById(1L).orElse(null);
-        String activeModel = aiSetting != null && aiSetting.getActiveModel() != null
-                ? aiSetting.getActiveModel() : "openrouter/free";
-        if (aiSetting != null && aiSetting.getApiKey() != null && !aiSetting.getApiKey().isBlank()) {
-            aiProviderService.setRuntimeApiKey(activeModel, aiSetting.getApiKey());
+        String rawModel = aiSetting != null ? aiSetting.getActiveModel() : null;
+        String rawKey = aiSetting != null ? aiSetting.getApiKey() : null;
+        String resolved = aiProviderService.resolveEffectiveModel(rawModel, rawKey);
+        String activeModel = (resolved != null && !resolved.isBlank())
+                ? resolved
+                : (rawModel != null && !rawModel.isBlank() ? rawModel : "gemini-3.5-flash");
+        if (rawKey != null && !rawKey.isBlank()) {
+            aiProviderService.setRuntimeApiKey(activeModel, rawKey);
         }
         // Judge objective progress in parallel with the character reply so the turn is not twice as slow.
         java.util.concurrent.CompletableFuture<List<String>> objectiveJudge =
@@ -503,10 +507,14 @@ public class AiRoleplayService {
                 + "\n\nHỘI THOẠI:\n" + transcript;
 
         AiSetting aiSetting = settingRepository.findById(1L).orElse(null);
-        String activeModel = aiSetting != null && aiSetting.getActiveModel() != null
-                ? aiSetting.getActiveModel() : "openrouter/free";
-        if (aiSetting != null && aiSetting.getApiKey() != null && !aiSetting.getApiKey().isBlank()) {
-            aiProviderService.setRuntimeApiKey(activeModel, aiSetting.getApiKey());
+        String rawModel = aiSetting != null ? aiSetting.getActiveModel() : null;
+        String rawKey = aiSetting != null ? aiSetting.getApiKey() : null;
+        String resolved = aiProviderService.resolveEffectiveModel(rawModel, rawKey);
+        String activeModel = (resolved != null && !resolved.isBlank())
+                ? resolved
+                : (rawModel != null && !rawModel.isBlank() ? rawModel : "gemini-3.5-flash");
+        if (rawKey != null && !rawKey.isBlank()) {
+            aiProviderService.setRuntimeApiKey(activeModel, rawKey);
         }
 
         try {
