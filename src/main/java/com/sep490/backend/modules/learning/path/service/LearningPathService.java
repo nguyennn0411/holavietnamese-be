@@ -68,7 +68,16 @@ public class LearningPathService {
     result.put("roadmapCourse", roadmapCourse);
     result.put("roadmapPreview", active == null && roadmapCourse != null);
     result.put("continueLearning", continueLearning(user));
-    result.put("roadmap", roadmapCourse == null ? List.of() : roadmap(user, id(roadmapCourse,"id")));
+    var roadmap = roadmapCourse == null ? List.<Map<String,Object>>of() : roadmap(user, id(roadmapCourse,"id"));
+    // A path course that is not open yet can be previewed, but all its lessons stay locked.
+    if (roadmapCourse != null && bool(roadmapCourse.get("pathLocked"))) {
+      roadmap.forEach(module -> {
+        if (module.get("lessons") instanceof List<?> lessons) lessons.forEach(lesson -> {
+          if (lesson instanceof Map<?,?> item && !"COMPLETED".equals(item.get("state"))) cast(item).put("state", "LOCKED");
+        });
+      });
+    }
+    result.put("roadmap", roadmap);
     result.put("progress", activePath.isEmpty() ? emptyProgress() : pathProgress(user, activePath));
     return result;
   }
@@ -225,7 +234,8 @@ public class LearningPathService {
     courses.sort(Comparator.<Map<String,Object>>comparingInt(c -> ((Number)c.get("recommendationScore")).intValue()).reversed()
         .thenComparing(c -> id(c,"id")));
     var exact = courses.stream().filter(c -> bool(c.get("levelMatch"))).toList();
-    var recommendedPath = exact.stream().limit(8).toList();
+    // The best goal matches are picked, then shown and applied in course order (A2.1, A2.2, …).
+    var recommendedPath = inCourseOrder(exact.stream().limit(8).toList());
     result.put("requiresLevel", false);
     result.put("recommendedCourse", exact.isEmpty() ? null : exact.getFirst());
     result.put("recommendedPath", recommendedPath);
@@ -265,6 +275,7 @@ public class LearningPathService {
         .map(course -> cast((Map<?, ?>) course))
         .filter(course -> !excludedIds.contains(id(course, "id")) && bool(course.get("prerequisitesSatisfied")))
         .limit(8).toList();
+    courses = inCourseOrder(courses);
     int currentIndex = LEVELS.indexOf(assessedLevel.trim().toUpperCase(Locale.ROOT));
     var nearest = courses.isEmpty()
         ? ((List<?>) recommendation.get("nearestCourses")).stream()
@@ -334,7 +345,31 @@ public class LearningPathService {
         + "FROM learning_path_courses p JOIN courses c ON c.id=p.course_id "
         + "WHERE p.user_id=? AND c.status='PUBLISHED' ORDER BY p.position", user);
     courses.forEach(course -> enrichCourseProgress(user, course));
+    markPathLocks(courses);
     return courses;
+  }
+
+  /**
+   * Path courses are learned one by one: a course opens once the courses before it are completed.
+   * Each later course gets pathLocked=true and unlockAfter* = the course right before it.
+   * A course without published lessons never blocks (same rule as lesson access).
+   */
+  static void markPathLocks(List<Map<String,Object>> path) {
+    boolean blocked = false;
+    Map<String,Object> previous = null;
+    for (var course : path) {
+      boolean completed = bool(course.get("courseCompleted"));
+      boolean locked = blocked && !completed;
+      course.put("pathLocked", locked);
+      if (locked && previous != null) {
+        course.put("unlockAfterCourseId", previous.get("id"));
+        course.put("unlockAfterTitle", previous.get("title"));
+        course.put("unlockAfterTitleVi", previous.get("titleVi"));
+      }
+      long lessons = course.get("totalLessons") instanceof Number n ? n.longValue() : 0L;
+      if (!completed && lessons > 0) blocked = true;
+      previous = course;
+    }
   }
 
   private void enrichCourseProgress(long user, Map<String,Object> course) {
@@ -544,6 +579,39 @@ public class LearningPathService {
     return decomposed.replaceAll("\\p{M}+","").replace('đ','d');
   }
   private int[] range(Map<String,Object> c){ String text=Objects.toString(c.get("level"),"")+" "+Objects.toString(c.get("code"),"")+" "+Objects.toString(c.get("title"),""); var m=RANGE.matcher(text); if(m.find()) return ordered(m.group(1).toUpperCase(),m.group(2).toUpperCase()); String l=level(c.get("level")); int i=l==null?0:LEVELS.indexOf(l); return new int[]{i,i}; }
+  /** Lower level first, then the number in the title or code ("A2.1 …" before "A2.2 …", "A2.10" after "A2.9"). */
+  List<Map<String,Object>> inCourseOrder(List<Map<String,Object>> courses) {
+    var sorted = new ArrayList<>(courses);
+    sorted.sort(Comparator.<Map<String,Object>>comparingInt(c -> range(c)[0])
+        .thenComparing((a, b) -> naturalCompare(Objects.toString(a.get("title"), ""), Objects.toString(b.get("title"), "")))
+        .thenComparing((a, b) -> naturalCompare(Objects.toString(a.get("code"), ""), Objects.toString(b.get("code"), "")))
+        .thenComparingLong(c -> id(c, "id")));
+    return sorted;
+  }
+
+  /** Compares text with digit runs as numbers, ignoring case. */
+  static int naturalCompare(String a, String b) {
+    int i = 0, j = 0;
+    while (i < a.length() && j < b.length()) {
+      char x = a.charAt(i), y = b.charAt(j);
+      if (Character.isDigit(x) && Character.isDigit(y)) {
+        int si = i, sj = j;
+        while (i < a.length() && Character.isDigit(a.charAt(i))) i++;
+        while (j < b.length() && Character.isDigit(b.charAt(j))) j++;
+        var na = new java.math.BigInteger(a.substring(si, i));
+        var nb = new java.math.BigInteger(b.substring(sj, j));
+        int cmp = na.compareTo(nb);
+        if (cmp != 0) return cmp;
+      } else {
+        int cmp = Character.compare(Character.toLowerCase(x), Character.toLowerCase(y));
+        if (cmp != 0) return cmp;
+        i++;
+        j++;
+      }
+    }
+    return Integer.compare(a.length() - i, b.length() - j);
+  }
+
   private int[] ordered(String a,String b){int x=LEVELS.indexOf(a),y=LEVELS.indexOf(b);return new int[]{Math.min(x,y),Math.max(x,y)};}
   private String level(Object v){
     if (v == null) return null;

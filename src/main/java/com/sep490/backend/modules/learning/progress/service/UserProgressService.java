@@ -222,6 +222,8 @@ public class UserProgressService {
             }
         }
 
+        int bestStreak = user.getLongestStreak() != null ? user.getLongestStreak() : 0;
+        if (user.getStreakCount() != null && user.getStreakCount() > bestStreak) user.setLongestStreak(user.getStreakCount());
         userRepository.save(user);
 
         // Check daily goal notification if completed

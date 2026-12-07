@@ -152,4 +152,32 @@ class CourseContentServiceTests {
               assertThat(error).hasMessageContaining(message);
             });
   }
+  @Test
+  void aPathCourseStaysLockedUntilTheCourseBeforeItIsCompleted() {
+    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT position FROM learning_path_courses"), eq(7L), eq(30L)))
+        .thenReturn(List.of(Map.of("position", 2)));
+    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT p.course_id FROM learning_path_courses"), eq(7L), eq(2)))
+        .thenReturn(List.of(Map.of("courseId", 20L)));
+    when(db.count(org.mockito.ArgumentMatchers.startsWith("SELECT count(*) FROM lessons WHERE course_id=?"), eq(20L)))
+        .thenReturn(5L);
+    when(db.count(org.mockito.ArgumentMatchers.startsWith("SELECT count(DISTINCT p.lesson_id)"), eq(7L), eq(20L)))
+        .thenReturn(3L);
+
+    assertThat(service.blockingPathCourse(7L, 30L)).contains(20L);
+
+    // All lessons done and no final assessment: the next course opens.
+    when(db.count(org.mockito.ArgumentMatchers.startsWith("SELECT count(DISTINCT p.lesson_id)"), eq(7L), eq(20L)))
+        .thenReturn(5L);
+    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT q.id FROM courses c"), eq(20L))).thenReturn(List.of());
+
+    assertThat(service.blockingPathCourse(7L, 30L)).isEmpty();
+  }
+
+  @Test
+  void aCourseOutsideTheLearningPathIsNeverPathLocked() {
+    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT position FROM learning_path_courses"), eq(7L), eq(99L)))
+        .thenReturn(List.of());
+
+    assertThat(service.blockingPathCourse(7L, 99L)).isEmpty();
+  }
 }

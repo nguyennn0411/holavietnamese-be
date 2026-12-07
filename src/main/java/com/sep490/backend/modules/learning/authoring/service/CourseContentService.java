@@ -157,6 +157,9 @@ public class CourseContentService {
     long course = id(target, "courseId");
     int lessonOrder = ((Number) target.get("lessonOrder")).intValue();
 
+    // Courses on the learner's path are learned one by one.
+    if (blockingPathCourse(user, course).isPresent()) return true;
+
     return db.count(
             "SELECT count(*) FROM lessons previous WHERE previous.course_id=?"
                 + " AND previous.published=true AND previous.lesson_order<?"
@@ -170,6 +173,50 @@ public class CourseContentService {
             user,
             course)
         > 0;
+  }
+
+  /**
+   * Courses on a learner's learning path are learned in order: a course opens once every earlier
+   * course on the path is completed. Returns the first earlier course that is not completed yet,
+   * or empty when the course is open (or not on the path at all).
+   */
+  public Optional<Long> blockingPathCourse(Long user, long course) {
+    if (user == null) return Optional.empty();
+    var rows = db.rows("SELECT position FROM learning_path_courses WHERE user_id=? AND course_id=?", user, course);
+    if (rows.isEmpty()) return Optional.empty();
+    int position = ((Number) rows.getFirst().get("position")).intValue();
+    for (var earlier : db.rows("SELECT p.course_id FROM learning_path_courses p JOIN courses c ON c.id=p.course_id"
+        + " WHERE p.user_id=? AND p.position<? AND c.status='PUBLISHED' ORDER BY p.position", user, position)) {
+      long earlierCourse = id(earlier, "courseId");
+      if (!pathCourseCompleted(user, earlierCourse)) return Optional.of(earlierCourse);
+    }
+    return Optional.empty();
+  }
+
+  /** Same lesson's course check as {@link #blockingPathCourse}, starting from a lesson. */
+  public Optional<Long> blockingPathCourseForLesson(Long user, long lesson) {
+    var rows = db.rows("SELECT course_id FROM lessons WHERE id=?", lesson);
+    return rows.isEmpty() ? Optional.empty() : blockingPathCourse(user, id(rows.getFirst(), "courseId"));
+  }
+
+  /**
+   * Completed for the path: every published lesson done and the final assessment passed (when the
+   * course has one). A course without published lessons never blocks the next one.
+   */
+  boolean pathCourseCompleted(long user, long course) {
+    long total = db.count("SELECT count(*) FROM lessons WHERE course_id=? AND published=true", course);
+    if (total == 0) return true;
+    long done = db.count("SELECT count(DISTINCT p.lesson_id) FROM lesson_progress p"
+        + " JOIN lessons l ON l.id=p.lesson_id JOIN enrollments e ON e.id=p.enrollment_id"
+        + " WHERE e.user_id=? AND e.course_id=? AND e.status NOT IN ('CANCELLED','DROPPED')"
+        + " AND p.status='COMPLETED' AND l.published=true", user, course);
+    if (done < total) return false;
+    var quiz = db.rows("SELECT q.id FROM courses c"
+        + " JOIN quizzes q ON (q.id=c.final_assessment_quiz_id OR (q.course_id=c.id AND q.quiz_type='COURSE'))"
+        + " WHERE c.id=? AND q.status='PUBLISHED'"
+        + " ORDER BY CASE WHEN q.id=c.final_assessment_quiz_id THEN 0 ELSE 1 END, q.id LIMIT 1", course);
+    return quiz.isEmpty() || db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=?"
+        + " AND status='SUBMITTED' AND passed=true", user, id(quiz.getFirst(), "id")) > 0;
   }
 
   @Transactional
