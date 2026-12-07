@@ -26,7 +26,7 @@ public class LearnerLearningContextService {
         result.put(
                 "destinations",
                 jdbc.queryForList(
-                        "SELECT d.id,d.slug,d.name_vi nameVi,d.name_en nameEn,d.short_description_vi shortDescriptionVi,d.short_description_en shortDescriptionEn,d.image_url imageUrl,d.recommended_level recommendedLevel,d.topic FROM destination_lessons l JOIN destinations d ON d.id=l.destination_id WHERE l.lesson_id=? AND d.status='PUBLISHED' ORDER BY l.display_order,l.id",
+                        "SELECT d.id,d.slug,d.name_vi nameVi,d.name_en nameEn,d.short_description_vi shortDescriptionVi,d.short_description_en shortDescriptionEn,d.image_url imageUrl,d.region FROM destination_lessons l JOIN destinations d ON d.id=l.destination_id WHERE l.lesson_id=? AND d.status='PUBLISHED' ORDER BY l.display_order,l.id",
                         lessonId));
         result.put(
                 "culture",
@@ -42,10 +42,37 @@ public class LearnerLearningContextService {
                 destinationId);
     }
 
+    /**
+     * Tra ve danh sach khoa hoc da xuat ban duoc lien ket truc tiep voi dia diem.
+     * Chi doc tu course_destinations de bao dam mot nguon du lieu chinh thuc duy nhat,
+     * khong hien thi lai khoa hoc tu destination_lessons khi da bo lien ket o cap Course.
+     */
+    public List<Map<String, Object>> coursesForDestination(long destinationId) {
+        String sql = "SELECT c.id courseId,c.code,c.slug,c.title,c.title_vi titleVi,"
+                + "c.description,c.description_vi descriptionVi,"
+                + "c.level,c.thumbnail_url thumbnailUrl,c.estimated_duration estimatedDuration,"
+                + "(SELECT COUNT(*) FROM course_units cu WHERE cu.course_id=c.id AND cu.status='PUBLISHED') moduleCount,"
+                + "(SELECT COUNT(*) FROM lessons l2 WHERE l2.course_id=c.id AND l2.published=TRUE) lessonCount "
+                + "FROM course_destinations cd "
+                + "JOIN destinations p ON p.id=cd.destination_id "
+                + "JOIN courses c ON c.id=cd.course_id "
+                + "WHERE cd.destination_id=? AND p.status='PUBLISHED' AND c.status='PUBLISHED' "
+                + "ORDER BY cd.display_order ASC,c.id ASC";
+        return jdbc.queryForList(sql, destinationId);
+    }
+
     public List<Map<String, Object>> lessonsForCulture(String cultureId) {
         return jdbc.queryForList(
                 "SELECT l.id lessonId,l.title lessonTitle,c.id courseId,c.title courseTitle,c.level FROM lesson_culture_articles x JOIN lessons l ON l.id=x.lesson_id JOIN courses c ON c.id=l.course_id WHERE x.culture_article_id=? AND l.published=TRUE AND c.status='PUBLISHED' ORDER BY x.display_order,x.id",
                 cultureId);
+    }
+
+    /** Tra ve danh sach khoa hoc da xuat ban cho bai van hoa (gop truc tiep va suy ra tu bai hoc, khong trung lap). */
+    public List<Map<String, Object>> coursesForCulture(String cultureId) {
+        return queryRelatedCourses(
+                "course_culture_articles", "culture_article_id",
+                "lesson_culture_articles", "culture_article_id",
+                "culture_articles", cultureId);
     }
 
     public List<Map<String, Object>> vocabularyForCulture(String cultureId) {
@@ -58,5 +85,45 @@ public class LearnerLearningContextService {
         return jdbc.queryForList(
                 "SELECT l.id lessonId,l.title lessonTitle,c.id courseId,c.title courseTitle,c.level FROM lesson_vocabularies x JOIN lessons l ON l.id=x.lesson_id JOIN courses c ON c.id=l.course_id WHERE x.vocabulary_id=? AND l.published=TRUE AND c.status='PUBLISHED' ORDER BY x.display_order,x.id",
                 vocabularyId);
+    }
+
+    /** Tra ve danh sach khoa hoc da xuat ban cho tu vung (gop truc tiep va suy ra tu bai hoc, khong trung lap). */
+    public List<Map<String, Object>> coursesForVocabulary(long vocabularyId) {
+        return queryRelatedCourses(
+                "course_vocabularies", "vocabulary_id",
+                "lesson_vocabularies", "vocabulary_id",
+                "vocabularies", vocabularyId);
+    }
+
+    private List<Map<String, Object>> queryRelatedCourses(
+            String directTable,
+            String targetColumn,
+            String lessonTable,
+            String lessonTargetColumn,
+            String parentTable,
+            Object targetId) {
+        String sql = "SELECT c.id courseId,c.code,c.slug,c.title,c.title_vi titleVi,"
+                + "c.description,c.description_vi descriptionVi,"
+                + "c.level,c.thumbnail_url thumbnailUrl,c.estimated_duration estimatedDuration,"
+                + "(SELECT COUNT(*) FROM course_units cu WHERE cu.course_id=c.id AND cu.status='PUBLISHED') moduleCount,"
+                + "(SELECT COUNT(*) FROM lessons l2 WHERE l2.course_id=c.id AND l2.published=TRUE) lessonCount "
+                + "FROM courses c "
+                + "JOIN ("
+                + "SELECT src.course_id,MIN(src.link_priority) link_priority,MIN(src.sort_order) sort_order FROM ("
+                + "SELECT dc.course_id,0 AS link_priority,dc.display_order AS sort_order "
+                + "FROM " + directTable + " dc "
+                + "JOIN " + parentTable + " p ON p.id=dc." + targetColumn + " "
+                + "WHERE dc." + targetColumn + "=? AND p.status='PUBLISHED' "
+                + "UNION ALL "
+                + "SELECT l.course_id,1 AS link_priority,ll.display_order AS sort_order "
+                + "FROM " + lessonTable + " ll "
+                + "JOIN " + parentTable + " p ON p.id=ll." + lessonTargetColumn + " "
+                + "JOIN lessons l ON l.id=ll.lesson_id "
+                + "WHERE ll." + lessonTargetColumn + "=? AND p.status='PUBLISHED' AND l.published=TRUE"
+                + ") src GROUP BY src.course_id"
+                + ") links ON links.course_id=c.id "
+                + "WHERE c.status='PUBLISHED' "
+                + "ORDER BY links.link_priority ASC,links.sort_order ASC,c.id ASC";
+        return jdbc.queryForList(sql, targetId, targetId);
     }
 }

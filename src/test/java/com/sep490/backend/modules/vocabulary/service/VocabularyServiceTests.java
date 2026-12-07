@@ -60,6 +60,15 @@ class VocabularyServiceTests {
         assertThat(service.searchPage("xin", -1, 500, true).getContent()).hasSize(1);
         verify(repository).searchPage(
                 "xin", VocabularyStatus.PUBLISHED, null, null, null, -1, 500, true, false);
+
+        when(repository.searchPage(
+                        "", VocabularyStatus.PUBLISHED, "noun", "A1", "FOOD", 0, 20, false, false))
+                .thenReturn(new PageImpl<>(List.of(word(2L, "phở", "noun", VocabularyStatus.PUBLISHED))));
+        assertThat(service.searchPage("", "A1", "FOOD", "noun", 0, 20, false).getContent())
+                .extracting(response -> response.id())
+                .containsExactly(2L);
+        verify(repository).searchPage(
+                "", VocabularyStatus.PUBLISHED, "noun", "A1", "FOOD", 0, 20, false, false);
     }
 
     @Test

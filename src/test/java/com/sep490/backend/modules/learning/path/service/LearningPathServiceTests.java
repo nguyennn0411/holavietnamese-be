@@ -98,4 +98,35 @@ class LearningPathServiceTests {
       assertThat(item.get("finalQuizId")).isEqualTo(77L);
     });
   }
+  @Test
+  void recommendedCoursesAreListedInCourseOrder() {
+    var path = service.inCourseOrder(List.of(
+        Map.<String,Object>of("id", 4L, "level", "A2", "title", "A2.3 Health and seeing a doctor"),
+        Map.<String,Object>of("id", 1L, "level", "A2", "title", "A2.2 Food, shopping and getting around"),
+        Map.<String,Object>of("id", 9L, "level", "A2", "title", "A2.10 Review"),
+        Map.<String,Object>of("id", 7L, "level", "A1", "title", "A1.4 Numbers"),
+        Map.<String,Object>of("id", 2L, "level", "A2", "title", "A2.1 Everyday life")));
+
+    assertThat(path).extracting(c -> c.get("id")).containsExactly(7L, 2L, 1L, 4L, 9L);
+  }
+
+  @Test
+  void naturalCompareReadsNumbersAsNumbers() {
+    assertThat(LearningPathService.naturalCompare("A2.9", "A2.10")).isNegative();
+    assertThat(LearningPathService.naturalCompare("a2.1 x", "A2.1 X")).isZero();
+    assertThat(LearningPathService.naturalCompare("A2", "A2.1")).isNegative();
+  }
+  @Test
+  void pathCoursesOpenOneByOne() {
+    var first = new java.util.HashMap<String,Object>(Map.of("id", 1L, "title", "A2.1 Everyday life", "courseCompleted", true, "totalLessons", 5L));
+    var second = new java.util.HashMap<String,Object>(Map.of("id", 2L, "title", "A2.2 Food", "courseCompleted", false, "totalLessons", 4L));
+    var third = new java.util.HashMap<String,Object>(Map.of("id", 3L, "title", "A2.3 Health", "courseCompleted", false, "totalLessons", 6L));
+
+    LearningPathService.markPathLocks(List.of(first, second, third));
+
+    assertThat(first).containsEntry("pathLocked", false);
+    assertThat(second).containsEntry("pathLocked", false);
+    assertThat(third).containsEntry("pathLocked", true).containsEntry("unlockAfterCourseId", 2L)
+        .containsEntry("unlockAfterTitle", "A2.2 Food");
+  }
 }

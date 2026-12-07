@@ -83,6 +83,7 @@ public class LessonService {
         return lessons.findById(id).filter(Lesson::published).orElseThrow(() -> LearningException.notFound("Lesson"));
     }
     private void requireUnlocked(Long userId,Long lessonId) {
+        if(contentCourses.blockingPathCourseForLesson(userId,lessonId).isPresent()) throw com.sep490.backend.common.exception.ContentException.forbidden("PATH_COURSE_LOCKED","Complete the previous course in your learning path first.");
         if(contentCourses.locked(userId,lessonId)) throw com.sep490.backend.common.exception.ContentException.forbidden("LESSON_LOCKED","Complete prerequisite lesson first.");
     }
     private LessonResponse detail(Lesson lesson, LessonProgress p) {

@@ -162,6 +162,64 @@ class DestinationExploreServiceTests {
         assertKind(() -> service.save(1L, unpublishedCulture), LearningException.Kind.NOT_FOUND);
     }
 
+    @Test
+    void saveUpdatesCourseDestinationsWithoutWipingLessonLinksAndRejectsArchivedCourse() {
+        var draft = destination(1L, DestinationStatus.DRAFT);
+        when(destinations.findById(1L)).thenReturn(Optional.of(draft));
+        when(em.find(Destination.class, 1L, LockModeType.PESSIMISTIC_WRITE))
+                .thenReturn(draft);
+
+        when(jdbc.queryForList("SELECT status FROM courses WHERE id=?", String.class, 40L))
+                .thenReturn(List.of("ARCHIVED"));
+        var archivedCourseReq =
+                new DestinationExploreContentRequest(List.of(), List.of(), List.of(), null, List.of(40L));
+        assertKind(() -> service.save(1L, archivedCourseReq), LearningException.Kind.CONFLICT);
+        verify(jdbc, never()).update(eq("DELETE FROM course_destinations WHERE destination_id=?"), any(Object[].class));
+
+        when(jdbc.queryForList("SELECT status FROM courses WHERE id=?", String.class, 41L))
+                .thenReturn(List.of("PUBLISHED"));
+        when(jdbc.queryForList("SELECT status FROM courses WHERE id=?", String.class, 42L))
+                .thenReturn(List.of("DRAFT"));
+        var validCourseReq =
+                new DestinationExploreContentRequest(List.of(), List.of(), List.of(), null, List.of(41L, 42L));
+
+        service.save(1L, validCourseReq);
+
+        verify(jdbc).update("DELETE FROM course_destinations WHERE destination_id=?", 1L);
+        verify(jdbc).update("INSERT INTO course_destinations(destination_id,course_id,display_order) VALUES(?,?,?)", 1L, 41L, 0);
+        verify(jdbc).update("INSERT INTO course_destinations(destination_id,course_id,display_order) VALUES(?,?,?)", 1L, 42L, 1);
+        verify(jdbc, never()).update(eq("DELETE FROM destination_lessons WHERE destination_id=?"), any(Object[].class));
+    }
+
+    @Test
+    void contentReturnsOnlyDirectCourseDestinationsAndEmptyInferredCourses() {
+        var draft = destination(1L, DestinationStatus.DRAFT);
+        when(destinations.findById(1L)).thenReturn(Optional.of(draft));
+        when(jdbc.queryForList(
+                        eq("SELECT lesson_id FROM destination_lessons WHERE destination_id=? ORDER BY display_order,id"),
+                        eq(Long.class),
+                        eq(1L)))
+                .thenReturn(List.of(100L, 101L));
+        var direct = new com.sep490.backend.modules.explore.dto.response.RelatedCourseLinksResponse.CourseLinkSummary(
+                41L, "HN-01", "hanoi", "Hanoi", "Hà Nội", "A2", "PUBLISHED", null, 60, "DIRECT", 0, null);
+        when(jdbc.query(
+                        org.mockito.ArgumentMatchers.contains("FROM course_destinations cd"),
+                        any(org.springframework.jdbc.core.RowMapper.class),
+                        eq(1L)))
+                .thenReturn(List.of(direct));
+
+        var response = service.content(1L, true);
+
+        assertThat(response.lessonIds()).containsExactly(100L, 101L);
+        assertThat(response.courseIds()).containsExactly(41L);
+        assertThat(response.courses()).containsExactly(direct);
+        assertThat(response.inferredCourses()).isEmpty();
+        verify(jdbc, never()).query(
+                org.mockito.ArgumentMatchers.contains("FROM destination_lessons dl"),
+                any(org.springframework.jdbc.core.RowMapper.class),
+                eq(1L));
+    }
+
     private static Destination destination(long id, DestinationStatus status) {
         var destination = new Destination();
         destination.setId(id);

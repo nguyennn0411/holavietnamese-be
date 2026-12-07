@@ -131,6 +131,49 @@ class DestinationManagementServiceTests {
                 LearningException.Kind.CONFLICT);
     }
 
+    @Test
+    void workflowAllowsDestinationsWithoutCefrOrTopicOnSubmitAndApprove() {
+        var noMetadataDraft = destination(10L, DestinationStatus.DRAFT);
+        noMetadataDraft.setRecommendedLevel(null);
+        noMetadataDraft.setTopic(null);
+        when(repository.findById(10L)).thenReturn(Optional.of(noMetadataDraft));
+        var pending = service.submitReview(10L);
+        assertThat(pending.status()).isEqualTo(DestinationStatus.PENDING_REVIEW);
+        assertThat(pending.recommendedLevel()).isNull();
+        assertThat(pending.topic()).isNull();
+
+        var noMetadataPending = destination(11L, DestinationStatus.PENDING_REVIEW);
+        noMetadataPending.setRecommendedLevel(null);
+        noMetadataPending.setTopic(null);
+        when(repository.findById(11L)).thenReturn(Optional.of(noMetadataPending));
+        var published = service.review(11L, ContentReviewRequest.Decision.APPROVE);
+        assertThat(published.status()).isEqualTo(DestinationStatus.PUBLISHED);
+        assertThat(published.recommendedLevel()).isNull();
+        assertThat(published.topic()).isNull();
+    }
+
+    @Test
+    void updatePreservesLegacyMetadataWhenOmittedAndClearsOnlyWhenBlank() {
+        var existing = destination(20L, DestinationStatus.DRAFT);
+        existing.setRecommendedLevel("B1");
+        existing.setTopic("CULTURE");
+        when(repository.findById(20L)).thenReturn(Optional.of(existing));
+
+        var omittedMetadata = new DestinationRequest(
+                "Hà Nội", "Hanoi", "ha-noi-20", VietnamRegion.NORTH,
+                null, null, null, null, null, DestinationStatus.DRAFT);
+        var preserved = service.updateDraft(20L, omittedMetadata);
+        assertThat(preserved.recommendedLevel()).isEqualTo("B1");
+        assertThat(preserved.topic()).isEqualTo("CULTURE");
+
+        var explicitClear = new DestinationRequest(
+                "Hà Nội", "Hanoi", "ha-noi-20", VietnamRegion.NORTH,
+                null, null, null, null, null, "", "", DestinationStatus.DRAFT);
+        var cleared = service.updateDraft(20L, explicitClear);
+        assertThat(cleared.recommendedLevel()).isNull();
+        assertThat(cleared.topic()).isNull();
+    }
+
     private static DestinationRequest request(String slug, DestinationStatus status) {
         return new DestinationRequest(
                 " Hà Nội ", " Hanoi ", slug, VietnamRegion.NORTH,

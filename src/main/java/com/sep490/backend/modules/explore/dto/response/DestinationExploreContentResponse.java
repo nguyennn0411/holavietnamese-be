@@ -11,7 +11,34 @@ public record DestinationExploreContentResponse(
         int regionalTotalPages,
         List<String> cultureIds,
         List<Scenario> scenarios,
-        List<Long> lessonIds) {
+        List<Long> lessonIds,
+        List<Long> courseIds,
+        List<RelatedCourseLinksResponse.CourseLinkSummary> courses,
+        List<RelatedCourseLinksResponse.CourseLinkSummary> inferredCourses) {
+    public DestinationExploreContentResponse(
+            List<Word> vocabulary,
+            List<RegionalVocabularyResponse> regionalVariants,
+            int regionalPage,
+            int regionalSize,
+            long regionalTotalElements,
+            int regionalTotalPages,
+            List<String> cultureIds,
+            List<Scenario> scenarios,
+            List<Long> lessonIds) {
+        this(
+                vocabulary,
+                regionalVariants,
+                regionalPage,
+                regionalSize,
+                regionalTotalElements,
+                regionalTotalPages,
+                cultureIds,
+                scenarios,
+                lessonIds,
+                List.of(),
+                List.of(),
+                List.of());
+    }
     public record Word(Long id, String word, String pronunciation, String status) {}
 
     public record Scenario(

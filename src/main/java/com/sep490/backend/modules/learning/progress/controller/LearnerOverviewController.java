@@ -24,6 +24,7 @@ public class LearnerOverviewController {
     private final ContentStore db;
     private final com.sep490.backend.modules.learning.progress.service.UserProgressService userProgress;
     private final UserRepository userRepository;
+    private final com.sep490.backend.modules.learning.progress.service.StudyTimeService studyTime;
 
     @GetMapping("/api/users/progress")
     @Transactional(readOnly = true)
@@ -49,24 +50,22 @@ public class LearnerOverviewController {
         int hearts = summary.getHearts() != null ? summary.getHearts() : 5;
         boolean hasCheckedInToday = Boolean.TRUE.equals(summary.getHasCheckedInToday());
 
-        // Dynamic 7-day weekly activity based on streak & daily goals
         int dailyGoal = summary.getDailyGoalMinutes() != null ? summary.getDailyGoalMinutes() : 15;
-        List<Map<String, Object>> weeklyActivity = List.of(
-                Map.of("day", "T2", "minutes", Math.min(25, dailyGoal + 5)),
-                Map.of("day", "T3", "minutes", Math.max(10, dailyGoal - 5)),
-                Map.of("day", "T4", "minutes", dailyGoal),
-                Map.of("day", "T5", "minutes", Math.min(30, dailyGoal + 10)),
-                Map.of("day", "T6", "minutes", Math.max(12, dailyGoal - 3)),
-                Map.of("day", "T7", "minutes", Math.min(35, dailyGoal + 15)),
-                Map.of("day", "CN", "minutes", Math.min(20, dailyGoal + 2))
-        );
+        // Real study time (study_time_daily), reported by the web app while the learner studies.
+        var time = studyTime.summary(user.id());
+        int masteredWords = (int) db.count("SELECT COUNT(*) FROM vocabulary_entries ve"
+                + " JOIN vocabulary_review_states vrs ON vrs.vocabulary_entry_id = ve.id"
+                + " WHERE ve.user_id=? AND vrs.repetition_count >= 3", user.id());
+        var learner = userRepository.findById(user.id()).orElse(null);
+        int longestStreak = Math.max(streak,
+                learner != null && learner.getLongestStreak() != null ? learner.getLongestStreak() : 0);
 
-        result.put("totalTimeMinutes", Math.max(45, completedLessons * 15 + streak * 10));
-        result.put("todayMinutes", Math.min(dailyGoal, 12));
-        result.put("masteredWords", Math.max(savedVocab, 24));
+        result.put("totalTimeMinutes", time.get("totalTimeMinutes"));
+        result.put("todayMinutes", time.get("todayMinutes"));
+        result.put("masteredWords", masteredWords);
         result.put("currentStreak", streak);
         result.put("streakCount", streak);
-        result.put("longestStreak", Math.max(streak, 7));
+        result.put("longestStreak", longestStreak);
         result.put("totalXp", summary.getTotalXp());
         result.put("hearts", hearts);
         result.put("maxHearts", 5);
@@ -74,7 +73,7 @@ public class LearnerOverviewController {
         result.put("level", summary.getLevelTitle());
         result.put("nextLevelXp", summary.getNextLevelRequiredXp());
         result.put("dailyGoalMinutes", dailyGoal);
-        result.put("weeklyActivity", weeklyActivity);
+        result.put("weeklyActivity", time.get("weeklyActivity"));
         result.put("recentActivities", summary.getRecentXpTransactions());
         result.put("lastActivityDate", summary.getLastActivityDate());
         result.put("recentXpTransactions", summary.getRecentXpTransactions());
@@ -98,6 +97,18 @@ public class LearnerOverviewController {
         result.put("isDailyGoalCompleted", summary.getIsDailyGoalCompleted());
 
         return ApiResponse.<Map<String, Object>>builder().result(result).build();
+    }
+
+    /** The web app reports active study seconds (about every 30 seconds) while the learner studies. */
+    @PostMapping("/api/users/study-time")
+    public ApiResponse<Map<String, Object>> recordStudyTime(
+            @AuthenticationPrincipal LearnerPrincipal principal,
+            @RequestBody Map<String, Object> body) {
+        int seconds = body.get("seconds") instanceof Number num ? num.intValue() : 0;
+        String source = body.get("source") == null ? null : String.valueOf(body.get("source"));
+        return ApiResponse.<Map<String, Object>>builder()
+                .result(studyTime.record(principal.id(), source, seconds))
+                .build();
     }
 
     @PostMapping("/api/users/checkin")

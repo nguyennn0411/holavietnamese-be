@@ -127,6 +127,9 @@ public class User extends BaseEntity {
     @Column(name = "streak_count")
     private Integer streakCount = 0;
 
+    @Column(name = "longest_streak")
+    private Integer longestStreak;
+
     @Column(name = "last_activity_date")
     private LocalDate lastActivityDate;
 

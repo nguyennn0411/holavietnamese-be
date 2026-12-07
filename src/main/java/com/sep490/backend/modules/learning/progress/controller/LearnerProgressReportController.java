@@ -117,11 +117,12 @@ public class LearnerProgressReportController {
     @Transactional(readOnly = true)
     public ApiResponse<Map<String, Object>> getStreak(@AuthenticationPrincipal LearnerPrincipal user) {
         var u = userRepository.findById(user.id()).orElse(null);
-        int currentStreak = u != null && u.getStreakCount() != null ? u.getStreakCount() : 1;
+        int currentStreak = u != null && u.getStreakCount() != null ? u.getStreakCount() : 0;
 
         Map<String, Object> res = new LinkedHashMap<>();
         res.put("currentStreak", currentStreak);
-        res.put("longestStreak", Math.max(currentStreak, 7));
+        int bestStreak = u != null && u.getLongestStreak() != null ? u.getLongestStreak() : 0;
+        res.put("longestStreak", Math.max(currentStreak, bestStreak));
         res.put("lastActivityDate", u != null && u.getLastActivityDate() != null ? u.getLastActivityDate().toString() : "");
         res.put("streakMilestones", List.of(
                 Map.of("days", 3, "achieved", currentStreak >= 3, "rewardXp", 50),

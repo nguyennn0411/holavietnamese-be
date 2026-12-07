@@ -138,6 +138,60 @@ class LearningContentLinkIntegrationTests extends ContentApiTestSupport {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void coursesForContentDeduplicateDirectAndMultipleLessonLinksAndFilterUnpublished() {
+        String key = UUID.randomUUID().toString();
+        jdbc.update(
+                "INSERT INTO courses(code,slug,title,description,level,estimated_duration,status) VALUES(?,?,?,?,'C2',90,'PUBLISHED')",
+                "COURSE-" + key,
+                "course-" + key,
+                "Rhetoric Course " + key,
+                "Published course");
+        long courseId = jdbc.queryForObject("SELECT id FROM courses WHERE code=?", Long.class, "COURSE-" + key);
+        jdbc.update(
+                "INSERT INTO lessons(course_id,title,description,lesson_order,content,estimated_duration,published,publication_status) VALUES(?,?,?,1,'{}',10,TRUE,'PUBLISHED')",
+                courseId, "Write a speech " + key, "Lesson 1");
+        long lessonOne = jdbc.queryForObject("SELECT id FROM lessons WHERE course_id=? AND lesson_order=1", Long.class, courseId);
+        jdbc.update(
+                "INSERT INTO lessons(course_id,title,description,lesson_order,content,estimated_duration,published,publication_status) VALUES(?,?,?,2,'{}',10,TRUE,'PUBLISHED')",
+                courseId, "Negotiate a partnership " + key, "Lesson 2");
+        long lessonTwo = jdbc.queryForObject("SELECT id FROM lessons WHERE course_id=? AND lesson_order=2", Long.class, courseId);
+
+        long wordId = vocabulary("PUBLISHED");
+        String cultureId = culture("PUBLISHED");
+        long destinationId = destination("PUBLISHED");
+
+        links.replaceLessonLinks(lessonOne, request(
+                List.of(new LearningContentLinksRequest.VocabularyLink(wordId, 0, "NEW_WORD", true)),
+                List.of(cultureId),
+                List.of(destinationId)));
+        links.replaceLessonLinks(lessonTwo, request(
+                List.of(new LearningContentLinksRequest.VocabularyLink(wordId, 0, "REVIEW_WORD", false)),
+                List.of(cultureId),
+                List.of(destinationId)));
+        jdbc.update("INSERT INTO course_vocabularies(course_id,vocabulary_id,display_order) VALUES(?,?,0)", courseId, wordId);
+        jdbc.update("INSERT INTO course_destinations(course_id,destination_id,display_order) VALUES(?,?,0)", courseId, destinationId);
+        jdbc.update("INSERT INTO course_culture_articles(course_id,culture_article_id,display_order) VALUES(?,?,0)", courseId, cultureId);
+
+        assertThat(learnerContext.coursesForVocabulary(wordId)).hasSize(1)
+                .extracting(row -> ((Number) row.get("courseId")).longValue()).containsExactly(courseId);
+        assertThat(learnerContext.coursesForDestination(destinationId)).hasSize(1)
+                .extracting(row -> ((Number) row.get("courseId")).longValue()).containsExactly(courseId);
+        assertThat(learnerContext.coursesForCulture(cultureId)).hasSize(1)
+                .extracting(row -> ((Number) row.get("courseId")).longValue()).containsExactly(courseId);
+
+        jdbc.update("UPDATE courses SET status='DRAFT' WHERE id=?", courseId);
+        assertThat(learnerContext.coursesForVocabulary(wordId)).isEmpty();
+        assertThat(learnerContext.coursesForDestination(destinationId)).isEmpty();
+        assertThat(learnerContext.coursesForCulture(cultureId)).isEmpty();
+
+        // Bo lien ket course_destinations nhung van giu nguyen destination_lessons: Learner khong con thay Course nua.
+        jdbc.update("UPDATE courses SET status='PUBLISHED' WHERE id=?", courseId);
+        jdbc.update("DELETE FROM course_destinations WHERE destination_id=? AND course_id=?", destinationId, courseId);
+        assertThat(learnerContext.coursesForDestination(destinationId)).isEmpty();
+        assertThat(learnerContext.lessonsForDestination(destinationId)).hasSize(2);
+    }
+
     private LearningContentLinksRequest request(
             List<LearningContentLinksRequest.VocabularyLink> vocabulary,
             List<String> culture,

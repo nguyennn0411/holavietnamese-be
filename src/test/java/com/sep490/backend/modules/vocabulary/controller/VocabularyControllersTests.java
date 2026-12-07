@@ -24,11 +24,13 @@ class VocabularyControllersTests {
         var controller = new VocabularyController(service);
 
         controller.page("xin", null, null, 1, 25, true);
+        controller.page("xin", "A1", "FOOD", "noun", 0, 20, false);
         controller.search("chào");
         controller.findById(8L);
         controller.links(8L);
 
-        verify(service).searchPage("xin", null, null, 1, 25, true);
+        verify(service).searchPage("xin", null, null, null, 1, 25, true);
+        verify(service).searchPage("xin", "A1", "FOOD", "noun", 0, 20, false);
         verify(service).searchPublished("chào", null);
         verify(service).findPublishedById(8L);
         verify(service).links(8L);

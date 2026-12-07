@@ -58,6 +58,8 @@ public class ActivityProgressService {
             l.get("courseId"));
     if (es.isEmpty())
       throw ContentException.forbidden("ENROLLMENT_REQUIRED", "Enroll in this course to learn.");
+    if (courses.blockingPathCourse(user, id(l, "courseId")).isPresent())
+      throw ContentException.forbidden("PATH_COURSE_LOCKED", "Complete the previous course in your learning path first.");
     if (courses.locked(user, lesson))
       throw ContentException.forbidden("LESSON_LOCKED", "Complete prerequisite lesson first.");
     l.put("enrollmentId", es.getFirst().get("id"));
