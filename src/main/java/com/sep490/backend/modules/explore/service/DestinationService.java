@@ -25,10 +25,11 @@ public class DestinationService {
         return searchPublished(keyword, region, null, null);
     }
 
+    /** Chi tra du lieu da xuat ban cho nguoi hoc, chi loc theo tu khoa va vung mien (bo qua level/topic). */
     public List<DestinationResponse> searchPublished(
             String keyword, VietnamRegion region, String level, String topic) {
         return repository
-                .search(keyword, DestinationStatus.PUBLISHED, region, level, topic)
+                .search(keyword, DestinationStatus.PUBLISHED, region, null, null)
                 .stream()
                 .map(DestinationMapper::toResponse)
                 .toList();

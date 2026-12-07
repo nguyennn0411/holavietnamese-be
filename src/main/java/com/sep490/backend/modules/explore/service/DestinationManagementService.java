@@ -140,8 +140,12 @@ public class DestinationManagementService {
                         trimToNull(request.descriptionVi()),
                         trimToNull(request.descriptionEn()),
                         trimToNull(request.imageUrl()),
-                        normalizeLevel(request.recommendedLevel()),
-                        trimToNull(request.topic()),
+                        request.recommendedLevel() == null
+                                ? current.recommendedLevel()
+                                : normalizeLevel(request.recommendedLevel()),
+                        request.topic() == null
+                                ? current.topic()
+                                : trimToNull(request.topic()),
                         status,
                         publishedAt,
                         archivedAt,
@@ -174,7 +178,6 @@ public class DestinationManagementService {
         if (current.status() != DestinationStatus.DRAFT) {
             throw invalidTransition(current.status(), DestinationStatus.PENDING_REVIEW);
         }
-        requireLearningMetadata(current.recommendedLevel(), current.topic());
         return changeStatus(current, DestinationStatus.PENDING_REVIEW);
     }
 
@@ -215,9 +218,6 @@ public class DestinationManagementService {
             throw new LearningException(
                     LearningException.Kind.CONFLICT,
                     "Chỉ nội dung PENDING_REVIEW mới có thể được duyệt.");
-        }
-        if (decision == ContentReviewRequest.Decision.APPROVE) {
-            requireLearningMetadata(current.recommendedLevel(), current.topic());
         }
         return changeStatus(
                 current,
@@ -292,14 +292,6 @@ public class DestinationManagementService {
     private static String normalizeLevel(String value) {
         String level = trimToNull(value);
         return level == null ? null : level.toUpperCase(Locale.ROOT);
-    }
-
-    private static void requireLearningMetadata(String level, String topic) {
-        if (trimToNull(level) == null || trimToNull(topic) == null) {
-            throw new LearningException(
-                    LearningException.Kind.INVALID,
-                    "Cần chọn trình độ CEFR và chủ đề trước khi gửi duyệt hoặc xuất bản địa điểm.");
-        }
     }
 
     /** Gan du lieu dia diem vao entity va luu trong transaction cua thao tac quan tri. */

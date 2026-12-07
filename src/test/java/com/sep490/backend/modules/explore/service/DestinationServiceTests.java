@@ -28,12 +28,14 @@ class DestinationServiceTests {
     }
 
     @Test
-    void searchAlwaysAddsPublishedStatusFilter() {
+    void searchAlwaysAddsPublishedStatusFilterAndIgnoresLevelAndTopic() {
         when(repository.search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null))
                 .thenReturn(List.of(destination(1L, DestinationStatus.PUBLISHED)));
 
         assertThat(service.searchPublished("Hà", VietnamRegion.NORTH)).hasSize(1);
-        verify(repository).search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null);
+        assertThat(service.searchPublished("Hà", VietnamRegion.NORTH, "A1", "FOOD")).hasSize(1);
+        verify(repository, org.mockito.Mockito.times(2))
+                .search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null);
     }
 
     @Test
