@@ -98,4 +98,58 @@ class VocabularyApiTests extends ContentApiTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.totalElements").value(0));
     }
+
+    @Test
+    void dictionarySearchFiltersIndependentlyAndCombinedByPartOfSpeechBeforePagination()
+            throws Exception {
+        jdbc.update(
+                "INSERT INTO vocabularies (word, search_word, part_of_speech, cefr_level, topic,"
+                        + " status, created_at, updated_at) VALUES"
+                        + " ('pos-filter-ban', 'pos-filter-ban', 'noun', 'A1', 'FOOD', 'PUBLISHED',"
+                        + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),"
+                        + " ('pos-filter-chay', 'pos-filter-chay', 'verb', 'A1', 'FOOD', 'PUBLISHED',"
+                        + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),"
+                        + " ('pos-filter-cam', 'pos-filter-cam', 'noun', 'A2', 'TRAVEL', 'PUBLISHED',"
+                        + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
+
+        // Loc doc lap theo tu loai khong truyen keyword
+        mvc.perform(get("/api/vocabulary/search")
+                        .param("partOfSpeech", "noun")
+                        .with(user(LEARNER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.totalElements").isNumber());
+
+        // Loc theo tu loai va phan trang tren tap ket qua da loc
+        mvc.perform(get("/api/vocabulary/search")
+                        .param("keyword", "pos-filter-")
+                        .param("partOfSpeech", "noun")
+                        .param("page", "0")
+                        .param("size", "1")
+                        .with(user(LEARNER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.totalElements").value(2))
+                .andExpect(jsonPath("$.result.totalPages").value(2))
+                .andExpect(jsonPath("$.result.content.length()").value(1));
+
+        // Ket hop AND: level + topic + partOfSpeech
+        mvc.perform(get("/api/vocabulary/search")
+                        .param("keyword", "pos-filter-")
+                        .param("level", "A1")
+                        .param("topic", "FOOD")
+                        .param("partOfSpeech", "noun")
+                        .with(user(LEARNER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.totalElements").value(1))
+                .andExpect(jsonPath("$.result.content[0].word").value("pos-filter-ban"));
+
+        // Khi partOfSpeech rong thi bo qua dieu kien tu loai
+        mvc.perform(get("/api/vocabulary/search")
+                        .param("keyword", "pos-filter-")
+                        .param("level", "A1")
+                        .param("topic", "FOOD")
+                        .param("partOfSpeech", "")
+                        .with(user(LEARNER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.totalElements").value(2));
+    }
 }

@@ -23,11 +23,19 @@ public class VocabularyController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String level,
             @RequestParam(required = false) String topic,
+            @RequestParam(required = false) String partOfSpeech,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "false") boolean exact) {
 
-        return ApiResponse.success(service.searchPage(keyword, level, topic, page, size, exact));
+        return ApiResponse.success(
+                service.searchPage(keyword, level, topic, partOfSpeech, page, size, exact));
+    }
+
+    /** Giu overload cu de tuong thich nguoc voi cac loi goi noi bo. */
+    public ApiResponse<org.springframework.data.domain.Page<VocabularyResponse>> page(
+            String keyword, String level, String topic, int page, int size, boolean exact) {
+        return page(keyword, level, topic, null, page, size, exact);
     }
 
     /** Lay cac tu cung cach viet va cac tu lien quan da xuat ban. */

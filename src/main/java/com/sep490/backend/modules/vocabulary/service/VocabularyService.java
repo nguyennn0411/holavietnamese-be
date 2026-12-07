@@ -42,11 +42,25 @@ public class VocabularyService {
     public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
             String keyword, int page, int size, boolean exact) {
 
-        return searchPage(keyword, null, null, page, size, exact);
+        return searchPage(keyword, null, null, null, page, size, exact);
     }
 
+    /** Giu overload cu de tuong thich nguoc khi khong truyen partOfSpeech. */
     public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
             String keyword, String level, String topic, int page, int size, boolean exact) {
+
+        return searchPage(keyword, level, topic, null, page, size, exact);
+    }
+
+    /** Tim kiem co phan trang ket hop tu khoa, trinh do, chu de va tu loai. */
+    public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
+            String keyword,
+            String level,
+            String topic,
+            String partOfSpeech,
+            int page,
+            int size,
+            boolean exact) {
 
         if (keyword != null && keyword.length() > 200) {
             throw new LearningException(
@@ -57,7 +71,7 @@ public class VocabularyService {
                 .searchPage(
                         keyword,
                         VocabularyStatus.PUBLISHED,
-                        null,
+                        partOfSpeech,
                         level,
                         topic,
                         page,
