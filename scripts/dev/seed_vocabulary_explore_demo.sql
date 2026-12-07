@@ -67,6 +67,8 @@ SET @hanoi=(SELECT id FROM destinations WHERE slug='ha-noi' LIMIT 1);
 UPDATE destinations SET recommended_level='A2',topic='CULTURE' WHERE id=@hanoi;
 INSERT IGNORE INTO destination_lessons(destination_id,lesson_id,display_order,is_required,relation_type)
 VALUES(@hanoi,@l1,0,TRUE,'MAIN_CONTEXT'),(@hanoi,@l2,1,TRUE,'PRACTICE_CONTEXT'),(@hanoi,@l3,2,TRUE,'PRACTICE_CONTEXT');
+INSERT IGNORE INTO course_destinations(course_id,destination_id,display_order)
+VALUES(@course_id,@hanoi,0);
 UPDATE culture_articles SET recommended_level='A2',topic='FOOD' WHERE id='bi-quyet-pho-ha-noi';
 UPDATE culture_articles SET recommended_level='A2',topic='CULTURE' WHERE id='nghe-thuat-xung-ho-viet-nam';
 INSERT IGNORE INTO lesson_culture_articles(lesson_id,culture_article_id,display_order,is_required)

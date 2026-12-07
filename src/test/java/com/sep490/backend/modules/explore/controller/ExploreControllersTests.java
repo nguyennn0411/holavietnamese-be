@@ -66,14 +66,20 @@ class ExploreControllersTests {
 
         controller.lesson(1L);
         controller.destination(2L);
+        controller.destinationCourses(2L);
         controller.culture("culture-3");
+        controller.cultureCourses("culture-3");
         controller.cultureVocabulary("culture-3");
         controller.vocabulary(4L);
+        controller.vocabularyCourses(4L);
 
         verify(service).forLesson(1L);
         verify(service).lessonsForDestination(2L);
+        verify(service).coursesForDestination(2L);
         verify(service).lessonsForCulture("culture-3");
+        verify(service).coursesForCulture("culture-3");
         verify(service).vocabularyForCulture("culture-3");
         verify(service).lessonsForVocabulary(4L);
+        verify(service).coursesForVocabulary(4L);
     }
 }

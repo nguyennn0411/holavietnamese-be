@@ -70,6 +70,10 @@ public class CourseAuditInterceptor implements HandlerInterceptor {
         if ("DELETE".equals(method) && path.matches("/api/admin/lessons/\\d+")) return "DELETE_COURSE_LESSON";
         if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/lessons/\\d+")) return "UPDATE_LESSON_CONTENT_LINKS";
         if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/destinations/\\d+")) return "UPDATE_DESTINATION_LESSON_LINKS";
+        if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/courses/\\d+")) return "UPDATE_COURSE_CONTENT_LINKS";
+        if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/destinations/\\d+/courses")) return "UPDATE_DESTINATION_COURSE_LINKS";
+        if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/culture/[A-Za-z0-9_-]+/courses")) return "UPDATE_CULTURE_COURSE_LINKS";
+        if ("PUT".equals(method) && path.matches("/api/admin/learning-content-links/vocabulary/\\d+/courses")) return "UPDATE_VOCABULARY_COURSE_LINKS";
 
         if ("POST".equals(method) && path.matches("/api/admin/lessons/\\d+/activities")) return "CREATE_COURSE_ACTIVITY";
         if ("PUT".equals(method) && path.matches("/api/admin/lessons/\\d+/activities/reorder")) return "REORDER_COURSE_ACTIVITIES";

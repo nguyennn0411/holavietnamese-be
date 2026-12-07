@@ -6,6 +6,7 @@ import com.sep490.backend.modules.ai.repository.AiScenarioRepository;
 import com.sep490.backend.modules.culture.repository.CultureArticleRepository;
 import com.sep490.backend.modules.explore.dto.request.DestinationExploreContentRequest;
 import com.sep490.backend.modules.explore.dto.response.DestinationExploreContentResponse;
+import com.sep490.backend.modules.explore.dto.response.RelatedCourseLinksResponse;
 import com.sep490.backend.modules.explore.entity.Destination;
 import com.sep490.backend.modules.explore.entity.DestinationVocabulary;
 import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
@@ -109,6 +110,17 @@ public class DestinationExploreService {
             variantTotalPages = page.getTotalPages();
         }
         List<String> cultureIds = visibleCultureIds(references(id, "CULTURE"), management);
+        List<Long> lessonIds =
+                jdbc.queryForList(
+                        "SELECT lesson_id FROM destination_lessons WHERE destination_id=? ORDER BY display_order,id",
+                        Long.class,
+                        id);
+        List<RelatedCourseLinksResponse.CourseLinkSummary> directCourses =
+                directCourseSummaries(id, management);
+        List<Long> courseIds =
+                directCourses.stream()
+                        .map(RelatedCourseLinksResponse.CourseLinkSummary::courseId)
+                        .toList();
         return new DestinationExploreContentResponse(
                 vocabulary,
                 variants,
@@ -118,10 +130,38 @@ public class DestinationExploreService {
                 variantTotalPages,
                 cultureIds,
                 scenarioRows,
-                jdbc.queryForList(
-                        "SELECT lesson_id FROM destination_lessons WHERE destination_id=? ORDER BY display_order,id",
-                        Long.class,
-                        id));
+                lessonIds,
+                courseIds,
+                directCourses,
+                List.of());
+    }
+
+    private List<RelatedCourseLinksResponse.CourseLinkSummary> directCourseSummaries(
+            long destinationId, boolean management) {
+        String sql = "SELECT c.id courseId,c.code,c.slug,c.title,c.title_vi titleVi,c.level,c.status,"
+                + "c.thumbnail_url thumbnailUrl,c.estimated_duration estimatedDuration "
+                + "FROM course_destinations cd "
+                + "JOIN courses c ON c.id=cd.course_id "
+                + "WHERE cd.destination_id=?"
+                + (management ? "" : " AND c.status='PUBLISHED'")
+                + " ORDER BY cd.display_order,cd.id";
+        return jdbc.query(
+                sql,
+                (rs, row) ->
+                        new RelatedCourseLinksResponse.CourseLinkSummary(
+                                rs.getLong("courseId"),
+                                rs.getString("code"),
+                                rs.getString("slug"),
+                                rs.getString("title"),
+                                rs.getString("titleVi"),
+                                rs.getString("level"),
+                                rs.getString("status"),
+                                rs.getString("thumbnailUrl"),
+                                (Integer) rs.getObject("estimatedDuration"),
+                                "DIRECT",
+                                0,
+                                null),
+                destinationId);
     }
 
     /**
@@ -154,7 +194,8 @@ public class DestinationExploreService {
         unique(request.vocabularyIds());
         unique(request.cultureIds());
         unique(request.scenarioIds());
-        unique(request.lessonIds());
+        if (request.lessonIds() != null) unique(request.lessonIds());
+        if (request.courseIds() != null) unique(request.courseIds());
         var selected =
                 words.findExistingWords(request.vocabularyIds()).stream()
                         .collect(java.util.stream.Collectors.toMap(VocabularyWord::getId, w -> w));
@@ -167,10 +208,24 @@ public class DestinationExploreService {
                 || selectedCultures.stream()
                         .anyMatch(article -> !"PUBLISHED".equals(article.getStatus())))
             throw LearningException.notFound("Published culture article");
-        for (Long lessonId : request.lessonIds()) {
-            Long count = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM lessons WHERE id=?", Long.class, lessonId);
-            if (count == null || count == 0) throw LearningException.notFound("Lesson");
+        if (request.lessonIds() != null) {
+            for (Long lessonId : request.lessonIds()) {
+                Long count = jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM lessons WHERE id=?", Long.class, lessonId);
+                if (count == null || count == 0) throw LearningException.notFound("Lesson");
+            }
+        }
+        if (request.courseIds() != null) {
+            for (Long courseId : request.courseIds()) {
+                List<String> statuses = jdbc.queryForList(
+                        "SELECT status FROM courses WHERE id=?", String.class, courseId);
+                if (statuses.isEmpty()) throw LearningException.notFound("Course");
+                if ("ARCHIVED".equalsIgnoreCase(statuses.getFirst())) {
+                    throw new LearningException(
+                            LearningException.Kind.CONFLICT,
+                            "Khóa học đã lưu trữ nên không thể liên kết.");
+                }
+            }
         }
         var previous =
                 links.findByDestinationIdOrderByDisplayOrderAscIdAsc(id).stream()
@@ -192,13 +247,25 @@ public class DestinationExploreService {
         links.flush();
         replace(id, "CULTURE", request.cultureIds());
         replace(id, "SCENARIO", request.scenarioIds());
-        jdbc.update("DELETE FROM destination_lessons WHERE destination_id=?", id);
-        for (int i = 0; i < request.lessonIds().size(); i++) {
-            jdbc.update(
-                    "INSERT INTO destination_lessons(destination_id,lesson_id,display_order,is_required) VALUES(?,?,?,TRUE)",
-                    id,
-                    request.lessonIds().get(i),
-                    i);
+        if (request.courseIds() != null) {
+            jdbc.update("DELETE FROM course_destinations WHERE destination_id=?", id);
+            for (int i = 0; i < request.courseIds().size(); i++) {
+                jdbc.update(
+                        "INSERT INTO course_destinations(destination_id,course_id,display_order) VALUES(?,?,?)",
+                        id,
+                        request.courseIds().get(i),
+                        i);
+            }
+        }
+        if (request.lessonIds() != null) {
+            jdbc.update("DELETE FROM destination_lessons WHERE destination_id=?", id);
+            for (int i = 0; i < request.lessonIds().size(); i++) {
+                jdbc.update(
+                        "INSERT INTO destination_lessons(destination_id,lesson_id,display_order,is_required) VALUES(?,?,?,TRUE)",
+                        id,
+                        request.lessonIds().get(i),
+                        i);
+            }
         }
         return content(id, true);
     }
