@@ -15,6 +15,7 @@ import com.sep490.backend.modules.ai.entity.AiUsageLog;
 import com.sep490.backend.modules.auth.entity.User;
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -757,7 +758,8 @@ public class AiRoleplayService {
                         "/ai/roleplay/sessions/" + sessionId).withEnglish(
                         "Conversation practice completed",
                         "You completed the scenario \"" + scenarioTitle
-                                + "\" with a score of " + totalScore + "/100."),
+                                + "\" with a score of " + totalScore + "/100.")
+                        .withEvent(NotificationEventCode.AI_ROLEPLAY_COMPLETED),
                 eventKey);
     }
 

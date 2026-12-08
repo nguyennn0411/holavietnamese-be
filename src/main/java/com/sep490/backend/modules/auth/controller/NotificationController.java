@@ -140,7 +140,8 @@ public class NotificationController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Integer> broadcast(@Valid @RequestBody NotificationBroadcastRequest request) {
         int recipients = notificationService.broadcast(NotificationMessage.standard(
-                request.title(), request.message(), request.type(), request.linkUrl()));
+                request.title(), request.message(), request.type(), request.linkUrl())
+                .withEvent(com.sep490.backend.common.notification.NotificationEventCode.SYSTEM_BROADCAST));
         return ApiResponse.<Integer>builder()
                 .code(1000)
                 .message("Đã tạo thông báo cho " + recipients + " người dùng")
@@ -166,7 +167,7 @@ public class NotificationController {
     @PostMapping("/test")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<NotificationResponse> sendTestNotification(
-            @RequestParam(defaultValue = "Chào mừng bạn đến với Hola Vietnamese!")
+            @RequestParam(defaultValue = "Chào mừng bạn đến với HolaVietnamese!")
             @NotBlank @Size(max = 200) String title,
             @RequestParam(defaultValue = "Hãy duy trì chuỗi học tập hàng ngày để tích lũy thêm XP nhé!")
             @NotBlank @Size(max = 5000) String message) {
@@ -176,9 +177,20 @@ public class NotificationController {
         }
 
         User user = notificationService.getCurrentUser();
-        NotificationResponse response = notificationService.createNotification(
-                user, title, message, "SYSTEM", "/courses"
-        );
+        NotificationMessage payload = NotificationMessage.standard(
+                title,
+                message,
+                com.sep490.backend.common.notification.NotificationType.SYSTEM,
+                "/courses")
+                .withEnglish(
+                        "Chào mừng bạn đến với HolaVietnamese!".equals(title)
+                                ? "Welcome to HolaVietnamese!"
+                                : title,
+                        "Hãy duy trì chuỗi học tập hàng ngày để tích lũy thêm XP nhé!".equals(message)
+                                ? "Keep up your daily Vietnamese study streak to earn more XP."
+                                : message)
+                .withEvent(com.sep490.backend.common.notification.NotificationEventCode.SYSTEM_TEST);
+        NotificationResponse response = notificationService.createNotification(user, payload);
 
         return ApiResponse.<NotificationResponse>builder()
                 .code(1000)

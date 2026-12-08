@@ -1,5 +1,6 @@
 package com.sep490.backend.modules.learning.progress.scheduler;
 
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationProperties;
@@ -46,7 +47,8 @@ public class LearningReminderScheduler {
                   AND u.is_removed = false
                   AND u.enabled = true
                   AND UPPER(u.status) = 'ACTIVE'
-                  AND COALESCE(u.notifications_enabled, true) = true
+                  AND (COALESCE(u.notifications_enabled, true) = true
+                       OR COALESCE(u.learning_reminder_email_enabled, true) = true)
                   AND COALESCE(e.last_accessed_at, e.enrolled_at) < ?
                 ORDER BY COALESCE(e.last_accessed_at, e.enrolled_at), e.id
                 LIMIT ?
@@ -64,7 +66,8 @@ public class LearningReminderScheduler {
                     NotificationType.LESSON,
                     "/learn/" + courseId).withEnglish(
                     "Ready for today's Vietnamese lesson?",
-                    "Continue \"" + courseTitle + "\" and keep your learning streak going."), "LEARNING_REMINDER:" + userId + ":" + reminderDate);
+                    "Continue \"" + courseTitle + "\" and keep your learning streak going.")
+                    .withEvent(NotificationEventCode.LEARNING_REMINDER), "LEARNING_REMINDER:" + userId + ":" + reminderDate);
             if (created) {
                 sent++;
             }

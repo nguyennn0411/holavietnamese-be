@@ -10,6 +10,7 @@ import com.sep490.backend.modules.learning.progress.port.VocabularyProgressReade
 
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -71,7 +72,8 @@ public class UserProgressService {
                         NotificationType.WELCOME,
                         "/learning-path").withEnglish(
                         "Goal setup complete! 🎯",
-                        "You finished the getting-started steps. Enjoy your Vietnamese learning journey with Hola Vietnamese!"),
+                        "You finished the getting-started steps. Enjoy your Vietnamese learning journey with Hola Vietnamese!")
+                        .withEvent(NotificationEventCode.ONBOARDING_COMPLETED),
                 "ONBOARDING_COMPLETED:" + user.getId());
 
         return mapToUserResponse(user);
@@ -87,6 +89,18 @@ public class UserProgressService {
         if (request.getPronunciationHintsEnabled() != null) user.setPronunciationHintsEnabled(request.getPronunciationHintsEnabled());
         if (request.getAutoTranslateEnabled() != null) user.setAutoTranslateEnabled(request.getAutoTranslateEnabled());
         if (request.getNotificationsEnabled() != null) user.setNotificationsEnabled(request.getNotificationsEnabled());
+        if (request.getLearningEmailEnabled() != null) user.setLearningEmailEnabled(request.getLearningEmailEnabled());
+        if (request.getLearningReminderEmailEnabled() != null) user.setLearningReminderEmailEnabled(request.getLearningReminderEmailEnabled());
+        if (request.getVocabularyReminderEmailEnabled() != null) user.setVocabularyReminderEmailEnabled(request.getVocabularyReminderEmailEnabled());
+        if (request.getAchievementEmailEnabled() != null) user.setAchievementEmailEnabled(request.getAchievementEmailEnabled());
+        if (request.getWeeklyReportEmailEnabled() != null) user.setWeeklyReportEmailEnabled(request.getWeeklyReportEmailEnabled());
+        if (request.getSystemEmailEnabled() != null) user.setSystemEmailEnabled(request.getSystemEmailEnabled());
+        String role = com.sep490.backend.modules.auth.entity.AccountRole.normalizeStored(user.getRole());
+        if (request.getContentReviewEmailEnabled() != null
+                && (com.sep490.backend.modules.auth.entity.AccountRole.ADMIN.name().equals(role)
+                || com.sep490.backend.modules.auth.entity.AccountRole.CONTENT_CREATOR.name().equals(role))) {
+            user.setContentReviewEmailEnabled(request.getContentReviewEmailEnabled());
+        }
         if (request.getDailyLearningGoalMinutes() != null) user.setDailyLearningGoalMinutes(request.getDailyLearningGoalMinutes());
 
         userRepository.save(user);
@@ -213,7 +227,8 @@ public class UserProgressService {
                                 NotificationType.STREAK,
                                 "/profile").withEnglish(
                                 "Streak Freeze activated! ❄️",
-                                "Your Streak Freeze kicked in automatically to protect your " + newStreak + "-day streak yesterday!"),
+                                "Your Streak Freeze kicked in automatically to protect your " + newStreak + "-day streak yesterday!")
+                                .withEvent(NotificationEventCode.STREAK_FREEZE_USED),
                         "STREAK_FREEZE_USED:" + user.getId() + ":" + today);
             } else {
                 newStreak = 1;
@@ -240,7 +255,8 @@ public class UserProgressService {
                             NotificationType.ACHIEVEMENT,
                             "/learning-path").withEnglish(
                             "Today's learning goal complete! 🎯",
-                            "Excellent! You earned " + earnedToday + "/" + dailyGoalXp + " XP of today's goal. Keep up the great work!"),
+                            "Excellent! You earned " + earnedToday + "/" + dailyGoalXp + " XP of today's goal. Keep up the great work!")
+                            .withEvent(NotificationEventCode.DAILY_XP_GOAL_COMPLETED),
                     "DAILY_GOAL_COMPLETED:" + user.getId() + ":" + today);
         }
 
@@ -287,7 +303,8 @@ public class UserProgressService {
                         NotificationType.STREAK,
                         "/profile").withEnglish(
                         "Streak Freeze equipped! ❄️",
-                        "You equipped 1 Streak Freeze to protect your streak. Learn with peace of mind!"),
+                        "You equipped 1 Streak Freeze to protect your streak. Learn with peace of mind!")
+                        .withEvent(NotificationEventCode.STREAK_FREEZE_EQUIPPED),
                 "STREAK_FREEZE_EQUIPPED:" + user.getId() + ":" + System.currentTimeMillis());
 
         return buildUserProgressResponse(user);
@@ -304,7 +321,8 @@ public class UserProgressService {
                             NotificationType.STREAK,
                             "/profile").withEnglish(
                             "Learning streak started! 🔥",
-                            "You started your learning streak today. Come back tomorrow to keep it going!"),
+                            "You started your learning streak today. Come back tomorrow to keep it going!")
+                            .withEvent(NotificationEventCode.STREAK_STARTED),
                     eventKey);
         } else if (streak == 3 || streak == 7 || streak == 14 || streak == 30 || streak == 50 || streak == 100 || (streak > 30 && streak % 30 == 0)) {
             String eventKey = "STREAK:" + user.getId() + ":" + streak;
@@ -316,7 +334,8 @@ public class UserProgressService {
                             NotificationType.STREAK,
                             "/profile").withEnglish(
                             streak + "-day learning streak! 🔥",
-                            "Excellent! You kept your learning streak for " + streak + " days in a row. Keep it up!"),
+                            "Excellent! You kept your learning streak for " + streak + " days in a row. Keep it up!")
+                            .withEvent(NotificationEventCode.STREAK_MILESTONE),
                     eventKey);
         }
     }
@@ -337,6 +356,14 @@ public class UserProgressService {
                 .pronunciationHintsEnabled(user.getPronunciationHintsEnabled())
                 .autoTranslateEnabled(user.getAutoTranslateEnabled())
                 .notificationsEnabled(user.getNotificationsEnabled())
+                .learningEmailEnabled(Boolean.TRUE.equals(user.getLearningEmailEnabled()))
+                .learningReminderEmailEnabled(Boolean.TRUE.equals(user.getLearningReminderEmailEnabled()))
+                .vocabularyReminderEmailEnabled(Boolean.TRUE.equals(user.getVocabularyReminderEmailEnabled()))
+                .achievementEmailEnabled(Boolean.TRUE.equals(user.getAchievementEmailEnabled()))
+                .weeklyReportEmailEnabled(Boolean.TRUE.equals(user.getWeeklyReportEmailEnabled()))
+                .systemEmailEnabled(Boolean.TRUE.equals(user.getSystemEmailEnabled()))
+                .contentReviewEmailEnabled(Boolean.TRUE.equals(user.getContentReviewEmailEnabled()))
+                .securityEmailEnabled(Boolean.TRUE)
                 .onboardingCompleted(user.getOnboardingCompleted())
                 .emailVerified(user.getEmailVerified())
                 .streakCount(user.getStreakCount())

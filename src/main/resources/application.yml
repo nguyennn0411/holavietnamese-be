@@ -35,9 +35,13 @@ spring:
     port: ${MAIL_PORT:587}
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
     properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
+      mail.smtp.connectiontimeout: ${MAIL_SMTP_CONNECTION_TIMEOUT_MS:5000}
+      mail.smtp.timeout: ${MAIL_SMTP_TIMEOUT_MS:5000}
+      mail.smtp.writetimeout: ${MAIL_SMTP_WRITEOUT_MS:5000}
 
   jpa:
     open-in-view: false
@@ -91,12 +95,19 @@ cloudinary:
   question-audio-folder: ${CLOUDINARY_QUESTION_AUDIO_FOLDER:hola-vietnamese/questions/audio}
 
 app:
-  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  frontend-origin: ${APP_FRONTEND_URL:${FRONTEND_ORIGIN:http://localhost:5173}}
+  frontend-url: ${APP_FRONTEND_URL:}
+  support-email: ${SUPPORT_EMAIL:${MAIL_SUPPORT_EMAIL:support@holavietnamese.online}}
   account:
     seed:
       enabled: ${APP_ACCOUNT_SEED_ENABLED:true}
   mail:
     enabled: ${MAIL_ENABLED:false}
+    sender-name: ${MAIL_SENDER_NAME:HolaVietnamese}
+    support-email: ${MAIL_SUPPORT_EMAIL:${SUPPORT_EMAIL:support@holavietnamese.online}}
+    logo-url: ${MAIL_LOGO_URL:}
+  auth:
+    dev-otp-response-enabled: ${APP_AUTH_DEV_OTP_RESPONSE_ENABLED:true}
   notification:
     enabled: ${NOTIFICATION_ENABLED:true}
     realtime-enabled: ${NOTIFICATION_REALTIME_ENABLED:true}
@@ -115,6 +126,22 @@ app:
     learning-reminder-zone: ${LEARNING_REMINDER_ZONE:Asia/Ho_Chi_Minh}
     learning-reminder-inactive-hours: ${LEARNING_REMINDER_INACTIVE_HOURS:24}
     learning-reminder-batch-size: ${LEARNING_REMINDER_BATCH_SIZE:200}
+    vocabulary-reminder-enabled: ${VOCABULARY_REMINDER_ENABLED:true}
+    vocabulary-reminder-cron: "${VOCABULARY_REMINDER_CRON:0 0 18 * * *}"
+    vocabulary-reminder-zone: ${VOCABULARY_REMINDER_ZONE:Asia/Ho_Chi_Minh}
+    vocabulary-reminder-min-due-words: ${VOCABULARY_REMINDER_MIN_DUE_WORDS:1}
+    vocabulary-reminder-batch-size: ${VOCABULARY_REMINDER_BATCH_SIZE:200}
+    email-outbox-enabled: ${EMAIL_OUTBOX_ENABLED:true}
+    email-outbox-poll-delay-ms: ${EMAIL_OUTBOX_POLL_DELAY_MS:10000}
+    email-outbox-batch-size: ${EMAIL_OUTBOX_BATCH_SIZE:20}
+    email-outbox-max-attempts: ${EMAIL_OUTBOX_MAX_ATTEMPTS:4}
+    email-outbox-lock-seconds: ${EMAIL_OUTBOX_LOCK_SECONDS:120}
+    email-outbox-retention-days: ${EMAIL_OUTBOX_RETENTION_DAYS:30}
+    email-outbox-cleanup-cron: "${EMAIL_OUTBOX_CLEANUP_CRON:0 30 3 * * *}"
+    weekly-report-enabled: ${WEEKLY_REPORT_ENABLED:false}
+    weekly-report-cron: "${WEEKLY_REPORT_CRON:0 0 8 * * MON}"
+    weekly-report-zone: ${WEEKLY_REPORT_ZONE:Asia/Ho_Chi_Minh}
+    weekly-report-batch-size: ${WEEKLY_REPORT_BATCH_SIZE:200}
   destination:
     seed:
       enabled: ${APP_DESTINATION_SEED_ENABLED:true}

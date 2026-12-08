@@ -21,6 +21,7 @@ import com.sep490.backend.modules.auth.entity.Role;
 import com.sep490.backend.modules.auth.entity.User;
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -33,6 +34,7 @@ import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +57,7 @@ public class AuthenticationService {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final long REGISTRATION_OTP_EXPIRY_MINUTES = 10;
+    private static final long PASSWORD_RESET_OTP_EXPIRY_MINUTES = 15;
 
     UserRepository userRepository;
     RoleRepository roleRepository;
@@ -89,6 +92,26 @@ public class AuthenticationService {
     @NonFinal
     @Value("${google.client-id:}")
     protected String GOOGLE_CLIENT_ID;
+
+    @NonFinal
+    @Value("${app.frontend-origin:http://localhost:5173}")
+    String frontendOrigin = "http://localhost:5173";
+
+    @NonFinal
+    @Value("${app.frontend-url:}")
+    String appFrontendUrl = "";
+
+    @NonFinal
+    @Value("${server.servlet.session.cookie.secure:false}")
+    boolean sessionCookieSecure = false;
+
+    @NonFinal
+    @Value("${app.auth.dev-otp-response-enabled:true}")
+    boolean devOtpResponseEnabled = true;
+
+    @NonFinal
+    @Autowired(required = false)
+    Environment springEnvironment;
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         String identifier = request.getUsername() != null ? request.getUsername().trim() : "";
@@ -186,7 +209,8 @@ public class AuthenticationService {
                     NotificationType.WELCOME,
                     "/onboarding").withEnglish(
                     "Welcome to Hola Vietnamese!",
-                    "Your Vietnamese learning profile is ready. Choose your goals and start your first lesson."));
+                    "Your Vietnamese learning profile is ready. Choose your goals and start your first lesson.")
+                    .withEvent(NotificationEventCode.WELCOME_ACCOUNT));
         }
 
         if (!user.isEnabled() || !"ACTIVE".equals(user.getStatus())) {
@@ -250,8 +274,11 @@ public class AuthenticationService {
         if (emailService.isConfigured()) {
             throw new AppException(ErrorCode.MAIL_DELIVERY_FAILED);
         }
-        log.warn("Mail is disabled; returning registration OTP in the development response for [{}]", user.getEmail());
-        return otp;
+        if (shouldExposeDevelopmentOtp()) {
+            log.warn("Mail is disabled; returning registration OTP in the development response for [{}]", user.getEmail());
+            return otp;
+        }
+        return null;
     }
 
     private void completeEmailVerification(User user) {
@@ -271,7 +298,8 @@ public class AuthenticationService {
                 NotificationType.WELCOME,
                 "/onboarding").withEnglish(
                 "Email verified",
-                "Welcome to Hola Vietnamese. Set your learning goals to get started."));
+                "Welcome to Hola Vietnamese. Set your learning goals to get started.")
+                .withEvent(NotificationEventCode.WELCOME_ACCOUNT));
     }
 
     @Transactional
@@ -294,7 +322,7 @@ public class AuthenticationService {
             throw new AppException(ErrorCode.MAIL_DELIVERY_FAILED);
         }
         log.info("Registration verification OTP regenerated for [{}]", user.getEmail());
-        return sent ? null : otp;
+        return !sent && shouldExposeDevelopmentOtp() ? otp : null;
     }
 
     private String generateOtp() {
@@ -312,10 +340,11 @@ public class AuthenticationService {
 
         String otp = generateOtp();
         user.setResetPasswordOtp(otp);
-        user.setResetPasswordOtpExpiry(LocalDateTime.now().plusMinutes(15));
+        user.setResetPasswordOtpExpiry(LocalDateTime.now().plusMinutes(PASSWORD_RESET_OTP_EXPIRY_MINUTES));
         userRepository.save(user);
 
-        boolean sent = emailService.sendPasswordResetOtp(user.getEmail(), otp);
+        boolean sent = emailService.sendPasswordResetOtp(
+                user.getEmail(), otp, PASSWORD_RESET_OTP_EXPIRY_MINUTES);
         if (sent) {
             log.info("Đã gửi mã OTP khôi phục mật khẩu cho email [{}]", email);
             return null;
@@ -323,8 +352,27 @@ public class AuthenticationService {
         if (emailService.isConfigured()) {
             throw new AppException(ErrorCode.MAIL_DELIVERY_FAILED);
         }
-        log.warn("Mail is disabled; returning password reset OTP in the development response for [{}]", email);
-        return otp;
+        if (shouldExposeDevelopmentOtp()) {
+            log.warn("Mail is disabled; returning password reset OTP in the development response for [{}]", email);
+            return otp;
+        }
+        return null;
+    }
+
+    private boolean shouldExposeDevelopmentOtp() {
+        if (emailService.isConfigured() || !devOtpResponseEnabled) {
+            return false;
+        }
+        if (EmailLinkResolver.isProductionRuntime(springEnvironment, sessionCookieSecure)) {
+            return false;
+        }
+        return new EmailLinkResolver(
+                frontendOrigin,
+                appFrontendUrl,
+                sessionCookieSecure,
+                new EmailProperties(),
+                springEnvironment)
+                .isLocalDevelopmentOrigin();
     }
 
     @Transactional
@@ -359,7 +407,8 @@ public class AuthenticationService {
                 NotificationType.SECURITY,
                 "/settings").withEnglish(
                 "Password reset",
-                "Your account password was just reset. If this was not you, contact support immediately."));
+                "Your account password was just reset. If this was not you, contact support immediately.")
+                .withEvent(NotificationEventCode.SECURITY_PASSWORD_RESET));
     }
 
     public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {

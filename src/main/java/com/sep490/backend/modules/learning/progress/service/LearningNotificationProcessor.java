@@ -1,5 +1,6 @@
 package com.sep490.backend.modules.learning.progress.service;
 
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationProperties;
@@ -103,14 +104,16 @@ public class LearningNotificationProcessor {
                     title -> "Bạn đã đăng ký khóa học \"" + title + "\".",
                     "Course enrollment successful",
                     title -> "You enrolled in the course \"" + title + "\".",
-                    NotificationType.COURSE).map(message -> candidate(message, eventKey));
+                    NotificationType.COURSE,
+                    NotificationEventCode.LEARNING_COURSE_ENROLLED).map(message -> candidate(message, eventKey));
             case "COURSE_COMPLETED" -> courseMessage(
                     entityId,
                     "Chúc mừng bạn đã hoàn thành khóa học!",
                     title -> "Bạn đã hoàn thành khóa học \"" + title + "\".",
                     "Congratulations on completing the course!",
                     title -> "You completed the course \"" + title + "\".",
-                    NotificationType.ACHIEVEMENT).map(message -> candidate(message, eventKey));
+                    NotificationType.ACHIEVEMENT,
+                    NotificationEventCode.LEARNING_COURSE_COMPLETED).map(message -> candidate(message, eventKey));
             case "LESSON_COMPLETED" -> lessonMessage(userId, entityId)
                     .map(message -> candidate(message, eventKey));
             case "QUIZ_PASSED" -> {
@@ -138,7 +141,8 @@ public class LearningNotificationProcessor {
             java.util.function.Function<String, String> message,
             String titleEn,
             java.util.function.Function<String, String> messageEn,
-            NotificationType type) {
+            NotificationType type,
+            NotificationEventCode eventCode) {
         var courses = db.rows("SELECT title FROM courses WHERE id=?", courseId);
         if (courses.isEmpty()) {
             return Optional.empty();
@@ -146,7 +150,8 @@ public class LearningNotificationProcessor {
         String courseTitle = String.valueOf(courses.getFirst().get("title"));
         return Optional.of(NotificationMessage.standard(
                 title, message.apply(courseTitle), type, "/learn/" + courseId)
-                .withEnglish(titleEn, messageEn.apply(courseTitle)));
+                .withEnglish(titleEn, messageEn.apply(courseTitle))
+                .withEvent(eventCode));
     }
 
     private Optional<NotificationMessage> lessonMessage(long userId, long lessonId) {
@@ -168,7 +173,8 @@ public class LearningNotificationProcessor {
                 "/learn/" + courseId + "/lesson/" + lessonId)
                 .withEnglish(
                         "Lesson completed",
-                        "You completed the lesson \"" + lesson.get("title") + "\"."));
+                        "You completed the lesson \"" + lesson.get("title") + "\".")
+                .withEvent(NotificationEventCode.LEARNING_LESSON_COMPLETED));
     }
 
     private Optional<NotificationMessage> quizMessage(
@@ -201,7 +207,10 @@ public class LearningNotificationProcessor {
                 perfect ? "Perfect score!" : "Quiz passed",
                 perfect
                         ? "You got a perfect score on the quiz \"" + quiz.get("title") + "\"."
-                        : "You passed the quiz \"" + quiz.get("title") + "\"."));
+                        : "You passed the quiz \"" + quiz.get("title") + "\".")
+                .withEvent(perfect
+                        ? NotificationEventCode.LEARNING_QUIZ_PERFECT
+                        : NotificationEventCode.LEARNING_QUIZ_PASSED));
     }
 
     private boolean eventExists(String eventType, long userId, long entityId) {

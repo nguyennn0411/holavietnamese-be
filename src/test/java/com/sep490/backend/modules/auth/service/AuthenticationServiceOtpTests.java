@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -100,6 +102,58 @@ class AuthenticationServiceOtpTests {
                 .isInstanceOf(AppException.class)
                 .extracting(error -> ((AppException) error).getErrorCode())
                 .isEqualTo(ErrorCode.EMAIL_NOT_VERIFIED);
+    }
+
+    @Test
+    void productionFrontendOriginAndDisabledFallbackFlagNeverExposeOtpInResponses() {
+        User user = pendingUser();
+        when(emailService.isConfigured()).thenReturn(false);
+        when(emailService.sendRegistrationVerificationOtp(eq(user.getEmail()), anyString(), eq(10L)))
+                .thenReturn(false);
+        when(emailService.sendPasswordResetOtp(eq(user.getEmail()), anyString(), eq(15L)))
+                .thenReturn(false);
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+
+        ReflectionTestUtils.setField(service, "frontendOrigin", "https://holavietnamese.online");
+        assertThat(service.sendRegistrationVerificationOtp(user)).isNull();
+        assertThat(service.resendVerificationEmail(user.getEmail())).isNull();
+        assertThat(service.initiateForgotPassword(user.getEmail())).isNull();
+
+        ReflectionTestUtils.setField(service, "frontendOrigin", "http://localhost:5173");
+        ReflectionTestUtils.setField(service, "devOtpResponseEnabled", false);
+        assertThat(service.sendRegistrationVerificationOtp(user)).isNull();
+        assertThat(service.initiateForgotPassword(user.getEmail())).isNull();
+
+        ReflectionTestUtils.setField(service, "devOtpResponseEnabled", true);
+        MockEnvironment prodEnv = new MockEnvironment();
+        prodEnv.setActiveProfiles("prod");
+        ReflectionTestUtils.setField(service, "springEnvironment", prodEnv);
+        assertThat(service.sendRegistrationVerificationOtp(user)).isNull();
+        assertThat(service.initiateForgotPassword(user.getEmail())).isNull();
+
+        // APP_FRONTEND_URL pointing to HTTPS production blocks OTP fallback even on default profile
+        ReflectionTestUtils.setField(service, "springEnvironment", null);
+        ReflectionTestUtils.setField(service, "appFrontendUrl", "https://holavietnamese.online");
+        assertThat(service.sendRegistrationVerificationOtp(user)).isNull();
+        assertThat(service.initiateForgotPassword(user.getEmail())).isNull();
+
+        // SESSION_COOKIE_SECURE=true (VPS HTTPS) blocks OTP fallback even if origin defaulted to localhost
+        ReflectionTestUtils.setField(service, "appFrontendUrl", "");
+        ReflectionTestUtils.setField(service, "sessionCookieSecure", true);
+        assertThat(service.sendRegistrationVerificationOtp(user)).isNull();
+        assertThat(service.initiateForgotPassword(user.getEmail())).isNull();
+
+        // Configured SMTP failure throws MAIL_DELIVERY_FAILED instead of falling back to JSON OTP
+        ReflectionTestUtils.setField(service, "sessionCookieSecure", false);
+        when(emailService.isConfigured()).thenReturn(true);
+        assertThatThrownBy(() -> service.sendRegistrationVerificationOtp(user))
+                .isInstanceOf(AppException.class)
+                .extracting(error -> ((AppException) error).getErrorCode())
+                .isEqualTo(ErrorCode.MAIL_DELIVERY_FAILED);
+        assertThatThrownBy(() -> service.initiateForgotPassword(user.getEmail()))
+                .isInstanceOf(AppException.class)
+                .extracting(error -> ((AppException) error).getErrorCode())
+                .isEqualTo(ErrorCode.MAIL_DELIVERY_FAILED);
     }
 
     private User pendingUser() {

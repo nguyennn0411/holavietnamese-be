@@ -5,6 +5,7 @@ import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 
 import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -93,7 +94,8 @@ public class CourseReviewService {
         NotificationType.CONTENT_REVIEW,
         "/admin/courses/" + courseId).withEnglish(
         "New course awaiting review",
-        "The course \"" + course.get("title") + "\" was submitted for approval."));
+        "The course \"" + course.get("title") + "\" was submitted for approval.")
+        .withEvent(NotificationEventCode.CONTENT_REVIEW_SUBMITTED));
   }
 
   @Transactional
@@ -127,9 +129,10 @@ public class CourseReviewService {
           approved ? "Khóa học đã được phê duyệt" : "Khóa học cần chỉnh sửa",
           detail,
           NotificationType.CONTENT_REVIEW,
-          "/admin/courses/" + courseId).withEnglish(
+          "/content/courses/" + courseId).withEnglish(
           approved ? "Course approved" : "Course needs changes",
-          detailEn));
+          detailEn)
+          .withEvent(NotificationEventCode.CONTENT_REVIEW_DECISION));
     }
   }
 
@@ -151,9 +154,10 @@ public class CourseReviewService {
         "Yêu cầu chỉnh sửa khóa học đã xuất bản",
         "Content Creator yêu cầu mở chỉnh sửa khóa học \"" + course.get("title") + "\". Lý do: " + reason.trim(),
         NotificationType.CONTENT_REVIEW,
-        "/content/courses/" + courseId + "?step=publish").withEnglish(
+        "/admin/courses/" + courseId + "?step=publish").withEnglish(
         "Edit request for a published course",
-        "A Content Creator asked to edit the course \"" + course.get("title") + "\". Reason: " + reason.trim()));
+        "A Content Creator asked to edit the course \"" + course.get("title") + "\". Reason: " + reason.trim())
+        .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_REQUEST));
   }
 
   @Transactional
@@ -189,7 +193,8 @@ public class CourseReviewService {
         NotificationType.CONTENT_REVIEW,
         "/content/courses/" + courseId).withEnglish(
         approved ? "Course editing unlocked" : "Edit request rejected",
-        detailEn));
+        detailEn)
+        .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_DECISION));
   }
 
   public List<String> readiness(long courseId) {

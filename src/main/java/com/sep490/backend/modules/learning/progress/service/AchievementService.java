@@ -2,6 +2,7 @@ package com.sep490.backend.modules.learning.progress.service;
 
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -123,7 +124,8 @@ public class AchievementService {
                                     "/achievements?badgeId=" + badge.getId()).withEnglish(
                                     "Badge unlocked: " + badge.getName() + " 🏆",
                                     "Congratulations! You earned the \"" + badge.getName() + "\" badge: "
-                                            + badge.getDescription() + " (+" + badge.getXpReward() + " XP)."),
+                                            + badge.getDescription() + " (+" + badge.getXpReward() + " XP).")
+                                    .withEvent(NotificationEventCode.ACHIEVEMENT_BADGE_UNLOCKED),
                             eventKey);
                 } catch (Exception ex) {
                     log.warn("Could not auto-award badge {}: {}", badge.getCode(), ex.getMessage());
@@ -210,7 +212,8 @@ public class AchievementService {
                             "/achievements?badgeId=" + badge.getId()).withEnglish(
                                     "Badge unlocked: " + badge.getName() + " 🏆",
                                     "Congratulations! You earned the \"" + badge.getName() + "\" badge: "
-                                            + badge.getDescription() + " (+" + badge.getXpReward() + " XP)."),
+                                            + badge.getDescription() + " (+" + badge.getXpReward() + " XP).")
+                                    .withEvent(NotificationEventCode.ACHIEVEMENT_BADGE_UNLOCKED),
                     eventKey);
 
             log.info("Đã mở khóa huy hiệu [{}] cho người dùng ID: {}", badge.getCode(), user.getId());

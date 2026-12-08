@@ -11,5 +11,12 @@ public class UserSettingsRequest extends RoleMutationProtectedRequest {
     private Boolean pronunciationHintsEnabled;
     private Boolean autoTranslateEnabled;
     private Boolean notificationsEnabled;
+    private Boolean learningEmailEnabled;
+    private Boolean learningReminderEmailEnabled;
+    private Boolean vocabularyReminderEmailEnabled;
+    private Boolean achievementEmailEnabled;
+    private Boolean weeklyReportEmailEnabled;
+    private Boolean systemEmailEnabled;
+    private Boolean contentReviewEmailEnabled;
     private Integer dailyLearningGoalMinutes;
 }
