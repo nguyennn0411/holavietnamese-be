@@ -174,7 +174,7 @@ public class AiRoleplayService {
             aiProviderService.setRuntimeApiKey(activeModel, rawKey);
         }
         // Judge objective progress in parallel with the character reply so the turn is not twice as slow.
-        java.util.concurrent.CompletableFuture<List<String>> objectiveJudge =
+        java.util.concurrent.CompletableFuture<JudgeVerdict> objectiveJudge =
                 startObjectiveJudge(scenario, session, previousMessages, userText, activeModel);
         GeminiApiClient.GeminiResponse geminiRes = aiProviderService.generateMultiTurn(
                 systemPrompt,
@@ -218,7 +218,8 @@ public class AiRoleplayService {
         messageRepository.save(aiMsg);
 
         // 3. Judge which scenario objectives the learner's turn completed (works for any scenario, by meaning).
-        List<String> completedTasks = awaitObjectiveJudge(objectiveJudge, scenario, session);
+        JudgeVerdict verdict = awaitObjectiveJudge(objectiveJudge, scenario, session);
+        List<String> completedTasks = verdict.done();
 
         // 4. Update session
         session.setTurnsCount((session.getTurnsCount() == null ? 0 : session.getTurnsCount()) + 1);
@@ -235,6 +236,7 @@ public class AiRoleplayService {
 
         AiMessageResponse response = aiTutorService.toMessageResponse(aiMsg);
         response.setCompletedTasks(completedTasks);
+        response.setSuggestions(verdict.suggestions());
         return response;
     }
 
@@ -258,7 +260,12 @@ public class AiRoleplayService {
         return out;
     }
 
-    private java.util.concurrent.CompletableFuture<List<String>> startObjectiveJudge(
+    /** Objectives done so far (scenario order) and hints for the next unfinished objective. */
+    record JudgeVerdict(List<String> done, List<Map<String, String>> suggestions) {
+        static JudgeVerdict empty() { return new JudgeVerdict(List.of(), List.of()); }
+    }
+
+    private java.util.concurrent.CompletableFuture<JudgeVerdict> startObjectiveJudge(
             AiScenario scenario,
             AiSession session,
             List<AiMessage> previousMessages,
@@ -271,7 +278,7 @@ public class AiRoleplayService {
                 .filter(o -> !done.contains(o.getKey()))
                 .toList();
         if (remaining.isEmpty()) {
-            return java.util.concurrent.CompletableFuture.completedFuture(List.of());
+            return java.util.concurrent.CompletableFuture.completedFuture(JudgeVerdict.empty());
         }
         String lastAiLine = "";
         for (int i = previousMessages.size() - 1; i >= 0; i--) {
@@ -297,7 +304,18 @@ public class AiRoleplayService {
                 - Chỉ tính khi học viên thực sự làm việc đó trong câu này; không tính vì nhân vật AI làm,
                   vì học viên chỉ nhắc đến, hay vì việc đó sắp xảy ra.
                 - Nếu phân vân, KHÔNG tính.
-                - Chỉ trả về một mảng JSON các id mục tiêu đã đạt, ví dụ ["task-1"]. Nếu không đạt mục tiêu nào, trả về []. Không giải thích, không markdown.
+                CÁCH CHẤM: với TỪNG mục tiêu, tách nó thành các hành động bắt buộc (nối bởi "và", "kèm", "trước khi", dấu phẩy...).
+                Ví dụ "Hỏi giá và thanh toán" gồm 2 phần: "hỏi giá" và "thanh toán / trả tiền". Hỏi "hết bao nhiêu tiền" mới là hỏi giá, CHƯA thanh toán.
+                Ví dụ "Gọi món phở bò kèm yêu cầu khẩu vị": "Cho cháu bát phở bò" mới gọi món, CHƯA có yêu cầu khẩu vị (ít hành, không cay...).
+                Rồi xét câu MỚI NHẤT của học viên có làm phần đó không (done true/false).
+                GỢI Ý: viết thêm 2 câu mẫu ngắn, tự nhiên mà học viên có thể nói ở lượt tiếp theo để hoàn thành TRỌN VẸN
+                (đủ mọi phần) mục tiêu ĐẦU TIÊN trong danh sách vẫn chưa đạt sau câu này. Câu mẫu đúng vai học viên,
+                dùng cách xưng hô khớp với câu của nhân vật AI (ví dụ nhân vật gọi "cháu" thì học viên xưng "cháu"),
+                kèm "meaning" là nghĩa tiếng Anh. Nếu mọi mục tiêu đều đã đạt thì "suggestions" là [].
+                Chỉ trả về JSON, không giải thích, không markdown, đúng dạng:
+                {"results":[{"id":"task-1","parts":[{"part":"chào hỏi","done":true},{"part":"xác nhận chỗ ngồi","done":false}]}],
+                 "suggestions":[{"text":"Dạ cháu chào cô ạ, bàn này còn trống không cô?","meaning":"Hello, is this table free?"}]}
+                Phải có đủ mọi mục tiêu trong danh sách.
                 """;
         String userPrompt = "KỊCH BẢN: " + (scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "")
                 + "\nVAI HỌC VIÊN: " + (scenario != null && scenario.getLearnerRoleTitle() != null ? scenario.getLearnerRoleTitle() : "")
@@ -308,26 +326,74 @@ public class AiRoleplayService {
 
         return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
             GeminiApiClient.GeminiResponse judged = aiProviderService.generateContent(systemPrompt, userPrompt, activeModel);
-            if (judged == null || judged.text() == null) return List.<String>of();
-            String raw = judged.text();
-            int start = raw.indexOf('[');
-            int end = raw.lastIndexOf(']');
-            if (start < 0 || end <= start) return List.<String>of();
-            return parseStringList(raw.substring(start, end + 1)).stream()
-                    .map(String::trim)
-                    .filter(remainingIds::contains)
-                    .toList();
+            if (judged == null || judged.text() == null) return JudgeVerdict.empty();
+            return new JudgeVerdict(
+                    parseJudgedObjectives(judged.text(), remainingIds),
+                    parseJudgedSuggestions(judged.text()));
         });
     }
 
-    private List<String> awaitObjectiveJudge(
-            java.util.concurrent.CompletableFuture<List<String>> judge,
+    /**
+     * Reads the judge's answer. An objective counts only when the judge listed its parts and
+     * every part is done, so "hỏi giá" alone never completes "Hỏi giá và thanh toán".
+     * The old answer shape (a bare array of ids) is not trusted: it carries no per-part verdict.
+     */
+    static List<String> parseJudgedObjectives(String raw, Set<String> allowedIds) {
+        Map<String, Object> root = parseJudgeJson(raw);
+        if (root == null || !(root.get("results") instanceof List<?> results)) return List.of();
+        List<String> done = new ArrayList<>();
+        for (Object item : results) {
+            if (!(item instanceof Map<?, ?> result)) continue;
+            String id = result.get("id") == null ? "" : String.valueOf(result.get("id")).trim();
+            if (!allowedIds.contains(id) || done.contains(id)) continue;
+            if (!(result.get("parts") instanceof List<?> parts) || parts.isEmpty()) continue;
+            boolean allDone = parts.stream().allMatch(part -> part instanceof Map<?, ?> m
+                    && (Boolean.TRUE.equals(m.get("done")) || "true".equalsIgnoreCase(String.valueOf(m.get("done")))));
+            if (allDone) done.add(id);
+        }
+        return done;
+    }
+
+    /** At most two { text, meaning } hints from the judge's answer; anything malformed is dropped. */
+    static List<Map<String, String>> parseJudgedSuggestions(String raw) {
+        Map<String, Object> root = parseJudgeJson(raw);
+        if (root == null || !(root.get("suggestions") instanceof List<?> items)) return List.of();
+        List<Map<String, String>> out = new ArrayList<>();
+        for (Object item : items) {
+            if (out.size() >= 2) break;
+            if (!(item instanceof Map<?, ?> m) || m.get("text") == null) continue;
+            String text = String.valueOf(m.get("text")).trim();
+            if (text.isEmpty() || text.length() > 240) continue;
+            String meaning = m.get("meaning") == null ? "" : String.valueOf(m.get("meaning")).trim();
+            out.add(Map.of("text", text, "meaning", meaning));
+        }
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parseJudgeJson(String raw) {
+        if (raw == null) return null;
+        int start = raw.indexOf('{');
+        int end = raw.lastIndexOf('}');
+        if (start < 0 || end <= start) return null;
+        try {
+            return new ObjectMapper().readValue(raw.substring(start, end + 1), Map.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private JudgeVerdict awaitObjectiveJudge(
+            java.util.concurrent.CompletableFuture<JudgeVerdict> judge,
             AiScenario scenario,
             AiSession session
     ) {
         Set<String> done = new HashSet<>(parseStringList(session.getCompletedTasksJson()));
+        List<Map<String, String>> suggestions = List.of();
         try {
-            done.addAll(judge.get(25, java.util.concurrent.TimeUnit.SECONDS));
+            JudgeVerdict verdict = judge.get(25, java.util.concurrent.TimeUnit.SECONDS);
+            done.addAll(verdict.done());
+            suggestions = verdict.suggestions();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
@@ -336,7 +402,8 @@ public class AiRoleplayService {
                     scenario != null ? scenario.getId() : null, e.getMessage());
         }
         // Keep scenario order.
-        return scenarioObjectives(scenario).stream().map(Map.Entry::getKey).filter(done::contains).toList();
+        List<String> ordered = scenarioObjectives(scenario).stream().map(Map.Entry::getKey).filter(done::contains).toList();
+        return new JudgeVerdict(ordered, suggestions);
     }
 
     /**
