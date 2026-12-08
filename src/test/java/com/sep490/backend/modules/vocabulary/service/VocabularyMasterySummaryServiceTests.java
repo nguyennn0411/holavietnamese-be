@@ -39,6 +39,7 @@ class VocabularyMasterySummaryServiceTests {
                         Clock.fixed(Instant.parse("2026-12-04T00:00:00Z"), ZoneOffset.UTC));
         var result = service.summary(7L);
 
+        assertThat(result.totalWords()).isEqualTo(10);
         assertThat(result.newWords()).isEqualTo(2);
         assertThat(result.learningWords()).isEqualTo(2);
         assertThat(result.reviewingWords()).isEqualTo(2);

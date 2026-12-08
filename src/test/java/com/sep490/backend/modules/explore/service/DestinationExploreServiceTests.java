@@ -220,6 +220,75 @@ class DestinationExploreServiceTests {
                 eq(1L));
     }
 
+    @Test
+    void vocabularyCandidatesGroupVariantsPerMasterWithoutCrossRegionLeak() {
+        var southPig =
+                new com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse(
+                        101L, 10L, "lợn", VietnamRegion.SOUTH, "heo", "con lợn", "pig",
+                        null, null, null, null, null, null, VocabularyStatus.PUBLISHED, null, null);
+        var southPigAlt =
+                new com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse(
+                        102L, 10L, "lợn", VietnamRegion.SOUTH, "con heo", "con lợn", "pig",
+                        null, null, null, null, null, null, VocabularyStatus.PUBLISHED, null, null);
+        var northBowl =
+                new com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse(
+                        201L, 20L, "bát", VietnamRegion.NORTH, "bát", "cái bát", "bowl",
+                        null, null, null, null, null, null, VocabularyStatus.PUBLISHED, null, null);
+
+        when(regional.publishedInRegion(VietnamRegion.SOUTH, "heo"))
+                .thenReturn(List.of(southPig, southPigAlt, northBowl));
+        when(words.search("heo", VocabularyStatus.PUBLISHED, null)).thenReturn(List.of());
+        when(regional.forDestination(List.of(10L), VietnamRegion.SOUTH))
+                .thenReturn(List.of(southPig, southPigAlt, northBowl));
+        var pigMaster = word(10L, "lợn", VocabularyStatus.PUBLISHED);
+        when(words.findExistingWords(List.of(10L))).thenReturn(List.of(pigMaster));
+
+        var regionalOnlyResult = service.vocabularyCandidates("heo", VietnamRegion.SOUTH, true);
+        assertThat(regionalOnlyResult).hasSize(1);
+        assertThat(regionalOnlyResult.getFirst().id()).isEqualTo(10L);
+        assertThat(regionalOnlyResult.getFirst().word()).isEqualTo("lợn");
+        assertThat(regionalOnlyResult.getFirst().regionalVariants())
+                .extracting(v -> v.word())
+                .containsExactly("heo", "con heo");
+        assertThat(regionalOnlyResult.getFirst().regionalVariants())
+                .allMatch(v -> v.region() == VietnamRegion.SOUTH);
+
+        var sharedWord =
+                new com.sep490.backend.modules.vocabulary.dto.response.VocabularyResponse(
+                        30L, "cảm ơn", "cam on", "verb", null, VocabularyStatus.PUBLISHED, null, null, List.of(), null, null);
+        when(words.search(null, VocabularyStatus.PUBLISHED, null)).thenReturn(List.of(sharedWord));
+        when(regional.forDestination(any(), eq(VietnamRegion.SOUTH))).thenReturn(List.of());
+
+        var allModeResult = service.vocabularyCandidates("", VietnamRegion.SOUTH, false);
+        assertThat(allModeResult).singleElement().satisfies(item -> {
+            assertThat(item.id()).isEqualTo(30L);
+            assertThat(item.word()).isEqualTo("cảm ơn");
+            assertThat(item.regionalVariants()).isEmpty();
+        });
+    }
+
+    @Test
+    void vocabularyVariantsFiltersStrictlyByDestinationRegion() {
+        var centralVariant =
+                new com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse(
+                        301L, 10L, "lợn", VietnamRegion.CENTRAL, "con heo", "con lợn", "pig",
+                        null, null, null, null, null, null, VocabularyStatus.PUBLISHED, null, null);
+        var northVariant =
+                new com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse(
+                        302L, 10L, "lợn", VietnamRegion.NORTH, "lợn", "con lợn", "pig",
+                        null, null, null, null, null, null, VocabularyStatus.PUBLISHED, null, null);
+        when(regional.forDestination(List.of(10L, 20L), VietnamRegion.CENTRAL))
+                .thenReturn(List.of(centralVariant, northVariant));
+
+        assertThat(service.vocabularyVariants(List.of(10L, 10L, 20L), VietnamRegion.CENTRAL))
+                .singleElement()
+                .satisfies(v -> {
+                    assertThat(v.region()).isEqualTo(VietnamRegion.CENTRAL);
+                    assertThat(v.word()).isEqualTo("con heo");
+                });
+        assertThat(service.vocabularyVariants(List.of(10L), null)).isEmpty();
+    }
+
     private static Destination destination(long id, DestinationStatus status) {
         var destination = new Destination();
         destination.setId(id);
