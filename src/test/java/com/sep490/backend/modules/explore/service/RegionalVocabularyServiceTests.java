@@ -72,11 +72,12 @@ class RegionalVocabularyServiceTests {
     }
 
     @Test
-    void forDestinationShortCircuitsEmptyIdsAndFiltersRequestedMasters() {
+    void forDestinationShortCircuitsEmptyIdsAndNullRegion() {
         assertThat(service.forDestination(List.of(), VietnamRegion.SOUTH)).isEmpty();
+        assertThat(service.forDestination(List.of(2L), null)).isEmpty();
+        assertThat(service.publishedInRegion(null, "heo")).isEmpty();
         verify(repository, never()).findAll(any(Specification.class), any(Sort.class));
 
-        var masterOne = master(1L, "quả dứa");
         var masterTwo = master(2L, "cha");
         when(repository.findAll(any(Specification.class), any(Sort.class)))
                 .thenReturn(List.of(variant(21L, masterTwo, VietnamRegion.SOUTH, "Ba")));

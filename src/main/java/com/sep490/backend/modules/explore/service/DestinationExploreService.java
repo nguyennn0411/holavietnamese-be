@@ -6,13 +6,16 @@ import com.sep490.backend.modules.ai.repository.AiScenarioRepository;
 import com.sep490.backend.modules.culture.repository.CultureArticleRepository;
 import com.sep490.backend.modules.explore.dto.request.DestinationExploreContentRequest;
 import com.sep490.backend.modules.explore.dto.response.DestinationExploreContentResponse;
+import com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse;
 import com.sep490.backend.modules.explore.dto.response.RelatedCourseLinksResponse;
 import com.sep490.backend.modules.explore.entity.Destination;
 import com.sep490.backend.modules.explore.entity.DestinationVocabulary;
 import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
+import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.mapper.DestinationMapper;
 import com.sep490.backend.modules.explore.repository.DestinationRepository;
 import com.sep490.backend.modules.explore.repository.DestinationVocabularyRepository;
+import com.sep490.backend.modules.vocabulary.dto.response.VocabularyResponse;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyWord;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
@@ -97,6 +100,25 @@ public class DestinationExploreService {
             variants =
                     adminRegional.forDestination(
                             vocabularyIds, destination.getRegion(), false);
+            if (!vocabularyIds.isEmpty() && destination.getRegion() != null) {
+                Map<Long, List<RegionalVocabularyResponse>> variantsByMasterId =
+                        groupByMasterForRegion(
+                                regional.forDestination(vocabularyIds, destination.getRegion()),
+                                destination.getRegion());
+                vocabulary =
+                        vocabulary.stream()
+                                .map(
+                                        w ->
+                                                new DestinationExploreContentResponse.Word(
+                                                        w.id(),
+                                                        w.word(),
+                                                        w.pronunciation(),
+                                                        w.status(),
+                                                        List.copyOf(
+                                                                variantsByMasterId.getOrDefault(
+                                                                        w.id(), List.of()))))
+                                .toList();
+            }
             variantPage = 0;
             variantSize = variants.size();
             variantTotalElements = variants.size();
@@ -268,6 +290,183 @@ public class DestinationExploreService {
             }
         }
         return content(id, true);
+    }
+
+    /** Lay bien the da xuat ban thuoc dung vung mien cho danh sach tu chuan. */
+    public List<RegionalVocabularyResponse> vocabularyVariants(
+            Collection<Long> vocabularyIds, VietnamRegion region) {
+        if (region == null || vocabularyIds == null || vocabularyIds.isEmpty()) {
+            return List.of();
+        }
+        List<Long> uniqueIds =
+                vocabularyIds.stream().filter(wid -> wid != null && wid > 0).distinct().toList();
+        if (uniqueIds.isEmpty()) {
+            return List.of();
+        }
+        return regional.forDestination(uniqueIds, region).stream()
+                .filter(v -> v.region() == region)
+                .toList();
+    }
+
+    /**
+     * Tim kiem tu vung chuan cho man hinh lien ket diem den theo 2 che do:
+     * regionalOnly=true chi tra tu chuan co bien the da xuat ban thuoc vung hien tai;
+     * regionalOnly=false tra tat ca tu chuan da xuat ban phu hop kem bien the cua vung (neu co).
+     */
+    public List<DestinationExploreContentResponse.Word> vocabularyCandidates(
+            String keyword, VietnamRegion region, boolean regionalOnly) {
+        String trimmed = keyword == null ? "" : keyword.strip();
+        if (regionalOnly) {
+            if (region == null) {
+                return List.of();
+            }
+            Map<Long, List<RegionalVocabularyResponse>> byMaster = new LinkedHashMap<>();
+            Map<Long, String> wordByMaster = new LinkedHashMap<>();
+            for (RegionalVocabularyResponse variant :
+                    regional.publishedInRegion(region, trimmed.isEmpty() ? null : trimmed)) {
+                if (variant.region() != region) continue;
+                byMaster.computeIfAbsent(variant.vocabularyId(), k -> new ArrayList<>()).add(variant);
+                wordByMaster.putIfAbsent(variant.vocabularyId(), variant.masterWord());
+            }
+
+            Map<Long, VocabularyResponse> masterInfo = new LinkedHashMap<>();
+            if (!trimmed.isEmpty()) {
+                List<VocabularyResponse> masterMatches =
+                        words.search(trimmed, VocabularyStatus.PUBLISHED, null);
+                List<Long> additionalIds = new ArrayList<>();
+                for (VocabularyResponse w : masterMatches) {
+                    masterInfo.put(w.id(), w);
+                    if (!byMaster.containsKey(w.id())) {
+                        additionalIds.add(w.id());
+                    }
+                }
+                List<Long> idsForAllVariants = new ArrayList<>(byMaster.keySet());
+                idsForAllVariants.addAll(additionalIds);
+                if (!idsForAllVariants.isEmpty()) {
+                    Map<Long, List<RegionalVocabularyResponse>> refreshed =
+                            groupByMasterForRegion(
+                                    regional.forDestination(idsForAllVariants, region), region);
+                    for (var entry : refreshed.entrySet()) {
+                        byMaster.put(entry.getKey(), entry.getValue());
+                        if (!entry.getValue().isEmpty()) {
+                            wordByMaster.putIfAbsent(
+                                    entry.getKey(), entry.getValue().getFirst().masterWord());
+                        }
+                    }
+                }
+            }
+
+            List<Long> missingInfoIds =
+                    byMaster.keySet().stream()
+                            .filter(id -> !masterInfo.containsKey(id))
+                            .toList();
+            if (!missingInfoIds.isEmpty()) {
+                for (VocabularyWord entity : words.findExistingWords(missingInfoIds)) {
+                    if (entity.getStatus() == VocabularyStatus.PUBLISHED) {
+                        masterInfo.put(entity.getId(), toMinimalResponse(entity));
+                    }
+                }
+            }
+
+            List<DestinationExploreContentResponse.Word> result = new ArrayList<>(byMaster.size());
+            for (var entry : byMaster.entrySet()) {
+                Long masterId = entry.getKey();
+                VocabularyResponse info = masterInfo.get(masterId);
+                String text = info != null ? info.word() : wordByMaster.get(masterId);
+                String pronunciation = info != null ? info.pronunciation() : null;
+                String status =
+                        info != null && info.status() != null
+                                ? info.status().name()
+                                : VocabularyStatus.PUBLISHED.name();
+                result.add(
+                        new DestinationExploreContentResponse.Word(
+                                masterId,
+                                text,
+                                pronunciation,
+                                status,
+                                List.copyOf(entry.getValue())));
+            }
+            return result;
+        }
+
+        List<VocabularyResponse> masterMatches =
+                words.search(trimmed.isEmpty() ? null : trimmed, VocabularyStatus.PUBLISHED, null);
+        Map<Long, VocabularyResponse> orderedMasters = new LinkedHashMap<>();
+        for (VocabularyResponse w : masterMatches) {
+            orderedMasters.put(w.id(), w);
+        }
+
+        Map<Long, List<RegionalVocabularyResponse>> variantsByMaster = Map.of();
+        if (region != null) {
+            if (!trimmed.isEmpty()) {
+                List<Long> extraMasterIds = new ArrayList<>();
+                for (RegionalVocabularyResponse variant :
+                        regional.publishedInRegion(region, trimmed)) {
+                    if (variant.region() == region
+                            && !orderedMasters.containsKey(variant.vocabularyId())) {
+                        extraMasterIds.add(variant.vocabularyId());
+                    }
+                }
+                if (!extraMasterIds.isEmpty()) {
+                    List<Long> uniqueExtras = new ArrayList<>(new LinkedHashSet<>(extraMasterIds));
+                    for (VocabularyWord entity : words.findExistingWords(uniqueExtras)) {
+                        if (entity.getStatus() == VocabularyStatus.PUBLISHED) {
+                            orderedMasters.put(entity.getId(), toMinimalResponse(entity));
+                        }
+                    }
+                }
+            }
+            if (!orderedMasters.isEmpty()) {
+                variantsByMaster =
+                        groupByMasterForRegion(
+                                regional.forDestination(orderedMasters.keySet(), region), region);
+            }
+        }
+
+        List<DestinationExploreContentResponse.Word> result =
+                new ArrayList<>(orderedMasters.size());
+        for (VocabularyResponse master : orderedMasters.values()) {
+            result.add(
+                    new DestinationExploreContentResponse.Word(
+                            master.id(),
+                            master.word(),
+                            master.pronunciation(),
+                            master.status() == null
+                                    ? VocabularyStatus.PUBLISHED.name()
+                                    : master.status().name(),
+                            List.copyOf(variantsByMaster.getOrDefault(master.id(), List.of()))));
+        }
+        return result;
+    }
+
+    private static Map<Long, List<RegionalVocabularyResponse>> groupByMasterForRegion(
+            List<RegionalVocabularyResponse> variants, VietnamRegion region) {
+        if (variants == null || variants.isEmpty() || region == null) {
+            return Map.of();
+        }
+        Map<Long, List<RegionalVocabularyResponse>> grouped = new LinkedHashMap<>();
+        for (RegionalVocabularyResponse variant : variants) {
+            if (variant.region() == region) {
+                grouped.computeIfAbsent(variant.vocabularyId(), k -> new ArrayList<>())
+                        .add(variant);
+            }
+        }
+        return grouped;
+    }
+
+    private static VocabularyResponse toMinimalResponse(VocabularyWord entity) {
+        return new VocabularyResponse(
+                entity.getId(),
+                entity.getWord(),
+                entity.getPronunciation(),
+                entity.getPartOfSpeech(),
+                entity.getAudioUrl(),
+                entity.getStatus(),
+                entity.getPublishedAt(),
+                entity.getArchivedAt(),
+                List.of(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt());
     }
 
     /** Doc cac ID lien ket theo thu tu hien thi da luu. */

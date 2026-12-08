@@ -4,6 +4,8 @@ import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.security.ContentPermissions;
 import com.sep490.backend.modules.explore.dto.request.DestinationExploreContentRequest;
 import com.sep490.backend.modules.explore.dto.response.DestinationExploreContentResponse;
+import com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse;
+import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.service.DestinationExploreService;
 
 import jakarta.validation.Valid;
@@ -12,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,6 +27,31 @@ public class DestinationExploreController {
     public ApiResponse<DestinationExploreContentResponse> content(
             @PathVariable long id, @RequestParam(defaultValue = "0") int page) {
         return ApiResponse.success(service.content(id, false, page));
+    }
+
+    /** Tim tu vung chuan va bien the theo vung mien cho giao dien lien ket diem den. */
+    @PreAuthorize(ContentPermissions.EXPLORE_READ_ACCESS)
+    @GetMapping({
+        "/api/admin/destinations/vocabulary-candidates",
+        "/api/content/destinations/vocabulary-candidates"
+    })
+    public ApiResponse<List<DestinationExploreContentResponse.Word>> vocabularyCandidates(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) VietnamRegion region,
+            @RequestParam(defaultValue = "false") boolean regionalOnly) {
+        return ApiResponse.success(service.vocabularyCandidates(keyword, region, regionalOnly));
+    }
+
+    /** Tinh lai bien the vung mien cho danh sach tu chuan khi thay doi vung mien diem den. */
+    @PreAuthorize(ContentPermissions.EXPLORE_READ_ACCESS)
+    @GetMapping({
+        "/api/admin/destinations/vocabulary-variants",
+        "/api/content/destinations/vocabulary-variants"
+    })
+    public ApiResponse<List<RegionalVocabularyResponse>> vocabularyVariants(
+            @RequestParam(required = false) VietnamRegion region,
+            @RequestParam(required = false) List<Long> vocabularyIds) {
+        return ApiResponse.success(service.vocabularyVariants(vocabularyIds, region));
     }
 
     /** Lay noi dung lien ket de quan tri vien chinh sua. */

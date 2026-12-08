@@ -177,7 +177,14 @@ public class RegionalVocabularyService {
     /** Lay cac bien the thuoc vung va cac tu chuan da gan vao dia diem. */
     public List<RegionalVocabularyResponse> forDestination(
             Collection<Long> masterIds, VietnamRegion region) {
-        if (masterIds.isEmpty()) return List.of();
+        if (masterIds == null || masterIds.isEmpty() || region == null) return List.of();
         return search(null, region, null, masterIds, null, true);
+    }
+
+    /** Lay cac bien the da xuat ban thuoc mot vung cu the, ho tro tim theo tu khoa. */
+    public List<RegionalVocabularyResponse> publishedInRegion(
+            VietnamRegion region, String keyword) {
+        if (region == null) return List.of();
+        return search(keyword, region, null, null, null, true);
     }
 }

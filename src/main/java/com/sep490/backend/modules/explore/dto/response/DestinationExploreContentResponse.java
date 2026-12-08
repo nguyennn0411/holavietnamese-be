@@ -39,7 +39,16 @@ public record DestinationExploreContentResponse(
                 List.of(),
                 List.of());
     }
-    public record Word(Long id, String word, String pronunciation, String status) {}
+    public record Word(
+            Long id,
+            String word,
+            String pronunciation,
+            String status,
+            List<RegionalVocabularyResponse> regionalVariants) {
+        public Word(Long id, String word, String pronunciation, String status) {
+            this(id, word, pronunciation, status, List.of());
+        }
+    }
 
     public record Scenario(
             String id,
