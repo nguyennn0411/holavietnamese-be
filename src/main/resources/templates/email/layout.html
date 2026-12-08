@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>{{SUBJECT}}</title>
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:AllowPNG/>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      background-color: #FFFCF7 !important;
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+    table, td {
+      mso-table-lspace: 0pt !important;
+      mso-table-rspace: 0pt !important;
+      border-collapse: collapse !important;
+    }
+    img {
+      -ms-interpolation-mode: bicubic;
+      border: 0;
+      outline: none;
+      text-decoration: none;
+    }
+    a[x-apple-data-detectors],
+    .unstyle-auto-detected-links a {
+      border-bottom: 0 !important;
+      cursor: default !important;
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+    @media only screen and (max-width: 620px) {
+      .email-shell {
+        padding: 16px 12px !important;
+      }
+      .email-card-pad {
+        padding: 24px 20px !important;
+      }
+      .email-header-pad {
+        padding: 20px 20px 16px 20px !important;
+      }
+      .email-footer-pad {
+        padding: 18px 20px 22px 20px !important;
+      }
+      .email-heading {
+        font-size: 22px !important;
+        line-height: 29px !important;
+      }
+      .email-otp-code {
+        font-size: 28px !important;
+        letter-spacing: 6px !important;
+      }
+    }
+    @media (prefers-color-scheme: dark) {
+      .email-bg {
+        background-color: #161922 !important;
+      }
+      .email-card {
+        background-color: #1F2430 !important;
+        border-color: #32394A !important;
+      }
+      .email-header-divider,
+      .email-footer-cell {
+        border-color: #32394A !important;
+      }
+      .email-heading,
+      .email-text-strong,
+      .email-otp-code {
+        color: #F8FAFC !important;
+      }
+      .email-text {
+        color: #E2E8F0 !important;
+      }
+      .email-muted {
+        color: #CBD5E1 !important;
+      }
+      .email-otp-box,
+      .email-notice-box,
+      .email-detail-box,
+      .email-footer-cell {
+        background-color: #272D3B !important;
+        border-color: #3B4459 !important;
+      }
+      .email-badge-pill {
+        background-color: #3A271B !important;
+        border-color: #9A3412 !important;
+        color: #FDBA74 !important;
+      }
+      .email-logo-wrap {
+        background-color: #FFFCF7 !important;
+        border-radius: 8px !important;
+        padding: 4px 8px !important;
+      }
+    }
+  </style>
+</head>
+<body class="email-bg" style="margin:0;padding:0;background-color:#FFFCF7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#253044;">
+  <!-- Preheader (hidden inbox preview text) -->
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
+    {{PREHEADER}}
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFCF7" class="email-bg" style="width:100%;background-color:#FFFCF7;">
+    <tr>
+      <td align="center" class="email-shell" style="padding:28px 16px;">
+        <!--[if mso]>
+        <table role="presentation" align="center" border="0" cellspacing="0" cellpadding="0" width="600">
+        <tr>
+        <td>
+        <![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" class="email-card" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E8E5DF;border-radius:16px;overflow:hidden;">
+          {{{HEADER}}}
+          <tr>
+            <td class="email-card-pad" style="padding:28px 32px 28px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#253044;">
+              {{{CONTENT}}}
+            </td>
+          </tr>
+          {{{FOOTER}}}
+        </table>
+        <!--[if mso]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

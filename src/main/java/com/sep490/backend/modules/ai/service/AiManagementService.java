@@ -14,6 +14,7 @@ import com.sep490.backend.modules.ai.entity.AiUsageLog;
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ContentException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -425,7 +426,8 @@ public class AiManagementService {
                 NotificationType.CONTENT_REVIEW,
                 "/admin/ai-scenarios/" + sc.getId()).withEnglish(
                 "New AI scenario awaiting review",
-                "The AI scenario \"" + sc.getTitle() + "\" was submitted for approval."));
+                "The AI scenario \"" + sc.getTitle() + "\" was submitted for approval.")
+                .withEvent(NotificationEventCode.CONTENT_REVIEW_SUBMITTED));
 
         return aiRoleplayService.toScenarioResponse(sc);
     }
@@ -486,7 +488,8 @@ public class AiManagementService {
                     NotificationType.CONTENT_REVIEW,
                     "/content/ai-scenarios/" + sc.getId()).withEnglish(
                     approved ? "AI scenario approved" : "AI scenario needs changes",
-                    detailEn));
+                    detailEn)
+                    .withEvent(NotificationEventCode.CONTENT_REVIEW_DECISION));
         }
 
         return aiRoleplayService.toScenarioResponse(sc);
@@ -536,7 +539,8 @@ public class AiManagementService {
                 NotificationType.CONTENT_REVIEW,
                 "/admin/ai-scenarios/" + sc.getId()).withEnglish(
                 "Edit request for a published AI scenario",
-                "A Content Creator asked to edit the AI scenario \"" + sc.getTitle() + "\". Reason: " + cleanReason));
+                "A Content Creator asked to edit the AI scenario \"" + sc.getTitle() + "\". Reason: " + cleanReason)
+                .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_REQUEST));
 
         return aiRoleplayService.toScenarioResponse(sc);
     }
@@ -600,7 +604,8 @@ public class AiManagementService {
                     NotificationType.CONTENT_REVIEW,
                     "/content/ai-scenarios/" + sc.getId()).withEnglish(
                     approved ? "AI scenario editing unlocked" : "AI scenario edit request rejected",
-                    detailEn));
+                    detailEn)
+                    .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_DECISION));
         }
 
         return aiRoleplayService.toScenarioResponse(sc);

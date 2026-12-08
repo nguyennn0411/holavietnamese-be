@@ -1,5 +1,6 @@
 package com.sep490.backend.modules.learning.path.service;
 
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -130,7 +131,8 @@ public class LearningPathService {
           NotificationType.COURSE,
           "/learning-path").withEnglish(
           "Learning path preferences saved",
-          "Your learning goals and level were updated successfully."),
+          "Your learning goals and level were updated successfully.")
+          .withEvent(NotificationEventCode.LEARNING_PATH_PREFERENCES_SAVED),
           "LP_PREF_UPDATED:" + user + ":" + (System.currentTimeMillis() / 120_000));
     }
 
@@ -189,7 +191,8 @@ public class LearningPathService {
         "Learning path applied",
         "Your path with " + courseIds.size() + (courseIds.size() == 1 ? " course" : " courses") + " is set up"
             + (courseTitles.isBlank() ? "." : ": " + courseTitles + ".")
-            + " Start your first course now!"),
+            + " Start your first course now!")
+        .withEvent(NotificationEventCode.LEARNING_PATH_APPLIED),
         "LEARNING_PATH_APPLIED:" + user + ":" + appliedVersion);
 
     return me(user);

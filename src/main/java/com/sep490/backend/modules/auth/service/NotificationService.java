@@ -3,6 +3,9 @@ package com.sep490.backend.modules.auth.service;
 import com.sep490.backend.common.dto.PageResponse;
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.EmailCategory;
+import com.sep490.backend.common.notification.EmailNotificationPolicy;
+import com.sep490.backend.common.notification.EmailOutboxPort;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationProperties;
@@ -43,6 +46,7 @@ public class NotificationService implements NotificationPort {
     private final NotificationProperties properties;
     private final Clock clock;
     private final EmailService emailService;
+    private final EmailOutboxPort emailOutboxPort;
 
     @Autowired
     public NotificationService(
@@ -51,13 +55,25 @@ public class NotificationService implements NotificationPort {
             NotificationStreamHub streamHub,
             NotificationProperties properties,
             Clock clock,
-            EmailService emailService) {
+            EmailService emailService,
+            @Autowired(required = false) EmailOutboxPort emailOutboxPort) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
         this.streamHub = streamHub;
         this.properties = properties;
         this.clock = clock;
         this.emailService = emailService;
+        this.emailOutboxPort = emailOutboxPort;
+    }
+
+    public NotificationService(
+            NotificationRepository notificationRepository,
+            UserRepository userRepository,
+            NotificationStreamHub streamHub,
+            NotificationProperties properties,
+            Clock clock,
+            EmailService emailService) {
+        this(notificationRepository, userRepository, streamHub, properties, clock, emailService, null);
     }
 
     NotificationService(
@@ -66,7 +82,7 @@ public class NotificationService implements NotificationPort {
             NotificationStreamHub streamHub,
             NotificationProperties properties,
             Clock clock) {
-        this(notificationRepository, userRepository, streamHub, properties, clock, null);
+        this(notificationRepository, userRepository, streamHub, properties, clock, null, null);
     }
 
     @Transactional(readOnly = true)
@@ -141,10 +157,16 @@ public class NotificationService implements NotificationPort {
 
     /** Direct creation API retained for administrative/dev use. */
     @Transactional
+    public NotificationResponse createNotification(User user, NotificationMessage message) {
+        return persist(user, message, null, isInAppEligible(user, message), isEmailEligible(user, message));
+    }
+
+    /** Direct creation API retained for administrative/dev use. */
+    @Transactional
     public NotificationResponse createNotification(
             User user, String title, String message, String type, String linkUrl) {
-        return persist(user, NotificationMessage.standard(
-                title, message, parseType(type), linkUrl), null);
+        return createNotification(user, NotificationMessage.standard(
+                title, message, parseType(type), linkUrl));
     }
 
     @Transactional
@@ -155,7 +177,7 @@ public class NotificationService implements NotificationPort {
         return createNotification(user, title, message, type, linkUrl);
     }
 
-    /** Broadcasts a non-mandatory message to active users who have notifications enabled. */
+    /** Broadcasts a non-mandatory message to active users matching in-app or email preferences. */
     @Transactional
     public int createNotificationForAll(
             String title, String message, String type, String linkUrl) {
@@ -183,16 +205,17 @@ public class NotificationService implements NotificationPort {
             log.debug("Bỏ qua thông báo vì user {} không còn tồn tại", userId);
             return false;
         }
-        if (!isEligible(user, message)) {
+        boolean sendInApp = isInAppEligible(user, message);
+        boolean sendEmail = isEmailEligible(user, message);
+        if (!sendInApp && !sendEmail) {
             return false;
         }
 
-        if (normalizedEventKey != null
-                && notificationRepository.findByUserIdAndEventKey(userId, normalizedEventKey).isPresent()) {
+        if (normalizedEventKey != null && isDuplicateEvent(userId, normalizedEventKey, sendEmail)) {
             return false;
         }
 
-        persist(user, message, normalizedEventKey);
+        persist(user, message, normalizedEventKey, sendInApp, sendEmail);
         return true;
     }
 
@@ -204,8 +227,10 @@ public class NotificationService implements NotificationPort {
         }
         int sent = 0;
         for (User user : userRepository.findActiveUsersByRole(role.trim().toUpperCase(Locale.ROOT))) {
-            if (isEligible(user, message)) {
-                persist(user, message, null);
+            boolean sendInApp = isInAppEligible(user, message);
+            boolean sendEmail = isEmailEligible(user, message);
+            if (sendInApp || sendEmail) {
+                persist(user, message, null, sendInApp, sendEmail);
                 sent++;
             }
         }
@@ -220,8 +245,10 @@ public class NotificationService implements NotificationPort {
         }
         int sent = 0;
         for (User user : userRepository.findAllActiveUsers()) {
-            if (isEligible(user, message)) {
-                persist(user, message, null);
+            boolean sendInApp = isInAppEligible(user, message);
+            boolean sendEmail = isEmailEligible(user, message);
+            if (sendInApp || sendEmail) {
+                persist(user, message, null, sendInApp, sendEmail);
                 sent++;
             }
         }
@@ -239,30 +266,53 @@ public class NotificationService implements NotificationPort {
     }
 
     private NotificationResponse persist(
-            User user, NotificationMessage message, String eventKey) {
-        Notification notification = new Notification();
-        notification.setUser(user);
-        notification.setTitle(requireLength(message.title(), 200, "title"));
-        notification.setMessage(requireLength(message.message(), MAX_MESSAGE_LENGTH, "message"));
-        notification.setTitleEn(requireLength(message.titleEn(), 200, "titleEn"));
-        notification.setMessageEn(requireLength(message.messageEn(), MAX_MESSAGE_LENGTH, "messageEn"));
-        notification.setType(message.type().name());
-        notification.setLinkUrl(requireLength(message.linkUrl(), 500, "linkUrl"));
-        notification.setEventKey(requireLength(eventKey, 200, "eventKey"));
-        notification.setIsRead(false);
-        notification.setCreatedAt(LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC));
+            User user,
+            NotificationMessage message,
+            String eventKey,
+            boolean sendInApp,
+            boolean sendEmail) {
+        NotificationResponse response = null;
+        if (sendInApp) {
+            Notification notification = new Notification();
+            notification.setUser(user);
+            notification.setTitle(requireLength(message.title(), 200, "title"));
+            notification.setMessage(requireLength(message.message(), MAX_MESSAGE_LENGTH, "message"));
+            notification.setTitleEn(requireLength(message.titleEn(), 200, "titleEn"));
+            notification.setMessageEn(requireLength(message.messageEn(), MAX_MESSAGE_LENGTH, "messageEn"));
+            notification.setType(message.type().name());
+            notification.setLinkUrl(requireLength(message.linkUrl(), 500, "linkUrl"));
+            notification.setEventKey(requireLength(eventKey, 200, "eventKey"));
+            notification.setIsRead(false);
+            notification.setCreatedAt(LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC));
 
-        Notification saved = notificationRepository.save(notification);
-        NotificationResponse response = mapToResponse(saved);
-        afterCommit(() -> streamHub.push(user.getId(), response));
-        if (properties.isEmailEnabled() && emailService != null) {
-            afterCommit(() -> emailService.sendNotification(
-                    user.getEmail(), user.getFullName(), message));
+            Notification saved = notificationRepository.save(notification);
+            response = mapToResponse(saved);
+            NotificationResponse ssePayload = response;
+            afterCommit(() -> streamHub.push(user.getId(), ssePayload));
+        }
+        if (sendEmail) {
+            if (useOutbox()) {
+                emailOutboxPort.enqueue(user.getId(), user.getEmail(), user.getFullName(), message, eventKey);
+            } else if (emailService != null) {
+                afterCommit(() -> emailService.sendNotification(
+                        user.getEmail(), user.getFullName(), message));
+            }
         }
         return response;
     }
 
-    private boolean isEligible(User user, NotificationMessage message) {
+    private boolean isDuplicateEvent(Long userId, String normalizedEventKey, boolean sendEmail) {
+        if (notificationRepository.findByUserIdAndEventKey(userId, normalizedEventKey).isPresent()) {
+            return true;
+        }
+        return sendEmail && useOutbox() && emailOutboxPort.existsByIdempotencyKey(normalizedEventKey);
+    }
+
+    private boolean useOutbox() {
+        return properties.isEmailOutboxEnabled() && emailOutboxPort != null;
+    }
+
+    private boolean isInAppEligible(User user, NotificationMessage message) {
         if (Boolean.TRUE.equals(user.getIsRemoved())) {
             return false;
         }
@@ -272,6 +322,29 @@ public class NotificationService implements NotificationPort {
         return user.isEnabled()
                 && "ACTIVE".equalsIgnoreCase(user.getStatus())
                 && !Boolean.FALSE.equals(user.getNotificationsEnabled());
+    }
+
+    private boolean isEmailEligible(User user, NotificationMessage message) {
+        if (!properties.isEmailEnabled() || Boolean.TRUE.equals(user.getIsRemoved())) {
+            return false;
+        }
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            return false;
+        }
+        EmailNotificationPolicy.Decision decision = EmailNotificationPolicy.evaluate(message);
+        if (!decision.emailEligible()) {
+            return false;
+        }
+        if (decision.category() == EmailCategory.SECURITY) {
+            return true;
+        }
+        if (!user.allowsEmail(decision.category())) {
+            return false;
+        }
+        if (decision.mandatoryEmail() || message.mandatory()) {
+            return true;
+        }
+        return user.isEnabled() && "ACTIVE".equalsIgnoreCase(user.getStatus());
     }
 
     private void afterCommit(Runnable action) {

@@ -4,6 +4,7 @@ import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.dto.PageResponse;
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -209,7 +210,8 @@ public class AdminService {
                     NotificationType.SECURITY,
                     "/settings").withEnglish(
                     "Account status updated",
-                    "An administrator changed your account status to " + normalizedStatus + "."));
+                    "An administrator changed your account status to " + normalizedStatus + ".")
+                    .withEvent(NotificationEventCode.SECURITY_ACCOUNT_STATUS_CHANGED));
         }
         logAdminAction("TOGGLE_USER_STATUS", "User ID: " + id, "Set status to: " + normalizedStatus);
         return mapToAdminUserResponse(user);
@@ -248,7 +250,8 @@ public class AdminService {
                 NotificationType.SECURITY,
                 "/settings").withEnglish(
                 "Account role updated",
-                "Your current role is " + requestedRole + "."));
+                "Your current role is " + requestedRole + ".")
+                .withEvent(NotificationEventCode.SECURITY_ROLE_CHANGED));
         logAdminAction("UPDATE_USER_ROLE", "User ID: " + id, "Updated role to: " + requestedRole);
         return mapToAdminUserResponse(user);
     }

@@ -4,6 +4,7 @@ import static com.sep490.backend.modules.learning.shared.repository.ContentStore
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -184,7 +185,8 @@ public class LearningPathAssessmentService {
           "Bạn đã đạt bài kiểm tra tổng kết. Mở lộ trình học để xem gợi ý học tiếp.",
           NotificationType.COURSE, "/learning-path").withEnglish(
           "Congratulations on completing your learning path!",
-          "You passed the final assessment. Open your learning path to see what to learn next."),
+          "You passed the final assessment. Open your learning path to see what to learn next.")
+          .withEvent(NotificationEventCode.LEARNING_PATH_COMPLETED),
           "LEARNING_PATH_COMPLETED:" + user + ":" + context.revision());
     }
     return me(user);
@@ -261,7 +263,8 @@ public class LearningPathAssessmentService {
         NotificationType.COURSE,
         "/learning-path").withEnglish(
         "Congratulations on reaching level " + nextLevel + "!",
-        "Your new " + nextLevel + " path with " + selectedCourseIds.size() + " courses is ready for you."),
+        "Your new " + nextLevel + " path with " + selectedCourseIds.size() + " courses is ready for you.")
+        .withEvent(NotificationEventCode.LEARNING_PATH_LEVEL_ADVANCED),
         "LEARNING_PATH_ADVANCED:" + user + ":" + revision + ":" + nextLevel);
     return withAssessment(user, applied);
   }

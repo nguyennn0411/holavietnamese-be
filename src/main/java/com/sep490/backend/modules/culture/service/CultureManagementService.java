@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -241,7 +242,8 @@ public class CultureManagementService {
                 NotificationType.CONTENT_REVIEW,
                 "/admin/culture/" + article.getId()).withEnglish(
                 "New culture article awaiting review",
-                "The culture article \"" + displayTitle(article) + "\" was submitted for approval."));
+                "The culture article \"" + displayTitle(article) + "\" was submitted for approval.")
+                .withEvent(NotificationEventCode.CONTENT_REVIEW_SUBMITTED));
         return response;
     }
 
@@ -301,7 +303,8 @@ public class CultureManagementService {
                     approved ? "Culture article approved" : "Culture article needs changes",
                     approved
                             ? "The article \"" + displayTitle(article) + "\" was approved and published for learners."
-                            : "The article \"" + displayTitle(article) + "\" needs changes. Feedback: " + cleanNote));
+                            : "The article \"" + displayTitle(article) + "\" needs changes. Feedback: " + cleanNote)
+                    .withEvent(NotificationEventCode.CONTENT_REVIEW_DECISION));
         }
         return response;
     }
@@ -342,7 +345,8 @@ public class CultureManagementService {
                 NotificationType.CONTENT_REVIEW,
                 "/admin/culture/" + saved.getId()).withEnglish(
                 "Edit request for a published culture article",
-                "A Content Creator asked to edit the article \"" + displayTitle(saved) + "\". Reason: " + cleanReason));
+                "A Content Creator asked to edit the article \"" + displayTitle(saved) + "\". Reason: " + cleanReason)
+                .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_REQUEST));
         return toManagementResponse(saved);
     }
 
@@ -401,7 +405,8 @@ public class CultureManagementService {
                     approved ? "Culture article editing unlocked" : "Culture article edit request rejected",
                     approved
                             ? "Your edit request for the article \"" + displayTitle(saved) + "\" was approved. The article is back in Draft so you can edit it and resubmit it for review."
-                            : "Your edit request for the article \"" + displayTitle(saved) + "\" was rejected. Feedback: " + cleanNote));
+                            : "Your edit request for the article \"" + displayTitle(saved) + "\" was rejected. Feedback: " + cleanNote)
+                    .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_DECISION));
         }
         return toManagementResponse(saved);
     }

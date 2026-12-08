@@ -27,4 +27,20 @@ public class NotificationProperties {
     private String learningReminderZone = "Asia/Ho_Chi_Minh";
     private int learningReminderInactiveHours = 24;
     private int learningReminderBatchSize = 200;
+    private boolean vocabularyReminderEnabled = true;
+    private String vocabularyReminderCron = "0 0 18 * * *";
+    private String vocabularyReminderZone = "Asia/Ho_Chi_Minh";
+    private int vocabularyReminderMinDueWords = 1;
+    private int vocabularyReminderBatchSize = 200;
+    private boolean emailOutboxEnabled = true;
+    private long emailOutboxPollDelayMs = 10_000L;
+    private int emailOutboxBatchSize = 20;
+    private int emailOutboxMaxAttempts = 4;
+    private int emailOutboxLockSeconds = 120;
+    private int emailOutboxRetentionDays = 30;
+    private String emailOutboxCleanupCron = "0 30 3 * * *";
+    private boolean weeklyReportEnabled = false;
+    private String weeklyReportCron = "0 0 8 * * MON";
+    private String weeklyReportZone = "Asia/Ho_Chi_Minh";
+    private int weeklyReportBatchSize = 200;
 }

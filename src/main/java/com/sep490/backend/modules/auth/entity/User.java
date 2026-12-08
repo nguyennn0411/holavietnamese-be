@@ -1,5 +1,6 @@
 package com.sep490.backend.modules.auth.entity;
 import com.sep490.backend.common.entity.BaseEntity;
+import com.sep490.backend.common.notification.EmailCategory;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -105,6 +106,43 @@ public class User extends BaseEntity {
 
     @Column(name = "notifications_enabled")
     private Boolean notificationsEnabled = true;
+
+    @Column(name = "learning_email_enabled", nullable = false)
+    private Boolean learningEmailEnabled = true;
+
+    @Column(name = "learning_reminder_email_enabled", nullable = false)
+    private Boolean learningReminderEmailEnabled = true;
+
+    @Column(name = "vocabulary_reminder_email_enabled", nullable = false)
+    private Boolean vocabularyReminderEmailEnabled = false;
+
+    @Column(name = "achievement_email_enabled", nullable = false)
+    private Boolean achievementEmailEnabled = true;
+
+    @Column(name = "weekly_report_email_enabled", nullable = false)
+    private Boolean weeklyReportEmailEnabled = false;
+
+    @Column(name = "system_email_enabled", nullable = false)
+    private Boolean systemEmailEnabled = false;
+
+    @Column(name = "content_review_email_enabled", nullable = false)
+    private Boolean contentReviewEmailEnabled = true;
+
+    public boolean allowsEmail(EmailCategory category) {
+        if (category == null) {
+            return false;
+        }
+        return switch (category) {
+            case AUTHENTICATION, SECURITY -> true;
+            case WELCOME, LEARNING -> Boolean.TRUE.equals(this.learningEmailEnabled);
+            case LEARNING_REMINDER -> Boolean.TRUE.equals(this.learningReminderEmailEnabled);
+            case VOCABULARY_REMINDER -> Boolean.TRUE.equals(this.vocabularyReminderEmailEnabled);
+            case ACHIEVEMENT -> Boolean.TRUE.equals(this.achievementEmailEnabled);
+            case WEEKLY_REPORT -> Boolean.TRUE.equals(this.weeklyReportEmailEnabled);
+            case CONTENT_REVIEW -> Boolean.TRUE.equals(this.contentReviewEmailEnabled);
+            case SYSTEM -> Boolean.TRUE.equals(this.systemEmailEnabled);
+        };
+    }
 
     @Column(name = "onboarding_completed")
     private Boolean onboardingCompleted = false;

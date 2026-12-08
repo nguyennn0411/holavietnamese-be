@@ -29,6 +29,14 @@ public class UserResponse {
     Boolean pronunciationHintsEnabled;
     Boolean autoTranslateEnabled;
     Boolean notificationsEnabled;
+    Boolean learningEmailEnabled;
+    Boolean learningReminderEmailEnabled;
+    Boolean vocabularyReminderEmailEnabled;
+    Boolean achievementEmailEnabled;
+    Boolean weeklyReportEmailEnabled;
+    Boolean systemEmailEnabled;
+    Boolean contentReviewEmailEnabled;
+    Boolean securityEmailEnabled;
     Boolean onboardingCompleted;
     Boolean emailVerified;
     Integer streakCount;

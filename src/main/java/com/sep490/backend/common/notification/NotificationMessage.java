@@ -1,5 +1,6 @@
 package com.sep490.backend.common.notification;
 
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -14,7 +15,9 @@ public record NotificationMessage(
         String linkUrl,
         boolean mandatory,
         String titleEn,
-        String messageEn) {
+        String messageEn,
+        NotificationEventCode eventCode,
+        Map<String, Object> metadata) {
 
     public NotificationMessage {
         title = requireText(title, "title");
@@ -23,11 +26,23 @@ public record NotificationMessage(
         linkUrl = normalize(linkUrl);
         titleEn = normalize(titleEn);
         messageEn = normalize(messageEn);
+        metadata = metadata == null || metadata.isEmpty() ? Map.of() : Map.copyOf(metadata);
+    }
+
+    public NotificationMessage(
+            String title,
+            String message,
+            NotificationType type,
+            String linkUrl,
+            boolean mandatory,
+            String titleEn,
+            String messageEn) {
+        this(title, message, type, linkUrl, mandatory, titleEn, messageEn, null, Map.of());
     }
 
     public NotificationMessage(
             String title, String message, NotificationType type, String linkUrl, boolean mandatory) {
-        this(title, message, type, linkUrl, mandatory, null, null);
+        this(title, message, type, linkUrl, mandatory, null, null, null, Map.of());
     }
 
     public static NotificationMessage standard(
@@ -43,7 +58,19 @@ public record NotificationMessage(
     /** Returns a copy carrying the English title and message. */
     public NotificationMessage withEnglish(String englishTitle, String englishMessage) {
         return new NotificationMessage(
-                title, message, type, linkUrl, mandatory, englishTitle, englishMessage);
+                title, message, type, linkUrl, mandatory, englishTitle, englishMessage, eventCode, metadata);
+    }
+
+    /** Returns a copy tagged with a stable event code for policy and template routing. */
+    public NotificationMessage withEvent(NotificationEventCode code) {
+        return new NotificationMessage(
+                title, message, type, linkUrl, mandatory, titleEn, messageEn, code, metadata);
+    }
+
+    /** Returns a copy carrying structured template metadata. */
+    public NotificationMessage withMetadata(Map<String, Object> extraMetadata) {
+        return new NotificationMessage(
+                title, message, type, linkUrl, mandatory, titleEn, messageEn, eventCode, extraMetadata);
     }
 
     /** Title in the requested language, falling back to Vietnamese when no English text exists. */

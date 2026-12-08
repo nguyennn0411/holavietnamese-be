@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import com.sep490.backend.common.notification.NotificationPort;
+import com.sep490.backend.modules.auth.dto.request.UserSettingsRequest;
 import com.sep490.backend.modules.auth.entity.User;
 import com.sep490.backend.modules.auth.repository.UserRepository;
 import com.sep490.backend.modules.learning.course.repository.EnrollmentRepository;
@@ -16,8 +17,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 class UserProgressServiceTests {
   private UserRepository users;
@@ -40,6 +44,11 @@ class UserProgressServiceTests {
     achievements = mock(AchievementService.class);
     service = new UserProgressService(
         users, transactions, rules, enrollments, vocabulary, notifications, achievements);
+  }
+
+  @AfterEach
+  void tearDown() {
+    SecurityContextHolder.clearContext();
   }
 
   @Test
@@ -90,6 +99,66 @@ class UserProgressServiceTests {
     assertThat(result.getLearnedVocabulariesCount()).isEqualTo(12);
     assertThat(result.getDailyGoalProgressPercent()).isEqualTo(100);
     assertThat(result.getIsDailyGoalCompleted()).isTrue();
+  }
+
+  @Test
+  void updateUserSettingsPersistsEmailPreferencesAndProtectsEditorialForLearners() {
+    User learner = user();
+    learner.setUsername("learner1");
+    learner.setRole("LEARNER");
+    learner.setContentReviewEmailEnabled(false);
+    SecurityContextHolder.getContext()
+        .setAuthentication(new UsernamePasswordAuthenticationToken("learner1", "n/a", List.of()));
+    when(users.findActiveByUsernameWithRoles("learner1")).thenReturn(Optional.of(learner));
+    when(users.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    UserSettingsRequest req = new UserSettingsRequest();
+    req.setNotificationsEnabled(false);
+    req.setLearningEmailEnabled(false);
+    req.setLearningReminderEmailEnabled(false);
+    req.setVocabularyReminderEmailEnabled(true);
+    req.setAchievementEmailEnabled(false);
+    req.setWeeklyReportEmailEnabled(true);
+    req.setSystemEmailEnabled(true);
+    req.setContentReviewEmailEnabled(true);
+
+    var response = service.updateUserSettings(req);
+
+    assertThat(response.getNotificationsEnabled()).isFalse();
+    assertThat(response.getLearningEmailEnabled()).isFalse();
+    assertThat(response.getLearningReminderEmailEnabled()).isFalse();
+    assertThat(response.getVocabularyReminderEmailEnabled()).isTrue();
+    assertThat(response.getAchievementEmailEnabled()).isFalse();
+    assertThat(response.getWeeklyReportEmailEnabled()).isTrue();
+    assertThat(response.getSystemEmailEnabled()).isTrue();
+    assertThat(response.getContentReviewEmailEnabled()).isFalse();
+    assertThat(response.getSecurityEmailEnabled()).isTrue();
+  }
+
+  @Test
+  void updateUserSettingsPreservesExistingEmailPreferencesOnPartialGoalUpdateAndAllowsAdminEditorial() {
+    User admin = user();
+    admin.setUsername("admin1");
+    admin.setRole("ADMIN");
+    admin.setVocabularyReminderEmailEnabled(true);
+    admin.setWeeklyReportEmailEnabled(true);
+    admin.setContentReviewEmailEnabled(false);
+    SecurityContextHolder.getContext()
+        .setAuthentication(new UsernamePasswordAuthenticationToken("admin1", "n/a", List.of()));
+    when(users.findActiveByUsernameWithRoles("admin1")).thenReturn(Optional.of(admin));
+    when(users.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    UserSettingsRequest partialReq = new UserSettingsRequest();
+    partialReq.setDailyLearningGoalMinutes(30);
+    partialReq.setContentReviewEmailEnabled(true);
+
+    var response = service.updateUserSettings(partialReq);
+
+    assertThat(response.getDailyLearningGoalMinutes()).isEqualTo(30);
+    assertThat(response.getVocabularyReminderEmailEnabled()).isTrue();
+    assertThat(response.getWeeklyReportEmailEnabled()).isTrue();
+    assertThat(response.getContentReviewEmailEnabled()).isTrue();
+    assertThat(response.getSecurityEmailEnabled()).isTrue();
   }
 
   private static XpRule rule(boolean active, int reward, int cap) {

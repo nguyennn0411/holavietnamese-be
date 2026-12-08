@@ -101,6 +101,28 @@ class CourseReviewServiceTests {
     var message = ArgumentCaptor.forClass(NotificationMessage.class);
     verify(notifications).send(eq(31L), message.capture());
     assertThat(message.getValue().title()).contains("mở quyền chỉnh sửa");
+    assertThat(message.getValue().linkUrl()).isEqualTo("/content/courses/9");
+  }
+
+  @Test
+  void courseReviewAndEditRequestRouteAdminToAdminAndCreatorToContentWorkspace() {
+    when(db.one("SELECT status,title,COALESCE(submitted_by,created_by) AS recipient_id FROM courses WHERE id=? FOR UPDATE", 9L))
+        .thenReturn(Map.of("status", "REVIEW", "title", "Vietnamese A1", "recipientId", 31L));
+    service.review(9L, "REJECT", "Needs clearer audio examples.", admin);
+
+    var creatorMessage = ArgumentCaptor.forClass(NotificationMessage.class);
+    verify(notifications).send(eq(31L), creatorMessage.capture());
+    assertThat(creatorMessage.getValue().linkUrl()).isEqualTo("/content/courses/9");
+
+    when(db.one("SELECT id,title,status,created_by FROM courses WHERE id=? FOR UPDATE", 9L))
+        .thenReturn(Map.of("id", 9L, "title", "Vietnamese A1", "status", "PUBLISHED", "createdBy", 31L));
+    when(db.count("SELECT count(*) FROM course_edit_requests WHERE course_id=? AND status='PENDING'", 9L))
+        .thenReturn(0L);
+    service.requestEdit(9L, "Update quiz", manager);
+
+    var adminMessage = ArgumentCaptor.forClass(NotificationMessage.class);
+    verify(notifications).sendToRole(eq("ADMIN"), adminMessage.capture());
+    assertThat(adminMessage.getValue().linkUrl()).isEqualTo("/admin/courses/9?step=publish");
   }
 
   @Test

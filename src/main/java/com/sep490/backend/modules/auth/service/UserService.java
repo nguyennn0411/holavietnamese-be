@@ -4,6 +4,7 @@ import com.sep490.backend.common.dto.CloudinaryUploadSignatureResponse;
 import com.sep490.backend.common.exception.AppException;
 import com.sep490.backend.common.exception.ErrorCode;
 import com.sep490.backend.common.media.CloudinarySignatureService;
+import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
@@ -191,7 +192,8 @@ public class UserService {
                 NotificationType.SECURITY,
                 "/settings").withEnglish(
                 "Password changed",
-                "Your account password was changed. Contact support immediately if this was not you."));
+                "Your account password was changed. Contact support immediately if this was not you.")
+                .withEvent(NotificationEventCode.SECURITY_PASSWORD_CHANGED));
         log.info("User [{}] changed password", username);
     }
 
@@ -225,6 +227,14 @@ public class UserService {
                 .pronunciationHintsEnabled(user.getPronunciationHintsEnabled())
                 .autoTranslateEnabled(user.getAutoTranslateEnabled())
                 .notificationsEnabled(user.getNotificationsEnabled())
+                .learningEmailEnabled(Boolean.TRUE.equals(user.getLearningEmailEnabled()))
+                .learningReminderEmailEnabled(Boolean.TRUE.equals(user.getLearningReminderEmailEnabled()))
+                .vocabularyReminderEmailEnabled(Boolean.TRUE.equals(user.getVocabularyReminderEmailEnabled()))
+                .achievementEmailEnabled(Boolean.TRUE.equals(user.getAchievementEmailEnabled()))
+                .weeklyReportEmailEnabled(Boolean.TRUE.equals(user.getWeeklyReportEmailEnabled()))
+                .systemEmailEnabled(Boolean.TRUE.equals(user.getSystemEmailEnabled()))
+                .contentReviewEmailEnabled(Boolean.TRUE.equals(user.getContentReviewEmailEnabled()))
+                .securityEmailEnabled(Boolean.TRUE)
                 .onboardingCompleted(user.getOnboardingCompleted())
                 .emailVerified(user.getEmailVerified())
                 .streakCount(user.getStreakCount())
