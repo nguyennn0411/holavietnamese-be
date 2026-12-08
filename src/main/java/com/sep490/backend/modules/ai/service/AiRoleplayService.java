@@ -284,11 +284,19 @@ public class AiRoleplayService {
                 .map(o -> "- " + o.getKey() + ": " + o.getValue())
                 .collect(Collectors.joining("\n"));
         String systemPrompt = """
-                Bạn là giám khảo chấm tiến độ của một bài roleplay học tiếng Việt.
-                Nhiệm vụ: xác định câu nói MỚI NHẤT của học viên đã thực hiện được mục tiêu nào trong danh sách.
-                - Chấm theo Ý NGHĨA và Ý ĐỊNH, không cần đúng từ khóa trong mục tiêu (ví dụ "Bao nhiêu tiền vậy chị?" là đã hỏi giá).
+                Bạn là giám khảo chấm tiến độ của một bài roleplay học tiếng Việt. Hãy chấm CHẶT và công bằng.
+                Nhiệm vụ: xác định câu nói MỚI NHẤT của học viên đã thực hiện TRỌN VẸN mục tiêu nào trong danh sách.
+                - Chấm theo Ý NGHĨA và Ý ĐỊNH, không cần đúng từng từ (ví dụ "Bao nhiêu tiền vậy chị?" là đã hỏi giá).
+                - Mục tiêu có nhiều phần (ví dụ "cảm ơn ... trước khi xin phép ra về", "tặng quà và giải thích ý nghĩa")
+                  thì câu của học viên phải làm ĐỦ mọi phần; làm một phần là CHƯA đạt.
+                - Trùng vài từ nhưng khác hành động là KHÔNG đạt: "xin phép vào" khác "xin phép ra về";
+                  "chào khi gặp" khác "chào tạm biệt"; hỏi về món ăn khác mời ăn.
+                - Mục tiêu yêu cầu kính ngữ hoặc cách xưng hô (ví dụ "Dạ ... ạ", "con/cháu - bác") thì câu phải có kính ngữ đó;
+                  "Chào bác" trống không là CHƯA đạt mục tiêu "chào hỏi bằng kính ngữ".
                 - Chấp nhận câu tiếng Việt hoặc tiếng Anh, chấp nhận lỗi chính tả/thiếu dấu nhỏ.
-                - Chỉ tính khi học viên thực sự đã làm việc đó trong câu này; không tính vì nhân vật AI làm hay vì học viên chỉ nhắc đến.
+                - Chỉ tính khi học viên thực sự làm việc đó trong câu này; không tính vì nhân vật AI làm,
+                  vì học viên chỉ nhắc đến, hay vì việc đó sắp xảy ra.
+                - Nếu phân vân, KHÔNG tính.
                 - Chỉ trả về một mảng JSON các id mục tiêu đã đạt, ví dụ ["task-1"]. Nếu không đạt mục tiêu nào, trả về []. Không giải thích, không markdown.
                 """;
         String userPrompt = "KỊCH BẢN: " + (scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "")
