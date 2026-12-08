@@ -56,7 +56,7 @@ public class VocabularyMasterySummaryService {
                         MASTERED_REPETITIONS);
         int rate = total == 0 ? 0 : (int) Math.round(mastered * 100.0 / total);
         return new VocabularyMasterySummaryResponse(
-                newWords, learning, reviewing, mastered, weak, due, rate, weakTopics);
+                total, newWords, learning, reviewing, mastered, weak, due, rate, weakTopics);
     }
 
     private long count(String sql, Object... arguments) {
