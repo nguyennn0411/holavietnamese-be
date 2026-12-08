@@ -27,4 +27,6 @@ public class AiMessageResponse {
     private LocalDateTime timestamp;
     // Roleplay only: objective ids the learner has completed so far in this session.
     private java.util.List<String> completedTasks;
+    // Roleplay only: up to two { text, meaning } hints for the next unfinished objective.
+    private java.util.List<java.util.Map<String, String>> suggestions;
 }
