@@ -247,7 +247,13 @@ public class QuizService {
 
   private void access(long user, Map<String, Object> quiz) {
     if (quiz.get("lessonId") != null) progress.access(user, id(quiz, "lessonId"), false);
-    else if (quiz.get("courseId") != null) progress.courseProgress(user, id(quiz, "courseId"));
+    else if (quiz.get("courseId") != null) {
+      long courseId = id(quiz, "courseId");
+      if (!"PLACEMENT".equals(quiz.get("quizType"))) {
+        progress.requireUnlockedCourse(user, courseId);
+      }
+      progress.courseProgress(user, courseId);
+    }
   }
 
   @Transactional

@@ -30,6 +30,13 @@ public class ActivityProgressService {
     db.one("SELECT id FROM users WHERE id=? FOR UPDATE", user);
   }
 
+  public void requireUnlockedCourse(long user, long course) {
+    if (courses.blockingPathCourse(user, course).isPresent()) {
+      throw ContentException.forbidden(
+          "PATH_COURSE_LOCKED", "Complete the previous course in your learning path first.");
+    }
+  }
+
   public boolean canApplyProgress(long user, long lesson) {
     try {
       access(user, lesson, false);

@@ -101,13 +101,14 @@ class LearningPathServiceTests {
   @Test
   void recommendedCoursesAreListedInCourseOrder() {
     var path = service.inCourseOrder(List.of(
-        Map.<String,Object>of("id", 4L, "level", "A2", "title", "A2.3 Health and seeing a doctor"),
-        Map.<String,Object>of("id", 1L, "level", "A2", "title", "A2.2 Food, shopping and getting around"),
+        Map.<String,Object>of("id", 4L, "level", "A2", "title", "Health and seeing a doctor", "titleVi", "A2.3 Sức khỏe và đi khám bệnh"),
+        Map.<String,Object>of("id", 1L, "level", "A2", "title", "Dining, shopping and transport", "titleVi", "A2.2 Ăn uống, mua sắm và đi lại"),
         Map.<String,Object>of("id", 9L, "level", "A2", "title", "A2.10 Review"),
-        Map.<String,Object>of("id", 7L, "level", "A1", "title", "A1.4 Numbers"),
-        Map.<String,Object>of("id", 2L, "level", "A2", "title", "A2.1 Everyday life")));
+        Map.<String,Object>of("id", 7L, "level", "A1", "code", "BV-A1-01", "title", "A1.1 Meeting People"),
+        Map.<String,Object>of("id", 8L, "level", "A1", "code", "BV-A1-00", "title", "Foundation Level 1 (A1)"),
+        Map.<String,Object>of("id", 2L, "level", "A2", "title", "Everyday life", "titleVi", "A2.1 Sinh hoạt hằng ngày")));
 
-    assertThat(path).extracting(c -> c.get("id")).containsExactly(7L, 2L, 1L, 4L, 9L);
+    assertThat(path).extracting(c -> c.get("id")).containsExactly(8L, 7L, 2L, 1L, 4L, 9L);
   }
 
   @Test

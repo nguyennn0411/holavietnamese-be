@@ -23,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class LearningPathService {
   private static final List<String> LEVELS = List.of("A1", "A2", "B1", "B2", "C1", "C2");
   private static final Pattern RANGE = Pattern.compile("(?i)\\b(A1|A2|B1|B2|C1|C2)\\s*[-–/]\\s*(A1|A2|B1|B2|C1|C2)\\b");
+  private static final Pattern UNIT_NUMBER = Pattern.compile("(?i)\\b(?:A1|A2|B1|B2|C1|C2)\\s*[._-]\\s*(\\d+)\\b");
+  private static final Pattern FOUNDATION_HINT = Pattern.compile("(?iu)\\b(foundation|nền\\s*tảng|nen\\s*tang|nhập\\s*môn|nhap\\s*mon)\\b");
   private static final Map<String,List<String>> GOAL_KEYWORDS = Map.of(
       "travel", List.of("travel", "tourism", "transport", "traffic", "direction", "accommodation", "shopping", "food", "drink", "weather", "du lich", "giao thong", "phuong tien", "hoi duong", "cho o", "mua sam", "do an", "thuc uong", "thoi tiet"),
       "connection", List.of("family", "friend", "greeting", "introduction", "conversation", "daily life", "home", "gia dinh", "ban be", "chao hoi", "gioi thieu", "hoi thoai", "cuoc song", "nha o"),
@@ -51,11 +53,17 @@ public class LearningPathService {
     var preferences = resolvedPreferences(user);
     var recommendation = recommendationFor(user, preferences);
     Long activeId = nullableId(preferences.get("activeCourseId"));
-    Map<String,Object> active = activeId == null ? null : course(activeId);
     var activePath = activePath(user);
+    Map<String,Object> active = !activePath.isEmpty()
+        ? activePath.stream()
+            .filter(item -> !bool(item.get("courseCompleted")))
+            .findFirst()
+            .orElse(activePath.getLast())
+        : (activeId == null ? null : course(activeId));
     if (activePath.isEmpty() && active != null) {
       var fallbackActive = new LinkedHashMap<>(active);
       enrichCourseProgress(user, fallbackActive);
+      markPathLocks(List.of(fallbackActive));
       activePath = List.of(fallbackActive);
     }
     Map<String,Object> roadmapCourse = selectRoadmapCourse(activePath, active, recommendation, selectedCourseId);
@@ -70,12 +78,18 @@ public class LearningPathService {
     result.put("roadmapPreview", active == null && roadmapCourse != null);
     result.put("continueLearning", continueLearning(user));
     var roadmap = roadmapCourse == null ? List.<Map<String,Object>>of() : roadmap(user, id(roadmapCourse,"id"));
-    // A path course that is not open yet can be previewed, but all its lessons stay locked.
+    // A path course that is not open yet can be previewed, but all its lessons and assessments stay locked.
     if (roadmapCourse != null && bool(roadmapCourse.get("pathLocked"))) {
       roadmap.forEach(module -> {
         if (module.get("lessons") instanceof List<?> lessons) lessons.forEach(lesson -> {
           if (lesson instanceof Map<?,?> item && !"COMPLETED".equals(item.get("state"))) cast(item).put("state", "LOCKED");
         });
+        if (module.get("milestone") instanceof Map<?,?> milestone && !"COMPLETED".equals(milestone.get("state"))) {
+          module.put("milestone", Map.of("type", Objects.toString(milestone.get("type"), "MODULE_CHECKPOINT"), "state", "LOCKED"));
+        }
+        if (module.get("assessment") instanceof Map<?,?> assessment && !"COMPLETED".equals(assessment.get("state"))) {
+          cast(assessment).put("state", "LOCKED");
+        }
       });
     }
     result.put("roadmap", roadmap);
@@ -146,14 +160,15 @@ public class LearningPathService {
 
   @Transactional
   public Map<String,Object> apply(long user, List<Long> requestedCourseIds) {
-    var courseIds = requestedCourseIds == null ? List.<Long>of() : requestedCourseIds.stream()
+    var distinctRequestedIds = requestedCourseIds == null ? List.<Long>of() : requestedCourseIds.stream()
         .filter(Objects::nonNull).distinct().limit(12).toList();
-    if (courseIds.isEmpty()) throw new IllegalArgumentException("Lộ trình phải có ít nhất một khóa học");
-    List<Map<String,Object>> selectedCourses = courseIds.stream().map(courseId -> {
+    if (distinctRequestedIds.isEmpty()) throw new IllegalArgumentException("Lộ trình phải có ít nhất một khóa học");
+    List<Map<String,Object>> selectedCourses = sortCoursesInCurriculumOrder(distinctRequestedIds.stream().map(courseId -> {
       Map<String,Object> selected = course(courseId);
       if (selected == null) throw ContentException.missing("COURSE_NOT_PUBLISHED");
       return selected;
-    }).toList();
+    }).toList());
+    List<Long> courseIds = selectedCourses.stream().map(selected -> id(selected, "id")).toList();
     courseIds.forEach(courseId -> enrollments.enroll(user, courseId));
     ensureRow(user);
     var current = db.one("SELECT active_course_id,preference_version FROM learning_path_preferences WHERE user_id=? FOR UPDATE", user);
@@ -237,12 +252,13 @@ public class LearningPathService {
     courses.sort(Comparator.<Map<String,Object>>comparingInt(c -> ((Number)c.get("recommendationScore")).intValue()).reversed()
         .thenComparing(c -> id(c,"id")));
     var exact = courses.stream().filter(c -> bool(c.get("levelMatch"))).toList();
-    // The best goal matches are picked, then shown and applied in course order (A2.1, A2.2, …).
-    var recommendedPath = inCourseOrder(exact.stream().limit(8).toList());
+    // Keep highest goal-match as recommendedCourse, while presenting the path & course list in strict curriculum order (A2.1, A2.2, …).
+    var orderedExact = inCourseOrder(exact);
+    var recommendedPath = orderedExact.stream().limit(8).toList();
     result.put("requiresLevel", false);
     result.put("recommendedCourse", exact.isEmpty() ? null : exact.getFirst());
     result.put("recommendedPath", recommendedPath);
-    result.put("courses", exact);
+    result.put("courses", orderedExact);
     result.put("nearestCourses", exact.isEmpty() ? courses.stream().limit(3).toList() : List.of());
     return result;
   }
@@ -347,9 +363,10 @@ public class LearningPathService {
         + "c.thumbnail_url,c.estimated_duration,c.learning_outcomes,c.is_free,c.final_assessment_quiz_id,p.position "
         + "FROM learning_path_courses p JOIN courses c ON c.id=p.course_id "
         + "WHERE p.user_id=? AND c.status='PUBLISHED' ORDER BY p.position", user);
-    courses.forEach(course -> enrichCourseProgress(user, course));
-    markPathLocks(courses);
-    return courses;
+    var orderedCourses = sortCoursesInCurriculumOrder(courses);
+    orderedCourses.forEach(course -> enrichCourseProgress(user, course));
+    markPathLocks(orderedCourses);
+    return orderedCourses;
   }
 
   /**
@@ -581,15 +598,57 @@ public class LearningPathService {
     String decomposed=Normalizer.normalize(value.toLowerCase(Locale.ROOT),Normalizer.Form.NFD);
     return decomposed.replaceAll("\\p{M}+","").replace('đ','d');
   }
-  private int[] range(Map<String,Object> c){ String text=Objects.toString(c.get("level"),"")+" "+Objects.toString(c.get("code"),"")+" "+Objects.toString(c.get("title"),""); var m=RANGE.matcher(text); if(m.find()) return ordered(m.group(1).toUpperCase(),m.group(2).toUpperCase()); String l=level(c.get("level")); int i=l==null?0:LEVELS.indexOf(l); return new int[]{i,i}; }
-  /** Lower level first, then the number in the title or code ("A2.1 …" before "A2.2 …", "A2.10" after "A2.9"). */
-  List<Map<String,Object>> inCourseOrder(List<Map<String,Object>> courses) {
+  private static int[] staticRange(Map<String,Object> c) {
+    String text = Objects.toString(c.get("level"), "") + " " + Objects.toString(c.get("code"), "") + " " + Objects.toString(c.get("title"), "");
+    var m = RANGE.matcher(text);
+    if (m.find()) {
+      int x = LEVELS.indexOf(m.group(1).toUpperCase(Locale.ROOT));
+      int y = LEVELS.indexOf(m.group(2).toUpperCase(Locale.ROOT));
+      return new int[]{Math.min(x, y), Math.max(x, y)};
+    }
+    Object rawLevel = c.get("level");
+    String s = rawLevel == null ? null : rawLevel.toString().trim().toUpperCase(Locale.ROOT);
+    int i = (s != null && LEVELS.contains(s)) ? LEVELS.indexOf(s) : 0;
+    return new int[]{i, i};
+  }
+
+  static int courseUnitNumber(Map<String,Object> c) {
+    for (String key : List.of("code", "titleVi", "title", "slug")) {
+      String text = Objects.toString(c.get(key), "");
+      if (text.isBlank()) continue;
+      var matcher = UNIT_NUMBER.matcher(text);
+      if (matcher.find()) {
+        try {
+          return Integer.parseInt(matcher.group(1));
+        } catch (NumberFormatException ignored) {
+          // Fall through to other fields
+        }
+      }
+    }
+    String combined = Objects.toString(c.get("titleVi"), "") + " " + Objects.toString(c.get("title"), "");
+    if (FOUNDATION_HINT.matcher(combined).find()) return 0;
+    return Integer.MAX_VALUE;
+  }
+
+  /**
+   * Lower CEFR level first, then curriculum unit number ("BV-A1-00" / "A2.1" before "A2.2", "A2.10" after "A2.9"),
+   * then natural code/title order, then id.
+   */
+  public static List<Map<String,Object>> sortCoursesInCurriculumOrder(List<Map<String,Object>> courses) {
     var sorted = new ArrayList<>(courses);
-    sorted.sort(Comparator.<Map<String,Object>>comparingInt(c -> range(c)[0])
-        .thenComparing((a, b) -> naturalCompare(Objects.toString(a.get("title"), ""), Objects.toString(b.get("title"), "")))
+    sorted.sort(Comparator.<Map<String,Object>>comparingInt(c -> staticRange(c)[0])
+        .thenComparingInt(LearningPathService::courseUnitNumber)
         .thenComparing((a, b) -> naturalCompare(Objects.toString(a.get("code"), ""), Objects.toString(b.get("code"), "")))
+        .thenComparing((a, b) -> naturalCompare(Objects.toString(a.get("titleVi"), ""), Objects.toString(b.get("titleVi"), "")))
+        .thenComparing((a, b) -> naturalCompare(Objects.toString(a.get("title"), ""), Objects.toString(b.get("title"), "")))
         .thenComparingLong(c -> id(c, "id")));
     return sorted;
+  }
+
+  private int[] range(Map<String,Object> c){ return staticRange(c); }
+
+  List<Map<String,Object>> inCourseOrder(List<Map<String,Object>> courses) {
+    return sortCoursesInCurriculumOrder(courses);
   }
 
   /** Compares text with digit runs as numbers, ignoring case. */
