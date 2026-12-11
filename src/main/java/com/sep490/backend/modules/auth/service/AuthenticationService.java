@@ -27,6 +27,7 @@ import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationType;
 import com.sep490.backend.modules.auth.repository.RoleRepository;
 import com.sep490.backend.modules.auth.repository.UserRepository;
+import com.sep490.backend.common.maintenance.SystemMaintenanceService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -64,6 +65,7 @@ public class AuthenticationService {
     PasswordEncoder passwordEncoder;
     EmailService emailService;
     NotificationPort notifications;
+    SystemMaintenanceService maintenance;
     @NonFinal
     @Autowired(required = false)
     PasswordPolicyValidator passwordPolicyValidator = new PasswordPolicyValidator();
@@ -125,6 +127,7 @@ public class AuthenticationService {
         if (!Boolean.TRUE.equals(user.getEmailVerified()) && user.getEmailVerificationToken() != null) {
             throw new AppException(ErrorCode.EMAIL_NOT_VERIFIED);
         }
+        maintenance.requireAllowedRole(user.getRole());
 
         String token = generateToken(user);
         log.info("User [{}] đã đăng nhập thành công", request.getUsername());
@@ -177,6 +180,9 @@ public class AuthenticationService {
         String pictureUrl = (String) payload.get("picture");
 
         Optional<User> existingUser = userRepository.findActiveByEmailWithRoles(email);
+        if (maintenance.isEnabled() && existingUser.isEmpty()) {
+            throw new AppException(ErrorCode.SYSTEM_MAINTENANCE);
+        }
         boolean newAccount = existingUser.isEmpty();
         User user = existingUser.orElseGet(() -> {
             Role learnerRole = roleRepository.findByName("LEARNER")
@@ -216,6 +222,7 @@ public class AuthenticationService {
         if (!user.isEnabled() || !"ACTIVE".equals(user.getStatus())) {
             throw new AppException(ErrorCode.USER_DEACTIVATED);
         }
+        maintenance.requireAllowedRole(user.getRole());
 
         String token = generateToken(user);
         log.info("Học viên đăng nhập Google thành công: [{}]", email);
@@ -426,12 +433,14 @@ public class AuthenticationService {
         var signedJWT = verifyToken(rawToken, true);
 
         var jit = signedJWT.getJWTClaimsSet().getJWTID();
-        invalidatedTokens.add(jit);
-
         var username = signedJWT.getJWTClaimsSet().getSubject();
         var user = userRepository.findActiveByUsernameWithRoles(username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
+        // Check before invalidating the existing token so a learner session is preserved.
+        maintenance.requireAllowedRole(user.getRole());
+
+        invalidatedTokens.add(jit);
         var token = generateToken(user);
         log.info("Làm mới token thành công cho user [{}]", username);
 

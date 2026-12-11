@@ -49,6 +49,7 @@ public enum ErrorCode {
     NOTIFICATION_REALTIME_UNAVAILABLE(5002, "Kênh thông báo realtime đang tạm tắt", HttpStatus.SERVICE_UNAVAILABLE),
     NOTIFICATION_CONNECTION_LIMIT_REACHED(5003, "Đã đạt số kết nối thông báo tối đa cho tài khoản này", HttpStatus.TOO_MANY_REQUESTS),
     INVALID_NOTIFICATION_REQUEST(5004, "Dữ liệu yêu cầu thông báo không hợp lệ", HttpStatus.BAD_REQUEST),
+    SYSTEM_MAINTENANCE(6001, "Hệ thống đang được bảo trì. Vui lòng thử lại sau.", HttpStatus.SERVICE_UNAVAILABLE),
     ;
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {

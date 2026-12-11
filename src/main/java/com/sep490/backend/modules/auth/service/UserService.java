@@ -17,6 +17,7 @@ import com.sep490.backend.modules.auth.entity.AccountRole;
 import com.sep490.backend.modules.auth.entity.User;
 import com.sep490.backend.modules.auth.repository.RoleRepository;
 import com.sep490.backend.modules.auth.repository.UserRepository;
+import com.sep490.backend.common.maintenance.SystemMaintenanceService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -47,6 +48,7 @@ public class UserService {
     NotificationPort notifications;
     PasswordPolicyValidator passwordPolicyValidator;
     JdbcTemplate jdbc;
+    SystemMaintenanceService maintenance;
 
     /**
      * Public registration has no role input: every newly created account is a
@@ -54,6 +56,7 @@ public class UserService {
      */
     @Transactional
     public UserResponse register(UserRegisterRequest request) {
+        maintenance.requirePublicAccess();
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new AppException(ErrorCode.USERNAME_EXISTED);
         }
