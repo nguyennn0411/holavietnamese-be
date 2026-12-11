@@ -7,6 +7,7 @@ import com.sep490.backend.common.exception.ErrorCode;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.modules.auth.repository.RoleRepository;
 import com.sep490.backend.modules.auth.repository.UserRepository;
+import com.sep490.backend.common.maintenance.SystemMaintenanceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,13 +35,14 @@ class AuthenticationServiceOtpTests {
     @Mock PasswordEncoder passwordEncoder;
     @Mock EmailService emailService;
     @Mock NotificationPort notifications;
+    @Mock SystemMaintenanceService maintenance;
 
     AuthenticationService service;
 
     @BeforeEach
     void setUp() {
         service = new AuthenticationService(
-                userRepository, roleRepository, passwordEncoder, emailService, notifications);
+                userRepository, roleRepository, passwordEncoder, emailService, notifications, maintenance);
     }
 
     @Test

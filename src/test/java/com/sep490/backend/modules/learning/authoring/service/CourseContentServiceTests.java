@@ -154,15 +154,17 @@ class CourseContentServiceTests {
   }
   @Test
   void aPathCourseStaysLockedUntilTheCourseBeforeItIsCompleted() {
-    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT position FROM learning_path_courses"), eq(7L), eq(30L)))
-        .thenReturn(List.of(Map.of("position", 2)));
-    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT p.course_id FROM learning_path_courses"), eq(7L), eq(2)))
-        .thenReturn(List.of(Map.of("courseId", 20L)));
+    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT c.id, c.code, c.slug, c.title, c.title_vi, c.level, p.position"), eq(7L)))
+        .thenReturn(List.of(
+            Map.of("id", 30L, "code", "BV-A2-02", "title", "A2.2 Food", "titleVi", "A2.2 Ăn uống", "level", "A2", "position", 1),
+            Map.of("id", 20L, "code", "BV-A2-01", "title", "A2.1 Everyday life", "titleVi", "A2.1 Sinh hoạt", "level", "A2", "position", 2)));
     when(db.count(org.mockito.ArgumentMatchers.startsWith("SELECT count(*) FROM lessons WHERE course_id=?"), eq(20L)))
         .thenReturn(5L);
     when(db.count(org.mockito.ArgumentMatchers.startsWith("SELECT count(DISTINCT p.lesson_id)"), eq(7L), eq(20L)))
         .thenReturn(3L);
 
+    // Even if legacy DB positions had A2.2 before A2.1, A2.1 is open and A2.2 is locked behind A2.1.
+    assertThat(service.blockingPathCourse(7L, 20L)).isEmpty();
     assertThat(service.blockingPathCourse(7L, 30L)).contains(20L);
 
     // All lessons done and no final assessment: the next course opens.
@@ -175,8 +177,9 @@ class CourseContentServiceTests {
 
   @Test
   void aCourseOutsideTheLearningPathIsNeverPathLocked() {
-    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT position FROM learning_path_courses"), eq(7L), eq(99L)))
-        .thenReturn(List.of());
+    when(db.rows(org.mockito.ArgumentMatchers.startsWith("SELECT c.id, c.code, c.slug, c.title, c.title_vi, c.level, p.position"), eq(7L)))
+        .thenReturn(List.of(
+            Map.of("id", 20L, "code", "BV-A2-01", "title", "A2.1 Everyday life", "level", "A2", "position", 1)));
 
     assertThat(service.blockingPathCourse(7L, 99L)).isEmpty();
   }

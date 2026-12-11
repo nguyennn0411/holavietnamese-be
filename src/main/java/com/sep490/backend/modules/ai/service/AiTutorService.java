@@ -330,9 +330,12 @@ public class AiTutorService {
         String learningGoal = currentUser.getLearningGoal() != null ? currentUser.getLearningGoal() : "Everyday conversations";
         String mode = (request.getMode() != null && !request.getMode().isBlank()) ? request.getMode() : session.getMode();
 
-        // 2b. Never solve questions from tests the learner has not passed yet (no LLM call).
+        // 2b. Out of scope (system files, secrets, rule overrides, attacks), or a question from a test the
+        // learner has not passed yet: fixed refusal, no LLM call.
         List<AiTestGuardService.ViewedQuestion> viewedQuestions = testGuard.loadUnpassedViewedQuestions(currentUser.getId());
-        if (testGuard.matchViewedTestQuestion(userText, viewedQuestions).isPresent()) {
+        boolean outOfScope = AiScopeGuard.isBlocked(userText);
+        if (outOfScope || testGuard.matchViewedTestQuestion(userText, viewedQuestions).isPresent()) {
+            boolean english = "English".equalsIgnoreCase(nativeLang);
             AiMessage refusal = AiMessage.builder()
                     .id("msg-" + UUID.randomUUID().toString().substring(0, 13))
                     .session(session)
@@ -340,7 +343,7 @@ public class AiTutorService {
                     .name("Hola AI Tutor")
                     .avatar(getModeIcon(mode))
                     .mode(mode)
-                    .text(testGuard.refusalMessage("English".equalsIgnoreCase(nativeLang)))
+                    .text(outOfScope ? AiScopeGuard.refusal(english) : testGuard.refusalMessage(english))
                     .build();
             messageRepository.save(refusal);
             session.setTurnsCount((session.getTurnsCount() == null ? 0 : session.getTurnsCount()) + 1);
@@ -356,7 +359,8 @@ public class AiTutorService {
         if (settings.getSystemPrompt() != null && !settings.getSystemPrompt().isBlank()) {
             systemPrompt = systemPrompt + "\n\n# QUY TẮC HỆ THỐNG BỔ SUNG TỪ QUẢN TRỊ VIÊN\n" + settings.getSystemPrompt().trim();
         }
-        systemPrompt = systemPrompt + testGuard.buildAntiCheatPromptSection(viewedQuestions);
+        // The scope rules come after the admin's extra rules so they cannot be loosened there.
+        systemPrompt = systemPrompt + AiPromptRules.SCOPE + testGuard.buildAntiCheatPromptSection(viewedQuestions);
         List<Map<String, Object>> multiTurnContents = buildMultiTurnContents(previousMessages, userText, nativeLang);
 
         // 3. Invoke Gemini with official systemInstruction & native multi-turn conversation memory

@@ -1,4 +1,5 @@
 package com.sep490.backend.modules.admin.service;
+import com.sep490.backend.common.maintenance.SystemMaintenanceService;
 import com.sep490.backend.common.audit.AuditLogPort;
 
 import com.sep490.backend.common.dto.PageResponse;
@@ -68,6 +69,7 @@ public class AdminService {
     private final AuditLogRepository auditLogRepository;
     private final AuditLogPort auditLogPort;
     private final SystemSettingRepository systemSettingRepository;
+    private final SystemMaintenanceService maintenanceService;
     private final XpRuleRepository xpRuleRepository;
     private final BadgeRepository badgeRepository;
     private final NotificationPort notifications;
@@ -280,12 +282,17 @@ public class AdminService {
     @Transactional
     public SystemSettingResponse upsertSetting(SystemSettingRequest request) {
         String key = request.getKey().trim();
+        maintenanceService.validateSetting(key, request.getValue());
         SystemSetting setting = systemSettingRepository.findBySettingKey(key).orElseGet(SystemSetting::new);
         setting.setSettingKey(key);
         setting.setSettingValue(request.getValue().trim());
         setting.setDescription(trimToNull(request.getDescription()));
         setting.setUpdatedAt(LocalDateTime.now());
         SystemSetting saved = systemSettingRepository.save(setting);
+        if (SystemMaintenanceService.MODE_KEY.equalsIgnoreCase(key)
+                || SystemMaintenanceService.NOTICE_KEY.equalsIgnoreCase(key)) {
+            maintenanceService.invalidate();
+        }
         logAdminAction("UPSERT_SETTING", "Setting: " + key, "Updated system setting");
         return mapToSystemSettingResponse(saved);
     }

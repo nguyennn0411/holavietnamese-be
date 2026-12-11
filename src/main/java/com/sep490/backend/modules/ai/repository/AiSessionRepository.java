@@ -19,6 +19,12 @@ public interface AiSessionRepository extends JpaRepository<AiSession, String> {
     long countByUserIdAndCreatedAtAfter(Long userId, LocalDateTime after);
     long countByUserIdAndStatus(Long userId, String status);
 
+    /** Marks the session completed only if it is not already; returns 1 for the one call that did it. */
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE AiSession s SET s.status = 'COMPLETED', s.endedAt = :now "
+            + "WHERE s.id = :id AND (s.status IS NULL OR s.status <> 'COMPLETED')")
+    int markCompleted(@Param("id") String id, @Param("now") LocalDateTime now);
+
     @Modifying
     @Query("UPDATE AiSession s SET s.scenario = null WHERE s.scenario.id = :scenarioId")
     void clearScenarioReference(@Param("scenarioId") String scenarioId);

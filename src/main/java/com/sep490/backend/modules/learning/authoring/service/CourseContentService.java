@@ -1,5 +1,6 @@
 package com.sep490.backend.modules.learning.authoring.service;
 import com.sep490.backend.modules.learning.authoring.dto.ContentRequests;
+import com.sep490.backend.modules.learning.path.service.LearningPathService;
 import com.sep490.backend.modules.learning.shared.util.ContentList;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import com.sep490.backend.modules.learning.shared.dto.PageResponse;
@@ -111,6 +112,19 @@ public class CourseContentService {
               user,
               courseId);
       c.put("enrollment", es.isEmpty() ? null : es.getFirst());
+      if (!admin) {
+        var blockerId = blockingPathCourse(user, courseId);
+        c.put("pathLocked", blockerId.isPresent());
+        if (blockerId.isPresent()) {
+          var blockerRows = db.rows("SELECT id, title, title_vi FROM courses WHERE id=?", blockerId.get());
+          if (!blockerRows.isEmpty()) {
+            var blocker = blockerRows.getFirst();
+            c.put("unlockAfterCourseId", blocker.get("id"));
+            c.put("unlockAfterTitle", blocker.get("title"));
+            c.put("unlockAfterTitleVi", blocker.get("titleVi"));
+          }
+        }
+      }
     }
     return c;
   }
@@ -182,12 +196,23 @@ public class CourseContentService {
    */
   public Optional<Long> blockingPathCourse(Long user, long course) {
     if (user == null) return Optional.empty();
-    var rows = db.rows("SELECT position FROM learning_path_courses WHERE user_id=? AND course_id=?", user, course);
-    if (rows.isEmpty()) return Optional.empty();
-    int position = ((Number) rows.getFirst().get("position")).intValue();
-    for (var earlier : db.rows("SELECT p.course_id FROM learning_path_courses p JOIN courses c ON c.id=p.course_id"
-        + " WHERE p.user_id=? AND p.position<? AND c.status='PUBLISHED' ORDER BY p.position", user, position)) {
-      long earlierCourse = id(earlier, "courseId");
+    var pathCourses = db.rows(
+        "SELECT c.id, c.code, c.slug, c.title, c.title_vi, c.level, p.position"
+            + " FROM learning_path_courses p JOIN courses c ON c.id=p.course_id"
+            + " WHERE p.user_id=? AND c.status='PUBLISHED' ORDER BY p.position",
+        user);
+    if (pathCourses.isEmpty()) return Optional.empty();
+    var orderedPath = LearningPathService.sortCoursesInCurriculumOrder(pathCourses);
+    int targetIndex = -1;
+    for (int i = 0; i < orderedPath.size(); i++) {
+      if (id(orderedPath.get(i), "id") == course) {
+        targetIndex = i;
+        break;
+      }
+    }
+    if (targetIndex <= 0) return Optional.empty();
+    for (int i = 0; i < targetIndex; i++) {
+      long earlierCourse = id(orderedPath.get(i), "id");
       if (!pathCourseCompleted(user, earlierCourse)) return Optional.of(earlierCourse);
     }
     return Optional.empty();

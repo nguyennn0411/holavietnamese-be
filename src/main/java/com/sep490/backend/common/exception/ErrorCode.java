@@ -38,6 +38,7 @@ public enum ErrorCode {
     AI_UNAVAILABLE(3004, "AI hiện không thể xử lý từ vựng. Vui lòng thử lại sau.", HttpStatus.SERVICE_UNAVAILABLE),
     AI_BLOCKED_DURING_TEST(3005, "Bạn không thể sử dụng Hola AI khi đang làm bài kiểm tra.", HttpStatus.CONFLICT),
     AI_TEST_QUESTION_BLOCKED(3006, "Không thể tra cứu trực tiếp câu hỏi thuộc bài kiểm tra bạn chưa vượt qua.", HttpStatus.CONFLICT),
+    ROLEPLAY_NOT_COMPLETED(3007, "Bạn cần thực hành và hoàn thành tất cả mục tiêu hội thoại trước khi kết thúc kịch bản.", HttpStatus.BAD_REQUEST),
 
     // === Gamification (4xxx) ===
     INSUFFICIENT_XP(4001, "Bạn không đủ điểm XP để thực hiện thao tác này", HttpStatus.BAD_REQUEST),
@@ -48,6 +49,7 @@ public enum ErrorCode {
     NOTIFICATION_REALTIME_UNAVAILABLE(5002, "Kênh thông báo realtime đang tạm tắt", HttpStatus.SERVICE_UNAVAILABLE),
     NOTIFICATION_CONNECTION_LIMIT_REACHED(5003, "Đã đạt số kết nối thông báo tối đa cho tài khoản này", HttpStatus.TOO_MANY_REQUESTS),
     INVALID_NOTIFICATION_REQUEST(5004, "Dữ liệu yêu cầu thông báo không hợp lệ", HttpStatus.BAD_REQUEST),
+    SYSTEM_MAINTENANCE(6001, "Hệ thống đang được bảo trì. Vui lòng thử lại sau.", HttpStatus.SERVICE_UNAVAILABLE),
     ;
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {
