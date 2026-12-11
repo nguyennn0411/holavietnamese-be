@@ -30,7 +30,6 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/media/**", "/api/csrf", "/api/courses", "/api/courses/{id}",
                 "/api/site-content", "/api/grammar", "/api/grammar/{id}", "/api/lessons/public/**", "/api/topics/public/**", "/api/notifications/stream",
                 "/api/ai/scenarios", "/api/ai/scenarios/*", "/api/culture/**").permitAll()
-            .requestMatchers("/api/ai/roleplay/scenarios/*/complete", "/api/ai/roleplay/sessions/*/finish").permitAll()
             .requestMatchers("/api/content/courses/**", "/api/content/modules/**",
                 "/api/content/lessons/**", "/api/content/activities/**",
                 "/api/content/questions/**", "/api/content/quizzes/**")
@@ -53,8 +52,7 @@ public class SecurityConfig {
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             .anyRequest().authenticated())
             // JWT clients send an explicit Authorization header; legacy session clients keep CSRF.
-            .csrf(c -> c.ignoringRequestMatchers("/api/auth/**", "/api/users/register",
-                    "/api/ai/roleplay/scenarios/*/complete", "/api/ai/roleplay/sessions/*/finish")
+            .csrf(c -> c.ignoringRequestMatchers("/api/auth/**", "/api/users/register")
                 .ignoringRequestMatchers(r -> r.getHeader("Authorization") != null
                     && r.getHeader("Authorization").startsWith("Bearer ")))
             .oauth2ResourceServer(o -> o.jwt(j -> j.decoder(decoder).jwtAuthenticationConverter(converter))

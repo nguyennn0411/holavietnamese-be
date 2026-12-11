@@ -301,6 +301,8 @@ public class AiRoleplayService {
                   "chào khi gặp" khác "chào tạm biệt"; hỏi về món ăn khác mời ăn.
                 - Mục tiêu yêu cầu kính ngữ hoặc cách xưng hô (ví dụ "Dạ ... ạ", "con/cháu - bác") thì câu phải có kính ngữ đó;
                   "Chào bác" trống không là CHƯA đạt mục tiêu "chào hỏi bằng kính ngữ".
+                  Câu trích trong mục tiêu chỉ là MẪU: biến thể tương đương vẫn đạt nếu đủ ý và đủ kính ngữ
+                  (ví dụ "Dạ cháu chào bác ạ" đạt mục tiêu "Dạ con chào hai bác ạ").
                 - Chấp nhận câu tiếng Việt hoặc tiếng Anh, chấp nhận lỗi chính tả/thiếu dấu nhỏ.
                 - Chỉ tính khi học viên thực sự làm việc đó trong câu này; không tính vì nhân vật AI làm,
                   vì học viên chỉ nhắc đến, hay vì việc đó sắp xảy ra.
@@ -408,76 +410,50 @@ public class AiRoleplayService {
     }
 
     /**
-     * Finish roleplay and generate holistic score & feedback evaluation
+     * Finish a roleplay session the signed-in learner owns. The backend decides everything:
+     * the session must have real learner turns and every objective judged done, the score is
+     * computed here from the transcript (a score sent by the client is ignored), and the reward
+     * (XP, badges, scenario stats, notification) is granted once per session.
      */
     @Transactional
     public Map<String, Object> finishRoleplay(String sessionId) {
-        return finishRoleplay(sessionId, null);
-    }
-
-    @Transactional
-    public Map<String, Object> finishRoleplay(String sessionId, Integer providedScore) {
-        User currentUser = null;
-        try {
-            currentUser = getCurrentUser();
-        } catch (Exception ignored) {
-            // Unauthenticated or guest
-        }
-
-        AiSession session = null;
-        if (currentUser != null) {
-            session = sessionRepository.findByIdAndUserId(sessionId, currentUser.getId()).orElse(null);
-        }
-
-        // If not found by sessionId, check if caller passed scenarioId directly or prefixed
+        User currentUser = getCurrentUser();
+        AiSession session = sessionId == null ? null
+                : sessionRepository.findByIdAndUserId(sessionId, currentUser.getId()).orElse(null);
         if (session == null) {
-            if (scenarioRepository.existsById(sessionId)) {
-                return completeScenario(sessionId, providedScore);
+            // Older clients sent the scenario id instead of the session id.
+            if (sessionId != null && scenarioRepository.existsById(sessionId)) {
+                return completeScenario(sessionId);
             }
-            if (sessionId != null) {
-                for (AiScenario sc : scenarioRepository.findAll()) {
-                    if (sessionId.contains(sc.getId())) {
-                        return completeScenario(sc.getId(), providedScore);
-                    }
-                }
-            }
-            Optional<AiSession> anySession = sessionRepository.findById(sessionId);
-            if (anySession.isPresent() && (currentUser == null || anySession.get().getUser() == null || anySession.get().getUser().getId().equals(currentUser.getId()))) {
-                session = anySession.get();
-            } else if (sessionId != null) {
-                throw new AppException(ErrorCode.UNAUTHORIZED);
-            } else {
-                throw new AppException(ErrorCode.USER_NOT_EXISTED);
-            }
+            throw new AppException(ErrorCode.UNAUTHORIZED);
         }
+        if ("COMPLETED".equals(session.getStatus())) {
+            return completionResult(session, true);
+        }
+
+        List<AiMessage> messages = messageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId());
+        List<AiMessage> userMessages = messages.stream().filter(m -> "user".equalsIgnoreCase(m.getSender())).toList();
+        if (!practiceRequirementsMet(session, userMessages)) {
+            throw new AppException(ErrorCode.ROLEPLAY_NOT_COMPLETED);
+        }
+
+        // Claim the completion atomically: of two concurrent finish calls only one gets 1 here.
+        if (sessionRepository.markCompleted(session.getId(), LocalDateTime.now()) == 0) {
+            return completionResult(session, true);
+        }
+
+        int[] stats = scoreStats(userMessages);
+        int totalScore = Math.round((stats[0] + stats[1] + stats[2] + stats[3]) / 4.0f);
+        AiScenario scenario = session.getScenario();
+        String scenarioTitle = scenario != null ? scenario.getTitle() : "Tình huống giao tiếp";
 
         session.setStatus("COMPLETED");
         session.setEndedAt(LocalDateTime.now());
-
-        AiScenario scenario = session.getScenario();
-
-        List<AiMessage> messages = messageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
-        List<AiMessage> userMessages = messages.stream().filter(m -> "user".equalsIgnoreCase(m.getSender())).toList();
-        long userTurns = userMessages.size();
-        int totalWords = userMessages.stream()
-                .mapToInt(m -> m.getText() == null || m.getText().isBlank() ? 0 : m.getText().trim().split("\\s+").length)
-                .sum();
-
-        // Calculate evaluation scores dynamically from turns & word count, or use providedScore
-        int fluency = userTurns == 0 ? 0 : (int) Math.min(98, 45 + userTurns * 8 + Math.min(25, totalWords));
-        int vocabulary = userTurns == 0 ? 0 : (int) Math.min(96, 48 + userTurns * 7 + Math.min(25, totalWords));
-        int grammar = userTurns == 0 ? 0 : (int) Math.min(95, 50 + userTurns * 6 + Math.min(25, totalWords));
-        int culture = userTurns == 0 ? 0 : (int) Math.min(98, 52 + userTurns * 7 + Math.min(25, totalWords));
-        int computedScore = Math.round((fluency + vocabulary + grammar + culture) / 4.0f);
-        int totalScore = (providedScore != null && providedScore >= 0 && providedScore <= 100) ? providedScore : computedScore;
-
         session.setScore(totalScore);
         session.setTotalScore(totalScore);
-        String scenarioTitle = scenario != null ? scenario.getTitle() : "Tình huống giao tiếp";
         session.setFeedbackSummary("Hoàn thành kịch bản " + scenarioTitle + " với điểm số " + totalScore + "/100.");
         sessionRepository.save(session);
 
-        // Update scenario stats
         if (scenario != null) {
             int currentCount = scenario.getCompletionsCount() == null ? 0 : scenario.getCompletionsCount();
             int currentAvg = scenario.getAvgScore() == null ? 0 : scenario.getAvgScore();
@@ -487,31 +463,55 @@ public class AiRoleplayService {
             scenarioRepository.save(scenario);
         }
 
-        if (session.getUser() != null) {
-            try {
-                long completedCount = sessionRepository.countByUserIdAndStatus(session.getUser().getId(), "COMPLETED");
-                achievementService.checkAndAwardBadges(session.getUser(), "AI_ROLEPLAY_COMPLETED", (int) completedCount);
-                userProgressService.awardXp(session.getUser(), "AI_ROLEPLAY_COMPLETE", 25, "Hoàn thành tình huống giao tiếp AI: " + scenarioTitle);
-            } catch (Exception e) {
-                log.warn("Could not award AI roleplay badges/XP: {}", e.getMessage());
-            }
-            notifyRoleplayCompleted(session.getUser(), session.getId(), scenarioTitle, totalScore);
+        try {
+            long completedCount = sessionRepository.countByUserIdAndStatus(currentUser.getId(), "COMPLETED");
+            achievementService.checkAndAwardBadges(currentUser, "AI_ROLEPLAY_COMPLETED", (int) completedCount);
+            userProgressService.awardXp(currentUser, "AI_ROLEPLAY_COMPLETE", 25, "Hoàn thành tình huống giao tiếp AI: " + scenarioTitle);
+        } catch (Exception e) {
+            log.warn("Could not award AI roleplay badges/XP: {}", e.getMessage());
         }
+        notifyRoleplayCompleted(currentUser, session.getId(), scenarioTitle, totalScore);
 
+        Map<String, Object> result = completionResult(session, false);
+        result.put("stats", Map.of("fluency", stats[0], "vocabulary", stats[1], "grammar", stats[2], "culture", stats[3]));
+        return result;
+    }
+
+    /** Real practice: at least one learner turn, and every scenario objective judged done. */
+    private boolean practiceRequirementsMet(AiSession session, List<AiMessage> userMessages) {
+        boolean spoke = userMessages.stream().anyMatch(m -> m.getText() != null && !m.getText().isBlank());
+        if (!spoke) return false;
+        Set<String> done = new HashSet<>(parseStringList(session.getCompletedTasksJson()));
+        return scenarioObjectives(session.getScenario()).stream().allMatch(o -> done.contains(o.getKey()));
+    }
+
+    /** fluency, vocabulary, grammar, culture, from the learner's own turns. */
+    private static int[] scoreStats(List<AiMessage> userMessages) {
+        long userTurns = userMessages.size();
+        int totalWords = userMessages.stream()
+                .mapToInt(m -> m.getText() == null || m.getText().isBlank() ? 0 : m.getText().trim().split("\\s+").length)
+                .sum();
+        if (userTurns == 0) return new int[] {0, 0, 0, 0};
+        return new int[] {
+                (int) Math.min(98, 45 + userTurns * 8 + Math.min(25, totalWords)),
+                (int) Math.min(96, 48 + userTurns * 7 + Math.min(25, totalWords)),
+                (int) Math.min(95, 50 + userTurns * 6 + Math.min(25, totalWords)),
+                (int) Math.min(98, 52 + userTurns * 7 + Math.min(25, totalWords)),
+        };
+    }
+
+    private Map<String, Object> completionResult(AiSession session, boolean alreadyCompleted) {
+        AiScenario scenario = session.getScenario();
+        String scenarioTitle = scenario != null ? scenario.getTitle() : "Tình huống giao tiếp";
+        int totalScore = session.getTotalScore() != null ? session.getTotalScore() : 0;
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("sessionId", session.getId());
         result.put("scenarioId", session.getScenarioId());
         result.put("scenarioTitle", scenarioTitle);
         result.put("totalScore", totalScore);
         result.put("rating", totalScore >= 90 ? "Xuất sắc" : totalScore >= 80 ? "Rất tốt" : "Đạt yêu cầu");
-        result.put("stats", Map.of(
-                "fluency", fluency,
-                "vocabulary", vocabulary,
-                "grammar", grammar,
-                "culture", culture
-        ));
-        result.put("aiFeedback", "Bạn đã hoàn thành xuất sắc kịch bản \"" + scenarioTitle + "\"! Khả năng phản xạ và xử lý tình huống bằng tiếng Việt rất tự nhiên và đúng lễ nghi văn hóa.");
-
+        result.put("alreadyCompleted", alreadyCompleted);
+        result.put("aiFeedback", "Bạn đã hoàn thành kịch bản \"" + scenarioTitle + "\"!");
         return result;
     }
 
@@ -666,83 +666,18 @@ public class AiRoleplayService {
     }
 
     /**
-     * Direct completion of scenario by scenarioId (supports both logged-in learner and guest)
+     * Older endpoint keyed by scenario: finishes the learner's latest active session of that scenario
+     * under the same rules as {@link #finishRoleplay(String)}. It never creates a session.
      */
     @Transactional
-    public Map<String, Object> completeScenario(String scenarioId, Integer providedScore) {
-        AiScenario scenario = scenarioRepository.findById(scenarioId)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        User currentUser = null;
-        try {
-            currentUser = getCurrentUser();
-        } catch (Exception ignored) {
-            // Unauthenticated / guest
-        }
-
-        int totalScore = (providedScore != null && providedScore >= 0 && providedScore <= 100)
-                ? providedScore : 85;
-
-        AiSession completedSession = null;
-        if (currentUser != null) {
-            List<AiSession> userSessions = sessionRepository.findByUserIdOrderByCreatedAtDesc(currentUser.getId());
-            AiSession activeSession = userSessions.stream()
-                    .filter(s -> scenarioId.equals(s.getScenarioId()) && "ACTIVE".equals(s.getStatus()))
-                    .findFirst()
-                    .orElse(null);
-
-            if (activeSession == null) {
-                activeSession = AiSession.builder()
-                        .id("roleplay-" + scenarioId + "-" + UUID.randomUUID().toString().substring(0, 8))
-                        .user(currentUser)
-                        .mode("roleplay")
-                        .title(scenario.getTitle())
-                        .scenario(scenario)
-                        .status("COMPLETED")
-                        .turnsCount(4)
-                        .totalScore(totalScore)
-                        .feedbackSummary("Hoàn thành kịch bản " + scenario.getTitle() + " với điểm số " + totalScore + "/100.")
-                        .endedAt(LocalDateTime.now())
-                        .build();
-            } else {
-                activeSession.setStatus("COMPLETED");
-                activeSession.setEndedAt(LocalDateTime.now());
-                activeSession.setTotalScore(totalScore);
-                activeSession.setFeedbackSummary("Hoàn thành kịch bản " + scenario.getTitle() + " với điểm số " + totalScore + "/100.");
-            }
-            sessionRepository.save(activeSession);
-            completedSession = activeSession;
-        }
-
-        // Update scenario stats
-        int currentCount = scenario.getCompletionsCount() == null ? 0 : scenario.getCompletionsCount();
-        int currentAvg = scenario.getAvgScore() == null ? 0 : scenario.getAvgScore();
-        int newAvg = currentCount == 0 ? totalScore : Math.round((currentAvg * currentCount + totalScore) / (float)(currentCount + 1));
-        scenario.setCompletionsCount(currentCount + 1);
-        scenario.setAvgScore(newAvg);
-        scenarioRepository.save(scenario);
-
-        if (currentUser != null) {
-            try {
-                long completedCount = sessionRepository.countByUserIdAndStatus(currentUser.getId(), "COMPLETED");
-                achievementService.checkAndAwardBadges(currentUser, "AI_ROLEPLAY_COMPLETED", (int) completedCount);
-                userProgressService.awardXp(currentUser, "AI_ROLEPLAY_COMPLETE", 25, "Hoàn thành tình huống giao tiếp AI: " + scenario.getTitle());
-            } catch (Exception e) {
-                log.warn("Could not award AI roleplay badges/XP: {}", e.getMessage());
-            }
-            notifyRoleplayCompleted(
-                    currentUser, completedSession.getId(), scenario.getTitle(), totalScore);
-        }
-
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("scenarioId", scenario.getId());
-        result.put("scenarioTitle", scenario.getTitle());
-        result.put("completionsCount", scenario.getCompletionsCount());
-        result.put("avgScore", scenario.getAvgScore());
-        result.put("totalScore", totalScore);
-        result.put("rating", totalScore >= 90 ? "Xuất sắc" : totalScore >= 80 ? "Rất tốt" : "Đạt yêu cầu");
-        result.put("aiFeedback", "Bạn đã hoàn thành kịch bản \"" + scenario.getTitle() + "\"!");
-        return result;
+    public Map<String, Object> completeScenario(String scenarioId) {
+        User currentUser = getCurrentUser();
+        scenarioRepository.findById(scenarioId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        AiSession activeSession = sessionRepository.findByUserIdOrderByCreatedAtDesc(currentUser.getId()).stream()
+                .filter(s -> scenarioId.equals(s.getScenarioId()) && "ACTIVE".equals(s.getStatus()))
+                .findFirst()
+                .orElseThrow(() -> new AppException(ErrorCode.ROLEPLAY_NOT_COMPLETED));
+        return finishRoleplay(activeSession.getId());
     }
 
     private void notifyRoleplayCompleted(

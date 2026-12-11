@@ -128,6 +128,11 @@ public class AiCourseCoachService {
                 .build();
         messageRepository.save(userMessage);
 
+        // 1a. Out of the assistant's scope (system files, secrets, rule overrides, attacks): fixed refusal, no LLM call.
+        if (AiScopeGuard.isBlocked(userText)) {
+            return saveCoachReply(session, AiScopeGuard.refusal("English".equalsIgnoreCase(language)), null);
+        }
+
         // 1b. Never solve questions from tests the learner has not passed yet (no LLM call).
         List<AiTestGuardService.ViewedQuestion> viewedQuestions = testGuard.loadUnpassedViewedQuestions(user.getId());
         if (testGuard.matchViewedTestQuestion(userText, viewedQuestions).isPresent()) {
@@ -140,6 +145,7 @@ public class AiCourseCoachService {
         // 3. Build system instruction
         String systemInstruction = buildCoachSystemPrompt(request, coachMode, language, user)
                 + AiPromptRules.VIETNAMESE_ACCURACY
+                + AiPromptRules.SCOPE
                 + testGuard.buildAntiCheatPromptSection(viewedQuestions);
 
         // 4. Build multi-turn contents (role alternating: user/model)
