@@ -49,6 +49,11 @@ public class CultureArticleResponse {
     private String readTimeEn;
 
     private String coverImage;
+    private String coverImageAttributionVi;
+    private String coverImageAttributionEn;
+    private String primaryScenarioId;
+    private PrimaryScenario primaryScenario;
+    private List<LinkedDestination> linkedDestinations;
     private String recommendedLevel;
     private String topic;
     private String status;
@@ -60,6 +65,7 @@ public class CultureArticleResponse {
     private List<UsefulPhraseResponse> usefulPhrases;
     private List<String> relatedArticleIds;
     private List<CultureArticleResponse> relatedArticles;
+    private List<CulturalComparison> culturalComparisons;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -74,4 +80,23 @@ public class CultureArticleResponse {
     private LocalDateTime editRequestedAt;
     private String editRequestReviewNote;
     private LocalDateTime editRequestReviewedAt;
+
+    public record PrimaryScenario(String id, String titleVi, String titleEn,
+                                  String level, String thumbnail, String status) {}
+
+    public record LinkedDestination(Long id, String slug, String nameVi,
+                                    String nameEn, String region) {}
+
+    public record CulturalComparison(
+            String articleId,
+            String titleVi,
+            String titleEn,
+            String coverImage,
+            String categoryNameVi,
+            String categoryNameEn,
+            String topicVi,
+            String topicEn,
+            String noteVi,
+            String noteEn,
+            int displayOrder) {}
 }

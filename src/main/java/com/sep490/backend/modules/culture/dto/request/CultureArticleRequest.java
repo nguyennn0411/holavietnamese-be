@@ -46,6 +46,9 @@ public class CultureArticleRequest {
     private String readTimeEn;
 
     private String coverImage;
+    private String coverImageAttributionVi;
+    private String coverImageAttributionEn;
+    private String primaryScenarioId;
     @jakarta.validation.constraints.Pattern(
             regexp = "^(A1|A2|B1|B2|C1|C2)?$",
             message = "Trình độ phải là A1, A2, B1, B2, C1 hoặc C2")
@@ -59,4 +62,13 @@ public class CultureArticleRequest {
 
     private List<UsefulPhraseRequest> usefulPhrases;
     private List<String> relatedArticleIds;
+    private List<CulturalComparisonRequest> culturalComparisons;
+
+    public record CulturalComparisonRequest(
+            String comparedArticleId,
+            String topicVi,
+            String topicEn,
+            String noteVi,
+            String noteEn,
+            Integer displayOrder) {}
 }

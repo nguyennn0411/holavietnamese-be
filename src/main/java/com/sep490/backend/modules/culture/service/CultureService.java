@@ -8,14 +8,18 @@ import com.sep490.backend.modules.culture.dto.response.CultureArticleResponse;
 import com.sep490.backend.modules.culture.dto.response.CultureCategoryResponse;
 import com.sep490.backend.modules.culture.dto.response.UsefulPhraseResponse;
 import com.sep490.backend.modules.culture.entity.CultureArticle;
+import com.sep490.backend.modules.culture.entity.CultureArticleComparison;
 import com.sep490.backend.modules.culture.entity.CultureCategory;
+import com.sep490.backend.modules.culture.repository.CultureArticleComparisonRepository;
 import com.sep490.backend.modules.culture.repository.CultureArticleRepository;
 import com.sep490.backend.modules.culture.repository.CultureCategoryRepository;
+import com.sep490.backend.modules.ai.repository.AiScenarioRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
@@ -30,7 +34,10 @@ public class CultureService {
 
     CultureArticleRepository articleRepository;
     CultureCategoryRepository categoryRepository;
+    CultureArticleComparisonRepository comparisonRepository;
     ObjectMapper objectMapper;
+    AiScenarioRepository scenarioRepository;
+    JdbcTemplate jdbc;
 
     static DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     static long VIEW_DEDUP_WINDOW_MS = 30L * 60 * 1000;
@@ -54,16 +61,19 @@ public class CultureService {
 
     @Transactional(readOnly = true)
     public List<Map<String, String>> getDestinations() {
-        return List.of(
-                Map.of("id", "all", "label", "Toàn quốc", "labelVi", "Toàn quốc", "labelEn", "Nationwide"),
-                Map.of("id", "hanoi", "label", "Hà Nội", "labelVi", "Hà Nội", "labelEn", "Hanoi"),
-                Map.of("id", "hue", "label", "Huế", "labelVi", "Huế", "labelEn", "Hue"),
-                Map.of("id", "hoian", "label", "Hội An", "labelVi", "Hội An", "labelEn", "Hoi An"),
-                Map.of("id", "hcmc", "label", "TP. Hồ Chí Minh", "labelVi", "TP. Hồ Chí Minh", "labelEn", "Ho Chi Minh City"),
-                Map.of("id", "mientay", "label", "Miền Tây", "labelVi", "Miền Tây", "labelEn", "Mekong Delta"),
-                Map.of("id", "sapa", "label", "Sa Pa", "labelVi", "Sa Pa", "labelEn", "Sa Pa"),
-                Map.of("id", "danang", "label", "Đà Nẵng", "labelVi", "Đà Nẵng", "labelEn", "Da Nang")
-        );
+        List<Map<String, String>> destinations = new ArrayList<>();
+        destinations.add(Map.of("id", "all", "label", "Toàn quốc", "labelVi", "Toàn quốc", "labelEn", "Nationwide"));
+        destinations.addAll(jdbc.query(
+                "SELECT DISTINCT d.slug,d.name_vi,d.name_en FROM destinations d "
+                        + "JOIN destination_explore_references r ON r.destination_id=d.id "
+                        + "WHERE d.status='PUBLISHED' AND r.content_type='CULTURE' "
+                        + "ORDER BY d.name_vi",
+                (rs, row) -> Map.of(
+                        "id", rs.getString("slug"),
+                        "label", rs.getString("name_vi"),
+                        "labelVi", rs.getString("name_vi"),
+                        "labelEn", rs.getString("name_en"))));
+        return destinations;
     }
 
     @Transactional(readOnly = true)
@@ -75,6 +85,16 @@ public class CultureService {
     public List<CultureArticleResponse> listArticles(
             String search, String category, String destination, String level, String topic) {
         List<CultureArticle> articles = articleRepository.findByStatusOrderByPublishedAtDesc("PUBLISHED");
+        Set<String> destinationArticleIds = null;
+        if (destination != null && !destination.isBlank() && !"all".equalsIgnoreCase(destination)) {
+            destinationArticleIds = new HashSet<>(jdbc.queryForList(
+                    "SELECT r.target_id FROM destination_explore_references r "
+                            + "JOIN destinations d ON d.id=r.destination_id "
+                            + "WHERE d.status='PUBLISHED' AND r.content_type='CULTURE' "
+                            + "AND (d.slug=? OR CAST(d.id AS CHAR)=?)",
+                    String.class, destination.trim(), destination.trim()));
+        }
+        final Set<String> linkedIds = destinationArticleIds;
 
         return articles.stream()
                 .filter(a -> {
@@ -94,11 +114,8 @@ public class CultureService {
                             return false;
                         }
                     }
-                    if (destination != null && !destination.trim().isEmpty() && !"all".equalsIgnoreCase(destination)) {
-                        String dest = a.getDestinationId() != null ? a.getDestinationId() : a.getDestination();
-                        if (dest == null || !dest.equalsIgnoreCase(destination.trim())) {
-                            return false;
-                        }
+                    if (linkedIds != null && !linkedIds.contains(a.getId())) {
+                        return false;
                     }
                     if (level != null && !level.isBlank()
                             && (a.getRecommendedLevel() == null
@@ -173,6 +190,23 @@ public class CultureService {
         CultureArticleResponse response = toArticleResponse(article);
         response.setViews(views);
         response.setRelatedArticles(getRelatedArticles(article));
+        response.setCulturalComparisons(getCulturalComparisons(id, true));
+        response.setLinkedDestinations(jdbc.query(
+                "SELECT d.id,d.slug,d.name_vi,d.name_en,d.region "
+                        + "FROM destination_explore_references r JOIN destinations d ON d.id=r.destination_id "
+                        + "WHERE r.content_type='CULTURE' AND r.target_id=? AND d.status='PUBLISHED' "
+                        + "ORDER BY d.name_vi,d.id",
+                (rs, row) -> new CultureArticleResponse.LinkedDestination(
+                        rs.getLong("id"), rs.getString("slug"), rs.getString("name_vi"),
+                        rs.getString("name_en"), rs.getString("region")), id));
+        if (article.getPrimaryScenarioId() != null) {
+            scenarioRepository.findById(article.getPrimaryScenarioId())
+                    .filter(scenario -> "ACTIVE".equals(scenario.getStatus()))
+                    .ifPresent(scenario -> response.setPrimaryScenario(
+                            new CultureArticleResponse.PrimaryScenario(
+                                    scenario.getId(), scenario.getTitleVi(), scenario.getTitleEn(),
+                                    scenario.getLevel(), scenario.getThumbnail(), scenario.getStatus())));
+        }
         return response;
     }
 
@@ -193,6 +227,57 @@ public class CultureService {
             return lastSeen;
         });
         return counted[0];
+    }
+
+    @Transactional(readOnly = true)
+    public List<CultureArticleResponse.CulturalComparison> getCulturalComparisons(
+            String articleId, boolean publishedOnly) {
+        List<CultureArticleComparison> rows =
+                comparisonRepository.findByArticleIdOrderByDisplayOrderAscIdAsc(articleId);
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<String> targetIds =
+                rows.stream()
+                        .map(CultureArticleComparison::getComparedArticleId)
+                        .collect(Collectors.toSet());
+        Map<String, CultureArticle> targetsById =
+                articleRepository.findAllById(targetIds).stream()
+                        .filter(a -> !publishedOnly || "PUBLISHED".equals(a.getStatus()))
+                        .collect(Collectors.toMap(CultureArticle::getId, a -> a));
+        List<CultureArticleResponse.CulturalComparison> result = new ArrayList<>();
+        for (CultureArticleComparison row : rows) {
+            CultureArticle target = targetsById.get(row.getComparedArticleId());
+            if (target == null) {
+                continue;
+            }
+            String catName =
+                    target.getCategory() != null
+                            ? target.getCategory().getName()
+                            : (target.getCategoryName() != null ? target.getCategoryName() : "Văn hóa");
+            String catNameVi =
+                    target.getCategory() != null && target.getCategory().getNameVi() != null
+                            ? target.getCategory().getNameVi()
+                            : catName;
+            String catNameEn =
+                    target.getCategory() != null && target.getCategory().getNameEn() != null
+                            ? target.getCategory().getNameEn()
+                            : catName;
+            result.add(
+                    new CultureArticleResponse.CulturalComparison(
+                            target.getId(),
+                            target.getTitleVi() != null ? target.getTitleVi() : target.getTitle(),
+                            target.getTitleEn() != null ? target.getTitleEn() : target.getTitle(),
+                            target.getCoverImage(),
+                            catNameVi,
+                            catNameEn,
+                            row.getTopicVi(),
+                            row.getTopicEn(),
+                            row.getNoteVi(),
+                            row.getNoteEn(),
+                            row.getDisplayOrder()));
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -291,6 +376,9 @@ public class CultureService {
                 .readTimeVi(a.getReadTimeVi() != null ? a.getReadTimeVi() : a.getReadTime())
                 .readTimeEn(a.getReadTimeEn() != null ? a.getReadTimeEn() : a.getReadTime())
                 .coverImage(a.getCoverImage())
+                .coverImageAttributionVi(a.getCoverImageAttributionVi())
+                .coverImageAttributionEn(a.getCoverImageAttributionEn())
+                .primaryScenarioId(a.getPrimaryScenarioId())
                 .recommendedLevel(a.getRecommendedLevel())
                 .topic(a.getTopic())
                 .status(a.getStatus())

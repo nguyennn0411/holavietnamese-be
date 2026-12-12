@@ -17,6 +17,7 @@ import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.culture.dto.request.CultureArticleRequest;
 import com.sep490.backend.modules.culture.dto.response.CultureArticleResponse;
 import com.sep490.backend.modules.culture.entity.CultureArticle;
+import com.sep490.backend.modules.culture.repository.CultureArticleComparisonRepository;
 import com.sep490.backend.modules.culture.repository.CultureArticleRepository;
 import com.sep490.backend.modules.culture.repository.CultureCategoryRepository;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class CultureManagementWorkflowTests {
     @Mock CultureArticleRepository articles;
     @Mock CultureCategoryRepository categories;
+    @Mock CultureArticleComparisonRepository comparisons;
     @Mock CultureService culture;
     @Mock AuditLogPort audit;
     @Mock NotificationPort notifications;
@@ -39,7 +41,8 @@ class CultureManagementWorkflowTests {
     @BeforeEach
     void setUp() {
         service = new CultureManagementService(
-                articles, categories, culture, new ObjectMapper(), audit, notifications);
+                articles, categories, comparisons, org.mockito.Mockito.mock(com.sep490.backend.modules.ai.repository.AiScenarioRepository.class),
+                culture, new ObjectMapper(), audit, notifications);
         lenient().when(articles.save(any(CultureArticle.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         lenient().when(culture.toArticleResponse(any(CultureArticle.class)))
