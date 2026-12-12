@@ -1,0 +1,58 @@
+{
+  "courseCode": "BV-A1-01",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 1,
+  "lessons": 3,
+  "activities": 53,
+  "activityCounts": {
+    "TEXT": 12,
+    "VOCABULARY": 3,
+    "DIALOGUE": 6,
+    "VIDEO": 4,
+    "FLASHCARD": 3,
+    "MATCHING": 3,
+    "MULTIPLE_CHOICE": 9,
+    "FILL_BLANK": 6,
+    "PRACTICE": 3,
+    "QUIZ": 4
+  },
+  "activitiesByLesson": {
+    "L01": 17,
+    "L02": 17,
+    "L03": 19
+  },
+  "quizzes": 4,
+  "questions": 54,
+  "questionsByQuiz": {
+    "Q01": 8,
+    "Q02": 8,
+    "Q03": 8,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 21,
+    "MULTIPLE_SELECT": 6,
+    "TRUE_FALSE": 7,
+    "FILL_BLANK": 14,
+    "MATCHING": 6
+  },
+  "vocabularyOccurrences": 59,
+  "vocabularyWithImages": 0,
+  "dialogues": 6,
+  "videos": 4,
+  "realPhotoSources": 3,
+  "contextImageReferences": 5,
+  "photoBytesPackaged": 0,
+  "photoSourceMetadata": "Source pages checked; subject/privacy and runtime license policy still need validation",
+  "photoDownload": "DNS failure in sandbox; REMOTE_ONLY runtime resolution required",
+  "runtimeImportTest": "NOT_RUN",
+  "videoPlayback": "NOT_TESTED",
+  "publication": "NOT_TESTED",
+  "finalAssessment": "QF COURSE isFinal=true L03 association mirrors previous package; current local backend ownership rules must be verified",
+  "deviations": [
+    "Sentence ordering uses MULTIPLE_CHOICE instead of unverified REORDER_SENTENCE answer schema. Translation uses FILL_BLANK to avoid unverified TRANSLATION schema.",
+    "Three verified source photos reused across cover and lesson contexts; no fabricated photos.",
+    "135 minutes is lesson time; final 30-minute assessment is additional.",
+    "Free course and maximum 3 quiz attempts follow predecessor settings."
+  ]
+}

@@ -1,0 +1,6 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e4/Students_in_Hanoi_having_a_study_break.jpg
+L01,A01,TEXT,Khám phá bối cảnh,illustrations[1].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c1/Classroom_at_University_of_Economics_Ho_Chi_Minh_City_%28UEH%29.jpg
+L02,A01,TEXT,Khám phá bối cảnh,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/ae/Trung_t%C3%A2m_Giao_l%C6%B0u_V%C4%83n_h%C3%B3a_Nh%E1%BA%ADt_B%E1%BA%A3n%2C_27_Quang_Trung%2C_H%C3%A0_N%E1%BB%99i_001.jpg
+L02,A01,TEXT,Khám phá bối cảnh,illustrations[1].imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e4/Students_in_Hanoi_having_a_study_break.jpg
+L03,A01,TEXT,Khám phá bối cảnh,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c1/Classroom_at_University_of_Economics_Ho_Chi_Minh_City_%28UEH%29.jpg
