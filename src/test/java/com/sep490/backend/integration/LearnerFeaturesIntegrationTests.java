@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.integration;
 
 import com.fasterxml.jackson.databind.*;
 import com.sep490.backend.common.security.LearnerPrincipal;

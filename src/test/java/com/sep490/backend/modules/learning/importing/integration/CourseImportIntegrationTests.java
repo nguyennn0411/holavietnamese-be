@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.learning.importing.integration;
 import com.sep490.backend.modules.learning.importing.exception.CourseImportRejected;
 
 import com.sep490.backend.modules.learning.importing.repository.CourseImportRepository;
@@ -23,7 +23,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import java.util.*;
 import java.util.concurrent.*;
-import static com.sep490.backend.CourseImportWorkbookFixture.*;
+import static com.sep490.backend.modules.learning.importing.integration.CourseImportWorkbookFixture.*;
 import static com.sep490.backend.modules.learning.importing.enums.ImportSheet.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;

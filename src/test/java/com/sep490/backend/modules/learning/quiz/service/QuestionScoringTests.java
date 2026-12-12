@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.learning.quiz.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.admin.cms.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

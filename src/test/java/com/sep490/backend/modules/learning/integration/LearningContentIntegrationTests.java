@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.learning.integration;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class Member2LearningIntegrationTests {
+class LearningContentIntegrationTests {
   @Autowired ContentStore db;
   @Autowired CourseContentService courses;
   @Autowired ActivityService activities;

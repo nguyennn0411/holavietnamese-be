@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.auth.integration;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;

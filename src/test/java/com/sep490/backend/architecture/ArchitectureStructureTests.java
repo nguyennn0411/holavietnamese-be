@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.architecture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

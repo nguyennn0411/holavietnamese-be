@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.auth.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.modules.auth.entity.User;

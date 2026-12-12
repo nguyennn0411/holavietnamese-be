@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.culture.integration;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;

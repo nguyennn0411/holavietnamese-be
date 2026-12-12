@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.learning.importing.integration;
 
 import com.sep490.backend.modules.learning.importing.enums.ImportMode;
 import com.sep490.backend.modules.learning.importing.service.CourseImportService;

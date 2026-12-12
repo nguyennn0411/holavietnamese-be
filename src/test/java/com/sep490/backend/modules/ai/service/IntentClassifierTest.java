@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.ai.service;
 
 import com.sep490.backend.modules.ai.entity.AiMessage;
 import com.sep490.backend.modules.ai.service.ConversationIntent;
