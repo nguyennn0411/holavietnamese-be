@@ -1,4 +1,3 @@
-
 name: Deploy Backend to VPS
 
 on:
@@ -18,7 +17,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     environment: production
 
     steps:
@@ -36,6 +35,26 @@ jobs:
 
       - name: Build Backend
         run: mvn -B clean package -DskipTests
+
+      - name: Package Backend Release
+        run: |
+          set -euo pipefail
+
+          mkdir -p release
+
+          cp target/backend-0.0.1-SNAPSHOT.jar release/app.jar
+
+          git archive --format=tar.gz \
+            --output=release/course-packages.tar.gz \
+            HEAD course-packages
+
+          cd release
+
+          sha256sum app.jar course-packages.tar.gz > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+          ls -lh
 
       - name: Deploy Backend to VPS
         env:
@@ -56,19 +75,71 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           chmod 600 ~/.ssh/known_hosts
 
-          scp -i ~/.ssh/deploy_key \
-            -o StrictHostKeyChecking=yes \
-            -o IdentitiesOnly=yes \
-            -P "$VPS_PORT" \
-            target/backend-0.0.1-SNAPSHOT.jar \
-            "$VPS_USER@$VPS_HOST:/home/hola-deploy/releases/backend/app.jar"
+          SSH_OPTIONS=(
+            -i "$HOME/.ssh/deploy_key"
+            -o StrictHostKeyChecking=yes
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+            -o ConnectTimeout=30
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=4
+            -p "$VPS_PORT"
+          )
 
-          ssh -i ~/.ssh/deploy_key \
-            -o StrictHostKeyChecking=yes \
-            -o IdentitiesOnly=yes \
-            -p "$VPS_PORT" \
-            "$VPS_USER@$VPS_HOST" \
-            "sudo -n /usr/local/bin/hola-deploy-backend"
+          REMOTE="$VPS_USER@$VPS_HOST"
+          RELEASE="/home/hola-deploy/releases/backend"
+          INCOMING="$RELEASE/.incoming-${GITHUB_RUN_ID}"
 
-      - name: Verify website
-        run: curl --fail --silent --show-error https://holavietnamese.online/
+          ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
+            "mkdir -p '$INCOMING'"
+
+          SUCCESS=false
+
+          for ATTEMPT in 1 2 3; do
+            echo "Upload attempt: $ATTEMPT"
+
+            if rsync -rt \
+              --partial \
+              --checksum \
+              --timeout=120 \
+              --chmod=F600 \
+              --info=progress2 \
+              -e "ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -p $VPS_PORT" \
+              release/ \
+              "$REMOTE:$INCOMING/"; then
+
+              SUCCESS=true
+              break
+            fi
+
+            if [ "$ATTEMPT" -lt 3 ]; then
+              sleep 15
+            fi
+          done
+
+          if [ "$SUCCESS" != true ]; then
+            echo "Artifact upload failed"
+            exit 1
+          fi
+
+          ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
+            "set -e;
+             cd '$INCOMING';
+             sha256sum -c SHA256SUMS;
+             mv app.jar '$RELEASE/app.jar';
+             mv course-packages.tar.gz '$RELEASE/course-packages.tar.gz';
+             mv SHA256SUMS '$RELEASE/SHA256SUMS';
+             sudo -n /usr/local/bin/hola-deploy-backend;
+             rmdir '$INCOMING'"
+
+      - name: Verify Public API
+        run: |
+          curl --fail --silent --show-error \
+            --retry 5 \
+            --retry-delay 5 \
+            --max-time 20 \
+            --output /dev/null \
+            https://holavietnamese.online/api/site-content
+
+          echo "Backend public API verification successful"
+
