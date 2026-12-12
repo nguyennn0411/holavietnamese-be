@@ -53,6 +53,12 @@ public class DestinationExploreService {
 
     /** Lay noi dung dia diem; nguoi hoc nhan 10 bien the vung mien moi trang. */
     public DestinationExploreContentResponse content(long id, boolean management, int regionalPage) {
+        return content(id, management, regionalPage, null);
+    }
+
+    /** Lay noi dung dia diem; ho tro phan trang theo nhom vocabularyId khi truyen regionalGroupSize. */
+    public DestinationExploreContentResponse content(
+            long id, boolean management, int regionalPage, Integer regionalGroupSize) {
         Destination destination =
                 destinations
                         .findById(id)
@@ -123,6 +129,15 @@ public class DestinationExploreService {
             variantSize = variants.size();
             variantTotalElements = variants.size();
             variantTotalPages = variants.isEmpty() ? 0 : 1;
+        } else if (regionalGroupSize != null) {
+            var groupPage =
+                    regional.forDestinationGroupPage(
+                            vocabularyIds, destination.getRegion(), regionalPage, regionalGroupSize);
+            variants = groupPage.variants();
+            variantPage = groupPage.page();
+            variantSize = groupPage.size();
+            variantTotalElements = groupPage.totalGroups();
+            variantTotalPages = groupPage.totalPages();
         } else {
             var page = regional.forDestinationPage(vocabularyIds, destination.getRegion(), regionalPage);
             variants = page.getContent();

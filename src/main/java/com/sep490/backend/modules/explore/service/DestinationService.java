@@ -19,6 +19,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class DestinationService {
     private final DestinationRepository repository;
+    private final DestinationLandmarkService landmarkService;
 
     /** Chi tra du lieu da xuat ban cho nguoi hoc. */
     public List<DestinationResponse> searchPublished(String keyword, VietnamRegion region) {
@@ -37,13 +38,13 @@ public class DestinationService {
 
     /** Tra chi tiet da xuat ban, bao loi neu noi dung chua duoc cong khai. */
     public DestinationResponse findPublishedById(Long id) {
-        DestinationResponse destination =
-                repository
-                        .findById(id)
-                        .map(DestinationMapper::toResponse)
-                        .filter(item -> item.status() == DestinationStatus.PUBLISHED)
-                        .orElseThrow(() -> LearningException.notFound("Destination"));
-
-        return destination;
+        return repository
+                .findById(id)
+                .filter(item -> item.getStatus() == DestinationStatus.PUBLISHED)
+                .map(
+                        entity ->
+                                DestinationMapper.toResponse(
+                                        entity, landmarkService.listByDestinationId(entity.getId())))
+                .orElseThrow(() -> LearningException.notFound("Destination"));
     }
 }

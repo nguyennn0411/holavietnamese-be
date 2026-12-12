@@ -25,7 +25,7 @@ public class DestinationDemoSeedRunner implements CommandLineRunner {
         var result = seed.seed();
 
         log.info(
-                "Destination seed: created {} destinations; updated {} destinations from JSON.",
+                "Destination seed: created {} destinations; preserved {} existing destinations.",
                 result.created(),
                 result.updated());
     }

@@ -2,8 +2,10 @@ package com.sep490.backend.modules.explore.seed;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sep490.backend.modules.explore.dto.request.DestinationLandmarkRequest;
 import com.sep490.backend.modules.explore.dto.request.DestinationRequest;
 import com.sep490.backend.modules.explore.repository.DestinationRepository;
+import com.sep490.backend.modules.explore.service.DestinationLandmarkService;
 import com.sep490.backend.modules.explore.service.DestinationManagementService;
 
 import jakarta.validation.Validator;
@@ -18,6 +20,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -28,6 +31,7 @@ public class DestinationDemoSeed {
     private final Validator validator;
     private final DestinationRepository repository;
     private final DestinationManagementService service;
+    private final DestinationLandmarkService landmarkService;
 
     @Transactional
     public SeedResult seed() throws IOException {
@@ -68,7 +72,7 @@ public class DestinationDemoSeed {
         }
 
         int created = 0;
-        int updated = 0;
+        int preserved = 0;
         var existingBySlug =
                 repository.search(null, null, null).stream()
                         .collect(
@@ -76,23 +80,76 @@ public class DestinationDemoSeed {
                                         item -> normalizeSlug(item.getSlug()),
                                         item -> item.getId()));
 
+        Map<String, List<DestinationLandmarkRequest>> defaultLandmarksBySlug =
+                loadDefaultLandmarksBySlug();
+
         for (var destination : destinations) {
             String slug = normalizeSlug(destination.slug());
 
-            // JSON la nguon du lieu cho cac slug co trong file.
-            // Cap nhat tai cho de giu ID va cac lien ket hien co.
+            // Existing records may have been edited by Admin/Content Creator.
+            // The demo file only fills missing destinations and must not replace managed content.
             Long existingId = existingBySlug.get(slug);
             if (existingId != null) {
-                service.update(existingId, destination);
-                updated++;
+                preserved++;
             } else {
-                service.create(destination);
+                var saved = service.create(destination);
+                var defaultLandmarks = defaultLandmarksBySlug.get(slug);
+                if (saved != null
+                        && saved.id() != null
+                        && defaultLandmarks != null
+                        && !defaultLandmarks.isEmpty()) {
+                    landmarkService.syncLandmarks(saved.id(), defaultLandmarks);
+                }
                 created++;
             }
         }
 
-        return new SeedResult(created, updated);
+        return new SeedResult(created, preserved);
     }
+
+    private Map<String, List<DestinationLandmarkRequest>> loadDefaultLandmarksBySlug()
+            throws IOException {
+        var resource = new ClassPathResource("demo/destination-landmarks.json");
+        if (!resource.exists()) {
+            return Map.of();
+        }
+        List<SeedLandmark> items;
+        try (var input = resource.getInputStream()) {
+            items = objectMapper.readValue(input, new TypeReference<List<SeedLandmark>>() {});
+        }
+        if (items == null || items.isEmpty()) {
+            return Map.of();
+        }
+        return items.stream()
+                .filter(item -> item != null && item.destinationSlug() != null)
+                .collect(
+                        Collectors.groupingBy(
+                                item -> normalizeSlug(item.destinationSlug()),
+                                Collectors.mapping(
+                                        item ->
+                                                new DestinationLandmarkRequest(
+                                                        null,
+                                                        item.slug(),
+                                                        item.nameVi(),
+                                                        item.nameEn(),
+                                                        item.descriptionVi(),
+                                                        item.descriptionEn(),
+                                                        item.imageUrl(),
+                                                        item.imageAttribution(),
+                                                        item.displayOrder()),
+                                        Collectors.toList())));
+    }
+
+    public record SeedLandmark(
+            String destinationSlug,
+            String slug,
+            String nameVi,
+            String nameEn,
+            String descriptionVi,
+            String descriptionEn,
+            String imageUrl,
+            String imageAttribution,
+            Integer displayOrder) {}
 
     public record SeedResult(int created, int updated) {}
 

@@ -25,8 +25,10 @@ public class DestinationExploreController {
     /** Lay noi dung dia diem theo che do nguoi hoc hoac quan tri. */
     @GetMapping("/api/destinations/{id}/content")
     public ApiResponse<DestinationExploreContentResponse> content(
-            @PathVariable long id, @RequestParam(defaultValue = "0") int page) {
-        return ApiResponse.success(service.content(id, false, page));
+            @PathVariable long id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) Integer size) {
+        return ApiResponse.success(service.content(id, false, page, size));
     }
 
     /** Tim tu vung chuan va bien the theo vung mien cho giao dien lien ket diem den. */

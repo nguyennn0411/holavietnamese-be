@@ -26,6 +26,14 @@ import java.util.*;
 @Transactional(readOnly = true)
 public class RegionalVocabularyService {
     public static final int PUBLIC_PAGE_SIZE = 10;
+    public static final int DESTINATION_GROUP_PAGE_SIZE = 6;
+
+    public record DestinationRegionalGroupPage(
+            List<RegionalVocabularyResponse> variants,
+            int page,
+            int size,
+            long totalGroups,
+            int totalPages) {}
 
     private final RegionalVocabularyRepository repository;
 
@@ -164,6 +172,33 @@ public class RegionalVocabularyService {
                                 PUBLIC_PAGE_SIZE,
                                 Sort.by("vocabulary.word", "vocabulary.id", "region", "word", "id")))
                 .map(RegionalVocabularyMapper::toResponse);
+    }
+
+    /** Phan trang theo nhom Master Vocabulary ID cho trang chi tiet diem den (mac dinh 6 nhom/trang). */
+    public DestinationRegionalGroupPage forDestinationGroupPage(
+            Collection<Long> masterIds, VietnamRegion region, int page, int size) {
+        if (page < 0 || size < 1 || size > 50) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Page phải không âm và size từ 1 đến 50.");
+        }
+        if (masterIds == null || masterIds.isEmpty()) {
+            return new DestinationRegionalGroupPage(List.of(), page, size, 0L, 0);
+        }
+        Page<Long> idPage =
+                repository.findPublishedMasterIdsForDestination(
+                        masterIds, region, VocabularyStatus.PUBLISHED, PageRequest.of(page, size));
+        if (idPage.isEmpty()) {
+            return new DestinationRegionalGroupPage(
+                    List.of(), idPage.getNumber(), idPage.getSize(), idPage.getTotalElements(), idPage.getTotalPages());
+        }
+        List<RegionalVocabularyResponse> variants =
+                search(null, region, null, idPage.getContent(), null, true);
+        return new DestinationRegionalGroupPage(
+                variants,
+                idPage.getNumber(),
+                idPage.getSize(),
+                idPage.getTotalElements(),
+                idPage.getTotalPages());
     }
 
     /** Lay cac bien the cong khai cua mot tu chuan. */

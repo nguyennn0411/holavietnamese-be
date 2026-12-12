@@ -28,6 +28,7 @@ public class DestinationManagementService {
 
     private final DestinationRepository repository;
     private final DestinationExploreService explore;
+    private final DestinationLandmarkService landmarkService;
 
     // Luu dia diem va lien ket cung nhau de co the rollback khi du lieu khong hop le.
     /** Luu dia diem va cac lien ket trong cung transaction de rollback cung nhau. */
@@ -36,7 +37,28 @@ public class DestinationManagementService {
             long id, DestinationManagementRequest request) {
         var destination = updateDraft(id, request.destination());
         var content = explore.save(id, request.exploreContent());
-        return new DestinationManagementResponse(destination, content);
+        var landmarks = landmarkService.syncLandmarks(id, request.landmarks());
+        var destinationWithLandmarks =
+                new DestinationResponse(
+                        destination.id(),
+                        destination.nameVi(),
+                        destination.nameEn(),
+                        destination.slug(),
+                        destination.region(),
+                        destination.shortDescriptionVi(),
+                        destination.shortDescriptionEn(),
+                        destination.descriptionVi(),
+                        destination.descriptionEn(),
+                        destination.imageUrl(),
+                        destination.recommendedLevel(),
+                        destination.topic(),
+                        destination.status(),
+                        destination.publishedAt(),
+                        destination.archivedAt(),
+                        destination.createdAt(),
+                        destination.updatedAt(),
+                        landmarks);
+        return new DestinationManagementResponse(destinationWithLandmarks, content, landmarks);
     }
 
     /** Truy van du lieu theo bo loc va gioi han kich thuoc trang. */
@@ -49,7 +71,12 @@ public class DestinationManagementService {
 
     /** Lay chi tiet noi dung theo ID. */
     public DestinationResponse findById(Long id) {
-        return findDestination(id);
+        var entity =
+                repository
+                        .findById(id)
+                        .orElseThrow(() -> LearningException.notFound("Destination"));
+        return DestinationMapper.toResponse(
+                entity, landmarkService.listByDestinationId(entity.getId()));
     }
 
     /** Tao noi dung moi voi cac gia tri mac dinh hien tai. */
