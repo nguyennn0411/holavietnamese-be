@@ -261,7 +261,9 @@ public class ActivityService {
     if (r.activityType().equals("QUIZ")) {
       if (r.quizId() == null) throw ContentException.invalid("Select a quiz.");
       var q = db.one("SELECT * FROM quizzes WHERE id=?", r.quizId());
-      if (!Objects.equals(q.get("lessonId"), lesson))
+      if (!Objects.equals(q.get("lessonId"), lesson)
+          && !("COURSE".equals(q.get("quizType")) && q.get("lessonId") == null
+              && Objects.equals(q.get("courseId"), db.one("SELECT course_id FROM lessons WHERE id=?", lesson).get("courseId"))))
         throw ContentException.invalid("Quiz must belong to this lesson.");
       if ("PUBLISHED".equals(r.status()) && !"PUBLISHED".equals(q.get("status")))
         throw ContentException.invalid("Publish the quiz first.");

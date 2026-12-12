@@ -1,0 +1,60 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/5/55/Classroom_in_Vietnam_%28cropped%29.jpg
+L01,A02,IMAGE,Bảng 29 chữ cái,imageUrl,/media/bv-a1-00/L01/alphabet.webp
+L01,A03,SOUND_PATTERN,Tên chữ và âm,imageUrl,/media/bv-a1-00/L01/letter-names.webp
+L01,A04,VIDEO,Video: Tên chữ và âm,videoUrl,https://www.youtube.com/watch?v=vBGuMexXEA4
+L01,A04,VIDEO,Video: Tên chữ và âm,embedUrl,https://www.youtube.com/embed/vBGuMexXEA4
+L01,A06,TEXT,Văn hóa Việt Nam trong bài,imageUrl,/media/bv-a1-00/L01/name-structure.webp
+L02,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e3/Vietnam_Foods_on_the_dining_table_at_a_vietnamese_restaurant_202208.jpg
+L02,A02,SOUND_PATTERN,"Sáu thanh, năm dấu",imageUrl,/media/bv-a1-00/L02/rule-01.webp
+L02,A04,VIDEO,"Video: Sáu thanh, năm dấu",videoUrl,https://www.youtube.com/watch?v=OvgsEMYWn-4
+L02,A04,VIDEO,"Video: Sáu thanh, năm dấu",embedUrl,https://www.youtube.com/embed/OvgsEMYWn-4
+L02,A06,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/49/Vietnamese_Pho.jpg
+L03,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/67/Vietnamese_conical_hat_nonla.jpg
+L03,A05,VIDEO,Video: Chữ ghi nguyên âm,videoUrl,https://www.youtube.com/watch?v=Y9vKazjupZ8
+L03,A05,VIDEO,Video: Chữ ghi nguyên âm,embedUrl,https://www.youtube.com/embed/Y9vKazjupZ8
+L03,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/05/Kh%C4%83n_r%E1%BA%B1n.jpg
+L04,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b2/Vietnamese_family_daily_meal.jpg
+L04,A04,VIDEO,Video: Phụ âm đầu một chữ,videoUrl,https://www.youtube.com/watch?v=0qBvuZTI1IM
+L04,A04,VIDEO,Video: Phụ âm đầu một chữ,embedUrl,https://www.youtube.com/embed/0qBvuZTI1IM
+L04,A06,IMAGE,Sơ đồ gia đình Lan,imageUrl,/media/bv-a1-00/L04/family-tree.webp
+L04,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/2c/Goi_banh_chung.jpg
+L05,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c9/Bamboo_house_on_the_lake%E2%91%A2%EF%BC%88Photo_taken_in_Bai_Gao_Village%2C_Con_Cuong%2C_Nghe_An%EF%BC%89.jpg
+L05,A04,VIDEO,"Video: CH, TR, NH",videoUrl,https://www.youtube.com/watch?v=0qBvuZTI1IM
+L05,A04,VIDEO,"Video: CH, TR, NH",embedUrl,https://www.youtube.com/embed/0qBvuZTI1IM
+L05,A06,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a2/Quy%E1%BA%BFt_Ti%E1%BA%BFn_market%2C_H%C3%A0_Giang%2C_Vietnam_-_1.jpg
+L06,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/99/Bat-Trang-Ceramic-Village12.jpg
+L06,A05,VIDEO,Video: Tổ hợp phụ âm II và nghề truyền thống,videoUrl,https://www.youtube.com/watch?v=M2waT7mPb5Q
+L06,A05,VIDEO,Video: Tổ hợp phụ âm II và nghề truyền thống,embedUrl,https://www.youtube.com/embed/M2waT7mPb5Q
+L06,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a5/Bat-Trang-Ceramic-Village11.jpg
+L07,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/5/50/Paddy_fields_in_Hoi_An.jpg
+L07,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a1/My_Khe_Beach_Da_Nang.jpg
+L07,A05,VIDEO,"Video: IA, IÊ, YÊ, YA",videoUrl,https://www.youtube.com/watch?v=Zkppfd8YHiE
+L07,A05,VIDEO,"Video: IA, IÊ, YÊ, YA",embedUrl,https://www.youtube.com/embed/Zkppfd8YHiE
+L07,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a1/My_Khe_Beach_Da_Nang.jpg
+L08,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/8d/Ch%E1%BB%A3_hoa_t%E1%BA%BFt.jpg
+L08,A05,VIDEO,Video: Tổ hợp nguyên âm và ngày Tết,videoUrl,https://www.youtube.com/watch?v=UAmMFhJb8AA
+L08,A05,VIDEO,Video: Tổ hợp nguyên âm và ngày Tết,embedUrl,https://www.youtube.com/embed/UAmMFhJb8AA
+L08,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/64/Hoa_mai.jpg
+L08,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/2c/Goi_banh_chung.jpg
+L09,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/44/Market_Hanoi_-_Fruits_and_Vegetables.jpg
+L09,A04,VIDEO,Video: Vần có ba chữ nguyên âm và chợ Việt Nam,videoUrl,https://www.youtube.com/watch?v=UAmMFhJb8AA
+L09,A04,VIDEO,Video: Vần có ba chữ nguyên âm và chợ Việt Nam,embedUrl,https://www.youtube.com/embed/UAmMFhJb8AA
+L09,A06,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/1a/Vietnamise_Traditional_Market.jpg
+L10,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/ce/Ngo_Mon_Gate_%287351192986%29.jpg
+L10,A05,VIDEO,"Video: M, N, NG, NH",videoUrl,https://www.youtube.com/watch?v=uP9hKp4CI-A
+L10,A05,VIDEO,"Video: M, N, NG, NH",embedUrl,https://www.youtube.com/embed/uP9hKp4CI-A
+L10,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/89/M%E1%BB%B9_S%C6%A1n_sanctuary_group_A.jpg
+L10,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/ce/Ngo_Mon_Gate_%287351192986%29.jpg
+L11,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/86/HoiAn_VietNam.jpg
+L11,A02,SOUND_PATTERN,Thành phần âm tiết,imageUrl,/media/bv-a1-00/L11/rule-01.webp
+L11,A05,VIDEO,Video: Cấu tạo âm tiết qua địa danh Việt Nam,videoUrl,https://www.youtube.com/watch?v=RZ8SWl6CN_A
+L11,A05,VIDEO,Video: Cấu tạo âm tiết qua địa danh Việt Nam,embedUrl,https://www.youtube.com/embed/RZ8SWl6CN_A
+L11,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a7/The_Huc_Bridge_Hanoi.jpg
+L11,A07,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/ce/Ngo_Mon_Gate_%287351192986%29.jpg
+L12,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/08/Hanoi_Railway_Station.jpg
+L12,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b6/Street_name_sign_near_Hoan_Kiem_Lake%2C_Hanoi_%2849357453673%29.jpg
+L12,A04,IMAGE,Biển tên phố tại Hà Nội,imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b6/Street_name_sign_near_Hoan_Kiem_Lake%2C_Hanoi_%2849357453673%29.jpg
+L12,A05,VIDEO,Video: Đọc tiếng Việt trong đời sống,videoUrl,https://www.youtube.com/watch?v=3TeioWz09Zw
+L12,A05,VIDEO,Video: Đọc tiếng Việt trong đời sống,embedUrl,https://www.youtube.com/embed/3TeioWz09Zw
+L12,A06,TEXT,Văn hóa Việt Nam trong bài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/42/Vietnamese_coffee.jpg

@@ -34,9 +34,10 @@ class VocabularyImportApiTests extends ContentApiTestSupport {
         try (var workbook = new XSSFWorkbook();
                 var output = new ByteArrayOutputStream()) {
             var sheet = workbook.createSheet("VOCABULARY");
-            var columns =
-                    List.of("word", "part_of_speech", "translation_en", "example_vi", "example_en");
-            var values = List.of(word, "noun", "Imported meaning", "Vi du", "Example");
+            var columns = List.of("word", "part_of_speech", "cefr_level", "topic",
+                    "translation_en", "example_vi", "example_en");
+            var values = List.of(word, "noun", "A1", "CULTURE",
+                    "Imported meaning", "Ví dụ", "Example");
             var header = sheet.createRow(0);
             var row = sheet.createRow(1);
             for (int index = 0; index < columns.size(); index++) {

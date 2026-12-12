@@ -1,4 +1,5 @@
 target/
+course-package-media-cache/
 .m2/
 .verification/
 .idea/

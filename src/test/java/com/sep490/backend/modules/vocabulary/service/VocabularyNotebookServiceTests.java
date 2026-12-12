@@ -179,6 +179,29 @@ class VocabularyNotebookServiceTests {
     }
 
     @Test
+    void masterNotebookAcceptsAnotherCanonicalMeaningButRejectsRegionalWordAndMeaning() {
+        var published = master(10L, "đậu phụ", "tofu", VocabularyStatus.PUBLISHED);
+        var alternative = new VocabularyMeaning();
+        alternative.setVocabulary(published);
+        alternative.setTranslationEn("bean curd");
+        published.getMeanings().add(alternative);
+        when(catalog.findById(10L)).thenReturn(Optional.of(published));
+        when(catalog.getReferenceById(10L)).thenReturn(published);
+        when(em.getReference(User.class, 7L)).thenReturn(user(7L));
+
+        var saved = service.add(7L, request(null, "đậu phụ", "bean curd", 10L));
+        assertThat(saved.masterVocabularyId()).isEqualTo(10L);
+        assertThat(saved.meaning()).isEqualTo("bean curd");
+        verify(entries).saveAndFlush(org.mockito.ArgumentMatchers.argThat(
+                entry -> entry.getMasterVocabulary().getId().equals(10L)));
+
+        assertKind(() -> service.add(7L, request(null, "đậu hũ", "tofu", 10L)),
+                LearningException.Kind.INVALID);
+        assertKind(() -> service.add(7L, request(null, "đậu phụ", "Southern tofu", 10L)),
+                LearningException.Kind.INVALID);
+    }
+
+    @Test
     void updateCannotChangeMasterLinkWordOrMeaning() {
         var master = master(10L, "xin chào", "hello", VocabularyStatus.PUBLISHED);
         var existing = entry(1L, 7L, master, null);

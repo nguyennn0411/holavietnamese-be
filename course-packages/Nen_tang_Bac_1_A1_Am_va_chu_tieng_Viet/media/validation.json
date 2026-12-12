@@ -1,0 +1,54 @@
+{
+  "courseCode": "BV-A1-00",
+  "counts": {
+    "COURSE": 1,
+    "MODULES": 3,
+    "LESSONS": 12,
+    "QUIZZES": 13,
+    "QUESTIONS": 126,
+    "ACTIVITIES": 202
+  },
+  "activityTypes": {
+    "TEXT": 24,
+    "IMAGE": 3,
+    "SOUND_PATTERN": 28,
+    "VIDEO": 12,
+    "VOCABULARY": 12,
+    "FLASHCARD": 5,
+    "MATCHING": 12,
+    "MULTIPLE_CHOICE": 34,
+    "FILL_BLANK": 36,
+    "PRACTICE": 22,
+    "QUIZ": 13,
+    "DIALOGUE": 1
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 44,
+    "MULTIPLE_SELECT": 16,
+    "TRUE_FALSE": 16,
+    "FILL_BLANK": 30,
+    "MATCHING": 16,
+    "IMAGE_SELECTION": 4
+  },
+  "graphicsPacked": 6,
+  "photoUrls": 24,
+  "photosPacked": 0,
+  "videoReferences": 12,
+  "uniqueVideos": 10,
+  "vocabularyItems": 96,
+  "flashcardItems": 65,
+  "vocabularyImageReferences": 0,
+  "flashcardImageReferences": 0,
+  "contextActivitiesWithPhotoReferences": 12,
+  "activityMediaMappings": 59,
+  "questionMediaMappings": 16,
+  "status": "DRAFT_NOT_RUNTIME_TESTED",
+  "limitations": [
+    "All real-photo references have author and license recorded from their Commons source pages; actual file downloads failed (DNS/network unavailable). No real photo bytes in ZIP.",
+    "Some original photos exceed common upload size limits: importer should request Commons thumbnail using official imageinfo API and preserve attribution.",
+    "Four image-selection questions use real photo options; twelve former text-card image questions converted to text choices, preserving question IDs.",
+    "YouTube playback not verified. Existing installed importer and update policy not runtime tested.",
+    "Course cover is a classroom in Vietnam, not verified as a language class.",
+    "IPA from prior version retained; not independently linguist-reviewed."
+  ]
+}

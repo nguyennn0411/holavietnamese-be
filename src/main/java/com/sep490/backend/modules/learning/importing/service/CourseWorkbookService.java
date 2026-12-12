@@ -76,13 +76,17 @@ public class CourseWorkbookService {
   }
 
   public Map<String,Object> validate(byte[] bytes,String filename) {
-    return report(read(bytes,filename));
+    return report(read(bytes,filename),false);
+  }
+
+  public Map<String,Object> validateForUpdate(byte[] bytes,String filename) {
+    return report(read(bytes,filename),true);
   }
 
   @Transactional
   public Map<String,Object> importDraft(byte[] bytes,String filename,long author) {
     Book book=read(bytes,filename);
-    Map<String,Object> report=report(book);
+    Map<String,Object> report=report(book,false);
     if(!Boolean.TRUE.equals(report.get("valid"))) throw ContentException.invalid(String.join("; ",(List<String>)report.get("errors")));
     var c=book.rows("COURSE").getFirst();
     String code=c.get("code");
@@ -95,7 +99,7 @@ public class CourseWorkbookService {
     for(var l:book.rows("LESSONS")) if(!l.get("prerequisiteKeys").isBlank())
       courses.editLesson(lessons.get(l.get("lessonKey")),new ContentRequests.Lesson(l.get("code"),l.get("slug"),l.get("titleEn"),l.get("descriptionEn"),l.get("lessonType"),integer(l,"estimatedMinutes"),Arrays.stream(l.get("prerequisiteKeys").split(";")).map(String::strip).map(lessons::get).toList(),l.get("learningObjectiveEn"),blank(l.get("titleVi")),blank(l.get("descriptionVi")),blank(l.get("learningObjectiveVi"))));
     for(var q:book.rows("QUIZZES")) {
-      Long lesson=lessons.get(q.get("lessonKey"));
+      Long lesson="COURSE".equals(q.get("quizType"))?null:lessons.get(q.get("lessonKey"));
       long quiz=quizzes.create(new ContentRequests.Quiz(q.get("titleEn"),q.get("descriptionEn"),q.get("quizType"),courseId,lesson,new BigDecimal(q.get("passingScore")),optionalInt(q,"timeLimitMinutes"),optionalInt(q,"maxAttempts"),yes(q,"randomizeQuestions"),blank(q.get("titleVi")),blank(q.get("descriptionVi"))));
       quizIds.put(q.get("quizKey"),quiz);
       if(yes(q,"isFinal")) courses.setFinalAssessment(courseId,quiz);
@@ -110,13 +114,14 @@ public class CourseWorkbookService {
       JsonNode content=parse(a.get("contentJson"));
       if(!a.get("mediaFile").isBlank()) ((com.fasterxml.jackson.databind.node.ObjectNode)content).put("pendingFile",a.get("mediaFile"));
       List<Long> topics=a.get("grammarTopicIds").isBlank()?List.of():Arrays.stream(a.get("grammarTopicIds").split(";")).map(String::strip).map(Long::parseLong).toList();
-      activities.create(lessons.get(a.get("lessonKey")),new ContentRequests.Activity(a.get("activityType"),a.get("titleEn"),a.get("instructionEn"),content,yes(a,"isRequired"),new BigDecimal(a.get("maxScore")),"PUBLISHED",quizIds.get(a.get("quizKey")),topics,blank(a.get("titleVi")),blank(a.get("instructionVi"))));
+      boolean requiredImagePending="IMAGE".equals(a.get("activityType"))&&yes(a,"isRequired")&&content.path("pendingMedia").asBoolean(false);
+      activities.create(lessons.get(a.get("lessonKey")),new ContentRequests.Activity(a.get("activityType"),a.get("titleEn"),a.get("instructionEn"),content,yes(a,"isRequired"),new BigDecimal(a.get("maxScore")),requiredImagePending?"DRAFT":"PUBLISHED",quizIds.get(a.get("quizKey")),topics,blank(a.get("titleVi")),blank(a.get("instructionVi"))));
     }
     var result=new LinkedHashMap<>(report);result.put("courseId",courseId);result.put("status","DRAFT");
     return result;
   }
 
-  private Map<String,Object> report(Book book) {
+  private Map<String,Object> report(Book book,boolean allowExisting) {
     List<String> errors=new ArrayList<>(book.errors());
     if(book.rows("COURSE").size()!=1) errors.add("COURSE: cần đúng một dòng khóa học.");
     Set<String> moduleKeys=keys(book,"MODULES","moduleKey",errors),lessonKeys=keys(book,"LESSONS","lessonKey",errors),quizKeys=keys(book,"QUIZZES","quizKey",errors);
@@ -132,7 +137,7 @@ public class CourseWorkbookService {
       if(!ContentRules.LEVELS.contains(c.get("level"))) error(c,errors,"level không hợp lệ.");
       nonnegative(c,"estimatedMinutes",errors);booleanValue(c,"isFree",errors);
       try {ContentRules.url(blank(c.get("coverUrl")));}catch(RuntimeException ex){error(c,errors,"coverUrl không hợp lệ.");}
-      if(db.count("SELECT count(*) FROM courses WHERE code=? OR slug=?",c.get("code"),c.get("slug"))>0) error(c,errors,"code hoặc slug đã tồn tại; đổi để nhập thành khóa mới.");
+      if(!allowExisting&&db.count("SELECT count(*) FROM courses WHERE code=? OR slug=?",c.get("code"),c.get("slug"))>0) error(c,errors,"code hoặc slug đã tồn tại; đổi để nhập thành khóa mới.");
     }
     for(var m:book.rows("MODULES")){required(m,errors,"moduleKey","titleEn");if(m.get("titleEn").length()>200||m.get("titleVi").length()>200)error(m,errors,"tên học phần vượt quá 200 ký tự.");}
     for(var l:book.rows("LESSONS")) {
