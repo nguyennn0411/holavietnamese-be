@@ -16,9 +16,12 @@ import com.sep490.backend.modules.culture.dto.request.CultureCategoryRequest;
 import com.sep490.backend.modules.culture.dto.response.CultureArticleResponse;
 import com.sep490.backend.modules.culture.dto.response.CultureCategoryResponse;
 import com.sep490.backend.modules.culture.entity.CultureArticle;
+import com.sep490.backend.modules.culture.entity.CultureArticleComparison;
 import com.sep490.backend.modules.culture.entity.CultureCategory;
+import com.sep490.backend.modules.culture.repository.CultureArticleComparisonRepository;
 import com.sep490.backend.modules.culture.repository.CultureArticleRepository;
 import com.sep490.backend.modules.culture.repository.CultureCategoryRepository;
+import com.sep490.backend.modules.ai.repository.AiScenarioRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -40,6 +43,8 @@ public class CultureManagementService {
 
     CultureArticleRepository articleRepository;
     CultureCategoryRepository categoryRepository;
+    CultureArticleComparisonRepository comparisonRepository;
+    AiScenarioRepository scenarioRepository;
     CultureService cultureService;
     ObjectMapper objectMapper;
     AuditLogPort auditLog;
@@ -89,7 +94,9 @@ public class CultureManagementService {
     public CultureArticleResponse getArticle(String id) {
         CultureArticle article = articleRepository.findById(id)
                 .orElseThrow(() -> new ContentException("NOT_FOUND", "Không tìm thấy bài viết: " + id, HttpStatus.NOT_FOUND));
-        return toManagementResponse(article);
+        CultureArticleResponse response = toManagementResponse(article);
+        response.setCulturalComparisons(cultureService.getCulturalComparisons(article.getId(), false));
+        return response;
     }
 
     @Transactional
@@ -167,6 +174,19 @@ public class CultureManagementService {
         article.setReadTimeVi(request.getReadTimeVi() != null ? request.getReadTimeVi() : "5 phút đọc");
         article.setReadTimeEn(request.getReadTimeEn() != null ? request.getReadTimeEn() : "5 min read");
         article.setCoverImage(request.getCoverImage());
+        if (request.getCoverImageAttributionVi() != null) {
+            article.setCoverImageAttributionVi(request.getCoverImageAttributionVi());
+        }
+        if (request.getCoverImageAttributionEn() != null) {
+            article.setCoverImageAttributionEn(request.getCoverImageAttributionEn());
+        }
+        if (request.getPrimaryScenarioId() != null) {
+            String scenarioId = request.getPrimaryScenarioId().trim();
+            if (scenarioId.length() > 100 || (!scenarioId.isEmpty() && !scenarioRepository.existsById(scenarioId))) {
+                throw ContentException.invalid("Kịch bản AI liên kết không hợp lệ.");
+            }
+            article.setPrimaryScenarioId(scenarioId.isEmpty() ? null : scenarioId);
+        }
         article.setRecommendedLevel(normalizeLevel(request.getRecommendedLevel()));
         article.setTopic(trimToNull(request.getTopic()));
 
@@ -201,12 +221,58 @@ public class CultureManagementService {
         }
 
         CultureArticle saved = articleRepository.save(article);
+        if (request.getCulturalComparisons() != null) {
+            syncCulturalComparisons(saved.getId(), request.getCulturalComparisons());
+        }
         auditLog.record(
                 creating ? "CREATE_CULTURE_ARTICLE" : "UPDATE_CULTURE_ARTICLE",
                 "/api/content/culture/articles/" + saved.getId(),
                 "status=" + saved.getStatus(),
                 null);
-        return toManagementResponse(saved);
+        CultureArticleResponse response = toManagementResponse(saved);
+        response.setCulturalComparisons(cultureService.getCulturalComparisons(saved.getId(), false));
+        return response;
+    }
+
+    private void syncCulturalComparisons(
+            String articleId, List<CultureArticleRequest.CulturalComparisonRequest> requests) {
+        java.util.Set<String> seenTargets = new java.util.HashSet<>();
+        java.util.List<CultureArticleComparison> toSave = new java.util.ArrayList<>(requests.size());
+        for (int i = 0; i < requests.size(); i++) {
+            CultureArticleRequest.CulturalComparisonRequest item = requests.get(i);
+            if (item == null || trimToNull(item.comparedArticleId()) == null) {
+                throw ContentException.invalid("ID bài viết so sánh không được để trống.");
+            }
+            String targetId = item.comparedArticleId().trim();
+            if (articleId.equals(targetId)) {
+                throw ContentException.invalid("Không thể so sánh bài viết với chính nó.");
+            }
+            if (!seenTargets.add(targetId)) {
+                throw ContentException.invalid("Danh sách so sánh văn hóa bị trùng bài viết: " + targetId);
+            }
+            if (!articleRepository.existsById(targetId)) {
+                throw ContentException.invalid("Không tìm thấy bài viết văn hóa để so sánh: " + targetId);
+            }
+            int order =
+                    (item.displayOrder() != null && item.displayOrder() > 0)
+                            ? item.displayOrder()
+                            : (i + 1);
+            toSave.add(
+                    CultureArticleComparison.builder()
+                            .articleId(articleId)
+                            .comparedArticleId(targetId)
+                            .topicVi(trimToNull(item.topicVi()))
+                            .topicEn(trimToNull(item.topicEn()))
+                            .noteVi(trimToNull(item.noteVi()))
+                            .noteEn(trimToNull(item.noteEn()))
+                            .displayOrder(order)
+                            .build());
+        }
+        comparisonRepository.deleteByArticleId(articleId);
+        comparisonRepository.flush();
+        if (!toSave.isEmpty()) {
+            comparisonRepository.saveAllAndFlush(toSave);
+        }
     }
 
     @Transactional

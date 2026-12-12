@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.common.exception.LearningException;
 import com.sep490.backend.modules.culture.entity.CultureArticle;
+import com.sep490.backend.modules.culture.repository.CultureArticleComparisonRepository;
 import com.sep490.backend.modules.culture.repository.CultureArticleRepository;
 import com.sep490.backend.modules.culture.repository.CultureCategoryRepository;
 import java.util.List;
@@ -18,8 +19,16 @@ import org.junit.jupiter.api.Test;
 
 class CultureServiceTests {
     private final CultureArticleRepository articles = mock(CultureArticleRepository.class);
+    private final CultureArticleComparisonRepository comparisons =
+            mock(CultureArticleComparisonRepository.class);
     private final CultureService service =
-            new CultureService(articles, mock(CultureCategoryRepository.class), new ObjectMapper());
+            new CultureService(
+                    articles,
+                    mock(CultureCategoryRepository.class),
+                    comparisons,
+                    new ObjectMapper(),
+                    mock(com.sep490.backend.modules.ai.repository.AiScenarioRepository.class),
+                    mock(org.springframework.jdbc.core.JdbcTemplate.class));
 
     @Test
     void batchKeepsRequestedOrderAndOnlyReturnsPublishedArticles() {

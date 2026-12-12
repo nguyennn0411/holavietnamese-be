@@ -56,6 +56,29 @@ public interface RegionalVocabularyRepository
             VocabularyStatus published,
             Pageable pageable);
 
+    @Query(
+            value = """
+            select master.id from RegionalVocabulary variant
+            join variant.vocabulary master
+            where variant.status = :published and master.status = :published
+              and master.id in :masterIds
+              and (:region is null or variant.region = :region)
+            group by master.id, master.word
+            order by master.word, master.id
+            """,
+            countQuery = """
+            select count(distinct master.id) from RegionalVocabulary variant
+            join variant.vocabulary master
+            where variant.status = :published and master.status = :published
+              and master.id in :masterIds
+              and (:region is null or variant.region = :region)
+            """)
+    Page<Long> findPublishedMasterIdsForDestination(
+            @Param("masterIds") java.util.Collection<Long> masterIds,
+            @Param("region") VietnamRegion region,
+            @Param("published") VocabularyStatus published,
+            Pageable pageable);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(
             """

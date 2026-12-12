@@ -28,7 +28,11 @@ class DestinationManagementServiceTests {
     @BeforeEach
     void setUp() {
         repository = mock(DestinationRepository.class);
-        service = new DestinationManagementService(repository, mock(DestinationExploreService.class));
+        service =
+                new DestinationManagementService(
+                        repository,
+                        mock(DestinationExploreService.class),
+                        mock(DestinationLandmarkService.class));
         when(repository.saveAndFlush(any(Destination.class)))
                 .thenAnswer(
                         invocation -> {

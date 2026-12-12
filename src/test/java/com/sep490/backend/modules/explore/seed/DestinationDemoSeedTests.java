@@ -12,6 +12,7 @@ import com.sep490.backend.modules.explore.entity.Destination;
 import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import com.sep490.backend.modules.explore.repository.DestinationRepository;
+import com.sep490.backend.modules.explore.service.DestinationLandmarkService;
 import com.sep490.backend.modules.explore.service.DestinationManagementService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -22,12 +23,13 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests JSON seed validation, idempotent create/update behavior and startup delegation. */
+/** Tests JSON seed validation, idempotent creation and preservation of managed content. */
 class DestinationDemoSeedTests {
     private ObjectMapper json;
     private Validator validator;
     private DestinationRepository repository;
     private DestinationManagementService destinations;
+    private DestinationLandmarkService landmarks;
     private DestinationDemoSeed seed;
 
     @BeforeEach
@@ -36,11 +38,12 @@ class DestinationDemoSeedTests {
         validator = mock(Validator.class);
         repository = mock(DestinationRepository.class);
         destinations = mock(DestinationManagementService.class);
-        seed = new DestinationDemoSeed(json, validator, repository, destinations);
+        landmarks = mock(DestinationLandmarkService.class);
+        seed = new DestinationDemoSeed(json, validator, repository, destinations, landmarks);
     }
 
     @Test
-    void createsNewDestinationsAndUpdatesExistingSlugsCaseInsensitively() throws Exception {
+    void createsNewDestinationsAndPreservesExistingSlugsCaseInsensitively() throws Exception {
         var existingRequest = request("  HA-NOI  ");
         var newRequest = request("hue");
         parse(List.of(existingRequest, newRequest));
@@ -54,7 +57,7 @@ class DestinationDemoSeedTests {
 
         assertThat(result.created()).isOne();
         assertThat(result.updated()).isOne();
-        verify(destinations).update(15L, existingRequest);
+        verify(destinations, never()).update(any(), any());
         verify(destinations).create(newRequest);
         verify(validator, times(2)).validate(any(DestinationRequest.class));
     }
@@ -111,7 +114,8 @@ class DestinationDemoSeedTests {
 
     @SuppressWarnings("unchecked")
     private void parse(List<DestinationRequest> requests) throws Exception {
-        when(json.readValue(any(InputStream.class), any(TypeReference.class))).thenReturn(requests);
+        when(json.readValue(any(InputStream.class), any(TypeReference.class)))
+                .thenReturn(requests, List.of());
     }
 
     private static DestinationRequest request(String slug) {

@@ -2,14 +2,22 @@ package com.sep490.backend.modules.explore.mapper;
 
 import com.sep490.backend.modules.ai.entity.AiScenario;
 import com.sep490.backend.modules.explore.dto.response.DestinationExploreContentResponse;
+import com.sep490.backend.modules.explore.dto.response.DestinationLandmarkResponse;
 import com.sep490.backend.modules.explore.dto.response.DestinationResponse;
 import com.sep490.backend.modules.explore.entity.Destination;
+
+import java.util.List;
 
 public final class DestinationMapper {
 
     private DestinationMapper() {}
 
     public static DestinationResponse toResponse(Destination entity) {
+        return toResponse(entity, List.of());
+    }
+
+    public static DestinationResponse toResponse(
+            Destination entity, List<DestinationLandmarkResponse> landmarks) {
         return new DestinationResponse(
                 entity.getId(),
                 entity.getNameVi(),
@@ -27,7 +35,8 @@ public final class DestinationMapper {
                 entity.getPublishedAt(),
                 entity.getArchivedAt(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt());
+                entity.getUpdatedAt(),
+                landmarks == null ? List.of() : landmarks);
     }
 
     public static void updateEntity(Destination entity, DestinationResponse destination) {

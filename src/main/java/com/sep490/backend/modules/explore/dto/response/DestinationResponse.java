@@ -4,6 +4,7 @@ import com.sep490.backend.modules.explore.entity.enums.DestinationStatus;
 import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 
 import java.time.Instant;
+import java.util.List;
 
 public record DestinationResponse(
         Long id,
@@ -22,4 +23,45 @@ public record DestinationResponse(
         Instant publishedAt,
         Instant archivedAt,
         Instant createdAt,
-        Instant updatedAt) {}
+        Instant updatedAt,
+        List<DestinationLandmarkResponse> landmarks) {
+
+    public DestinationResponse(
+            Long id,
+            String nameVi,
+            String nameEn,
+            String slug,
+            VietnamRegion region,
+            String shortDescriptionVi,
+            String shortDescriptionEn,
+            String descriptionVi,
+            String descriptionEn,
+            String imageUrl,
+            String recommendedLevel,
+            String topic,
+            DestinationStatus status,
+            Instant publishedAt,
+            Instant archivedAt,
+            Instant createdAt,
+            Instant updatedAt) {
+        this(
+                id,
+                nameVi,
+                nameEn,
+                slug,
+                region,
+                shortDescriptionVi,
+                shortDescriptionEn,
+                descriptionVi,
+                descriptionEn,
+                imageUrl,
+                recommendedLevel,
+                topic,
+                status,
+                publishedAt,
+                archivedAt,
+                createdAt,
+                updatedAt,
+                List.of());
+    }
+}

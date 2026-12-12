@@ -1,4 +1,14 @@
 package com.sep490.backend.modules.explore.dto.response;
 
+import java.util.List;
+
 public record DestinationManagementResponse(
-        DestinationResponse destination, DestinationExploreContentResponse exploreContent) {}
+        DestinationResponse destination,
+        DestinationExploreContentResponse exploreContent,
+        List<DestinationLandmarkResponse> landmarks) {
+
+    public DestinationManagementResponse(
+            DestinationResponse destination, DestinationExploreContentResponse exploreContent) {
+        this(destination, exploreContent, List.of());
+    }
+}

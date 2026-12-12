@@ -103,6 +103,15 @@ public class CultureArticle {
     @Column(name = "cover_image", length = 1000)
     private String coverImage;
 
+    @Column(name = "cover_image_attribution_vi", columnDefinition = "TEXT")
+    private String coverImageAttributionVi;
+
+    @Column(name = "cover_image_attribution_en", columnDefinition = "TEXT")
+    private String coverImageAttributionEn;
+
+    @Column(name = "primary_scenario_id", length = 100)
+    private String primaryScenarioId;
+
     @Column(name = "recommended_level", length = 10)
     private String recommendedLevel;
 

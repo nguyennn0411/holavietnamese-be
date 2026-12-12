@@ -24,7 +24,7 @@ class DestinationServiceTests {
     @BeforeEach
     void setUp() {
         repository = mock(DestinationRepository.class);
-        service = new DestinationService(repository);
+        service = new DestinationService(repository, mock(DestinationLandmarkService.class));
     }
 
     @Test
