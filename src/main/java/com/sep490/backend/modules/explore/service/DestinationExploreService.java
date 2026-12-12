@@ -73,12 +73,21 @@ public class DestinationExploreService {
                 links.findByDestinationIdOrderByDisplayOrderAscIdAsc(id)) {
             VocabularyWord word = link.getVocabulary();
             if (management || word.getStatus() == VocabularyStatus.PUBLISHED) {
+                var primaryMeaning =
+                        word.getMeanings() == null || word.getMeanings().isEmpty()
+                                ? null
+                                : word.getMeanings().getFirst();
                 vocabulary.add(
                         new DestinationExploreContentResponse.Word(
                                 word.getId(),
                                 word.getWord(),
                                 word.getPronunciation(),
-                                word.getStatus().name()));
+                                word.getStatus().name(),
+                                List.of(),
+                                word.getAudioUrl(),
+                                primaryMeaning == null ? null : primaryMeaning.getDefinitionVi(),
+                                primaryMeaning == null ? null : primaryMeaning.getTranslationEn(),
+                                primaryMeaning == null ? null : primaryMeaning.getUsageNote()));
                 vocabularyIds.add(word.getId());
             }
         }
@@ -130,14 +139,24 @@ public class DestinationExploreService {
             variantTotalElements = variants.size();
             variantTotalPages = variants.isEmpty() ? 0 : 1;
         } else if (regionalGroupSize != null) {
-            var groupPage =
-                    regional.forDestinationGroupPage(
-                            vocabularyIds, destination.getRegion(), regionalPage, regionalGroupSize);
-            variants = groupPage.variants();
-            variantPage = groupPage.page();
-            variantSize = groupPage.size();
-            variantTotalElements = groupPage.totalGroups();
-            variantTotalPages = groupPage.totalPages();
+            int pageSize = Math.clamp(regionalGroupSize, 1, 50);
+            int totalGroups = vocabulary.size();
+            int totalPages = totalGroups == 0 ? 0 : (int) Math.ceil((double) totalGroups / pageSize);
+            int safePage = Math.max(regionalPage, 0);
+            int from = Math.min(safePage * pageSize, totalGroups);
+            int to = Math.min(from + pageSize, totalGroups);
+            List<DestinationExploreContentResponse.Word> pagedVocabulary =
+                    vocabulary.subList(from, to);
+            List<Long> pagedIds = vocabularyIds.subList(from, to);
+            vocabulary = new ArrayList<>(pagedVocabulary);
+            variants =
+                    pagedIds.isEmpty()
+                            ? List.of()
+                            : regional.forDestination(pagedIds, destination.getRegion());
+            variantPage = safePage;
+            variantSize = pageSize;
+            variantTotalElements = totalGroups;
+            variantTotalPages = totalPages;
         } else {
             var page = regional.forDestinationPage(vocabularyIds, destination.getRegion(), regionalPage);
             variants = page.getContent();
