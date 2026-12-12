@@ -50,11 +50,11 @@ class ExploreControllersTests {
         var controller = new DestinationExploreController(service);
         var request = new DestinationExploreContentRequest(List.of(1L), List.of("culture"), List.of("scenario"));
 
-        controller.content(3L, 2);
+        controller.content(3L, 2, null);
         controller.management(3L);
         controller.save(3L, request);
 
-        verify(service).content(3L, false, 2);
+        verify(service).content(3L, false, 2, null);
         verify(service).content(3L, true);
         verify(service).save(3L, request);
     }
