@@ -9,6 +9,10 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build --chown=app:app /app/target/backend-0.0.1-SNAPSHOT.jar app.jar
+COPY --chown=app:app course-packages ./course-packages
+RUN mkdir -p /app/course-package-media-cache && chown app:app /app/course-package-media-cache
+VOLUME ["/app/course-package-media-cache"]
+ENV COURSE_PACKAGE_MEDIA_CACHE=/app/course-package-media-cache
 USER app
 # Spring Boot reads PORT (server.port: ${PORT:...}); Vercel routes traffic to it.
 ENV PORT=8080

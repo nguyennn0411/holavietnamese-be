@@ -1,0 +1,17 @@
+﻿questionKey,quizKey,field,url
+BV-A1-00-Q06-08,Q06,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c9/Bamboo_house_on_the_lake%E2%91%A2%EF%BC%88Photo_taken_in_Bai_Gao_Village%2C_Con_Cuong%2C_Nghe_An%EF%BC%89.jpg
+BV-A1-00-Q06-08,Q06,options.1.imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/99/Bat-Trang-Ceramic-Village12.jpg
+BV-A1-00-Q06-08,Q06,options.2.imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/2c/Goi_banh_chung.jpg
+BV-A1-00-Q06-08,Q06,options.3.imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/44/Market_Hanoi_-_Fruits_and_Vegetables.jpg
+BV-A1-00-Q10-08,Q10,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a7/The_Huc_Bridge_Hanoi.jpg
+BV-A1-00-Q10-08,Q10,options.1.imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/ce/Ngo_Mon_Gate_%287351192986%29.jpg
+BV-A1-00-Q10-08,Q10,options.2.imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/89/M%E1%BB%B9_S%C6%A1n_sanctuary_group_A.jpg
+BV-A1-00-Q10-08,Q10,options.3.imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/86/HoiAn_VietNam.jpg
+BV-A1-00-Q11-08,Q11,imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/08/Hanoi_Railway_Station.jpg
+BV-A1-00-Q11-08,Q11,options.1.imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a7/The_Huc_Bridge_Hanoi.jpg
+BV-A1-00-Q11-08,Q11,options.2.imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/ce/Ngo_Mon_Gate_%287351192986%29.jpg
+BV-A1-00-Q11-08,Q11,options.3.imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/86/HoiAn_VietNam.jpg
+BV-A1-00-QF-28,QF,imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e3/Vietnam_Foods_on_the_dining_table_at_a_vietnamese_restaurant_202208.jpg
+BV-A1-00-QF-28,QF,options.1.imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/42/Vietnamese_coffee.jpg
+BV-A1-00-QF-28,QF,options.2.imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/49/Vietnamese_Pho.jpg
+BV-A1-00-QF-28,QF,options.3.imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b2/Vietnamese_family_daily_meal.jpg

@@ -95,6 +95,12 @@ cloudinary:
   question-audio-folder: ${CLOUDINARY_QUESTION_AUDIO_FOLDER:hola-vietnamese/questions/audio}
 
 app:
+  course-packages:
+    enabled: ${COURSE_PACKAGES_ENABLED:true}
+    path: ${COURSE_PACKAGES_PATH:course-packages}
+    media-cache: ${COURSE_PACKAGE_MEDIA_CACHE:course-package-media-cache}
+    author-email: ${COURSE_PACKAGES_AUTHOR_EMAIL:content@holavietnamese.com}
+    auto-publish: ${COURSE_PACKAGES_AUTO_PUBLISH:true}
   frontend-origin: ${APP_FRONTEND_URL:${FRONTEND_ORIGIN:http://localhost:5173}}
   frontend-url: ${APP_FRONTEND_URL:}
   support-email: ${SUPPORT_EMAIL:${MAIL_SUPPORT_EMAIL:support@holavietnamese.online}}
