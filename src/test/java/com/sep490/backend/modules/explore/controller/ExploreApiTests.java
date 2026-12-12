@@ -121,7 +121,7 @@ class ExploreApiTests extends ContentApiTestSupport {
     }
 
     @Test
-    void destinationRegionalVocabularyUsesTenItemsPerBackendPage() throws Exception {
+    void destinationRegionalVocabularyPaginatesDistinctMasterGroups() throws Exception {
         String suffix = Long.toUnsignedString(System.nanoTime());
         jdbc.update(
                 "INSERT INTO destinations (name_vi, name_en, slug, region, status, created_at,"
@@ -167,16 +167,19 @@ class ExploreApiTests extends ContentApiTestSupport {
                                 .param("size", "1")
                                 .with(user(LEARNER)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.regionalVariants.length()").value(10))
-                .andExpect(jsonPath("$.result.regionalSize").value(10))
+                .andExpect(jsonPath("$.result.vocabulary.length()").value(1))
+                .andExpect(jsonPath("$.result.regionalVariants.length()").value(1))
+                .andExpect(jsonPath("$.result.regionalSize").value(1))
                 .andExpect(jsonPath("$.result.regionalTotalElements").value(11))
-                .andExpect(jsonPath("$.result.regionalTotalPages").value(2));
+                .andExpect(jsonPath("$.result.regionalTotalPages").value(11));
 
         mvc.perform(
                         get("/api/destinations/" + destinationId + "/content")
                                 .param("page", "1")
+                                .param("size", "1")
                                 .with(user(LEARNER)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.vocabulary.length()").value(1))
                 .andExpect(jsonPath("$.result.regionalVariants.length()").value(1))
                 .andExpect(jsonPath("$.result.regionalPage").value(1));
     }

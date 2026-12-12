@@ -133,9 +133,12 @@ class VocabularyManagementWorkflowTests extends ContentApiTestSupport {
         long laterAlphabetically = publish("z-empty-search-audit", "last", null);
         long earlierAlphabetically = publish("a-empty-search-audit", "first", null);
 
-        var page = admin.searchPage(null, VocabularyStatus.PUBLISHED, null, 0, 100, false);
-
-        var ids = page.getContent().stream().map(item -> item.id()).toList();
+        var firstPage = admin.searchPage(null, VocabularyStatus.PUBLISHED, null, 0, 100, false);
+        var ids = new java.util.ArrayList<Long>();
+        for (int page = 0; page < firstPage.getTotalPages(); page++) {
+            admin.searchPage(null, VocabularyStatus.PUBLISHED, null, page, 100, false)
+                    .getContent().stream().map(item -> item.id()).forEach(ids::add);
+        }
         assertThat(ids).contains(earlierAlphabetically, laterAlphabetically);
         assertThat(ids.indexOf(earlierAlphabetically)).isLessThan(ids.indexOf(laterAlphabetically));
     }
