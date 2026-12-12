@@ -44,9 +44,22 @@ public record DestinationExploreContentResponse(
             String word,
             String pronunciation,
             String status,
-            List<RegionalVocabularyResponse> regionalVariants) {
+            List<RegionalVocabularyResponse> regionalVariants,
+            String audioUrl,
+            String definitionVi,
+            String translationEn,
+            String usageNote) {
         public Word(Long id, String word, String pronunciation, String status) {
-            this(id, word, pronunciation, status, List.of());
+            this(id, word, pronunciation, status, List.of(), null, null, null, null);
+        }
+
+        public Word(
+                Long id,
+                String word,
+                String pronunciation,
+                String status,
+                List<RegionalVocabularyResponse> regionalVariants) {
+            this(id, word, pronunciation, status, regionalVariants, null, null, null, null);
         }
     }
 
