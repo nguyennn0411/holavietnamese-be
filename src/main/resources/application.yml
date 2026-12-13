@@ -158,9 +158,6 @@ app:
     openai-api-key: ${OPENAI_API_KEY:}
     openai-base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
     default-model: ${AI_DEFAULT_MODEL:openrouter/free}
-  speech:
-    # Local Piper service (deployment/speech). Without it the web uses the device voice.
-    url: ${SPEECH_SERVICE_URL:http://127.0.0.1:5005}
 
 logging:
   level:
