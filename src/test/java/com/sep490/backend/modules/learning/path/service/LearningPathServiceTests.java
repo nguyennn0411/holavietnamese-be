@@ -130,4 +130,41 @@ class LearningPathServiceTests {
     assertThat(third).containsEntry("pathLocked", true).containsEntry("unlockAfterCourseId", 2L)
         .containsEntry("unlockAfterTitle", "A2.2 Food");
   }
+
+  @Test
+  void applyRejectsDroppingInProgressOrSameLevelCompletedCourse() {
+    when(db.rows(contains("FROM courses WHERE id=?"), eq(1L)))
+        .thenReturn(List.of(new java.util.HashMap<>(Map.of("id", 1L, "title", "A2.1 Daily", "titleVi", "A2.1 Sinh hoạt", "level", "A2"))));
+    when(db.rows(contains("FROM courses WHERE id=?"), eq(3L)))
+        .thenReturn(List.of(new java.util.HashMap<>(Map.of("id", 3L, "title", "A2.3 Health", "titleVi", "A2.3 Sức khỏe", "level", "A2"))));
+    when(db.rows(contains("FROM courses WHERE id=?"), eq(2L)))
+        .thenReturn(List.of(new java.util.HashMap<>(Map.of("id", 2L, "title", "A2.2 Food", "titleVi", "A2.2 Ăn uống", "level", "A2"))));
+    when(db.one(contains("FROM learning_path_preferences"), eq(7L)))
+        .thenReturn(Map.of("activeCourseId", 2L, "preferenceVersion", 1L));
+    when(db.rows(contains("FROM learning_path_courses"), eq(7L)))
+        .thenReturn(List.of(Map.of("courseId", 2L), Map.of("courseId", 3L)));
+    when(db.rows(contains("FROM enrollments"), eq(7L), eq(2L)))
+        .thenReturn(List.of(Map.of("id", 50L, "status", "ACTIVE")));
+    when(db.count(contains("FROM lessons WHERE course_id=?"), eq(2L))).thenReturn(4L);
+    when(db.count(contains("FROM lesson_progress"), eq(50L))).thenReturn(0L);
+    when(db.count(contains("FROM activity_progress"), eq(7L), eq(2L))).thenReturn(1L);
+    when(db.count(contains("FROM quiz_attempts"), eq(7L), eq(2L))).thenReturn(0L);
+    when(db.rows(contains("FROM quizzes"), eq(2L))).thenReturn(List.of());
+
+    // Any path change (even adding course 1 while keeping course 2) is blocked while course 2 is in progress.
+    assertThatThrownBy(() -> service.apply(7L, List.of(1L, 2L, 3L)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("đang học dở");
+    assertThatThrownBy(() -> service.apply(7L, List.of(3L)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("đang học dở");
+    verifyNoInteractions(enrollments);
+
+    // Once course 2 is completed (4/4 lessons), dropping it on the same level is still blocked.
+    when(db.count(contains("FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id WHERE p.enrollment_id=? AND p.status='COMPLETED'"), eq(50L)))
+        .thenReturn(4L);
+    assertThatThrownBy(() -> service.apply(7L, List.of(3L)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("đã hoàn thành");
+  }
 }
