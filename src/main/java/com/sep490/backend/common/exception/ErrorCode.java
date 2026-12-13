@@ -40,6 +40,8 @@ public enum ErrorCode {
     AI_BLOCKED_DURING_TEST(3005, "Bạn không thể sử dụng Hola AI khi đang làm bài kiểm tra.", HttpStatus.CONFLICT),
     AI_TEST_QUESTION_BLOCKED(3006, "Không thể tra cứu trực tiếp câu hỏi thuộc bài kiểm tra bạn chưa vượt qua.", HttpStatus.CONFLICT),
     ROLEPLAY_NOT_COMPLETED(3007, "Bạn cần thực hành và hoàn thành tất cả mục tiêu hội thoại trước khi kết thúc kịch bản.", HttpStatus.BAD_REQUEST),
+    SPEECH_UNAVAILABLE(3008, "Giọng đọc tiếng Việt đang tạm ngưng. Vui lòng thử lại sau.", HttpStatus.SERVICE_UNAVAILABLE),
+    SPEECH_RATE_LIMIT_EXCEEDED(3009, "Bạn bấm nghe quá nhanh. Vui lòng thử lại sau ít phút.", HttpStatus.TOO_MANY_REQUESTS),
 
     // === Gamification (4xxx) ===
     INSUFFICIENT_XP(4001, "Bạn không đủ điểm XP để thực hiện thao tác này", HttpStatus.BAD_REQUEST),
