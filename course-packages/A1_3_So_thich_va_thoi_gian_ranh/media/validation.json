@@ -1,0 +1,64 @@
+{
+  "courseCode": "BV-A1-03",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 1,
+  "lessons": 3,
+  "estimatedMinutes": 150,
+  "activities": 64,
+  "activitiesByLesson": {
+    "L01": 21,
+    "L02": 21,
+    "L03": 22
+  },
+  "activityCounts": {
+    "TEXT": 17,
+    "VOCABULARY": 3,
+    "DIALOGUE": 9,
+    "VIDEO": 4,
+    "FLASHCARD": 3,
+    "MATCHING": 3,
+    "MULTIPLE_CHOICE": 6,
+    "FILL_BLANK": 6,
+    "REORDER_SENTENCE": 6,
+    "PRACTICE": 3,
+    "QUIZ": 4
+  },
+  "questions": 60,
+  "questionsByQuiz": {
+    "Q01": 10,
+    "Q02": 10,
+    "Q03": 10,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 18,
+    "MULTIPLE_SELECT": 6,
+    "TRUE_FALSE": 6,
+    "FILL_BLANK": 12,
+    "MATCHING": 6,
+    "REORDER_SENTENCE": 12
+  },
+  "scoredPracticeActivities": 24,
+  "vocabularyOccurrences": 60,
+  "vocabularyWithImages": 0,
+  "dialogues": 9,
+  "videos": 4,
+  "realPhotoSources": 7,
+  "photoMetadataVerification": "Author and license from Commons source pages or indexed page content; IMG04 RG72 CC BY-SA 4.0 verified in indexed source. Actual image bytes not retrieved.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 6,
+  "photoDownload": "DNS resolution failed in current environment; backend runtime downloads required",
+  "videoPlayback": "NOT_TESTED",
+  "runtimeImport": "NOT_RUN",
+  "publication": "NOT_TESTED",
+  "finalAssessment": "QF COURSE isFinal=true lessonKey=L03 QUIZ A22. Runtime ownership and readiness must be verified.",
+  "editorialNotes": [
+    "Approved 64 activities and 60 quiz questions preserved, with bilingual prompts/explanations and explicit reorder target instructions.",
+    "Target-language choice labels and tokens kept in Vietnamese in both interfaces when necessary so translations do not give away answers.",
+    "Image-backed practice has parallel text data for accessibility.",
+    "IPA broad Northern approximation with tone labels; not expert reviewed.",
+    "G04 relative frequency scale, no fixed percentages; G05 simulated festival poster, not a real event.",
+    "Activity identities CSV supplemental, not guaranteed supported by importer."
+  ],
+  "workbookReload": "PASS_EXACT_CELL_VALUES_ALL_7_SHEETS"
+}

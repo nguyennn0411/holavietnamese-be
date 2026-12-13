@@ -1,0 +1,51 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh tìm nhà tại Hà Nội,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/25/Ng%C3%B5_132_Nguy%E1%BB%85n_Xi%E1%BB%83n%2C_H%C3%A0-%C3%90%C3%B4ng.jpg
+L01,A03,TEXT,Nhà trong ngõ và cách gọi địa chỉ,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/8f/Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg
+L01,A08,TEXT,Đọc tin cho thuê phòng,illustrations[0].imageUrl,/media/bv-a2-01/L01/room-rental-listing.webp
+L01,A09,VIDEO,Video: Các phòng và cấu trúc nhà ở,videoUrl,https://www.youtube.com/watch?v=L9nxGoN5EYY
+L01,A09,VIDEO,Video: Các phòng và cấu trúc nhà ở,embedUrl,https://www.youtube.com/embed/L9nxGoN5EYY
+L01,A10,TEXT,So sánh hai phương án thuê nhà,illustrations[0].imageUrl,/media/bv-a2-01/L01/room-comparison.webp
+L01,A13,MULTIPLE_CHOICE,Xác định tiện nghi có sẵn,illustrations[0].imageUrl,/media/bv-a2-01/L01/room-rental-listing.webp
+L01,A14,MULTIPLE_CHOICE,Chọn phòng theo ngân sách,illustrations[0].imageUrl,/media/bv-a2-01/L01/room-comparison.webp
+L01,A19,PRACTICE,Tính tổng tiền thuê và Wi-Fi,illustrations[0].imageUrl,/media/bv-a2-01/L01/room-rental-listing.webp
+L01,A20,PRACTICE,Xác định thông tin chưa được xác nhận,illustrations[0].imageUrl,/media/bv-a2-01/L01/room-rental-listing.webp
+L02,A01,TEXT,Khám phá bối cảnh đi chơi Hồ Gươm,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b9/Hoan_Kiem_Lake_photo.jpg
+L02,A03,TEXT,Đi chợ hoa dịp Tết và thời tiết theo mùa,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/8d/Ch%E1%BB%A3_hoa_t%E1%BA%BFt.jpg
+L02,A08,TEXT,Đọc bảng dự báo giả định,illustrations[0].imageUrl,/media/bv-a2-01/L02/weather-forecast.webp
+L02,A09,VIDEO,Video: Học cách nói về thời tiết,videoUrl,https://www.youtube.com/watch?v=NvjnvJjYQ94
+L02,A09,VIDEO,Video: Học cách nói về thời tiết,embedUrl,https://www.youtube.com/embed/NvjnvJjYQ94
+L02,A10,TEXT,Đọc hai phương án đi chơi,illustrations[0].imageUrl,/media/bv-a2-01/L02/weather-plan-flowchart.webp
+L02,A13,MULTIPLE_CHOICE,Xác định thời tiết buổi chiều,illustrations[0].imageUrl,/media/bv-a2-01/L02/weather-forecast.webp
+L02,A14,MULTIPLE_CHOICE,Chọn hoạt động nếu trời mưa,illustrations[0].imageUrl,/media/bv-a2-01/L02/weather-plan-flowchart.webp
+L02,A19,PRACTICE,Chọn thời điểm đi dạo,illustrations[0].imageUrl,/media/bv-a2-01/L02/weather-forecast.webp
+L02,A20,PRACTICE,Đề xuất kế hoạch thay thế,illustrations[0].imageUrl,/media/bv-a2-01/L02/weather-plan-flowchart.webp
+L03,A01,TEXT,Khám phá bối cảnh học tiếng Việt tại trường,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c1/Classroom_at_University_of_Economics_Ho_Chi_Minh_City_%28UEH%29.jpg
+L03,A03,TEXT,Văn hóa tôn sư trọng đạo và ngày 20/11,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/d/d0/Gi%C3%A1o_vi%C3%AAn_ch%E1%BB%A5p_%E1%BA%A3nh_l%C6%B0u_ni%E1%BB%87m_%E2%80%93_ng%C3%A0y_Nh%C3%A0_gi%C3%A1o_Vi%E1%BB%87t_Nam.jpg
+L03,A08,TEXT,Đọc thời khóa biểu,illustrations[0].imageUrl,/media/bv-a2-01/L03/class-timetable.webp
+L03,A09,VIDEO,Video: Hội thoại về trường học,videoUrl,https://www.youtube.com/watch?v=BX0TxDyrZkQ
+L03,A09,VIDEO,Video: Hội thoại về trường học,embedUrl,https://www.youtube.com/embed/BX0TxDyrZkQ
+L03,A10,TEXT,Đọc thông báo đổi lịch học,illustrations[0].imageUrl,/media/bv-a2-01/L03/classroom-change-notice.webp
+L03,A13,MULTIPLE_CHOICE,Đọc thời khóa biểu,illustrations[0].imageUrl,/media/bv-a2-01/L03/class-timetable.webp
+L03,A14,MULTIPLE_CHOICE,Xác định phòng học mới,illustrations[0].imageUrl,/media/bv-a2-01/L03/classroom-change-notice.webp
+L03,A19,PRACTICE,Xác định giờ học và môn học,illustrations[0].imageUrl,/media/bv-a2-01/L03/class-timetable.webp
+L03,A20,PRACTICE,Xử lý tình huống đổi lịch,illustrations[0].imageUrl,/media/bv-a2-01/L03/classroom-change-notice.webp
+L04,A01,TEXT,Khám phá bối cảnh làng gốm Bát Tràng,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/99/Bat-Trang-Ceramic-Village12.jpg
+L04,A03,TEXT,Nghề gốm và văn hóa làng nghề,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/3/37/Artisan_Vu_Duc_Thang_in_2010.jpg
+L04,A08,TEXT,Đọc hồ sơ ba người lao động giả định,illustrations[0].imageUrl,/media/bv-a2-01/L04/occupation-profiles.webp
+L04,A09,VIDEO,Video: Nghề làm gốm Bát Tràng,videoUrl,https://www.youtube.com/watch?v=xFrUeeZvVAU
+L04,A09,VIDEO,Video: Nghề làm gốm Bát Tràng,embedUrl,https://www.youtube.com/embed/xFrUeeZvVAU
+L04,A10,TEXT,Đọc quy trình làm gốm,illustrations[0].imageUrl,/media/bv-a2-01/L04/pottery-making-process.webp
+L04,A13,MULTIPLE_CHOICE,Xác định nghề qua hồ sơ,illustrations[0].imageUrl,/media/bv-a2-01/L04/occupation-profiles.webp
+L04,A14,MULTIPLE_CHOICE,Xác định công đoạn làm gốm,illustrations[0].imageUrl,/media/bv-a2-01/L04/pottery-making-process.webp
+L04,A19,PRACTICE,Đọc hồ sơ và xác định giờ làm,illustrations[0].imageUrl,/media/bv-a2-01/L04/occupation-profiles.webp
+L04,A20,PRACTICE,Xác định trình tự công việc,illustrations[0].imageUrl,/media/bv-a2-01/L04/pottery-making-process.webp
+L05,A01,TEXT,Khám phá trang phục và đồ lưu niệm Việt Nam,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c6/Aodai-nonla.jpg
+L05,A03,TEXT,Văn hóa áo dài và nón lá,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/67/Vietnamese_conical_hat_nonla.jpg
+L05,A08,TEXT,Đọc bảng thông tin sản phẩm,illustrations[0].imageUrl,/media/bv-a2-01/L05/souvenir-catalogue.webp
+L05,A09,VIDEO,Video: Màu sắc trong tiếng Việt,videoUrl,https://www.youtube.com/watch?v=vPzIhT74frs
+L05,A09,VIDEO,Video: Màu sắc trong tiếng Việt,embedUrl,https://www.youtube.com/embed/vPzIhT74frs
+L05,A10,TEXT,Đọc sơ đồ chọn quà lưu niệm,illustrations[0].imageUrl,/media/bv-a2-01/L05/souvenir-selection-task.webp
+L05,A13,MULTIPLE_CHOICE,Xác định màu của áo dài,illustrations[0].imageUrl,/media/bv-a2-01/L05/souvenir-catalogue.webp
+L05,A14,MULTIPLE_CHOICE,So sánh giá hai món quà,illustrations[0].imageUrl,/media/bv-a2-01/L05/souvenir-catalogue.webp
+L05,A19,PRACTICE,Chọn quà theo ngân sách,illustrations[0].imageUrl,/media/bv-a2-01/L05/souvenir-selection-task.webp
+L05,A20,PRACTICE,Chọn món quà phù hợp sở thích,illustrations[0].imageUrl,/media/bv-a2-01/L05/souvenir-catalogue.webp
