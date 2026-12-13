@@ -1,0 +1,70 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+C04-R,A01,TEXT,Bữa cơm gia đình và giờ nghỉ trưa ở Việt Nam,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/7d/M%C3%A2m_c%C6%A1m_gia_%C4%91%C3%ACnh_v%E1%BB%9Bi_c%C3%A1c_m%C3%B3n_canh%2C_rau%2C_c%C3%A1_v%C3%A0o_n%C4%83m_2016_%281%29.jpg
+C04-R,A04,TEXT,"Phân biệt trải nghiệm, dữ kiện, giả thuyết",imageUrl,/media/av-b2-01/C04-R/experience-evidence-comparison.webp
+C04-R,A05,TEXT,Đọc bảng phản hồi nhóm nhân viên,imageUrl,/media/av-b2-01/C04-R/employee-self-report-chart.webp
+C04-R,A07,VIDEO,Video: Vietnamese Family Meal,videoUrl,https://www.youtube.com/watch?v=00ctDMBjWgw
+C04-R,A10,MULTIPLE_CHOICE,Xác định điều được ghi nhận,imageUrl,/media/av-b2-01/C04-R/employee-self-report-chart.webp
+C04-R,A11,MULTIPLE_CHOICE,Nhận diện kết luận vượt quá bằng chứng,imageUrl,/media/av-b2-01/C04-R/experience-evidence-comparison.webp
+C04-R,A12,PRACTICE,Xác định bằng chứng còn thiếu,imageUrl,/media/av-b2-01/C04-R/evidence-assessment-form.webp
+C04-R,A15,PRACTICE,Phân biệt tự báo cáo và đo lường,imageUrl,/media/av-b2-01/C04-R/employee-self-report-chart.webp
+C04-R,A16,PRACTICE,Chọn kết luận phù hợp ngữ liệu mới,imageUrl,/media/av-b2-01/C04-R/evidence-assessment-form.webp
+C04-R,A17,TEXT,Viết nhận xét 100–130 từ,imageUrl,/media/av-b2-01/C04-R/experience-evidence-comparison.webp
+C04-R,A17,TEXT,Viết nhận xét 100–130 từ,imageUrl,/media/av-b2-01/C04-R/evidence-assessment-form.webp
+C04-S,A01,TEXT,Văn hóa ăn chay và sự đa dạng trong ẩm thực,imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/8b/Saigon_Vegetarian_food.jpg
+C04-S,A06,TEXT,Mẫu câu nhượng bộ và hỏi lại,imageUrl,/media/av-b2-01/C04-S/meal-options-comparison.webp
+C04-S,A07,TEXT,Đọc hồ sơ nhu cầu nhóm,imageUrl,/media/av-b2-01/C04-S/dietary-preference-profiles.webp
+C04-S,A10,MULTIPLE_CHOICE,Xác định ưu điểm cơm hộp,imageUrl,/media/av-b2-01/C04-S/meal-options-comparison.webp
+C04-S,A11,MULTIPLE_CHOICE,Nhận diện suy đoán thiếu căn cứ,imageUrl,/media/av-b2-01/C04-S/dietary-preference-profiles.webp
+C04-S,A12,PRACTICE,Chọn câu hỏi xác nhận thành phần,imageUrl,/media/av-b2-01/C04-S/menu-ingredient-confirmation.webp
+C04-S,A15,PRACTICE,Phản hồi ý kiến áp đặt,imageUrl,/media/av-b2-01/C04-S/dietary-preference-profiles.webp
+C04-S,A16,PRACTICE,Chọn hai phương án đáp ứng nhóm,imageUrl,/media/av-b2-01/C04-S/meal-options-comparison.webp
+C04-S,A16,PRACTICE,Chọn hai phương án đáp ứng nhóm,imageUrl,/media/av-b2-01/C04-S/dietary-preference-profiles.webp
+C04-S,A16,PRACTICE,Chọn hai phương án đáp ứng nhóm,imageUrl,/media/av-b2-01/C04-S/menu-ingredient-confirmation.webp
+C04-S,A17,TEXT,Thảo luận thiết kế thực đơn theo vai,imageUrl,/media/av-b2-01/C04-S/meal-options-comparison.webp
+C04-S,A17,TEXT,Thảo luận thiết kế thực đơn theo vai,imageUrl,/media/av-b2-01/C04-S/dietary-preference-profiles.webp
+C04-S,A17,TEXT,Thảo luận thiết kế thực đơn theo vai,imageUrl,/media/av-b2-01/C04-S/menu-ingredient-confirmation.webp
+C04-W,A01,TEXT,Văn hóa mời trà và tiếp khách,imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b3/Vietnamese_tea_set.JPG
+C04-W,A05,TEXT,So sánh theo cùng tiêu chí,imageUrl,/media/av-b2-01/C04-W/hospitality-comparison.webp
+C04-W,A07,TEXT,Phân tích cấu trúc bài viết,imageUrl,/media/av-b2-01/C04-W/comparative-writing-outline.webp
+C04-W,A10,MULTIPLE_CHOICE,Xác định tiêu chí giao tiếp,imageUrl,/media/av-b2-01/C04-W/hospitality-comparison.webp
+C04-W,A11,MULTIPLE_CHOICE,Nhận diện kết luận thiếu bằng chứng,imageUrl,/media/av-b2-01/C04-W/hospitality-comparison.webp
+C04-W,A12,PRACTICE,Chọn luận điểm phù hợp,imageUrl,/media/av-b2-01/C04-W/comparative-writing-outline.webp
+C04-W,A15,PRACTICE,Phản biện nhận định tuyệt đối,imageUrl,/media/av-b2-01/C04-W/comparative-writing-checklist.webp
+C04-W,A16,PRACTICE,Chọn kết luận có giới hạn,imageUrl,/media/av-b2-01/C04-W/comparative-writing-checklist.webp
+C04-W,A17,TEXT,Viết đoạn so sánh 180–220 từ,imageUrl,/media/av-b2-01/C04-W/hospitality-comparison.webp
+C04-W,A17,TEXT,Viết đoạn so sánh 180–220 từ,imageUrl,/media/av-b2-01/C04-W/comparative-writing-outline.webp
+C04-W,A17,TEXT,Viết đoạn so sánh 180–220 từ,imageUrl,/media/av-b2-01/C04-W/comparative-writing-checklist.webp
+C05-R,A01,TEXT,Địa hình và sự đa dạng của cộng đồng vùng cao,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/ce/Sapa_Mountains_Lao_Cai_Vietnam.jpg
+C05-R,A04,TEXT,Phân tích ưu điểm và hạn chế,imageUrl,/media/av-b2-01/C05-R/student-support-options.webp
+C05-R,A05,TEXT,Đọc hồ sơ hai nhóm học sinh,imageUrl,/media/av-b2-01/C05-R/student-group-profiles.webp
+C05-R,A07,TEXT,Phân tích tiêu chí thử nghiệm,imageUrl,/media/av-b2-01/C05-R/education-pilot-assessment.webp
+C05-R,A10,MULTIPLE_CHOICE,Xác định lợi ích xe đưa đón,imageUrl,/media/av-b2-01/C05-R/student-support-options.webp
+C05-R,A11,MULTIPLE_CHOICE,Xác định điều kiện chỗ ở,imageUrl,/media/av-b2-01/C05-R/student-support-options.webp
+C05-R,A12,PRACTICE,Chọn phương án cho nhóm A,imageUrl,/media/av-b2-01/C05-R/student-support-options.webp
+C05-R,A12,PRACTICE,Chọn phương án cho nhóm A,imageUrl,/media/av-b2-01/C05-R/student-group-profiles.webp
+C05-R,A15,PRACTICE,Phản biện áp dụng một phương án,imageUrl,/media/av-b2-01/C05-R/student-group-profiles.webp
+C05-R,A16,PRACTICE,Chọn tiêu chí đánh giá thử nghiệm,imageUrl,/media/av-b2-01/C05-R/education-pilot-assessment.webp
+C05-R,A17,TEXT,Viết đề xuất hỗ trợ hai nhóm học sinh,imageUrl,/media/av-b2-01/C05-R/student-support-options.webp
+C05-R,A17,TEXT,Viết đề xuất hỗ trợ hai nhóm học sinh,imageUrl,/media/av-b2-01/C05-R/student-group-profiles.webp
+C05-R,A17,TEXT,Viết đề xuất hỗ trợ hai nhóm học sinh,imageUrl,/media/av-b2-01/C05-R/education-pilot-assessment.webp
+C05-S,A01,TEXT,Tôn sư trọng đạo và phản biện lịch sự,imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/2a/Classroom_in_Vietnam.jpg
+C05-S,A06,TEXT,Phân tích quan điểm ba bên,imageUrl,/media/av-b2-01/C05-S/school-meeting-perspectives.webp
+C05-S,A07,TEXT,Đọc bảng khung giờ tự học,imageUrl,/media/av-b2-01/C05-S/self-study-time-slots.webp
+C05-S,A10,MULTIPLE_CHOICE,Xác định quan ngại phụ huynh,imageUrl,/media/av-b2-01/C05-S/school-meeting-perspectives.webp
+C05-S,A12,PRACTICE,Phân tích trở ngại giờ xe,imageUrl,/media/av-b2-01/C05-S/self-study-time-slots.webp
+C05-S,A15,PRACTICE,Xử lý quan điểm loại trừ,imageUrl,/media/av-b2-01/C05-S/fair-participation-agreement.webp
+C05-S,A16,PRACTICE,Chọn tiêu chí tham gia công bằng,imageUrl,/media/av-b2-01/C05-S/fair-participation-agreement.webp
+C05-S,A17,TEXT,Đóng vai điều phối cuộc họp ba bên,imageUrl,/media/av-b2-01/C05-S/school-meeting-perspectives.webp
+C05-S,A17,TEXT,Đóng vai điều phối cuộc họp ba bên,imageUrl,/media/av-b2-01/C05-S/self-study-time-slots.webp
+C05-S,A17,TEXT,Đóng vai điều phối cuộc họp ba bên,imageUrl,/media/av-b2-01/C05-S/fair-participation-agreement.webp
+C05-W,A01,TEXT,Nghề làm tranh Đông Hồ và giáo dục di sản,imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/4c/Duonpretaj_seki%C4%9Dantaj_pentra%C4%B5oj_en_vila%C4%9Do_%C4%90%C3%B4ng_H%E1%BB%93_01.jpg
+C05-W,A04,TEXT,"Phân tích luận đề, lợi ích và phản đề",imageUrl,/media/av-b2-01/C05-W/proposal-argument-structure.webp
+C05-W,A05,TEXT,Đọc kế hoạch học kỹ năng số,imageUrl,/media/av-b2-01/C05-W/cultural-digital-learning-plan.webp
+C05-W,A07,VIDEO,Video: Gìn giữ tranh dân gian Đông Hồ,videoUrl,https://www.youtube.com/watch?v=1YS624dv_ig
+C05-W,A10,MULTIPLE_CHOICE,Xác định mục tiêu đề xuất,imageUrl,/media/av-b2-01/C05-W/proposal-argument-structure.webp
+C05-W,A12,PRACTICE,Chọn giải pháp đáp ứng phản biện,imageUrl,/media/av-b2-01/C05-W/cultural-digital-learning-plan.webp
+C05-W,A15,PRACTICE,Xử lý tư liệu thiếu nguồn,imageUrl,/media/av-b2-01/C05-W/education-programme-rubric.webp
+C05-W,A16,PRACTICE,Xác định tiêu chí đánh giá,imageUrl,/media/av-b2-01/C05-W/education-programme-rubric.webp
+C05-W,A17,TEXT,Viết đề xuất 200–250 từ,imageUrl,/media/av-b2-01/C05-W/proposal-argument-structure.webp
+C05-W,A17,TEXT,Viết đề xuất 200–250 từ,imageUrl,/media/av-b2-01/C05-W/cultural-digital-learning-plan.webp
+C05-W,A17,TEXT,Viết đề xuất 200–250 từ,imageUrl,/media/av-b2-01/C05-W/education-programme-rubric.webp

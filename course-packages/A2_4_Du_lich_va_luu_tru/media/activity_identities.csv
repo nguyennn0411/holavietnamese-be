@@ -1,0 +1,102 @@
+﻿lessonKey,activityOrder,proposedStableKey,activityType,titleVi
+L01,A01,BV-A2-04-L01-A01,TEXT,Khám phá bối cảnh du lịch Hội An
+L01,A02,BV-A2-04-L01-A02,VOCABULARY,Từ vựng trọng tâm
+L01,A03,BV-A2-04-L01-A03,TEXT,Kiến trúc và văn hóa phố cổ Hội An
+L01,A04,BV-A2-04-L01-A04,TEXT,"Phân biệt khách sạn, nhà nghỉ, homestay"
+L01,A05,BV-A2-04-L01-A05,DIALOGUE,Đặt phòng tại Hội An
+L01,A06,BV-A2-04-L01-A06,DIALOGUE,Hỏi dịch vụ
+L01,A07,BV-A2-04-L01-A07,DIALOGUE,Nhận phòng và hỏi đường
+L01,A08,BV-A2-04-L01-A08,TEXT,Mẫu câu và kỹ năng
+L01,A09,BV-A2-04-L01-A09,TEXT,Đọc bảng giá và loại phòng
+L01,A10,BV-A2-04-L01-A10,VIDEO,Video: Đặt phòng khách sạn
+L01,A11,BV-A2-04-L01-A11,TEXT,Đọc phiếu xác nhận đặt phòng
+L01,A12,BV-A2-04-L01-A12,FLASHCARD,Ôn tập 28 từ vựng
+L01,A13,BV-A2-04-L01-A13,MATCHING,Ghép từ về lưu trú với nghĩa
+L01,A14,BV-A2-04-L01-A14,MULTIPLE_CHOICE,Chọn phòng phù hợp hai người
+L01,A15,BV-A2-04-L01-A15,MULTIPLE_CHOICE,Xác định ngày trả phòng
+L01,A16,BV-A2-04-L01-A16,FILL_BLANK,Hoàn thành câu đặt phòng
+L01,A17,BV-A2-04-L01-A17,FILL_BLANK,Hỏi dịch vụ bao gồm trong giá
+L01,A18,BV-A2-04-L01-A18,REORDER_SENTENCE,Sắp xếp câu hỏi phòng trống
+L01,A19,BV-A2-04-L01-A19,REORDER_SENTENCE,Sắp xếp câu hỏi giờ nhận phòng
+L01,A20,BV-A2-04-L01-A20,PRACTICE,Tính tiền phòng ba đêm
+L01,A21,BV-A2-04-L01-A21,PRACTICE,Kiểm tra thông tin đặt phòng
+L01,A22,BV-A2-04-L01-A22,PRACTICE,Xác định giờ phục vụ bữa sáng
+L01,A23,BV-A2-04-L01-A23,TEXT,Đọc bảng thông tin khách sạn
+L01,A24,BV-A2-04-L01-A24,TEXT,Đóng vai khách và lễ tân
+L01,A25,BV-A2-04-L01-A25,QUIZ,Kiểm tra cuối bài
+L02,A01,BV-A2-04-L02-A01,TEXT,Khám phá bối cảnh nhà ga
+L02,A02,BV-A2-04-L02-A02,VOCABULARY,Từ vựng trọng tâm
+L02,A03,BV-A2-04-L02-A03,TEXT,Văn hóa về quê dịp Tết
+L02,A04,BV-A2-04-L02-A04,TEXT,Làm quen với tàu khách Việt Nam
+L02,A05,BV-A2-04-L02-A05,DIALOGUE,Mua vé về quê
+L02,A06,BV-A2-04-L02-A06,DIALOGUE,Hỏi giá vé
+L02,A07,BV-A2-04-L02-A07,DIALOGUE,Xác nhận thông tin
+L02,A08,BV-A2-04-L02-A08,TEXT,Mẫu câu và kỹ năng
+L02,A09,BV-A2-04-L02-A09,TEXT,Đọc bảng giờ tàu đi Huế
+L02,A10,BV-A2-04-L02-A10,VIDEO,Video: Giao tiếp tại ga tàu
+L02,A11,BV-A2-04-L02-A11,TEXT,Đọc vé tàu mẫu
+L02,A12,BV-A2-04-L02-A12,FLASHCARD,Ôn tập 28 từ vựng
+L02,A13,BV-A2-04-L02-A13,MATCHING,Ghép thuật ngữ tàu xe
+L02,A14,BV-A2-04-L02-A14,MULTIPLE_CHOICE,Xác định giờ đến
+L02,A15,BV-A2-04-L02-A15,MULTIPLE_CHOICE,Xác định số toa và ghế
+L02,A16,BV-A2-04-L02-A16,FILL_BLANK,Hoàn thành câu mua vé
+L02,A17,BV-A2-04-L02-A17,FILL_BLANK,Hỏi giờ khởi hành
+L02,A18,BV-A2-04-L02-A18,REORDER_SENTENCE,Sắp xếp câu mua vé đi Huế
+L02,A19,BV-A2-04-L02-A19,REORDER_SENTENCE,Sắp xếp câu xác nhận giờ tàu
+L02,A20,BV-A2-04-L02-A20,PRACTICE,Chọn chuyến theo thời gian
+L02,A21,BV-A2-04-L02-A21,PRACTICE,Đọc và xác nhận vé
+L02,A22,BV-A2-04-L02-A22,PRACTICE,Xác định thông tin chuyến bị trễ
+L02,A23,BV-A2-04-L02-A23,TEXT,Đọc thông báo thay đổi giờ tàu
+L02,A24,BV-A2-04-L02-A24,TEXT,Đóng vai khách mua vé về quê dịp Tết
+L02,A25,BV-A2-04-L02-A25,QUIZ,Kiểm tra cuối bài
+L03,A01,BV-A2-04-L03-A01,TEXT,Khám phá bối cảnh tham quan chùa Thiên Mụ
+L03,A02,BV-A2-04-L03-A02,VOCABULARY,Từ vựng trọng tâm
+L03,A03,BV-A2-04-L03-A03,TEXT,Phong tục đi chùa đầu năm
+L03,A04,BV-A2-04-L03-A04,TEXT,Ứng xử tại không gian tôn giáo
+L03,A05,BV-A2-04-L03-A05,DIALOGUE,Hỏi thông tin tại di tích
+L03,A06,BV-A2-04-L03-A06,DIALOGUE,Hỏi về trang phục
+L03,A07,BV-A2-04-L03-A07,DIALOGUE,Xin phép chụp ảnh
+L03,A08,BV-A2-04-L03-A08,TEXT,Mẫu câu và kỹ năng
+L03,A09,BV-A2-04-L03-A09,TEXT,Đọc bảng thông tin tham quan
+L03,A10,BV-A2-04-L03-A10,VIDEO,Video: Đi chùa đầu năm
+L03,A11,BV-A2-04-L03-A11,TEXT,Đọc bảng nội quy di tích
+L03,A12,BV-A2-04-L03-A12,FLASHCARD,Ôn tập 28 từ vựng
+L03,A13,BV-A2-04-L03-A13,MATCHING,Ghép từ chỉ quy định với nghĩa
+L03,A14,BV-A2-04-L03-A14,MULTIPLE_CHOICE,Xác định giờ bán vé cuối cùng
+L03,A15,BV-A2-04-L03-A15,MULTIPLE_CHOICE,Xác định quy định chụp ảnh
+L03,A16,BV-A2-04-L03-A16,FILL_BLANK,Hoàn thành câu xin phép
+L03,A17,BV-A2-04-L03-A17,FILL_BLANK,Hoàn thành câu chỉ điều cấm
+L03,A18,BV-A2-04-L03-A18,REORDER_SENTENCE,Sắp xếp câu hỏi giờ mở cửa
+L03,A19,BV-A2-04-L03-A19,REORDER_SENTENCE,Sắp xếp câu xin phép chụp ảnh
+L03,A20,BV-A2-04-L03-A20,PRACTICE,Chọn giờ tham quan phù hợp
+L03,A21,BV-A2-04-L03-A21,PRACTICE,Chọn hành vi phù hợp nội quy
+L03,A22,BV-A2-04-L03-A22,PRACTICE,Xác định điểm tham quan tiếp theo
+L03,A23,BV-A2-04-L03-A23,TEXT,Đọc sơ đồ khu tham quan
+L03,A24,BV-A2-04-L03-A24,TEXT,Đóng vai khách và hướng dẫn viên
+L03,A25,BV-A2-04-L03-A25,QUIZ,Kiểm tra cuối bài
+L04,A01,BV-A2-04-L04-A01,TEXT,Khám phá bối cảnh chuyến đi Huế
+L04,A02,BV-A2-04-L04-A02,VOCABULARY,Từ vựng trọng tâm
+L04,A03,BV-A2-04-L04-A03,TEXT,Cố đô Huế và kiến trúc di sản
+L04,A04,BV-A2-04-L04-A04,TEXT,Khám phá bún bò Huế
+L04,A05,BV-A2-04-L04-A05,DIALOGUE,Hỏi về trải nghiệm
+L04,A06,BV-A2-04-L04-A06,DIALOGUE,Kể về lịch trình
+L04,A07,BV-A2-04-L04-A07,DIALOGUE,Chia sẻ cảm nhận
+L04,A08,BV-A2-04-L04-A08,TEXT,Mẫu câu và kỹ năng
+L04,A09,BV-A2-04-L04-A09,TEXT,Đọc lịch trình chuyến đi Huế
+L04,A10,BV-A2-04-L04-A10,VIDEO,Video: Ẩm thực Huế
+L04,A11,BV-A2-04-L04-A11,TEXT,Đọc bưu thiếp kể chuyến đi
+L04,A12,BV-A2-04-L04-A12,FLASHCARD,Ôn tập 28 từ vựng
+L04,A13,BV-A2-04-L04-A13,MATCHING,Ghép từ chỉ trải nghiệm với nghĩa
+L04,A14,BV-A2-04-L04-A14,MULTIPLE_CHOICE,Xác định hoạt động đầu tiên
+L04,A15,BV-A2-04-L04-A15,MULTIPLE_CHOICE,Xác định điều người viết thích
+L04,A16,BV-A2-04-L04-A16,FILL_BLANK,Hoàn thành câu kể trải nghiệm
+L04,A17,BV-A2-04-L04-A17,FILL_BLANK,Hoàn thành câu chỉ trình tự
+L04,A18,BV-A2-04-L04-A18,REORDER_SENTENCE,Sắp xếp câu kể chuyến đi
+L04,A19,BV-A2-04-L04-A19,REORDER_SENTENCE,Sắp xếp câu nói về món ăn
+L04,A20,BV-A2-04-L04-A20,PRACTICE,Xác định trình tự các hoạt động
+L04,A21,BV-A2-04-L04-A21,PRACTICE,Đọc hiểu nội dung bưu thiếp
+L04,A22,BV-A2-04-L04-A22,PRACTICE,Chọn câu phù hợp với dàn ý
+L04,A23,BV-A2-04-L04-A23,TEXT,Hướng dẫn viết nhật ký du lịch
+L04,A24,BV-A2-04-L04-A24,TEXT,Viết nhật ký chuyến đi 60–80 từ
+L04,A25,BV-A2-04-L04-A25,QUIZ,Kiểm tra cuối bài
+L04,A26,BV-A2-04-L04-A26,QUIZ,Bài kiểm tra cuối khóa

@@ -1,0 +1,87 @@
+{
+  "courseCode": "AV-B2-01",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 6,
+  "estimatedMinutes": 450,
+  "activities": 109,
+  "activitiesByLesson": {
+    "C04-R": 18,
+    "C04-S": 18,
+    "C04-W": 18,
+    "C05-R": 18,
+    "C05-S": 18,
+    "C05-W": 19
+  },
+  "activityCounts": {
+    "TEXT": 34,
+    "VOCABULARY": 6,
+    "VIDEO": 2,
+    "FLASHCARD": 6,
+    "MATCHING": 6,
+    "MULTIPLE_CHOICE": 12,
+    "PRACTICE": 18,
+    "FILL_BLANK": 6,
+    "REORDER_SENTENCE": 6,
+    "QUIZ": 7,
+    "DIALOGUE": 6
+  },
+  "questions": 90,
+  "questionsByQuiz": {
+    "Q01": 10,
+    "Q02": 10,
+    "Q03": 10,
+    "Q04": 10,
+    "Q05": 10,
+    "Q06": 10,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 36,
+    "MULTIPLE_SELECT": 9,
+    "TRUE_FALSE": 9,
+    "FILL_BLANK": 12,
+    "MATCHING": 9,
+    "REORDER_SENTENCE": 15
+  },
+  "scoredPracticeActivities": 48,
+  "vocabularyOccurrences": 150,
+  "vocabularyWithImages": 0,
+  "dialogues": 6,
+  "videos": 2,
+  "realPhotoSources": 6,
+  "photoMetadataVerification": "6/6 author and licence checked on Commons pages or indexed text. IMG06 RG72 CC BY-SA 4.0; underlying artwork rights not separately established. IMG05 has a timestamp watermark; retain without alteration.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 19,
+  "photoDownload": "DNS failure: curl error 6. REMOTE_ONLY. Backend must retrieve suitable thumbnail with validated attribution/license.",
+  "videoPlayback": "NOT_TESTED",
+  "videoReview": {
+    "V01": "VTV4, 2024-08-08, title/channel/description checked. No playback tested.",
+    "V02": "Văn hóa Dân tộc, 2022-06-02, title/channel/description checked. Museum featured, not assumed uploader. No playback tested."
+  },
+  "runtimeImport": "NOT_RUN",
+  "quizFinal": "QF, COURSE, C05-W, A19, 30 questions, 45 minutes, 70%, 3 attempts",
+  "activityMediaPaths": 71,
+  "courseMediaPaths": 1,
+  "questionMediaPaths": 3,
+  "allMediaPaths": 75,
+  "questionGraphic": "G19 mapped to QF 16–18 with text alternative in each prompt.",
+  "writingSampleWhitespaceWordCounts": {
+    "C04-W": 218,
+    "C05-W": 237
+  },
+  "noTestCode": true,
+  "pronunciation": "eSpeak Vietnamese broad IPA plus tone labels; not expert validated.",
+  "notes": [
+    "Preserve stable lesson codes and IDs; activity identity manifest supplemental.",
+    "No actual publication/import tested; offline validation is not runtime proof.",
+    "All sample numerical data, schools, businesses and schedules fictional; photos contextual only.",
+    "Video activities optional.",
+    "Matching side LEFT/RIGHT follows V11; scorer runtime not tested.",
+    "No image for vocabulary or flashcard.",
+    "G19 graphic does not show calculated differences.",
+    "Course free per preceding packages."
+  ],
+  "excelReadbackCellsVerified": 2825,
+  "excelReadback": "MATCH"
+}

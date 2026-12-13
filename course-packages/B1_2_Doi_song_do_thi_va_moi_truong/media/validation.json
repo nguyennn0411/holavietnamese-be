@@ -1,0 +1,86 @@
+{
+  "courseCode": "AV-B1-02",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 6,
+  "estimatedMinutes": 360,
+  "activities": 91,
+  "activitiesByLesson": {
+    "C01-R": 15,
+    "C01-S": 15,
+    "C01-W": 15,
+    "C02-R": 15,
+    "C02-S": 15,
+    "C02-W": 16
+  },
+  "activityCounts": {
+    "TEXT": 29,
+    "VOCABULARY": 6,
+    "FLASHCARD": 5,
+    "MATCHING": 6,
+    "MULTIPLE_CHOICE": 12,
+    "FILL_BLANK": 6,
+    "REORDER_SENTENCE": 6,
+    "PRACTICE": 6,
+    "QUIZ": 7,
+    "DIALOGUE": 6,
+    "VIDEO": 2
+  },
+  "questions": 78,
+  "questionsByQuiz": {
+    "Q01": 8,
+    "Q02": 8,
+    "Q03": 8,
+    "Q04": 8,
+    "Q05": 8,
+    "Q06": 8,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 30,
+    "MULTIPLE_SELECT": 9,
+    "TRUE_FALSE": 9,
+    "FILL_BLANK": 12,
+    "MATCHING": 9,
+    "REORDER_SENTENCE": 9
+  },
+  "scoredPracticeActivities": 36,
+  "vocabularyOccurrences": 120,
+  "vocabularyWithImages": 0,
+  "dialogues": 6,
+  "videos": 2,
+  "realPhotoSources": 6,
+  "photoMetadataVerification": "6/6 author and license checked on Commons file pages or indexed text. IMG02 substituted Mandarin Garden because original Hoang Mai source inaccessible. No image-byte or personal/property rights verification.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 13,
+  "photoDownload": "DNS failure: curl error 6. REMOTE_ONLY. Backend must retrieve suitable thumbnail with validated attribution/license.",
+  "videoPlayback": "NOT_TESTED",
+  "videoReview": {
+    "V01": "VTV Index, 2026-01-22, title and description verified. No full playback or transcript verified.",
+    "V02": "VTV24, 2024-07-10, title and description verified. No full playback or transcript verified."
+  },
+  "runtimeImport": "NOT_RUN",
+  "quizFinal": "QF, COURSE, C02-W, A16, 30 questions, 40 minutes, 70%, 3 attempts",
+  "activityMediaPaths": 52,
+  "courseMediaPaths": 1,
+  "questionMediaPaths": 3,
+  "allMediaPaths": 56,
+  "questionGraphic": "G13 mapped to QF 21–23 with text alternative in each prompt.",
+  "writingSampleWhitespaceWordCounts": {
+    "C01-W": 122,
+    "C02-W": 153
+  },
+  "noTestCode": true,
+  "pronunciation": "eSpeak Vietnamese broad IPA plus tone labels; not expert validated.",
+  "notes": [
+    "Preserve stable lesson codes and IDs; activity identity manifest supplemental.",
+    "No actual publication/import tested; offline validation is not runtime proof.",
+    "All business, statistical and schedule data fictional; images are contextual only.",
+    "Video activities optional.",
+    "Matching uses previous package convention lowercase left/right; verify actual scorer runtime.",
+    "G10 graphic omits calculated reduction to avoid revealing answer.",
+    "QF G13 imageUrl uses /media/... path."
+  ],
+  "workbookExportReadback": "PASS",
+  "workbookCellsCompared": 2441
+}

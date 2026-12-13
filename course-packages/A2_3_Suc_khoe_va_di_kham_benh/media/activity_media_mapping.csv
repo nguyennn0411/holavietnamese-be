@@ -1,0 +1,46 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh đến bệnh viện,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a7/C%E1%BB%95ng_b%E1%BB%87nh_vi%E1%BB%87n_Ch%E1%BB%A3_R%E1%BA%ABy_2016.jpg
+L01,A04,TEXT,Cách xưng hô tại cơ sở y tế,imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/1b/B%E1%BB%87nh_vi%E1%BB%87n_B%E1%BA%A1ch_Mai-IMG_0458.jpg
+L01,A09,TEXT,Quan sát sơ đồ vị trí trên cơ thể,imageUrl,/media/bv-a2-03/L01/body-parts-diagram.webp
+L01,A10,VIDEO,Video: Bộ phận cơ thể,videoUrl,https://www.youtube.com/watch?v=7MIM793n3TI
+L01,A11,TEXT,Đọc nhật ký triệu chứng giả định,imageUrl,/media/bv-a2-03/L01/symptom-diary.webp
+L01,A14,MULTIPLE_CHOICE,Xác định vị trí được đánh dấu,imageUrl,/media/bv-a2-03/L01/body-parts-diagram.webp
+L01,A15,MULTIPLE_CHOICE,Đọc thời điểm xuất hiện triệu chứng,imageUrl,/media/bv-a2-03/L01/symptom-diary.webp
+L01,A20,PRACTICE,Đọc nhật ký sức khỏe,imageUrl,/media/bv-a2-03/L01/symptom-diary.webp
+L01,A21,PRACTICE,Xác định thông tin người bệnh,imageUrl,/media/bv-a2-03/L01/patient-registration-form.webp
+L01,A22,PRACTICE,Xác định thông tin còn thiếu,imageUrl,/media/bv-a2-03/L01/patient-registration-form.webp
+L01,A23,TEXT,Đọc phiếu tiếp nhận người bệnh,imageUrl,/media/bv-a2-03/L01/patient-registration-form.webp
+L02,A01,TEXT,Khám phá bối cảnh tại nhà thuốc,imageUrl,https://upload.wikimedia.org/wikipedia/commons/f/fc/Nh%C3%A0_thu%E1%BB%91c_Minh_Ch%C3%ADnh%2C_42_Quang_Trung%2C_H%C3%A0_N%E1%BB%99i_001.JPG
+L02,A03,TEXT,Biển hiệu và cách giao tiếp tại nhà thuốc,imageUrl,https://upload.wikimedia.org/wikipedia/commons/f/fc/Nh%C3%A0_thu%E1%BB%91c_Minh_Ch%C3%ADnh%2C_42_Quang_Trung%2C_H%C3%A0_N%E1%BB%99i_001.JPG
+L02,A04,TEXT,Dược sĩ và nghề dược tại Việt Nam,imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e8/Hanoi_University_of_Pharmacy.jpg
+L02,A09,TEXT,Đọc nhãn mẫu trên hộp,imageUrl,/media/bv-a2-03/L02/sample-package-label.webp
+L02,A10,VIDEO,Video: Giao tiếp tại nhà thuốc,videoUrl,https://www.youtube.com/watch?v=CeVAp6kQW80
+L02,A11,TEXT,Đọc phiếu hướng dẫn giả định,imageUrl,/media/bv-a2-03/L02/pharmacy-information-form.webp
+L02,A14,MULTIPLE_CHOICE,Xác định ngày sản xuất trên nhãn,imageUrl,/media/bv-a2-03/L02/sample-package-label.webp
+L02,A15,MULTIPLE_CHOICE,Xác định mục chưa có thông tin,imageUrl,/media/bv-a2-03/L02/pharmacy-information-form.webp
+L02,A20,PRACTICE,Đọc hạn sử dụng trên nhãn mẫu,imageUrl,/media/bv-a2-03/L02/sample-package-label.webp
+L02,A21,PRACTICE,Xử lý tình huống chưa rõ hướng dẫn,imageUrl,/media/bv-a2-03/L02/pharmacy-information-form.webp
+L02,A22,PRACTICE,Xác định nội dung đã được giải thích,imageUrl,/media/bv-a2-03/L02/information-confirmation.webp
+L02,A23,TEXT,Đọc phiếu xác nhận thông tin,imageUrl,/media/bv-a2-03/L02/information-confirmation.webp
+L03,A01,TEXT,Khám phá bối cảnh đến bệnh viện,imageUrl,https://upload.wikimedia.org/wikipedia/commons/3/32/S%C3%A2n_v%C3%A0_c%E1%BB%95ng_2%2C_b%E1%BB%87nh_vi%E1%BB%87n_Xanh_P%C3%B4n%2C_H%C3%A0_N%E1%BB%99i_002.JPG
+L03,A03,TEXT,Giao tiếp tại quầy tiếp nhận,imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/17/H%C3%A0nh_lang%2C_b%E1%BB%87nh_vi%E1%BB%87n_Xanh_P%C3%B4n%2C_H%C3%A0_N%E1%BB%99i_001.JPG
+L03,A09,TEXT,Đọc lịch khám còn trống,imageUrl,/media/bv-a2-03/L03/appointment-availability.webp
+L03,A10,VIDEO,Video: Đặt lịch khám,videoUrl,https://www.youtube.com/watch?v=FmgNvya7ub0
+L03,A11,TEXT,Đọc phiếu hẹn khám,imageUrl,/media/bv-a2-03/L03/medical-appointment-slip.webp
+L03,A14,MULTIPLE_CHOICE,Xác định khung giờ còn trống,imageUrl,/media/bv-a2-03/L03/appointment-availability.webp
+L03,A15,MULTIPLE_CHOICE,Xác định phòng khám trên phiếu,imageUrl,/media/bv-a2-03/L03/medical-appointment-slip.webp
+L03,A20,PRACTICE,Chọn lịch phù hợp nhu cầu,imageUrl,/media/bv-a2-03/L03/appointment-availability.webp
+L03,A21,PRACTICE,Đọc thông tin trên phiếu hẹn,imageUrl,/media/bv-a2-03/L03/medical-appointment-slip.webp
+L03,A22,PRACTICE,Xác định số thứ tự và phòng khám,imageUrl,/media/bv-a2-03/L03/hospital-queue-display.webp
+L03,A23,TEXT,Đọc bảng gọi số thứ tự,imageUrl,/media/bv-a2-03/L03/hospital-queue-display.webp
+L04,A01,TEXT,Khám phá bối cảnh trao đổi với bác sĩ,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/af/Ph%C3%B2ng_Kh%C3%A1m_%C4%90a_Khoa_Nam_%C4%90%E1%BB%8Bnh.jpg
+L04,A04,TEXT,Giao tiếp và đọc biển chỉ dẫn,imageUrl,https://upload.wikimedia.org/wikipedia/commons/3/3d/Ph%C3%B2ng_kh%C3%A1m_%C4%91a_khoa_khu_v%E1%BB%B1c_V%C4%A9nh_Th%E1%BA%A1nh.png
+L04,A09,TEXT,Đọc phiếu dặn dò giả định,imageUrl,/media/bv-a2-03/L04/visit-instructions.webp
+L04,A10,VIDEO,Video: Giao tiếp tại bệnh viện,videoUrl,https://www.youtube.com/watch?v=1npoVGtCqq8
+L04,A11,TEXT,Đọc thẻ hẹn tái khám,imageUrl,/media/bv-a2-03/L04/follow-up-appointment.webp
+L04,A14,MULTIPLE_CHOICE,Xác định nội dung cần ghi lại,imageUrl,/media/bv-a2-03/L04/visit-instructions.webp
+L04,A15,MULTIPLE_CHOICE,Đọc ngày giờ tái khám,imageUrl,/media/bv-a2-03/L04/follow-up-appointment.webp
+L04,A20,PRACTICE,Xác định giấy tờ cần mang,imageUrl,/media/bv-a2-03/L04/visit-instructions.webp
+L04,A21,PRACTICE,Xác định thông tin chưa rõ,imageUrl,/media/bv-a2-03/L04/visit-instructions.webp
+L04,A22,PRACTICE,Chọn câu xác nhận lịch và phòng,imageUrl,/media/bv-a2-03/L04/instruction-confirmation.webp
+L04,A23,TEXT,Đọc phiếu kiểm tra mức độ hiểu,imageUrl,/media/bv-a2-03/L04/instruction-confirmation.webp

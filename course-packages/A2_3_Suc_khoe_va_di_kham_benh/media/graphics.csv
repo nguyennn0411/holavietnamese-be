@@ -1,0 +1,13 @@
+﻿mediaKey,descriptionVi,descriptionEn,url,relativePath,type
+G01,Sơ đồ vị trí cơ thể,Body parts diagram,/media/bv-a2-03/L01/body-parts-diagram.webp,bv-a2-03/L01/body-parts-diagram.webp,ORIGINAL_GRAPHIC
+G02,Nhật ký triệu chứng,Symptom diary,/media/bv-a2-03/L01/symptom-diary.webp,bv-a2-03/L01/symptom-diary.webp,ORIGINAL_GRAPHIC
+G03,Phiếu tiếp nhận người bệnh,Patient registration form,/media/bv-a2-03/L01/patient-registration-form.webp,bv-a2-03/L01/patient-registration-form.webp,ORIGINAL_GRAPHIC
+G04,Nhãn mẫu,Sample package label,/media/bv-a2-03/L02/sample-package-label.webp,bv-a2-03/L02/sample-package-label.webp,ORIGINAL_GRAPHIC
+G05,Phiếu thông tin,Pharmacy information form,/media/bv-a2-03/L02/pharmacy-information-form.webp,bv-a2-03/L02/pharmacy-information-form.webp,ORIGINAL_GRAPHIC
+G06,Phiếu xác nhận thông tin,Information confirmation,/media/bv-a2-03/L02/information-confirmation.webp,bv-a2-03/L02/information-confirmation.webp,ORIGINAL_GRAPHIC
+G07,Lịch khám còn trống,Appointment availability,/media/bv-a2-03/L03/appointment-availability.webp,bv-a2-03/L03/appointment-availability.webp,ORIGINAL_GRAPHIC
+G08,Phiếu hẹn khám,Medical appointment slip,/media/bv-a2-03/L03/medical-appointment-slip.webp,bv-a2-03/L03/medical-appointment-slip.webp,ORIGINAL_GRAPHIC
+G09,Bảng gọi số,Queue display,/media/bv-a2-03/L03/hospital-queue-display.webp,bv-a2-03/L03/hospital-queue-display.webp,ORIGINAL_GRAPHIC
+G10,Phiếu dặn dò,Visit reminder,/media/bv-a2-03/L04/visit-instructions.webp,bv-a2-03/L04/visit-instructions.webp,ORIGINAL_GRAPHIC
+G11,Thẻ tái khám,Follow-up appointment,/media/bv-a2-03/L04/follow-up-appointment.webp,bv-a2-03/L04/follow-up-appointment.webp,ORIGINAL_GRAPHIC
+G12,Phiếu xác nhận lại thông tin,Instruction confirmation,/media/bv-a2-03/L04/instruction-confirmation.webp,bv-a2-03/L04/instruction-confirmation.webp,ORIGINAL_GRAPHIC
