@@ -1,0 +1,146 @@
+﻿lessonKey,activityOrder,proposedStableKey,activityType,titleVi
+C01-R,A01,AV-C2-02-C01-R-A01,TEXT,Văn hóa Việt Nam trong ngữ cảnh – Văn Miếu – Quốc Tử Giám
+C01-R,A02,AV-C2-02-C01-R-A02,VOCABULARY,Từ vựng trọng tâm và mở rộng (40 mục)
+C01-R,A03,AV-C2-02-C01-R-A03,TEXT,Ngữ liệu chính – Đọc phản biện một tóm tắt nghiên cứu
+C01-R,A04,AV-C2-02-C01-R-A04,DIALOGUE,Hội thoại theo vai – Văn Miếu – Quốc Tử Giám
+C01-R,A05,AV-C2-02-C01-R-A05,TEXT,Phân tích ngữ liệu và giới hạn diễn giải
+C01-R,A06,AV-C2-02-C01-R-A06,TEXT,Mẫu câu và chiến lược diễn đạt
+C01-R,A07,AV-C2-02-C01-R-A07,FLASHCARD,Ôn tập 40 mục từ
+C01-R,A08,AV-C2-02-C01-R-A08,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng.
+C01-R,A09,AV-C2-02-C01-R-A09,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: sự chệch có hệ thống.
+C01-R,A10,AV-C2-02-C01-R-A10,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: thời điểm trước can thiệp.
+C01-R,A11,AV-C2-02-C01-R-A11,PRACTICE,Chọn từ phù hợp với nghĩa: khoảng cách giữa hai giá trị.
+C01-R,A12,AV-C2-02-C01-R-A12,PRACTICE,Nhóm A có điểm trước học 7 và sau học 8; nhóm B từ 6 lên 7. Chênh lệch mức tăng là bao nhiêu?
+C01-R,A13,AV-C2-02-C01-R-A13,PRACTICE,"Nếu cả hai nhóm dùng bài kiểm tra khác nhau, cần sửa gì?"
+C01-R,A14,AV-C2-02-C01-R-A14,PRACTICE,Chú thích ghi “bia dựng 1484” nhưng không có nguồn. Cần bổ sung gì?
+C01-R,A15,AV-C2-02-C01-R-A15,PRACTICE,Một người từ chối tham gia nghiên cứu. Cần xử lý thế nào?
+C01-R,A16,AV-C2-02-C01-R-A16,PRACTICE,"Khi không có số liệu phân tán, kết luận nào nên tránh?"
+C01-R,A17,AV-C2-02-C01-R-A17,FILL_BLANK,Mối liên hệ thống kê chưa chứng minh quan hệ ___.
+C01-R,A18,AV-C2-02-C01-R-A18,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học.
+C01-R,A19,AV-C2-02-C01-R-A19,TEXT,Đọc bảng kết quả giả định
+C01-R,A20,AV-C2-02-C01-R-A20,TEXT,Ngữ liệu bổ sung và vận dụng
+C01-R,A21,AV-C2-02-C01-R-A21,TEXT,Nhiệm vụ nói hoặc viết mở
+C01-R,A22,AV-C2-02-C01-R-A22,TEXT,Tiêu chí tự đánh giá
+C01-R,A23,AV-C2-02-C01-R-A23,TEXT,Tổng kết chiến lược học
+C01-R,A24,AV-C2-02-C01-R-A24,QUIZ,Kiểm tra cuối bài
+C01-S,A01,AV-C2-02-C01-S-A01,TEXT,Văn hóa Việt Nam trong ngữ cảnh – Nhã nhạc cung đình Huế
+C01-S,A02,AV-C2-02-C01-S-A02,VOCABULARY,Từ vựng trọng tâm và mở rộng (40 mục)
+C01-S,A03,AV-C2-02-C01-S-A03,TEXT,Ngữ liệu chính – Trả lời chất vấn sau bài thuyết trình
+C01-S,A04,AV-C2-02-C01-S-A04,DIALOGUE,Hội thoại theo vai – Nhã nhạc cung đình Huế
+C01-S,A05,AV-C2-02-C01-S-A05,TEXT,Phân tích ngữ liệu và giới hạn diễn giải
+C01-S,A06,AV-C2-02-C01-S-A06,TEXT,Mẫu câu và chiến lược diễn đạt
+C01-S,A07,AV-C2-02-C01-S-A07,VIDEO,"Video: Nha Nhac, Vietnamese Court Music"
+C01-S,A08,AV-C2-02-C01-S-A08,FLASHCARD,Ôn tập 40 mục từ
+C01-S,A09,AV-C2-02-C01-S-A09,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng.
+C01-S,A10,AV-C2-02-C01-S-A10,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: có khả năng thực hiện.
+C01-S,A11,AV-C2-02-C01-S-A11,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: điều kiện về người tiền và vật chất.
+C01-S,A12,AV-C2-02-C01-S-A12,PRACTICE,Chọn từ phù hợp với nghĩa: sự nhất trí giữa các bên.
+C01-S,A13,AV-C2-02-C01-S-A13,PRACTICE,Khách hỏi nguồn bản ghi Nhã nhạc mà nhóm chưa rõ. Nên đáp gì?
+C01-S,A14,AV-C2-02-C01-S-A14,PRACTICE,Nghệ nhân đề nghị sửa nội dung giới thiệu. Nên làm gì?
+C01-S,A15,AV-C2-02-C01-S-A15,PRACTICE,Hội đồng muốn đo tiến bộ của học sinh. Cần chuẩn bị gì?
+C01-S,A16,AV-C2-02-C01-S-A16,PRACTICE,Dự toán chỉ đủ hai buổi trong bốn buổi. Chọn phản hồi.
+C01-S,A17,AV-C2-02-C01-S-A17,PRACTICE,Người hỏi có quan điểm trái chiều. Cách đáp nào chuyên nghiệp?
+C01-S,A18,AV-C2-02-C01-S-A18,FILL_BLANK,Nhóm chưa có dự toán nên chưa thể khẳng định tính ___.
+C01-S,A19,AV-C2-02-C01-S-A19,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học.
+C01-S,A20,AV-C2-02-C01-S-A20,TEXT,Chuẩn bị phần hỏi đáp
+C01-S,A21,AV-C2-02-C01-S-A21,TEXT,Ngữ liệu bổ sung và vận dụng
+C01-S,A22,AV-C2-02-C01-S-A22,TEXT,Nhiệm vụ nói hoặc viết mở
+C01-S,A23,AV-C2-02-C01-S-A23,TEXT,Tiêu chí tự đánh giá
+C01-S,A24,AV-C2-02-C01-S-A24,QUIZ,Kiểm tra cuối bài
+C01-W,A01,AV-C2-02-C01-W-A01,TEXT,Văn hóa Việt Nam trong ngữ cảnh – Gốm Bát Tràng
+C01-W,A02,AV-C2-02-C01-W-A02,VOCABULARY,Từ vựng trọng tâm và mở rộng (40 mục)
+C01-W,A03,AV-C2-02-C01-W-A03,TEXT,Ngữ liệu chính – Viết nhận xét phản biện
+C01-W,A04,AV-C2-02-C01-W-A04,DIALOGUE,Hội thoại theo vai – Gốm Bát Tràng
+C01-W,A05,AV-C2-02-C01-W-A05,TEXT,Phân tích ngữ liệu và giới hạn diễn giải
+C01-W,A06,AV-C2-02-C01-W-A06,TEXT,Mẫu câu và chiến lược diễn đạt
+C01-W,A07,AV-C2-02-C01-W-A07,FLASHCARD,Ôn tập 40 mục từ
+C01-W,A08,AV-C2-02-C01-W-A08,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng.
+C01-W,A09,AV-C2-02-C01-W-A09,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: lập luận có căn cứ.
+C01-W,A10,AV-C2-02-C01-W-A10,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: suy rộng ngoài phạm vi quan sát.
+C01-W,A11,AV-C2-02-C01-W-A11,PRACTICE,Chọn từ phù hợp với nghĩa: cách điều chỉnh được đề xuất.
+C01-W,A12,AV-C2-02-C01-W-A12,PRACTICE,Một khảo sát mới chỉ gửi cho khách mua đồ đắt. Mẫu thiếu ai?
+C01-W,A13,AV-C2-02-C01-W-A13,PRACTICE,Tác giả chưa ghi cách chọn người trả lời. Nhận xét gì?
+C01-W,A14,AV-C2-02-C01-W-A14,PRACTICE,Một món gốm ghi niên đại bằng suy đoán. Nên ghi thế nào?
+C01-W,A15,AV-C2-02-C01-W-A15,PRACTICE,Doanh thu tăng mà người học nghề giảm. Nên thêm tiêu chí gì?
+C01-W,A16,AV-C2-02-C01-W-A16,PRACTICE,Người phản biện có quan hệ lợi ích với đề án. Nên làm gì?
+C01-W,A17,AV-C2-02-C01-W-A17,FILL_BLANK,Mẫu chỉ gồm khách đã mua có nguy cơ ___ lựa chọn.
+C01-W,A18,AV-C2-02-C01-W-A18,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học.
+C01-W,A19,AV-C2-02-C01-W-A19,TEXT,Phân biệt dữ liệu và nhận xét
+C01-W,A20,AV-C2-02-C01-W-A20,TEXT,Ngữ liệu bổ sung và vận dụng
+C01-W,A21,AV-C2-02-C01-W-A21,TEXT,Nhiệm vụ nói hoặc viết mở
+C01-W,A22,AV-C2-02-C01-W-A22,TEXT,Tiêu chí tự đánh giá
+C01-W,A23,AV-C2-02-C01-W-A23,TEXT,Tổng kết chiến lược học
+C01-W,A24,AV-C2-02-C01-W-A24,QUIZ,Kiểm tra cuối bài
+C02-R,A01,AV-C2-02-C02-R-A01,TEXT,Văn hóa Việt Nam trong ngữ cảnh – Hoàng thành Thăng Long
+C02-R,A02,AV-C2-02-C02-R-A02,VOCABULARY,Từ vựng trọng tâm và mở rộng (40 mục)
+C02-R,A03,AV-C2-02-C02-R-A03,TEXT,Ngữ liệu chính – Đọc bài diễn văn kỷ niệm
+C02-R,A04,AV-C2-02-C02-R-A04,DIALOGUE,Hội thoại theo vai – Hoàng thành Thăng Long
+C02-R,A05,AV-C2-02-C02-R-A05,TEXT,Phân tích ngữ liệu và giới hạn diễn giải
+C02-R,A06,AV-C2-02-C02-R-A06,TEXT,Mẫu câu và chiến lược diễn đạt
+C02-R,A07,AV-C2-02-C02-R-A07,FLASHCARD,Ôn tập 40 mục từ
+C02-R,A08,AV-C2-02-C02-R-A08,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng.
+C02-R,A09,AV-C2-02-C02-R-A09,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: nêu liên tiếp nhiều thành phần.
+C02-R,A10,AV-C2-02-C02-R-A10,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: kêu gọi cùng hành động.
+C02-R,A11,AV-C2-02-C02-R-A11,PRACTICE,Chọn từ phù hợp với nghĩa: phần mở và chuyển vào nội dung.
+C02-R,A12,AV-C2-02-C02-R-A12,PRACTICE,Một chú thích dùng năm 2010 cho hiện vật cổ. Sửa gì?
+C02-R,A13,AV-C2-02-C02-R-A13,PRACTICE,"Câu “chúng ta học, chúng ta giữ, chúng ta truyền” dùng thủ pháp nào?"
+C02-R,A14,AV-C2-02-C02-R-A14,PRACTICE,Diễn văn nói “đã mở lớp” nhưng mới xin tài trợ. Nên sửa?
+C02-R,A15,AV-C2-02-C02-R-A15,PRACTICE,"Khi đọc bài trước công chúng, cần dẫn nguồn cho thông tin nào?"
+C02-R,A16,AV-C2-02-C02-R-A16,PRACTICE,Chọn câu nối ký ức với hành động.
+C02-R,A17,AV-C2-02-C02-R-A17,FILL_BLANK,Cụm “chúng ta” góp phần tạo sự ___.
+C02-R,A18,AV-C2-02-C02-R-A18,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học.
+C02-R,A19,AV-C2-02-C02-R-A19,TEXT,Đọc chú thích hiện vật
+C02-R,A20,AV-C2-02-C02-R-A20,TEXT,Ngữ liệu bổ sung và vận dụng
+C02-R,A21,AV-C2-02-C02-R-A21,TEXT,Nhiệm vụ nói hoặc viết mở
+C02-R,A22,AV-C2-02-C02-R-A22,TEXT,Tiêu chí tự đánh giá
+C02-R,A23,AV-C2-02-C02-R-A23,TEXT,Tổng kết chiến lược học
+C02-R,A24,AV-C2-02-C02-R-A24,QUIZ,Kiểm tra cuối bài
+C02-S,A01,AV-C2-02-C02-S-A01,TEXT,Văn hóa Việt Nam trong ngữ cảnh – Tranh dân gian Đông Hồ
+C02-S,A02,AV-C2-02-C02-S-A02,VOCABULARY,Từ vựng trọng tâm và mở rộng (40 mục)
+C02-S,A03,AV-C2-02-C02-S-A03,TEXT,Ngữ liệu chính – Đàm phán một thỏa thuận hợp tác
+C02-S,A04,AV-C2-02-C02-S-A04,DIALOGUE,Hội thoại theo vai – Tranh dân gian Đông Hồ
+C02-S,A05,AV-C2-02-C02-S-A05,TEXT,Phân tích ngữ liệu và giới hạn diễn giải
+C02-S,A06,AV-C2-02-C02-S-A06,TEXT,Mẫu câu và chiến lược diễn đạt
+C02-S,A07,AV-C2-02-C02-S-A07,FLASHCARD,Ôn tập 40 mục từ
+C02-S,A08,AV-C2-02-C02-S-A08,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng.
+C02-S,A09,AV-C2-02-C02-S-A09,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: xem xét và chấp thuận mẫu.
+C02-S,A10,AV-C2-02-C02-S-A10,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: trách nhiệm được nhận thực hiện.
+C02-S,A11,AV-C2-02-C02-S-A11,PRACTICE,Chọn từ phù hợp với nghĩa: mốc thời gian cần hoàn thành.
+C02-S,A12,AV-C2-02-C02-S-A12,PRACTICE,Mẫu tranh được duyệt để trưng bày nhưng chưa duyệt in áo. Cần làm gì?
+C02-S,A13,AV-C2-02-C02-S-A13,PRACTICE,Doanh nghiệp đề nghị kéo dài thời hạn. Nên ghi gì?
+C02-S,A14,AV-C2-02-C02-S-A14,PRACTICE,Hai bên đồng ý số lượng nhưng chưa thống nhất thù lao. Trạng thái?
+C02-S,A15,AV-C2-02-C02-S-A15,PRACTICE,Bảo tàng hứa tổ chức lớp. Cần xác định gì để theo dõi?
+C02-S,A16,AV-C2-02-C02-S-A16,PRACTICE,Nghệ nhân đề nghị ghi rõ làng nghề. Cách phản hồi?
+C02-S,A17,AV-C2-02-C02-S-A17,FILL_BLANK,Chỉ phát hành sau khi các bên ___ văn bản.
+C02-S,A18,AV-C2-02-C02-S-A18,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học.
+C02-S,A19,AV-C2-02-C02-S-A19,TEXT,Chuẩn bị điều khoản hợp tác
+C02-S,A20,AV-C2-02-C02-S-A20,TEXT,Ngữ liệu bổ sung và vận dụng
+C02-S,A21,AV-C2-02-C02-S-A21,TEXT,Nhiệm vụ nói hoặc viết mở
+C02-S,A22,AV-C2-02-C02-S-A22,TEXT,Tiêu chí tự đánh giá
+C02-S,A23,AV-C2-02-C02-S-A23,TEXT,Tổng kết chiến lược học
+C02-S,A24,AV-C2-02-C02-S-A24,QUIZ,Kiểm tra cuối bài
+C02-W,A01,AV-C2-02-C02-W-A01,TEXT,Văn hóa Việt Nam trong ngữ cảnh – Đờn ca tài tử Nam Bộ
+C02-W,A02,AV-C2-02-C02-W-A02,VOCABULARY,Từ vựng trọng tâm và mở rộng (40 mục)
+C02-W,A03,AV-C2-02-C02-W-A03,TEXT,Ngữ liệu chính – Viết bài phát biểu
+C02-W,A04,AV-C2-02-C02-W-A04,DIALOGUE,Hội thoại theo vai – Đờn ca tài tử Nam Bộ
+C02-W,A05,AV-C2-02-C02-W-A05,TEXT,Phân tích ngữ liệu và giới hạn diễn giải
+C02-W,A06,AV-C2-02-C02-W-A06,TEXT,Mẫu câu và chiến lược diễn đạt
+C02-W,A07,AV-C2-02-C02-W-A07,VIDEO,Video: Art of Đờn ca tài tử music and song in southern Viet Nam
+C02-W,A08,AV-C2-02-C02-W-A08,FLASHCARD,Ôn tập 40 mục từ
+C02-W,A09,AV-C2-02-C02-W-A09,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng.
+C02-W,A10,AV-C2-02-C02-W-A10,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: mở rộng ảnh hưởng tích cực.
+C02-W,A11,AV-C2-02-C02-W-A11,MULTIPLE_CHOICE,Chọn từ phù hợp với nghĩa: nơi diễn ra hoạt động.
+C02-W,A12,AV-C2-02-C02-W-A12,PRACTICE,Chọn từ phù hợp với nghĩa: sản phẩm hoặc hoạt động trực tiếp.
+C02-W,A13,AV-C2-02-C02-W-A13,PRACTICE,Lớp học có 20 người đăng ký nhưng 12 người đến. Báo cáo số nào?
+C02-W,A14,AV-C2-02-C02-W-A14,PRACTICE,Tình nguyện viên chưa có chuyên môn âm nhạc. Nhiệm vụ phù hợp?
+C02-W,A15,AV-C2-02-C02-W-A15,PRACTICE,Chọn cách viết lời kêu gọi có chủ thể.
+C02-W,A16,AV-C2-02-C02-W-A16,PRACTICE,Một buổi trình diễn đông người nhưng không có dạy học. Kết luận gì?
+C02-W,A17,AV-C2-02-C02-W-A17,PRACTICE,"Nếu nghệ nhân chưa đồng ý lịch, bài phát biểu cần nói gì?"
+C02-W,A18,AV-C2-02-C02-W-A18,FILL_BLANK,Lời mở đầu trang trọng với khán giả: “Kính thưa ___”.
+C02-W,A19,AV-C2-02-C02-W-A19,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học.
+C02-W,A20,AV-C2-02-C02-W-A20,TEXT,Tách đầu ra và kết quả
+C02-W,A21,AV-C2-02-C02-W-A21,TEXT,Ngữ liệu bổ sung và vận dụng
+C02-W,A22,AV-C2-02-C02-W-A22,TEXT,Nhiệm vụ nói hoặc viết mở
+C02-W,A23,AV-C2-02-C02-W-A23,TEXT,Tiêu chí tự đánh giá
+C02-W,A24,AV-C2-02-C02-W-A24,QUIZ,Kiểm tra cuối bài
+C02-W,A25,AV-C2-02-C02-W-A25,QUIZ,Bài kiểm tra cuối khóa
