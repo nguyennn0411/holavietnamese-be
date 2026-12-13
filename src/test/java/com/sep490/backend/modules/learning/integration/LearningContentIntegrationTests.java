@@ -174,7 +174,9 @@ class LearningContentIntegrationTests {
             "[{\"id\":\"a\",\"text\":\"tô\",\"isCorrect\":true},{\"id\":\"b\",\"text\":\"ly\"}]"));
   }
 
+  /** The quiz activity opens after the required reading before it. */
   private long start() {
+    activities.interact(user, text, null, true);
     return ((Number) quizzes.start(user, quiz).get("id")).longValue();
   }
 
@@ -317,8 +319,61 @@ class LearningContentIntegrationTests {
     assertThat(grammar.detail(topic, true)).containsEntry("description", "Short description").containsEntry("notes", "Usage notes");
   }
 
+  private void passQuiz() {
+    long attempt = start();
+    quizzes.save(user, attempt, question, answer("a"));
+    quizzes.submit(user, attempt);
+  }
+
+  private static void assertActivityLocked(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+    assertThatThrownBy(call).isInstanceOf(ContentException.class)
+        .hasMessageContaining("previous activities");
+  }
+
+  private long reading(boolean required) {
+    return activities.create(lesson, new ContentRequests.Activity("TEXT", "Reading", "",
+        db.json("{\"body\":\"Read\"}"), required, BigDecimal.ZERO, "PUBLISHED", null, List.of()));
+  }
+
+  @Test
+  void activitiesOpenInOrder() throws Exception {
+    long last = reading(true);
+    mvc.perform(post("/api/activities/" + last + "/complete").with(user(principal)).with(csrf())
+            .contentType("application/json").content("{}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("ACTIVITY_LOCKED"));
+    assertActivityLocked(() -> activities.interact(user, last, null, false));
+    assertActivityLocked(() -> quizzes.start(user, quiz));
+    assertThat(db.count("SELECT count(*) FROM activity_progress WHERE user_id=?", user)).isZero();
+
+    activities.interact(user, text, null, true);
+    assertActivityLocked(() -> activities.interact(user, last, null, true));
+    passQuiz();
+    assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
+    assertThat(progress.lessonProgress(user, lesson).get("completed")).isEqualTo(true);
+  }
+
+  @Test
+  void optionalActivitiesDoNotHoldBackLaterOnes() {
+    activities.interact(user, text, null, true);
+    passQuiz();
+    reading(false);
+    long last = reading(true);
+    assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
+  }
+
+  @Test
+  void activityCompletedOutOfOrderEarlierStaysOpen() {
+    long last = reading(true);
+    db.update("INSERT INTO activity_progress(user_id,activity_id,status,progress_percent)"
+        + " VALUES(?,?,'COMPLETED',100)", user, last);
+    assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
+    assertActivityLocked(() -> quizzes.start(user, quiz));
+  }
+
   @Test
   void practiceIsScoredByBackend() {
+    passQuiz();
     long practice =
         activities.create(
             lesson,

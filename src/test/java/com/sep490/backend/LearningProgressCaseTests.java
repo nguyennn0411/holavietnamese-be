@@ -410,8 +410,9 @@ class LearningProgressCaseTests {
   @Test
   @DisplayName("UTC-LRN-036 passed quiz does not replace an unfinished activity")
   void passedQuizDoesNotReplaceActivity() {
+    var q = requiredQuiz(l1);
     text(l1);
-    assertThat(take(requiredQuiz(l1), 1)).containsEntry("passed", true);
+    assertThat(take(q, 1)).containsEntry("passed", true);
     assertCode(() -> lessons.complete(u02, l1), "LESSON_INCOMPLETE");
     assertThat(lessonDone(u02, l1)).isZero();
   }

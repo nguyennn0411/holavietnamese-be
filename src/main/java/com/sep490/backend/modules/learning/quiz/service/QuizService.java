@@ -256,6 +256,17 @@ public class QuizService {
     }
   }
 
+  /** A quiz placed in a lesson opens together with its activity. */
+  private void requireOpenActivity(long user, long quiz) {
+    var placements = db.rows(
+        "SELECT a.id FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id"
+            + " WHERE a.quiz_id=? AND a.status='PUBLISHED' AND l.published=true",
+        quiz);
+    if (!placements.isEmpty()
+        && placements.stream().allMatch(a -> progress.activityLocked(user, id(a, "id"))))
+      throw progress.activityLockedError();
+  }
+
   /** The course final opens only after every published lesson of the course is completed. */
   private void requireCompletedLessons(long user, long quiz) {
     var finalOf = db.rows(
@@ -305,6 +316,7 @@ public class QuizService {
     }
     // Checked for new attempts only, so an attempt that is already open can still be finished.
     if (q.get("lessonId") == null) requireCompletedLessons(user, quiz);
+    requireOpenActivity(user, quiz);
     if (q.get("maxAttempts") != null
         && db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status != 'ABANDONED'", user, quiz)
             >= id(q, "maxAttempts"))
