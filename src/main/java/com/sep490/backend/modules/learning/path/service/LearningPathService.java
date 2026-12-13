@@ -1,5 +1,6 @@
 package com.sep490.backend.modules.learning.path.service;
 
+import com.sep490.backend.common.exception.LearningException;
 import com.sep490.backend.common.notification.NotificationEventCode;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationPort;
@@ -105,7 +106,7 @@ public class LearningPathService {
   @Transactional
   public Map<String,Object> updatePreferences(long user, LearningPathRequests.Preferences request) {
     if ((request.level() == null) != (request.levelSource() == null))
-      throw new IllegalArgumentException("Trình độ và nguồn xác định trình độ phải được cập nhật cùng nhau");
+      throw new LearningException(LearningException.Kind.INVALID, "Trình độ và nguồn xác định trình độ phải được cập nhật cùng nhau");
     db.one("SELECT id FROM users WHERE id=? FOR UPDATE", user);
     ensureRow(user);
     String goals = request.learningGoals() == null ? null : db.encode(request.learningGoals().stream()
@@ -162,7 +163,7 @@ public class LearningPathService {
   public Map<String,Object> apply(long user, List<Long> requestedCourseIds) {
     var distinctRequestedIds = requestedCourseIds == null ? List.<Long>of() : requestedCourseIds.stream()
         .filter(Objects::nonNull).distinct().limit(12).toList();
-    if (distinctRequestedIds.isEmpty()) throw new IllegalArgumentException("Lộ trình phải có ít nhất một khóa học");
+    if (distinctRequestedIds.isEmpty()) throw new LearningException(LearningException.Kind.INVALID, "Lộ trình phải có ít nhất một khóa học");
     List<Map<String,Object>> selectedCourses = sortCoursesInCurriculumOrder(distinctRequestedIds.stream().map(courseId -> {
       Map<String,Object> selected = course(courseId);
       if (selected == null) throw ContentException.missing("COURSE_NOT_PUBLISHED");
@@ -417,13 +418,13 @@ public class LearningPathService {
       enrichCourseProgress(user, existing);
       String existingTitle = Objects.toString(existing.get("titleVi"), Objects.toString(existing.get("title"), ""));
       if (bool(existing.get("courseInProgress"))) {
-        throw new IllegalArgumentException(
+        throw new LearningException(LearningException.Kind.CONFLICT,
             "Hãy hoàn thành khóa học đang học dở (" + existingTitle + ") trước khi thay đổi lộ trình.");
       }
       if (requestedSet.contains(existingId)) continue;
       String existingLevel = Objects.toString(existing.get("level"), "").trim().toUpperCase(Locale.ROOT);
       if (bool(existing.get("courseCompleted")) && !existingLevel.isBlank() && requestedLevels.contains(existingLevel)) {
-        throw new IllegalArgumentException(
+        throw new LearningException(LearningException.Kind.CONFLICT,
             "Không thể bỏ khóa học đã hoàn thành (" + existingTitle + ") khỏi lộ trình cùng trình độ.");
       }
     }
