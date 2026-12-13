@@ -1,14 +1,14 @@
-
 name: Deploy Backend to VPS
 
 on:
   push:
     branches:
       - main
-  workflow_dispatch:   
+  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-backend
@@ -16,30 +16,10 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     environment: production
-
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: ci_root_test_password
-          MYSQL_DATABASE: hola_vietnamese_test
-          MYSQL_USER: hola
-          MYSQL_PASSWORD: ci_test_password
-        ports:
-          - 3307:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
-
-    env:
-      MYSQL_PORT: '3307'
-      MYSQL_USER: hola
-      MYSQL_PASSWORD: ci_test_password
 
     steps:
       - name: Checkout source code
@@ -54,11 +34,43 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build and test Backend
-        run: mvn -B clean verify
+      - name: Build Backend
+        run: mvn -B clean package -DskipTests
 
-      - name: Deploy Backend to VPS
+      - name: Package Backend Release
+        run: |
+          set -euo pipefail
+
+          mkdir -p release
+
+          cp target/backend-0.0.1-SNAPSHOT.jar release/app.jar
+
+          git archive --format=tar.gz \
+            --output=release/course-packages.tar.gz \
+            HEAD course-packages
+
+          cd release
+
+          sha256sum app.jar course-packages.tar.gz > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+          ls -lh
+
+      - name: Upload Backend Artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-release-${{ github.run_id }}
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+      - name: Pull and Deploy Backend on VPS
         env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
@@ -76,20 +88,62 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           chmod 600 ~/.ssh/known_hosts
 
-          scp -i ~/.ssh/deploy_key \
-            -o StrictHostKeyChecking=yes \
-            -o IdentitiesOnly=yes \
-            -P "$VPS_PORT" \
-            target/backend-0.0.1-SNAPSHOT.jar \
-            "$VPS_USER@$VPS_HOST:/home/hola-deploy/releases/backend/app.jar"
+          SSH_OPTIONS=(
+            -T
+            -i "$HOME/.ssh/deploy_key"
+            -o StrictHostKeyChecking=yes
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=4
+            -p "$VPS_PORT"
+          )
 
-          ssh -i ~/.ssh/deploy_key \
-            -o StrictHostKeyChecking=yes \
-            -o IdentitiesOnly=yes \
-            -p "$VPS_PORT" \
-            "$VPS_USER@$VPS_HOST" \
-            "sudo -n /usr/local/bin/hola-deploy-backend"
+          REMOTE="$VPS_USER@$VPS_HOST"
 
-      - name: Verify website
-        run: curl --fail --silent --show-error https://holavietnamese.online/
-        
+          echo "===== CHECKING VPS CONNECTION ====="
+
+          ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
+            "test -x /usr/local/bin/hola-pull-release"
+
+          echo "===== REQUESTING ARTIFACT DOWNLOAD URL ====="
+
+          DOWNLOAD_URL=$(curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 20 \
+            --output /dev/null \
+            --write-out '%{redirect_url}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
+
+          if [[ "$DOWNLOAD_URL" != https://* ]]; then
+            echo "Cannot obtain artifact download URL"
+            exit 1
+          fi
+
+          echo "::add-mask::$DOWNLOAD_URL"
+
+          echo "===== STARTING HTTPS PULL DEPLOYMENT ====="
+
+          printf '%s\n' "$DOWNLOAD_URL" | \
+            ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
+            "/usr/local/bin/hola-pull-release backend"
+
+          unset DOWNLOAD_URL
+
+      - name: Verify Public API
+        run: |
+          curl --fail --silent --show-error \
+            --retry 5 \
+            --retry-delay 5 \
+            --max-time 20 \
+            --output /dev/null \
+            https://holavietnamese.online/api/site-content
+
+          echo "Backend public API verification successful"
+

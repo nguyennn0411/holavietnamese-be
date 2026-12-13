@@ -16,6 +16,8 @@ public interface XpTransactionRepository extends JpaRepository<XpTransaction, Lo
 
     boolean existsByUser_IdAndEventTypeAndDescription(Long userId, String eventType, String description);
 
+    boolean existsByUserIdAndEventKey(Long userId, String eventKey);
+
     @Query("SELECT COALESCE(SUM(x.amount), 0) FROM XpTransaction x WHERE x.user.id = :userId AND x.eventType = :eventType AND x.createdAt >= :since")
     int sumAmountByUserIdAndEventTypeSince(@Param("userId") Long userId, @Param("eventType") String eventType, @Param("since") LocalDateTime since);
 

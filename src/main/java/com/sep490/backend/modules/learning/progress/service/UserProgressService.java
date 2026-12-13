@@ -42,6 +42,7 @@ public class UserProgressService {
     private final VocabularyProgressReader vocabularyProgressReader;
     private final NotificationPort notifications;
     private final AchievementService achievementService;
+    private final LearningCalendar calendar;
 
     @Transactional
     public UserResponse completeOnboarding(OnboardingRequest request) {
@@ -62,7 +63,7 @@ public class UserProgressService {
         userRepository.save(user);
 
         // Award initial onboarding XP
-        awardXp(user, "DAILY_LOGIN", 50, "Hoàn thành Onboarding khởi đầu");
+        awardXp(user, "DAILY_LOGIN", 50, "Hoàn thành Onboarding khởi đầu", "ONBOARDING");
 
         notifications.sendOnce(
                 user.getId(),
@@ -129,13 +130,13 @@ public class UserProgressService {
                         .build())
                 .collect(Collectors.toList());
 
-        boolean checkedInToday = user.getLastActivityDate() != null && LocalDate.now().equals(user.getLastActivityDate());
+        boolean checkedInToday = user.getLastActivityDate() != null && calendar.today().equals(user.getLastActivityDate());
         int totalXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
         UserLevelCalculator.LevelInfo levelInfo = UserLevelCalculator.calculate(totalXp);
 
         int goalMinutes = user.getDailyLearningGoalMinutes() != null ? user.getDailyLearningGoalMinutes() : 15;
         int dailyGoalXp = goalMinutes <= 5 ? 10 : (goalMinutes <= 15 ? 30 : 50);
-        LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+        LocalDateTime startOfDay = calendar.startOfToday();
         int earnedToday = xpTransactionRepository.sumAmountByUserIdSince(user.getId(), startOfDay);
         int dailyGoalProgressPercent = dailyGoalXp > 0 ? Math.min(100, (earnedToday * 100) / dailyGoalXp) : 100;
         boolean isDailyGoalCompleted = earnedToday >= dailyGoalXp;
@@ -182,6 +183,21 @@ public class UserProgressService {
     /** @return the XP actually granted (0 when the rule is disabled or the daily cap is reached). */
     @Transactional
     public int awardXp(User user, String eventType, int fallbackAmount, String description) {
+        return awardXp(user, eventType, fallbackAmount, description, null);
+    }
+
+    /**
+     * Awards XP at most once per event. eventId identifies the event within its type, for example the
+     * session that was completed; null means the event has no identity and is always rewarded.
+     *
+     * @return the XP actually granted (0 when already rewarded, the rule is disabled or the daily cap is reached).
+     */
+    @Transactional
+    public int awardXp(User user, String eventType, int fallbackAmount, String description, String eventId) {
+        String eventKey = eventId == null || eventId.isBlank() ? null : eventType + ":" + eventId;
+        if (eventKey != null && xpTransactionRepository.existsByUserIdAndEventKey(user.getId(), eventKey)) {
+            return 0; // This event was already rewarded
+        }
         int rewardAmount = fallbackAmount;
         XpRule rule = xpRuleRepository.findByEventType(eventType).orElse(null);
         if (rule != null) {
@@ -190,7 +206,7 @@ public class UserProgressService {
             }
             rewardAmount = rule.getXpReward() != null ? rule.getXpReward() : fallbackAmount;
             if (rule.getDailyCap() != null && rule.getDailyCap() > 0) {
-                LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+                LocalDateTime startOfDay = calendar.startOfToday();
                 int earnedToday = xpTransactionRepository.sumAmountByUserIdAndEventTypeSince(user.getId(), eventType, startOfDay);
                 if (earnedToday >= rule.getDailyCap()) {
                     return 0; // Daily cap reached
@@ -206,12 +222,13 @@ public class UserProgressService {
         transaction.setAmount(rewardAmount);
         transaction.setEventType(eventType);
         transaction.setDescription(description);
+        transaction.setEventKey(eventKey);
         xpTransactionRepository.save(transaction);
 
         user.setTotalXp((user.getTotalXp() != null ? user.getTotalXp() : 0) + rewardAmount);
 
         // Update daily streak with Streak Freeze check
-        LocalDate today = LocalDate.now();
+        LocalDate today = calendar.today();
         int oldStreak = user.getStreakCount() != null ? user.getStreakCount() : 0;
         int newStreak = oldStreak;
         if (user.getLastActivityDate() == null) {
@@ -250,14 +267,15 @@ public class UserProgressService {
             }
         }
 
+        // oldStreak also counts: it may be a best streak that was never recorded.
         int bestStreak = user.getLongestStreak() != null ? user.getLongestStreak() : 0;
-        if (user.getStreakCount() != null && user.getStreakCount() > bestStreak) user.setLongestStreak(user.getStreakCount());
+        user.setLongestStreak(Math.max(bestStreak, Math.max(oldStreak, newStreak)));
         userRepository.save(user);
 
         // Check daily goal notification if completed
         int goalMinutes = user.getDailyLearningGoalMinutes() != null ? user.getDailyLearningGoalMinutes() : 15;
         int dailyGoalXp = goalMinutes <= 5 ? 10 : (goalMinutes <= 15 ? 30 : 50);
-        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime startOfDay = calendar.startOfToday();
         int earnedToday = xpTransactionRepository.sumAmountByUserIdSince(user.getId(), startOfDay);
         if (earnedToday >= dailyGoalXp) {
             notifications.sendOnce(
@@ -278,6 +296,7 @@ public class UserProgressService {
             checkStreakNotifications(user, newStreak);
             achievementService.checkAndAwardBadges(user, "STREAK_DAYS", newStreak);
         }
+        achievementService.checkAndAwardBadges(user, "TOTAL_XP", user.getTotalXp());
         return rewardAmount;
     }
 
@@ -326,7 +345,7 @@ public class UserProgressService {
 
     private void checkStreakNotifications(User user, int streak) {
         if (streak == 1) {
-            String eventKey = "STREAK:" + user.getId() + ":1:" + LocalDate.now();
+            String eventKey = "STREAK:" + user.getId() + ":1:" + calendar.today();
             notifications.sendOnce(
                     user.getId(),
                     NotificationMessage.standard(

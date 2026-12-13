@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
 class StudyTimeServiceTests {
 
   private final ContentStore db = mock(ContentStore.class);
-  private final StudyTimeService service = new StudyTimeService(db);
+  private final StudyTimeService service = new StudyTimeService(db,
+      new LearningCalendar(java.time.Clock.systemUTC(), new com.sep490.backend.common.notification.NotificationProperties()));
 
   @Test
   void unknownSourcesAreStoredAsOther() {
@@ -55,7 +56,7 @@ class StudyTimeServiceTests {
 
   @Test
   void summaryReturnsRealMinutesForTheWholeWeekAndToday() {
-    LocalDate today = LocalDate.now();
+    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     when(db.one(contains("SUM(seconds),0) AS total"), eq(7L)))
         .thenReturn(Map.of("total", new BigDecimal("3725")));
