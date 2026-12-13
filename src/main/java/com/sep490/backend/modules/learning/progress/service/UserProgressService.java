@@ -167,26 +167,39 @@ public class UserProgressService {
                 .build();
     }
 
+    /**
+     * Grants XP for an event that must pay out at most once per user, identified by its description
+     * (for example one saved word). Repeating the action, such as deleting and re-saving, yields 0.
+     */
     @Transactional
-    public void awardXp(User user, String eventType, int fallbackAmount, String description) {
+    public int awardXpOnce(User user, String eventType, int fallbackAmount, String description) {
+        if (xpTransactionRepository.existsByUser_IdAndEventTypeAndDescription(user.getId(), eventType, description)) {
+            return 0;
+        }
+        return awardXp(user, eventType, fallbackAmount, description);
+    }
+
+    /** @return the XP actually granted (0 when the rule is disabled or the daily cap is reached). */
+    @Transactional
+    public int awardXp(User user, String eventType, int fallbackAmount, String description) {
         int rewardAmount = fallbackAmount;
         XpRule rule = xpRuleRepository.findByEventType(eventType).orElse(null);
         if (rule != null) {
             if (!Boolean.TRUE.equals(rule.getIsActive())) {
-                return; // Rule is disabled by admin
+                return 0; // Rule is disabled by admin
             }
             rewardAmount = rule.getXpReward() != null ? rule.getXpReward() : fallbackAmount;
             if (rule.getDailyCap() != null && rule.getDailyCap() > 0) {
                 LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
                 int earnedToday = xpTransactionRepository.sumAmountByUserIdAndEventTypeSince(user.getId(), eventType, startOfDay);
                 if (earnedToday >= rule.getDailyCap()) {
-                    return; // Daily cap reached
+                    return 0; // Daily cap reached
                 }
                 rewardAmount = Math.min(rewardAmount, rule.getDailyCap() - earnedToday);
             }
         }
 
-        if (rewardAmount <= 0) return;
+        if (rewardAmount <= 0) return 0;
 
         XpTransaction transaction = new XpTransaction();
         transaction.setUser(user);
@@ -265,6 +278,7 @@ public class UserProgressService {
             checkStreakNotifications(user, newStreak);
             achievementService.checkAndAwardBadges(user, "STREAK_DAYS", newStreak);
         }
+        return rewardAmount;
     }
 
     @Transactional

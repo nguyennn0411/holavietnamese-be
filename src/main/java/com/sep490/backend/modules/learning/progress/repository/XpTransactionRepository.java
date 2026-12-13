@@ -14,6 +14,8 @@ import java.util.List;
 public interface XpTransactionRepository extends JpaRepository<XpTransaction, Long> {
     List<XpTransaction> findByUserIdOrderByCreatedAtDesc(Long userId);
 
+    boolean existsByUser_IdAndEventTypeAndDescription(Long userId, String eventType, String description);
+
     @Query("SELECT COALESCE(SUM(x.amount), 0) FROM XpTransaction x WHERE x.user.id = :userId AND x.eventType = :eventType AND x.createdAt >= :since")
     int sumAmountByUserIdAndEventTypeSince(@Param("userId") Long userId, @Param("eventType") String eventType, @Param("since") LocalDateTime since);
 

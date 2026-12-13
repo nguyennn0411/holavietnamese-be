@@ -18,6 +18,7 @@ import com.sep490.backend.modules.learning.lesson.repository.LessonRepository;
 import com.sep490.backend.modules.learning.lesson.entity.LessonJpaEntity;
 import com.sep490.backend.modules.learning.progress.service.AchievementService;
 import com.sep490.backend.modules.learning.progress.service.LearnerAccess;
+import com.sep490.backend.modules.learning.progress.service.UserProgressService;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyNotebookRequest;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyMeaning;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyNotebookEntry;
@@ -49,6 +50,7 @@ class VocabularyNotebookServiceTests {
     private LearnerAccess access;
     private UserRepository users;
     private AchievementService achievements;
+    private UserProgressService progress;
     private VocabularyNotebookService service;
     private final Instant now = Instant.parse("2026-11-10T00:00:00Z");
 
@@ -63,10 +65,11 @@ class VocabularyNotebookServiceTests {
         access = mock(LearnerAccess.class);
         users = mock(UserRepository.class);
         achievements = mock(AchievementService.class);
+        progress = mock(UserProgressService.class);
         service =
                 new VocabularyNotebookService(
                         entries, em, catalog, reviews, lessons, courses,
-                        access, Clock.fixed(now, ZoneOffset.UTC), users, achievements);
+                        access, Clock.fixed(now, ZoneOffset.UTC), users, achievements, progress);
 
         when(entries.saveAndFlush(any(VocabularyNotebookEntry.class)))
                 .thenAnswer(
@@ -142,6 +145,7 @@ class VocabularyNotebookServiceTests {
         assertThat(response.pronunciation()).isEqualTo("/sin chow/");
         assertThat(response.createdAt()).isEqualTo(now);
         verify(achievements).checkAndAwardBadges(user, "VOCAB_LEARNED", 12);
+        verify(progress).awardXpOnce(eq(user), eq("VOCAB_LEARNED"), eq(5), eq("Lưu từ vựng: xin chào"));
 
         when(entries.existsByUser_IdAndWordIgnoreCase(7L, "XIN CHÀO")).thenReturn(true);
         assertKind(
@@ -280,6 +284,18 @@ class VocabularyNotebookServiceTests {
         assertThat(service.response(review).review().due()).isTrue();
         assertThat(service.response(mastered).review().memoryStatus()).isEqualTo("MASTERED");
         assertThat(service.response(mastered).review().due()).isTrue();
+    }
+
+    /** DEF-ST-04: the response reports the XP really granted, so the UI never claims XP it did not give. */
+    @Test
+    void addReportsActualXpGrantedIncludingZeroWhenCapped() {
+        var user = user(7L);
+        when(em.getReference(User.class, 7L)).thenReturn(user);
+        when(users.findById(7L)).thenReturn(Optional.of(user));
+        when(progress.awardXpOnce(eq(user), eq("VOCAB_LEARNED"), eq(5), anyString())).thenReturn(5, 0);
+
+        assertThat(service.add(7L, request(null, "cảm ơn", "thank you", null)).xpAwarded()).isEqualTo(5);
+        assertThat(service.add(7L, request(null, "tạm biệt", "goodbye", null)).xpAwarded()).isZero();
     }
 
     @Test

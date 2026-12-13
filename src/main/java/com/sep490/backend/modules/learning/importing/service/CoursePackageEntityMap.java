@@ -56,11 +56,23 @@ public class CoursePackageEntityMap {
       if(found.size()==1)modules.put(source.get("moduleKey"),id(found.getFirst()));
     }
     Map<String,Long> lessons=new HashMap<>();
+    Map<String,Set<Long>> unitsByModule=new HashMap<>();
     for(var source:book.rows("LESSONS")) {
-      var found=db.rows("SELECT id FROM lessons WHERE course_id=? AND code=?",courseId,source.get("code"));
+      var found=db.rows("SELECT id,unit_id FROM lessons WHERE course_id=? AND code=?",courseId,source.get("code"));
       if(found.size()>1)throw new IllegalStateException("Ambiguous legacy LESSON "+source.get("lessonKey"));
-      if(found.size()==1)lessons.put(source.get("lessonKey"),id(found.getFirst()));
+      if(found.size()==1) {
+        lessons.put(source.get("lessonKey"),id(found.getFirst()));
+        Object unit=found.getFirst().get("unitId");
+        if(unit!=null)unitsByModule.computeIfAbsent(source.get("moduleKey"),k->new HashSet<>()).add(((Number)unit).longValue());
+      }
     }
+    // Lesson codes are a stronger identity than module titles, which editors may rename in Course Studio.
+    // When every existing lesson of a package module sits in one unit, that unit is the module.
+    unitsByModule.forEach((moduleKey,units)->{
+      if(units.size()==1)modules.put(moduleKey,units.iterator().next());
+    });
+    if(new HashSet<>(modules.values()).size()!=modules.size())
+      throw new IllegalStateException("Ambiguous legacy MODULE mapping: two package modules resolve to one unit");
     Map<String,Long> quizzes=new HashMap<>();
     for(var source:book.rows("QUIZZES")) {
       Long lesson=source.get("lessonKey").isBlank()?null:lessons.get(source.get("lessonKey"));
