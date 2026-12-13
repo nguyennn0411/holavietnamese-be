@@ -331,6 +331,7 @@ public class ActivityService {
       result.put("activityCompleted", true);
       return result;
     }
+    if (progress.activityLocked(user, activity)) throw progress.activityLockedError();
     if (old.isEmpty())
       db.insert(
           "INSERT INTO activity_progress(user_id,activity_id,status) VALUES(?,?,'IN_PROGRESS')",

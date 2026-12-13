@@ -174,7 +174,9 @@ class LearningContentIntegrationTests {
             "[{\"id\":\"a\",\"text\":\"tô\",\"isCorrect\":true},{\"id\":\"b\",\"text\":\"ly\"}]"));
   }
 
+  /** The quiz activity opens after the required reading before it. */
   private long start() {
+    activities.interact(user, text, null, true);
     return ((Number) quizzes.start(user, quiz).get("id")).longValue();
   }
 
@@ -317,8 +319,61 @@ class LearningContentIntegrationTests {
     assertThat(grammar.detail(topic, true)).containsEntry("description", "Short description").containsEntry("notes", "Usage notes");
   }
 
+  private void passQuiz() {
+    long attempt = start();
+    quizzes.save(user, attempt, question, answer("a"));
+    quizzes.submit(user, attempt);
+  }
+
+  private static void assertActivityLocked(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+    assertThatThrownBy(call).isInstanceOf(ContentException.class)
+        .hasMessageContaining("previous activities");
+  }
+
+  private long reading(boolean required) {
+    return activities.create(lesson, new ContentRequests.Activity("TEXT", "Reading", "",
+        db.json("{\"body\":\"Read\"}"), required, BigDecimal.ZERO, "PUBLISHED", null, List.of()));
+  }
+
+  @Test
+  void activitiesOpenInOrder() throws Exception {
+    long last = reading(true);
+    mvc.perform(post("/api/activities/" + last + "/complete").with(user(principal)).with(csrf())
+            .contentType("application/json").content("{}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("ACTIVITY_LOCKED"));
+    assertActivityLocked(() -> activities.interact(user, last, null, false));
+    assertActivityLocked(() -> quizzes.start(user, quiz));
+    assertThat(db.count("SELECT count(*) FROM activity_progress WHERE user_id=?", user)).isZero();
+
+    activities.interact(user, text, null, true);
+    assertActivityLocked(() -> activities.interact(user, last, null, true));
+    passQuiz();
+    assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
+    assertThat(progress.lessonProgress(user, lesson).get("completed")).isEqualTo(true);
+  }
+
+  @Test
+  void optionalActivitiesDoNotHoldBackLaterOnes() {
+    activities.interact(user, text, null, true);
+    passQuiz();
+    reading(false);
+    long last = reading(true);
+    assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
+  }
+
+  @Test
+  void activityCompletedOutOfOrderEarlierStaysOpen() {
+    long last = reading(true);
+    db.update("INSERT INTO activity_progress(user_id,activity_id,status,progress_percent)"
+        + " VALUES(?,?,'COMPLETED',100)", user, last);
+    assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
+    assertActivityLocked(() -> quizzes.start(user, quiz));
+  }
+
   @Test
   void practiceIsScoredByBackend() {
+    passQuiz();
     long practice =
         activities.create(
             lesson,
@@ -414,14 +469,21 @@ class LearningContentIntegrationTests {
   }
 
   @Test
-  void doubleSubmitRejectedAndMaxAttemptsEnforced() {
+  void doubleSubmitRejectedButQuizCanBeRetakenWithoutLimit() {
+    assertThat(db.one("SELECT max_attempts FROM quizzes WHERE id=?", quiz).get("maxAttempts")).isNull();
     long id = start();
+    quizzes.save(user, id, question, answer("a"));
     quizzes.submit(user, id);
     assertThatThrownBy(() -> quizzes.submit(user, id)).hasMessageContaining("already");
-    long retry = start();
-    assertThat(retry).isNotEqualTo(id);
-    quizzes.submit(user, retry);
-    assertThatThrownBy(this::start).hasMessageContaining("limit");
+    for (int i = 0; i < 11; i++) {
+      long retry = start();
+      assertThat(retry).isNotEqualTo(id);
+      assertThat(quizzes.submit(user, retry).get("passed")).isEqualTo(false);
+    }
+    assertThat(progress.lessonProgress(user, lesson).get("completed")).isEqualTo(true);
+    assertThat(db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=?", user, quiz)).isEqualTo(12);
+    assertThat(db.count("SELECT count(*) FROM learning_events WHERE user_id=? AND entity_id=? AND event_type='QUIZ_PASSED'", user, quiz)).isEqualTo(1);
+    assertThat(((Number)db.one("SELECT best_score FROM lesson_progress WHERE lesson_id=? AND enrollment_id=(SELECT id FROM enrollments WHERE user_id=? AND course_id=?)", lesson, user, course).get("bestScore")).intValue()).isEqualTo(100);
   }
 
   @Test
@@ -431,6 +493,7 @@ class LearningContentIntegrationTests {
         "UPDATE quiz_attempts SET expires_at=? WHERE id=?",
         java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(1)),
         id);
+    assertThat(quizzes.detail(quiz, false, user)).doesNotContainKey("activeAttempt");
     assertThatThrownBy(() -> quizzes.save(user, id, question, answer("a")))
         .hasMessageContaining("expired");
     assertThat(quizzes.submit(user, id).get("passed")).isEqualTo(false);

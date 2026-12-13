@@ -62,4 +62,46 @@ class CoursePackageIdentityMigrationTests {
     assertThrows(IllegalStateException.class, () -> migration.apply(NAME, 42L, workbook));
     verify(db, never()).update(anyString(), any(), any(), any(), any(), any());
   }
+
+  private static final String OTHER = "A1_1_Gap_go_va_gioi_thieu_ban_than";
+
+  /** Runs a package whose stored vocabulary activity differs from the workbook as edited by the caller. */
+  private ContentStore syncAfterEdit(java.util.function.UnaryOperator<String> storedContent) throws Exception {
+    var json = new ObjectMapper();
+    var db = mock(ContentStore.class);
+    var identities = mock(CoursePackageEntityMap.class);
+    var migration = new CoursePackageIdentityMigration(db, identities, json);
+    ReflectionTestUtils.setField(migration, "root", ROOT);
+    var workbook = Files.readAllBytes(ROOT.resolve(OTHER).resolve(OTHER + ".xlsx"));
+    var book = CoursePackageWorkbookRows.read(workbook, json);
+    Map<String,CoursePackageEntityMap.Entity> activities = new HashMap<>();
+    boolean edited = false;
+    long id = 0;
+    for (var row : book.rows("ACTIVITIES")) {
+      id++;
+      if (!edited && row.get("contentJson").contains("\"pronunciation\"")) {
+        edited = true;
+        activities.put("old-key", new CoursePackageEntityMap.Entity(id, null));
+        when(identities.entities(OTHER, "LESSON"))
+            .thenReturn(Map.of(row.get("lessonKey"), new CoursePackageEntityMap.Entity(7L, null)));
+        when(db.rows(contains("FROM lesson_activities WHERE id=?"), eq(id))).thenReturn(List.of(Map.of(
+            "lessonId", 7L, "activityType", row.get("activityType"), "contentJson", storedContent.apply(row.get("contentJson")))));
+      } else activities.put(book.activityKey(row), new CoursePackageEntityMap.Entity(id, null));
+    }
+    assertTrue(edited);
+    when(identities.entities(OTHER, "ACTIVITY")).thenReturn(activities);
+    migration.apply(OTHER, 42L, workbook);
+    return db;
+  }
+
+  @Test void correctedPronunciationKeepsTheExistingActivity() throws Exception {
+    var db = syncAfterEdit(c -> c.replaceFirst("\"pronunciation\"\\s*:\\s*\"[^\"]*\"", "\"pronunciation\":\"/old/\""));
+    verify(db, times(1)).update(startsWith("UPDATE course_package_entities SET entity_key="),
+        any(), any(), eq(OTHER), eq("old-key"));
+  }
+
+  @Test void otherContentChangesAreNotRelinked() throws Exception {
+    var db = syncAfterEdit(c -> c.replaceFirst("\"wordVi\"\\s*:\\s*\"[^\"]*\"", "\"wordVi\":\"khác\""));
+    verify(db, never()).update(anyString(), any(), any(), any(), any());
+  }
 }

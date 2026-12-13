@@ -37,6 +37,32 @@ public class ActivityProgressService {
     }
   }
 
+  /**
+   * Activities of a lesson are done in order: one opens once every required activity before it is
+   * completed. A completed activity always stays open. Types that learners cannot complete yet do
+   * not hold back the ones after them.
+   */
+  public boolean activityLocked(long user, long activity) {
+    return db.count(
+            "SELECT count(*) FROM lesson_activities target JOIN lesson_activities previous"
+                + " ON previous.lesson_id=target.lesson_id AND previous.order_index<target.order_index"
+                + " WHERE target.id=? AND previous.status='PUBLISHED' AND previous.is_required=true"
+                + " AND previous.activity_type NOT IN ('AI_CONVERSATION','AI_ROLEPLAY','PRONUNCIATION')"
+                + " AND NOT EXISTS(SELECT 1 FROM activity_progress p WHERE p.activity_id=previous.id"
+                + " AND p.user_id=? AND p.status='COMPLETED')"
+                + " AND NOT EXISTS(SELECT 1 FROM activity_progress own WHERE own.activity_id=target.id"
+                + " AND own.user_id=? AND own.status='COMPLETED')",
+            activity,
+            user,
+            user)
+        > 0;
+  }
+
+  public ContentException activityLockedError() {
+    return ContentException.conflict(
+        "ACTIVITY_LOCKED", "Complete the previous activities in this lesson first.");
+  }
+
   public boolean canApplyProgress(long user, long lesson) {
     try {
       access(user, lesson, false);

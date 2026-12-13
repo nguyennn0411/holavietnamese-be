@@ -92,7 +92,7 @@ public class CoursePackageDraftUpdater {
     for(var row:book.rows("QUIZZES")) {
       String key=row.get("quizKey");Long lesson=row.get("lessonKey").isBlank()?null:lessons.get(row.get("lessonKey"));
       var value=new ContentRequests.Quiz(row.get("titleEn"),row.get("descriptionEn"),row.get("quizType"),course,lesson,
-          new BigDecimal(row.get("passingScore")),optionalInt(row,"timeLimitMinutes"),optionalInt(row,"maxAttempts"),
+          new BigDecimal(row.get("passingScore")),optionalInt(row,"timeLimitMinutes"),null,
           yes(row,"randomizeQuestions"),blank(row.get("titleVi")),blank(row.get("descriptionVi")));
       long id=existing.containsKey(key)?existing.get(key).id():quizzes.create(value);
       if(existing.containsKey(key)) {
@@ -102,7 +102,7 @@ public class CoursePackageDraftUpdater {
         if(current.get("lessonId") == null && lesson != null
             && db.count("SELECT count(*) FROM quiz_attempts WHERE quiz_id=?",id)>0) {
           value=new ContentRequests.Quiz(row.get("titleEn"),row.get("descriptionEn"),row.get("quizType"),course,null,
-              new BigDecimal(row.get("passingScore")),optionalInt(row,"timeLimitMinutes"),optionalInt(row,"maxAttempts"),
+              new BigDecimal(row.get("passingScore")),optionalInt(row,"timeLimitMinutes"),null,
               yes(row,"randomizeQuestions"),blank(row.get("titleVi")),blank(row.get("descriptionVi")));
         }
         quizzes.edit(id,value);
