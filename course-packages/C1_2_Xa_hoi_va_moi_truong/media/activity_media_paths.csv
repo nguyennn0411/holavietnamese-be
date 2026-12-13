@@ -1,0 +1,47 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+C01-R,A01,TEXT,Khám phá văn hóa – Chợ Đồng Xuân,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/3/3b/Dong_Xuan_market.jpg
+C01-R,A01,TEXT,Khám phá văn hóa – Chợ Đồng Xuân,illustrations[1].imageUrl,/media/av-c1-02/C01-R/c01-r-graphic-01.webp
+C01-R,A03,TEXT,Ngữ liệu chính – tình huống giả định,illustrations[0].imageUrl,/media/av-c1-02/C01-R/c01-r-graphic-02.webp
+C01-R,A05,TEXT,Phân tích ngữ cảnh và bằng chứng,illustrations[0].imageUrl,/media/av-c1-02/C01-R/c01-r-graphic-03.webp
+C01-R,A07,VIDEO,Video: Chợ Đồng Xuân – Nơi ký ức hòa cùng nhịp sống,videoUrl,https://www.youtube.com/watch?v=lF36P8iZUBU
+C01-R,A07,VIDEO,Video: Chợ Đồng Xuân – Nơi ký ức hòa cùng nhịp sống,embedUrl,https://www.youtube.com/embed/lF36P8iZUBU
+C01-R,A10,MULTIPLE_CHOICE,"Dựa vào mốc 1888, phát biểu nào thận trọng nhất?",illustrations[0].imageUrl,/media/av-c1-02/C01-R/c01-r-graphic-01.webp
+C01-R,A12,PRACTICE,"Từ bãi xe đến chợ 300 mét, nhận định nào có cơ sở?",illustrations[0].imageUrl,/media/av-c1-02/C01-R/c01-r-graphic-02.webp
+C01-R,A14,PRACTICE,"Nếu muốn đánh giá giá trị văn hóa của chợ, cần thêm gì?",illustrations[0].imageUrl,/media/av-c1-02/C01-R/c01-r-graphic-03.webp
+C01-S,A01,TEXT,Khám phá văn hóa – Chợ Bến Thành,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/17/Ben_Thanh_Market.jpg
+C01-S,A01,TEXT,Khám phá văn hóa – Chợ Bến Thành,illustrations[1].imageUrl,/media/av-c1-02/C01-S/c01-s-graphic-01.webp
+C01-S,A03,TEXT,Ngữ liệu chính – tình huống giả định,illustrations[0].imageUrl,/media/av-c1-02/C01-S/c01-s-graphic-02.webp
+C01-S,A05,TEXT,Phân tích ngữ cảnh và bằng chứng,illustrations[0].imageUrl,/media/av-c1-02/C01-S/c01-s-graphic-03.webp
+C01-S,A09,MULTIPLE_CHOICE,Người điều phối nên mở lời thế nào khi chủ sạp chưa được nói?,illustrations[0].imageUrl,/media/av-c1-02/C01-S/c01-s-graphic-01.webp
+C01-S,A11,PRACTICE,Một bên gọi đồng hồ chợ là biểu tượng. Điều này cho phép kết luận gì?,illustrations[0].imageUrl,/media/av-c1-02/C01-S/c01-s-graphic-02.webp
+C01-S,A13,PRACTICE,Một người ngắt lời vì không đồng ý. Cách xử lý nào phù hợp?,illustrations[0].imageUrl,/media/av-c1-02/C01-S/c01-s-graphic-03.webp
+C01-W,A01,TEXT,Khám phá văn hóa – Phố Hàng Bạc,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e6/H%C3%A0ng_B%E1%BA%A1c_and_H%C3%A0ng_B%E1%BB%93_streets.jpg
+C01-W,A01,TEXT,Khám phá văn hóa – Phố Hàng Bạc,illustrations[1].imageUrl,/media/av-c1-02/C01-W/c01-w-graphic-01.webp
+C01-W,A03,TEXT,Ngữ liệu chính – tình huống giả định,illustrations[0].imageUrl,/media/av-c1-02/C01-W/c01-w-graphic-02.webp
+C01-W,A05,TEXT,Phân tích ngữ cảnh và bằng chứng,illustrations[0].imageUrl,/media/av-c1-02/C01-W/c01-w-graphic-03.webp
+C01-W,A09,MULTIPLE_CHOICE,"Giữ biển Hàng Bạc nhưng không hỗ trợ người thợ, thiếu gì?",illustrations[0].imageUrl,/media/av-c1-02/C01-W/c01-w-graphic-01.webp
+C01-W,A11,PRACTICE,"Nếu số cửa hàng giữ nghề giảm sau thử nghiệm, nên làm gì?",illustrations[0].imageUrl,/media/av-c1-02/C01-W/c01-w-graphic-02.webp
+C01-W,A13,PRACTICE,Câu chuyển ý nào hợp văn phong góp ý?,illustrations[0].imageUrl,/media/av-c1-02/C01-W/c01-w-graphic-03.webp
+C02-R,A01,TEXT,Khám phá văn hóa – Nhà cổ Hội An,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/27/2_H%E1%BB%99i_An_Jardin_int%C3%A9rieur.jpg
+C02-R,A01,TEXT,Khám phá văn hóa – Nhà cổ Hội An,illustrations[1].imageUrl,/media/av-c1-02/C02-R/c02-r-graphic-01.webp
+C02-R,A03,TEXT,Ngữ liệu chính – tình huống giả định,illustrations[0].imageUrl,/media/av-c1-02/C02-R/c02-r-graphic-02.webp
+C02-R,A05,TEXT,Phân tích ngữ cảnh và bằng chứng,illustrations[0].imageUrl,/media/av-c1-02/C02-R/c02-r-graphic-03.webp
+C02-R,A07,VIDEO,Video: Giữ nhịp giao thông giữa những ngày Hà Nội nắng nóng cực điểm,videoUrl,https://www.youtube.com/watch?v=bwQpnrCKgoE
+C02-R,A07,VIDEO,Video: Giữ nhịp giao thông giữa những ngày Hà Nội nắng nóng cực điểm,embedUrl,https://www.youtube.com/embed/bwQpnrCKgoE
+C02-R,A10,MULTIPLE_CHOICE,Ảnh sân trong Hội An cho phép khẳng định điều gì?,illustrations[0].imageUrl,/media/av-c1-02/C02-R/c02-r-graphic-01.webp
+C02-R,A12,PRACTICE,Phương án thông gió có kết quả khác ở hai căn nhà. Vì sao?,illustrations[0].imageUrl,/media/av-c1-02/C02-R/c02-r-graphic-02.webp
+C02-R,A14,PRACTICE,Một mái mới làm giảm nóng nhưng ảnh hưởng cấu kiện gốc. Đó là gì?,illustrations[0].imageUrl,/media/av-c1-02/C02-R/c02-r-graphic-03.webp
+C02-S,A01,TEXT,Khám phá văn hóa – Rừng ngập mặn Cần Giờ,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/1a/Can_Gio_mangrove_forest.jpg
+C02-S,A01,TEXT,Khám phá văn hóa – Rừng ngập mặn Cần Giờ,illustrations[1].imageUrl,/media/av-c1-02/C02-S/c02-s-graphic-01.webp
+C02-S,A03,TEXT,Ngữ liệu chính – tình huống giả định,illustrations[0].imageUrl,/media/av-c1-02/C02-S/c02-s-graphic-02.webp
+C02-S,A05,TEXT,Phân tích ngữ cảnh và bằng chứng,illustrations[0].imageUrl,/media/av-c1-02/C02-S/c02-s-graphic-03.webp
+C02-S,A09,MULTIPLE_CHOICE,"Nhà văn hóa có chức năng cộng đồng, điều này có nghĩa gì với đề xuất tránh nóng?",illustrations[0].imageUrl,/media/av-c1-02/C02-S/c02-s-graphic-01.webp
+C02-S,A11,PRACTICE,"Khi chuyên gia đề nghị thăm hỏi, phóng viên nên hỏi tiếp gì?",illustrations[0].imageUrl,/media/av-c1-02/C02-S/c02-s-graphic-02.webp
+C02-S,A13,PRACTICE,Câu tường thuật nào không biến ý tưởng thành chính sách?,illustrations[0].imageUrl,/media/av-c1-02/C02-S/c02-s-graphic-03.webp
+C02-W,A01,TEXT,Khám phá văn hóa – Nhà cổ Bình Thủy,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/cc/Nh%C3%A0_c%E1%BB%95_B%C3%ACnh_Th%E1%BB%A7y.jpg
+C02-W,A01,TEXT,Khám phá văn hóa – Nhà cổ Bình Thủy,illustrations[1].imageUrl,/media/av-c1-02/C02-W/c02-w-graphic-01.webp
+C02-W,A03,TEXT,Ngữ liệu chính – tình huống giả định,illustrations[0].imageUrl,/media/av-c1-02/C02-W/c02-w-graphic-02.webp
+C02-W,A05,TEXT,Phân tích ngữ cảnh và bằng chứng,illustrations[0].imageUrl,/media/av-c1-02/C02-W/c02-w-graphic-03.webp
+C02-W,A09,MULTIPLE_CHOICE,Nhà cổ Bình Thủy có trần cao. Kết luận nào có giới hạn phù hợp?,illustrations[0].imageUrl,/media/av-c1-02/C02-W/c02-w-graphic-01.webp
+C02-W,A11,PRACTICE,"Nếu chưa biết chi phí, nên dùng câu nào?",illustrations[0].imageUrl,/media/av-c1-02/C02-W/c02-w-graphic-02.webp
+C02-W,A13,PRACTICE,"Với công trình có giá trị lịch sử, cách mở rộng nào phù hợp?",illustrations[0].imageUrl,/media/av-c1-02/C02-W/c02-w-graphic-03.webp
