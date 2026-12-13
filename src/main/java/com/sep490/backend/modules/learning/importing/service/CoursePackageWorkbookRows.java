@@ -43,10 +43,16 @@ final class CoursePackageWorkbookRows {
   }
   List<Map<String,String>> rows(String sheet) {return sheets.getOrDefault(sheet,List.of());}
   Map<String,String> course() {return rows("COURSE").getFirst();}
-  String activityKey(Map<String,String> row) {
+  String activityKey(Map<String,String> row) {return activityKey(row,MEDIA_FIELDS);}
+  /** Identity without transcriptions: equal for an activity whose only change is a corrected pronunciation. */
+  String activityKeyIgnoringPronunciation(Map<String,String> row) {
+    Set<String> ignored=new HashSet<>(MEDIA_FIELDS);ignored.add("pronunciation");
+    return activityKey(row,ignored);
+  }
+  private String activityKey(Map<String,String> row,Set<String> ignored) {
     try {
       JsonNode content=json.readTree(row.get("contentJson"));
-      String semantic=json.writeValueAsString(stripMedia(content));
+      String semantic=json.writeValueAsString(strip(content,ignored));
       return hash(row.get("lessonKey")+"\u001f"+row.get("activityType")+"\u001f"
           +row.getOrDefault("quizKey","")+"\u001f"+semantic);
     } catch(Exception ex) {throw new IllegalArgumentException("Invalid activity JSON",ex);}
@@ -55,16 +61,17 @@ final class CoursePackageWorkbookRows {
     return hash(row.get("activityType")+"\u001f"+row.get("contentJson")+"\u001f"
         +row.getOrDefault("isRequired","")+"\u001f"+row.getOrDefault("maxScore",""));
   }
-  private JsonNode stripMedia(JsonNode source) {
+  private static final Set<String> MEDIA_FIELDS=Set.of("imageUrl","audioUrl","videoUrl","embedUrl","pendingMedia","pendingFile");
+  private JsonNode strip(JsonNode source,Set<String> ignored) {
     if(source.isObject()) {
       ObjectNode result=json.createObjectNode();
       source.fields().forEachRemaining(e->{
-        if(!Set.of("imageUrl","audioUrl","videoUrl","embedUrl","pendingMedia","pendingFile").contains(e.getKey()))
-          result.set(e.getKey(),stripMedia(e.getValue()));
+        if(!ignored.contains(e.getKey()))
+          result.set(e.getKey(),strip(e.getValue(),ignored));
       });
       return result;
     }
-    if(source.isArray()) {ArrayNode result=json.createArrayNode();source.forEach(v->result.add(stripMedia(v)));return result;}
+    if(source.isArray()) {ArrayNode result=json.createArrayNode();source.forEach(v->result.add(strip(v,ignored)));return result;}
     return source;
   }
   static String hash(String value) {
