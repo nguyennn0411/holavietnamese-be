@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.modules.learning.authoring.dto.ContentRequests;
 import com.sep490.backend.modules.learning.authoring.service.CourseContentService;
+import com.sep490.backend.modules.learning.authoring.service.CourseReviewService;
 import com.sep490.backend.modules.learning.quiz.service.QuestionBankService;
 import com.sep490.backend.modules.learning.quiz.service.QuizService;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
@@ -23,6 +24,8 @@ public class CoursePackagePublisher {
   private static final Logger log = LoggerFactory.getLogger(CoursePackagePublisher.class);
   private final ContentStore db;
   private final CourseContentService courses;
+  private final CourseReviewService review;
+  private final CoursePackageEntityMap identities;
   private final QuizService quizzes;
   private final QuestionBankService questions;
   private final ObjectMapper json;
@@ -63,7 +66,8 @@ public class CoursePackagePublisher {
     }
 
     // 2. Publish all non-archived lesson quizzes & course Final Assessment, and ensure final_assessment_quiz_id is linked
-    Long finalQuizId = null;
+    Long finalQuizId = finalQuizId(packageName, courseId, preparedWorkbook);
+    if (finalQuizId != null) repairFinalLesson(packageName, finalQuizId, preparedWorkbook);
     for (var quiz : db.rows(
         "SELECT id, quiz_type, status FROM quizzes WHERE course_id=? AND status<>'ARCHIVED' ORDER BY id",
         courseId)) {
@@ -71,12 +75,9 @@ public class CoursePackagePublisher {
       if (!"PUBLISHED".equals(quiz.get("status"))) {
         quizzes.status(quizId, "PUBLISHED");
       }
-      if ("COURSE".equals(quiz.get("quizType")) && finalQuizId == null) {
-        finalQuizId = quizId;
-      }
     }
     var courseRow = db.one("SELECT status, final_assessment_quiz_id FROM courses WHERE id=?", courseId);
-    if (finalQuizId != null && courseRow.get("finalAssessmentQuizId") == null) {
+    if (finalQuizId != null && !Objects.equals(courseRow.get("finalAssessmentQuizId"), finalQuizId)) {
       courses.setFinalAssessment(courseId, finalQuizId);
     }
 
@@ -107,13 +108,73 @@ public class CoursePackagePublisher {
             + " WHERE course_id=? AND status='DRAFT'",
         courseId);
 
-    // 6. Publish course via CourseContentService (validates at least one published lesson)
+    List<String> readiness = new ArrayList<>(review.readiness(courseId));
+    if (finalQuizId != null) readiness.addAll(finalAssessmentBlockers(packageName, courseId, finalQuizId, preparedWorkbook));
+    if (!readiness.isEmpty()) {
+      log.warn("Course package {} (courseId={}) publication readiness failed: {}", packageName, courseId, String.join("; ", readiness));
+      return new Result(false, readiness);
+    }
+    // Publish only after Course Studio readiness and package-specific Final Assessment checks pass.
     if (!"PUBLISHED".equals(courseRow.get("status"))) {
       courses.status(courseId, "PUBLISHED");
     }
-
     log.info("Course package {} (courseId={}) automatically published.", packageName, courseId);
     return new Result(true, List.of());
+  }
+
+  Long finalQuizId(String packageName, long courseId, byte[] workbook) throws Exception {
+    if (workbook == null) return null;
+    var book = CoursePackageWorkbookRows.read(workbook, json);
+    var finals = book.rows("QUIZZES").stream().filter(r -> "true".equalsIgnoreCase(r.get("isFinal"))).toList();
+    if (finals.size() != 1) throw new IllegalStateException("Expected exactly one Final Assessment in package " + packageName);
+    String key = finals.getFirst().get("quizKey");
+    var mapped = identities.entities(packageName, "QUIZ").get(key);
+    if (mapped == null) throw new IllegalStateException("Final Assessment identity missing: " + key);
+    var quiz = db.one("SELECT course_id,quiz_type FROM quizzes WHERE id=?", mapped.id());
+    if (!"COURSE".equals(quiz.get("quizType")) || ((Number) quiz.get("courseId")).longValue() != courseId)
+      throw new IllegalStateException("Final Assessment belongs to another course: " + key);
+    return mapped.id();
+  }
+
+  void repairFinalLesson(String packageName, long finalQuizId, byte[] workbook) throws Exception {
+    var book = CoursePackageWorkbookRows.read(workbook, json);
+    var finalRow = book.rows("QUIZZES").stream()
+        .filter(r -> "true".equalsIgnoreCase(r.get("isFinal"))).findFirst().orElseThrow();
+    var lesson = identities.entities(packageName, "LESSON").get(finalRow.get("lessonKey"));
+    if (lesson == null) throw new IllegalStateException("Final Assessment lesson identity missing: " + finalRow.get("lessonKey"));
+    var current = db.one("SELECT * FROM quizzes WHERE id=?", finalQuizId);
+    Long currentLesson = current.get("lessonId") == null ? null : ((Number) current.get("lessonId")).longValue();
+    if (Objects.equals(currentLesson, lesson.id())) return;
+    if (currentLesson != null) throw new IllegalStateException("Final Assessment attached to unexpected lesson: " + finalQuizId);
+    if (db.count("SELECT count(*) FROM quiz_attempts WHERE quiz_id=?", finalQuizId) > 0) {
+      log.info("Final Assessment {} retains legacy null lesson because attempts exist; published activity supplies lesson association", finalQuizId);
+      return;
+    }
+    quizzes.edit(finalQuizId, new ContentRequests.Quiz(str(current.get("title")), nullable(current.get("description")),
+        "COURSE", ((Number) current.get("courseId")).longValue(), lesson.id(),
+        new java.math.BigDecimal(current.get("passingScore").toString()),
+        current.get("timeLimitMinutes") == null ? null : ((Number) current.get("timeLimitMinutes")).intValue(),
+        current.get("maxAttempts") == null ? null : ((Number) current.get("maxAttempts")).intValue(),
+        Boolean.TRUE.equals(current.get("randomizeQuestions")), nullable(current.get("titleVi")), nullable(current.get("descriptionVi"))));
+  }
+
+  private List<String> finalAssessmentBlockers(String packageName, long courseId, long quizId, byte[] workbook) throws Exception {
+    var book = CoursePackageWorkbookRows.read(workbook, json);
+    var finalRow = book.rows("QUIZZES").stream()
+        .filter(r -> "true".equalsIgnoreCase(r.get("isFinal"))).findFirst().orElseThrow();
+    var lesson = identities.entities(packageName, "LESSON").get(finalRow.get("lessonKey"));
+    List<String> blockers = new ArrayList<>();
+    long expected = book.rows("QUESTIONS").stream().filter(r -> finalRow.get("quizKey").equals(r.get("quizKey"))).count();
+    long actual = db.count("SELECT count(*) FROM quiz_questions WHERE quiz_id=?", quizId);
+    if (expected != actual) blockers.add("Final Assessment question count mismatch: expected=" + expected + ", actual=" + actual);
+    if (lesson == null || db.count("SELECT count(*) FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id"
+        + " WHERE a.quiz_id=? AND a.activity_type='QUIZ' AND a.status='PUBLISHED'"
+        + " AND a.lesson_id=? AND l.course_id=? AND l.published=true AND l.publication_status='PUBLISHED'"
+        + " AND a.order_index=(SELECT MAX(x.order_index) FROM lesson_activities x WHERE x.lesson_id=l.id AND x.status<>'ARCHIVED')",
+        quizId, lesson == null ? -1L : lesson.id(), courseId) != 1) {
+      blockers.add("Final Assessment must be a published QUIZ activity at the end of its published lesson");
+    }
+    return blockers;
   }
 
   public List<String> findPublicationBlockers(long courseId, byte[] preparedWorkbook) throws Exception {

@@ -99,7 +99,7 @@ public class CourseWorkbookService {
     for(var l:book.rows("LESSONS")) if(!l.get("prerequisiteKeys").isBlank())
       courses.editLesson(lessons.get(l.get("lessonKey")),new ContentRequests.Lesson(l.get("code"),l.get("slug"),l.get("titleEn"),l.get("descriptionEn"),l.get("lessonType"),integer(l,"estimatedMinutes"),Arrays.stream(l.get("prerequisiteKeys").split(";")).map(String::strip).map(lessons::get).toList(),l.get("learningObjectiveEn"),blank(l.get("titleVi")),blank(l.get("descriptionVi")),blank(l.get("learningObjectiveVi"))));
     for(var q:book.rows("QUIZZES")) {
-      Long lesson="COURSE".equals(q.get("quizType"))?null:lessons.get(q.get("lessonKey"));
+      Long lesson=q.get("lessonKey").isBlank()?null:lessons.get(q.get("lessonKey"));
       long quiz=quizzes.create(new ContentRequests.Quiz(q.get("titleEn"),q.get("descriptionEn"),q.get("quizType"),courseId,lesson,new BigDecimal(q.get("passingScore")),optionalInt(q,"timeLimitMinutes"),optionalInt(q,"maxAttempts"),yes(q,"randomizeQuestions"),blank(q.get("titleVi")),blank(q.get("descriptionVi"))));
       quizIds.put(q.get("quizKey"),quiz);
       if(yes(q,"isFinal")) courses.setFinalAssessment(courseId,quiz);

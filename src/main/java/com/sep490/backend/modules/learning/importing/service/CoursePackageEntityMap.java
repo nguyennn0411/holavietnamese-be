@@ -63,9 +63,10 @@ public class CoursePackageEntityMap {
     }
     Map<String,Long> quizzes=new HashMap<>();
     for(var source:book.rows("QUIZZES")) {
-      Long lesson="COURSE".equals(source.get("quizType"))?null:lessons.get(source.get("lessonKey"));
+      Long lesson=source.get("lessonKey").isBlank()?null:lessons.get(source.get("lessonKey"));
       if(!"COURSE".equals(source.get("quizType"))&&lesson==null)continue;
-      var found=db.rows("SELECT id FROM quizzes WHERE course_id=? AND quiz_type=? AND title=? AND lesson_id <=> ? AND status<>'ARCHIVED'",
+      var found=db.rows("SELECT id FROM quizzes WHERE course_id=? AND quiz_type=? AND title=?"
+          +" AND (lesson_id <=> ? OR (quiz_type='COURSE' AND lesson_id IS NULL)) AND status<>'ARCHIVED'",
           courseId,source.get("quizType"),source.get("titleEn"),lesson);
       if(found.size()>1)throw new IllegalStateException("Ambiguous legacy QUIZ "+source.get("quizKey"));
       if(found.size()==1)quizzes.put(source.get("quizKey"),id(found.getFirst()));

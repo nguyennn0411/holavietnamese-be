@@ -11,6 +11,7 @@ public class CoursePackageImportTransaction {
   private final CourseWorkbookService workbooks;
   private final ContentStore db;
   private final CoursePackageEntityMap entityMap;
+  private final CoursePackageIdentityMigration identityMigration;
   private final CoursePackageDraftUpdater updater;
   private final CoursePackageMediaRepair repair;
   private final CoursePackagePublisher publisher;
@@ -35,6 +36,7 @@ public class CoursePackageImportTransaction {
   @Transactional
   public void adoptAndSync(String name, String checksum, long courseId, CoursePackageMediaProcessor.Prepared prepared, long author, boolean autoPublish) throws Exception {
     entityMap.bootstrapExisting(name, courseId, prepared.workbook());
+    identityMigration.apply(name, courseId, prepared.workbook());
     updater.update(name, courseId, prepared.workbook(), author);
     recordMedia(name, prepared);
     String status = finalizePublication(name, courseId, prepared, autoPublish);
@@ -73,6 +75,7 @@ public class CoursePackageImportTransaction {
   @Transactional
   public void updateCourse(String name, String checksum, long courseId, CoursePackageMediaProcessor.Prepared prepared, long author, boolean autoPublish) throws Exception {
     entityMap.bootstrapExisting(name, courseId, prepared.workbook());
+    identityMigration.apply(name, courseId, prepared.workbook());
     updater.update(name, courseId, prepared.workbook(), author);
     recordMedia(name, prepared);
     String status = finalizePublication(name, courseId, prepared, autoPublish);

@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sep490.backend.modules.learning.importing.controller.CoursePackageMediaController;
 import com.sep490.backend.modules.learning.authoring.service.ActivityService;
 import com.sep490.backend.modules.learning.authoring.service.CourseContentService;
+import com.sep490.backend.modules.learning.authoring.service.CourseReviewService;
+import com.sep490.backend.modules.learning.authoring.dto.ContentRequests;
 import com.sep490.backend.modules.learning.lesson.service.ActivityProgressService;
 import com.sep490.backend.modules.learning.quiz.service.QuestionScoring;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
@@ -37,9 +39,46 @@ import com.sep490.backend.modules.learning.quiz.service.QuizService;
 import com.sep490.backend.modules.learning.quiz.service.QuestionBankService;
 
 class CoursePackageMediaRuntimeTests {
+  @Test void finalAssessmentUsesMarkedWorkbookQuizAndPreservesAttempts() throws Exception {
+    byte[] workbook=Files.readAllBytes(Path.of("course-packages/Nen_tang_Bac_1_A1_Am_va_chu_tieng_Viet/Nen_tang_Bac_1_A1_Am_va_chu_tieng_Viet.xlsx"));
+    var db=mock(ContentStore.class);
+    var identities=mock(CoursePackageEntityMap.class);
+    var quizzes=mock(QuizService.class);
+    var publisher=new CoursePackagePublisher(db,mock(CourseContentService.class),mock(CourseReviewService.class),identities,
+        quizzes,mock(QuestionBankService.class),new ObjectMapper());
+    when(identities.entities("package","QUIZ")).thenReturn(Map.of("QF",new CoursePackageEntityMap.Entity(202L,null)));
+    when(identities.entities("package","LESSON")).thenReturn(Map.of("L12",new CoursePackageEntityMap.Entity(301L,null)));
+    when(db.one("SELECT course_id,quiz_type FROM quizzes WHERE id=?",202L))
+        .thenReturn(Map.of("courseId",42L,"quizType","COURSE"));
+    assertEquals(202L,publisher.finalQuizId("package",42L,workbook));
+    assertThrows(IllegalStateException.class,()->publisher.finalQuizId("package",43L,workbook));
+
+    var legacy=new HashMap<String,Object>();
+    legacy.put("lessonId",null);
+    when(db.one("SELECT * FROM quizzes WHERE id=?",202L)).thenReturn(legacy);
+    when(db.count("SELECT count(*) FROM quiz_attempts WHERE quiz_id=?",202L)).thenReturn(2L);
+    publisher.repairFinalLesson("package",202L,workbook);
+    verify(quizzes,never()).edit(anyLong(),any());
+  }
+
+  @Test void finalAssessmentWithoutAttemptsGetsWorkbookLessonOnSameQuizId() throws Exception {
+    byte[] workbook=Files.readAllBytes(Path.of("course-packages/Nen_tang_Bac_1_A1_Am_va_chu_tieng_Viet/Nen_tang_Bac_1_A1_Am_va_chu_tieng_Viet.xlsx"));
+    var db=mock(ContentStore.class);
+    var identities=mock(CoursePackageEntityMap.class);
+    var quizzes=mock(QuizService.class);
+    var publisher=new CoursePackagePublisher(db,mock(CourseContentService.class),mock(CourseReviewService.class),identities,
+        quizzes,mock(QuestionBankService.class),new ObjectMapper());
+    when(identities.entities("package","LESSON")).thenReturn(Map.of("L12",new CoursePackageEntityMap.Entity(301L,null)));
+    var legacy=new HashMap<String,Object>();
+    legacy.put("lessonId",null);legacy.put("courseId",42L);legacy.put("title","Final");
+    legacy.put("passingScore",70);legacy.put("randomizeQuestions",true);
+    when(db.one("SELECT * FROM quizzes WHERE id=?",202L)).thenReturn(legacy);
+    publisher.repairFinalLesson("package",202L,workbook);
+    verify(quizzes).edit(eq(202L),argThat((ContentRequests.Quiz q)->q.lessonId()==301L && q.courseId()==42L));
+  }
   @Configuration(proxyBeanMethods=false)
   @Import({CoursePackageInitializer.class,CoursePackageMediaProcessor.class,WikimediaPhotoResolver.class,
-      CoursePackageImportTransaction.class,CoursePackageMediaRepair.class,CoursePackageEntityMap.class,
+      CoursePackageImportTransaction.class,CoursePackageMediaRepair.class,CoursePackageEntityMap.class,CoursePackageIdentityMigration.class,
       CoursePackageDraftUpdater.class,CoursePackagePublisher.class,CoursePackageMediaController.class})
   static class PackageConfiguration {}
   private static final String ORIGINAL="https://upload.wikimedia.org/wikipedia/commons/4/44/Market_Hanoi_-_Fruits_and_Vegetables.jpg";
@@ -53,6 +92,7 @@ class CoursePackageMediaRuntimeTests {
         .withBean(ContentStore.class,()->mock(ContentStore.class))
         .withBean(CourseWorkbookService.class,()->mock(CourseWorkbookService.class))
         .withBean(CourseContentService.class,()->mock(CourseContentService.class))
+        .withBean(CourseReviewService.class,()->mock(CourseReviewService.class))
         .withBean(ActivityService.class,()->mock(ActivityService.class))
         .withBean(QuizService.class,()->mock(QuizService.class))
         .withBean(QuestionBankService.class,()->mock(QuestionBankService.class))
@@ -264,7 +304,7 @@ class CoursePackageMediaRuntimeTests {
     when(db.rows(contains("SELECT id, publication_status, published FROM lessons"),eq(42L))).thenReturn(List.of(
         Map.of("id",301L,"publicationStatus","DRAFT","published",false)));
 
-    var publisher=new CoursePackagePublisher(db,courses,quizzes,bank,mapper);
+    var publisher=new CoursePackagePublisher(db,courses,mock(CourseReviewService.class),mock(CoursePackageEntityMap.class),quizzes,bank,mapper);
     var result=publisher.publishIfEligible("BV-A1-00",42L,null);
 
     assertTrue(result.published(),()->"Unexpected blockers: "+result.blockers());
@@ -272,7 +312,6 @@ class CoursePackageMediaRuntimeTests {
     var inOrder=inOrder(quizzes,courses);
     inOrder.verify(quizzes).status(201L,"PUBLISHED");
     inOrder.verify(quizzes).status(202L,"PUBLISHED");
-    inOrder.verify(courses).setFinalAssessment(42L,202L);
     inOrder.verify(courses).lessonStatus(301L,"PUBLISHED");
     inOrder.verify(courses).status(42L,"PUBLISHED");
   }
@@ -289,7 +328,7 @@ class CoursePackageMediaRuntimeTests {
     when(db.rows(contains("AND q.question_type='IMAGE_SELECTION'"),eq(42L))).thenReturn(List.of());
     when(db.count(contains("FROM lessons WHERE course_id=? AND publication_status<>'ARCHIVED'"),eq(42L))).thenReturn(1L);
 
-    var publisher=new CoursePackagePublisher(db,courses,quizzes,bank,mapper);
+    var publisher=new CoursePackagePublisher(db,courses,mock(CourseReviewService.class),mock(CoursePackageEntityMap.class),quizzes,bank,mapper);
     var result=publisher.publishIfEligible("BV-A1-00",42L,null);
 
     assertFalse(result.published());
