@@ -42,7 +42,7 @@ class QuizServiceTests {
 
     assertThat(id).isEqualTo(41L);
     verify(db).insert(anyString(), eq("Quiz"), eq("Description"), eq("LESSON"), eq(9L),
-        eq(21L), eq(BigDecimal.valueOf(70)), eq(10), eq(2), eq(false));
+        eq(21L), eq(BigDecimal.valueOf(70)), eq(10), isNull(), eq(false));
     verify(db).update(anyString(), eq("Bài kiểm tra"), eq("Mô tả"), eq(41L));
   }
 
@@ -100,6 +100,20 @@ class QuizServiceTests {
         .isInstanceOfSatisfying(ContentException.class,
             error -> assertThat(error.code).isEqualTo("QUIZ_NOT_PUBLISHED"));
     verify(progress).lockUser(3L);
+  }
+
+  @Test
+  void editingLegacyQuizClearsAttemptLimitWithoutMovingIt() {
+    when(db.one("SELECT * FROM quizzes WHERE id=? FOR UPDATE", 41L))
+        .thenReturn(Map.of("id", 41L, "lessonId", 21L, "courseId", 9L));
+    when(db.one("SELECT course_id FROM lessons WHERE id=?", 21L)).thenReturn(Map.of("courseId", 9L));
+    when(db.one("SELECT id FROM courses WHERE id=?", 9L)).thenReturn(Map.of("id", 9L));
+    when(db.count("SELECT count(*) FROM quiz_attempts WHERE quiz_id=?", 41L)).thenReturn(3L);
+
+    service.edit(41L, quiz("LESSON", 9L, 21L));
+
+    verify(db).update(contains("max_attempts=?"), eq("Quiz"), eq("Description"), eq("LESSON"),
+        eq(9L), eq(21L), eq(BigDecimal.valueOf(70)), eq(10), isNull(), eq(false), eq(41L));
   }
 
   private static ContentRequests.Quiz quiz(String type, Long course, Long lesson) {

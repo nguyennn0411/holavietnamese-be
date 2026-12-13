@@ -154,7 +154,7 @@ public class CoursePackagePublisher {
         "COURSE", ((Number) current.get("courseId")).longValue(), lesson.id(),
         new java.math.BigDecimal(current.get("passingScore").toString()),
         current.get("timeLimitMinutes") == null ? null : ((Number) current.get("timeLimitMinutes")).intValue(),
-        current.get("maxAttempts") == null ? null : ((Number) current.get("maxAttempts")).intValue(),
+        null,
         Boolean.TRUE.equals(current.get("randomizeQuestions")), nullable(current.get("titleVi")), nullable(current.get("descriptionVi"))));
   }
 

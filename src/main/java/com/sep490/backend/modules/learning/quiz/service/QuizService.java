@@ -74,7 +74,7 @@ public class QuizService {
     // Attach active in-progress attempt info so the start screen can offer resume/restart
     if (user != null) {
       var active = db.rows(
-          "SELECT id, started_at,"
+          "SELECT id, started_at, expires_at,"
               + " (SELECT count(*) FROM quiz_answers WHERE attempt_id=qa.id AND answer_json IS NOT NULL) AS answered_count"
               + " FROM quiz_attempts qa WHERE user_id=? AND quiz_id=? AND status='IN_PROGRESS'"
               + " ORDER BY id DESC LIMIT 1",
@@ -120,7 +120,7 @@ public class QuizService {
         r.lessonId(),
         r.passingScore(),
         r.timeLimitMinutes(),
-        r.maxAttempts(),
+        null,
         r.randomizeQuestions());
     bilingual(quiz,r);
     return quiz;
@@ -145,7 +145,7 @@ public class QuizService {
         r.lessonId(),
         r.passingScore(),
         r.timeLimitMinutes(),
-        r.maxAttempts(),
+        null,
         r.randomizeQuestions(),
         id);
     bilingual(id,r);
@@ -311,17 +311,10 @@ public class QuizService {
       var a = active.getFirst();
       if (!restart && !expired(a)) return attempt(user, id(a, "id"), false);
       // Restarting or running out of time closes the open attempt as one 0% attempt.
-      // Done before the attempt-limit check so the abandoned try counts towards it.
       forfeitOpenAttempt(id(a, "id"));
     }
-    // Checked for new attempts only, so an attempt that is already open can still be finished.
     if (q.get("lessonId") == null) requireCompletedLessons(user, quiz);
     requireOpenActivity(user, quiz);
-    if (q.get("maxAttempts") != null
-        && db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status != 'ABANDONED'", user, quiz)
-            >= id(q, "maxAttempts"))
-      throw ContentException.conflict(
-          "MAX_ATTEMPTS_REACHED", "You have reached the attempt limit.");
     var questions = new ArrayList<>(usable(quiz));
     if (bool(q.get("randomizeQuestions"))) Collections.shuffle(questions);
     BigDecimal max =
@@ -448,15 +441,7 @@ public class QuizService {
         }
       }
     }
-    a.put(
-        "canRetry",
-        "PUBLISHED".equals(q.get("status"))
-            && (q.get("maxAttempts") == null
-                || db.count(
-                        "SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=?",
-                        a.get("userId"),
-                        a.get("quizId"))
-                    < id(q, "maxAttempts")));
+    a.put("canRetry", canStartAgain(user, id(a, "quizId"), q));
     if (submitted) {
       double percentage = decimal(a.get("percentage")).doubleValue();
       a.put("resultBandVi", percentage >= 85 ? "Xuất sắc" : percentage >= 70 ? "Đạt" : percentage >= 50 ? "Sắp đạt" : "Cần ôn tập");
@@ -470,6 +455,18 @@ public class QuizService {
     }
     a.put("serverTime", clock.instant());
     return a;
+  }
+
+  private boolean canStartAgain(long user, long quizId, Map<String, Object> quiz) {
+    if (!"PUBLISHED".equals(quiz.get("status"))) return false;
+    try {
+      access(user, quiz);
+      if (quiz.get("lessonId") == null) requireCompletedLessons(user, quizId);
+      requireOpenActivity(user, quizId);
+      return true;
+    } catch (ContentException unavailable) {
+      return false;
+    }
   }
 
   private Map<String, Object> owned(long user, long id, boolean admin, boolean lock) {
@@ -583,7 +580,7 @@ public class QuizService {
               activityId);
         db.update(
             "UPDATE activity_progress SET"
-                + " status='COMPLETED',progress_percent=100,score=?,attempts=attempts+1,last_attempt_at=CURRENT_TIMESTAMP,completed_at=COALESCE(completed_at,CURRENT_TIMESTAMP)"
+                + " status='COMPLETED',progress_percent=100,score=GREATEST(COALESCE(score,0),?),attempts=attempts+1,last_attempt_at=CURRENT_TIMESTAMP,completed_at=COALESCE(completed_at,CURRENT_TIMESTAMP)"
                 + " WHERE user_id=? AND activity_id=?",
             score,
             user,

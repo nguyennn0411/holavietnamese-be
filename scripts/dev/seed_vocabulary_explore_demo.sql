@@ -85,13 +85,13 @@ SELECT @l3,'READING','Plan a visit','Lập kế hoạch tham quan','Read and ask
 WHERE NOT EXISTS(SELECT 1 FROM lesson_activities WHERE lesson_id=@l3 AND order_index=0);
 
 INSERT INTO quizzes(title,title_vi,description,description_vi,quiz_type,course_id,lesson_id,passing_score,time_limit_minutes,max_attempts,randomize_questions,status)
-SELECT '[DEMO] Hanoi introduction check','[MẪU] Kiểm tra giới thiệu Hà Nội','Language comprehension check.','Kiểm tra đọc hiểu ngôn ngữ.', 'LESSON',@course_id,@l1,50,5,3,FALSE,'PUBLISHED'
+SELECT '[DEMO] Hanoi introduction check','[MẪU] Kiểm tra giới thiệu Hà Nội','Language comprehension check.','Kiểm tra đọc hiểu ngôn ngữ.', 'LESSON',@course_id,@l1,50,5,NULL,FALSE,'PUBLISHED'
 WHERE NOT EXISTS(SELECT 1 FROM quizzes WHERE title='[DEMO] Hanoi introduction check');
 INSERT INTO quizzes(title,title_vi,description,description_vi,quiz_type,course_id,lesson_id,passing_score,time_limit_minutes,max_attempts,randomize_questions,status)
-SELECT '[DEMO] Hanoi food check','[MẪU] Kiểm tra ẩm thực Hà Nội','Listening transcript comprehension.','Kiểm tra hiểu hội thoại gọi món.', 'LESSON',@course_id,@l2,50,5,3,FALSE,'PUBLISHED'
+SELECT '[DEMO] Hanoi food check','[MẪU] Kiểm tra ẩm thực Hà Nội','Listening transcript comprehension.','Kiểm tra hiểu hội thoại gọi món.', 'LESSON',@course_id,@l2,50,5,NULL,FALSE,'PUBLISHED'
 WHERE NOT EXISTS(SELECT 1 FROM quizzes WHERE title='[DEMO] Hanoi food check');
 INSERT INTO quizzes(title,title_vi,description,description_vi,quiz_type,course_id,lesson_id,passing_score,time_limit_minutes,max_attempts,randomize_questions,status)
-SELECT '[DEMO] Hanoi visit check','[MẪU] Kiểm tra tham quan Hà Nội','Visitor language check.','Kiểm tra ngôn ngữ tham quan.', 'LESSON',@course_id,@l3,50,5,3,FALSE,'PUBLISHED'
+SELECT '[DEMO] Hanoi visit check','[MẪU] Kiểm tra tham quan Hà Nội','Visitor language check.','Kiểm tra ngôn ngữ tham quan.', 'LESSON',@course_id,@l3,50,5,NULL,FALSE,'PUBLISHED'
 WHERE NOT EXISTS(SELECT 1 FROM quizzes WHERE title='[DEMO] Hanoi visit check');
 
 SET @qz1=(SELECT id FROM quizzes WHERE title='[DEMO] Hanoi introduction check');
