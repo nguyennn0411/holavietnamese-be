@@ -21,6 +21,7 @@ public class CoursePackageIdentityMigration {
   @Value("${app.course-packages.path:course-packages}") private Path root;
 
   public void apply(String packageName, long courseId, byte[] workbook) throws Exception {
+    relinkCorrectedPronunciations(packageName, CoursePackageWorkbookRows.read(workbook, json));
     Path media = root.resolve(packageName).resolve("media");
     Path activities = media.resolve("activity_identity_migration.csv");
     Path questions = media.resolve("question_identity_migration.csv");
@@ -30,6 +31,51 @@ public class CoursePackageIdentityMigration {
     var book = CoursePackageWorkbookRows.read(workbook, json);
     validateQuestions(questions, book);
     migrateActivities(activities, packageName, courseId, book);
+  }
+
+  /**
+   * Activity keys hash the whole content, so correcting a transcription would otherwise archive the
+   * activity and drop its learner progress. Pairs are relinked only when the match is unique.
+   */
+  private void relinkCorrectedPronunciations(String packageName, CoursePackageWorkbookRows book) {
+    var existing = identities.entities(packageName, "ACTIVITY");
+    Map<String,List<Map<String,String>>> incoming = new HashMap<>();
+    Set<String> wantedKeys = new HashSet<>();
+    for (var row : book.rows("ACTIVITIES")) {
+      String key = book.activityKey(row);
+      wantedKeys.add(key);
+      if (!existing.containsKey(key))
+        incoming.computeIfAbsent(book.activityKeyIgnoringPronunciation(row), ignored -> new ArrayList<>()).add(row);
+    }
+    if (incoming.isEmpty()) return;
+    Map<Long,String> lessons = keysById(packageName, "LESSON"), quizzes = keysById(packageName, "QUIZ");
+    Map<String,List<String>> previous = new HashMap<>();
+    for (var entry : existing.entrySet()) {
+      if (wantedKeys.contains(entry.getKey())) continue;
+      var found = db.rows("SELECT lesson_id,quiz_id,activity_type,content_json FROM lesson_activities WHERE id=?"
+          + " AND status<>'ARCHIVED'", entry.getValue().id());
+      if (found.size() != 1) continue;
+      var row = found.getFirst();
+      String lesson = lessons.get(((Number) row.get("lessonId")).longValue());
+      String quiz = row.get("quizId") == null ? "" : quizzes.get(((Number) row.get("quizId")).longValue());
+      if (lesson == null || quiz == null) continue;
+      previous.computeIfAbsent(book.activityKeyIgnoringPronunciation(Map.of("lessonKey", lesson, "quizKey", quiz,
+          "activityType", row.get("activityType").toString(), "contentJson", row.get("contentJson").toString())),
+          ignored -> new ArrayList<>()).add(entry.getKey());
+    }
+    incoming.forEach((key, rows) -> {
+      var old = previous.getOrDefault(key, List.of());
+      if (rows.size() != 1 || old.size() != 1) return;
+      db.update("UPDATE course_package_entities SET entity_key=?,fingerprint=?"
+          + " WHERE package_name=? AND entity_type='ACTIVITY' AND entity_key=?",
+          book.activityKey(rows.getFirst()), book.activityFingerprint(rows.getFirst()), packageName, old.getFirst());
+    });
+  }
+
+  private Map<Long,String> keysById(String packageName, String type) {
+    Map<Long,String> result = new HashMap<>();
+    identities.entities(packageName, type).forEach((key, entity) -> result.put(entity.id(), key));
+    return result;
   }
 
   private void validateQuestions(Path path, CoursePackageWorkbookRows book) throws Exception {
