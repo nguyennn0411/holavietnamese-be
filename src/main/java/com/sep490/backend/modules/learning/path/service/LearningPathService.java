@@ -169,7 +169,6 @@ public class LearningPathService {
       return selected;
     }).toList());
     List<Long> courseIds = selectedCourses.stream().map(selected -> id(selected, "id")).toList();
-    courseIds.forEach(courseId -> enrollments.enroll(user, courseId));
     ensureRow(user);
     var current = db.one("SELECT active_course_id,preference_version FROM learning_path_preferences WHERE user_id=? FOR UPDATE", user);
     Long active = nullableId(current.get("activeCourseId"));
@@ -177,6 +176,8 @@ public class LearningPathService {
         ? number.longValue() : 0;
     var storedPath = db.rows("SELECT course_id FROM learning_path_courses WHERE user_id=? ORDER BY position", user)
         .stream().map(row -> ((Number) row.get("courseId")).longValue()).toList();
+    validatePathCourseRetention(user, storedPath, selectedCourses, courseIds);
+    courseIds.forEach(courseId -> enrollments.enroll(user, courseId));
     boolean pathChanged = !storedPath.equals(courseIds);
     if (pathChanged) {
       db.update("DELETE FROM learning_path_courses WHERE user_id=?", user);
@@ -398,6 +399,36 @@ public class LearningPathService {
     }
   }
 
+  private void validatePathCourseRetention(
+      long user,
+      List<Long> storedPath,
+      List<Map<String,Object>> selectedCourses,
+      List<Long> requestedCourseIds
+  ) {
+    if (storedPath.isEmpty() || storedPath.equals(requestedCourseIds)) return;
+    Set<Long> requestedSet = new HashSet<>(requestedCourseIds);
+    Set<String> requestedLevels = selectedCourses.stream()
+        .map(c -> Objects.toString(c.get("level"), "").trim().toUpperCase(Locale.ROOT))
+        .filter(level -> !level.isBlank())
+        .collect(java.util.stream.Collectors.toSet());
+    for (Long existingId : storedPath) {
+      Map<String,Object> existing = course(existingId);
+      if (existing == null) continue;
+      enrichCourseProgress(user, existing);
+      String existingTitle = Objects.toString(existing.get("titleVi"), Objects.toString(existing.get("title"), ""));
+      if (bool(existing.get("courseInProgress"))) {
+        throw new IllegalArgumentException(
+            "Hãy hoàn thành khóa học đang học dở (" + existingTitle + ") trước khi thay đổi lộ trình.");
+      }
+      if (requestedSet.contains(existingId)) continue;
+      String existingLevel = Objects.toString(existing.get("level"), "").trim().toUpperCase(Locale.ROOT);
+      if (bool(existing.get("courseCompleted")) && !existingLevel.isBlank() && requestedLevels.contains(existingLevel)) {
+        throw new IllegalArgumentException(
+            "Không thể bỏ khóa học đã hoàn thành (" + existingTitle + ") khỏi lộ trình cùng trình độ.");
+      }
+    }
+  }
+
   private void enrichCourseProgress(long user, Map<String,Object> course) {
     long courseId = id(course, "id");
     var enrollmentRows = db.rows(
@@ -435,14 +466,27 @@ public class LearningPathService {
     }
     course.put("finalQuizId", finalQuizId);
     course.put("finalQuizPassed", finalQuizPassed);
+    long completedActivities = db.count(
+        "SELECT count(*) FROM activity_progress p JOIN lesson_activities a ON a.id=p.activity_id"
+            + " JOIN lessons l ON l.id=a.lesson_id"
+            + " WHERE p.user_id=? AND p.status='COMPLETED' AND l.course_id=? AND l.published=true",
+        user, courseId);
+    long submittedCourseQuizzes = db.count(
+        "SELECT count(*) FROM quiz_attempts qa JOIN quizzes q ON q.id=qa.quiz_id"
+            + " WHERE qa.user_id=? AND qa.status='SUBMITTED' AND q.course_id=?",
+        user, courseId);
     boolean allLessonsCompleted = totalLessons > 0 && completedLessons == totalLessons;
     boolean courseCompleted = allLessonsCompleted && (finalQuizId == null || finalQuizPassed);
+    boolean courseStarted = courseCompleted || completedLessons > 0 || completedActivities > 0 || submittedCourseQuizzes > 0;
     course.put("totalLessons", totalLessons);
     course.put("completedLessons", completedLessons);
+    course.put("completedActivities", completedActivities);
     course.put("inProgressLessons", inProgressLessons);
     course.put("progressPercentage", totalLessons == 0 ? 0L : completedLessons * 100 / totalLessons);
     course.put("allLessonsCompleted", allLessonsCompleted);
     course.put("courseCompleted", courseCompleted);
+    course.put("courseStarted", courseStarted);
+    course.put("courseInProgress", courseStarted && !courseCompleted);
     List<Map<String,Object>> nextLessons = enrollmentId == null
         ? db.rows("SELECT id,title,title_vi FROM lessons WHERE course_id=? AND published=true ORDER BY lesson_order,id LIMIT 1", courseId)
         : db.rows("SELECT l.id,l.title,l.title_vi FROM lessons l LEFT JOIN lesson_progress p"
