@@ -90,12 +90,23 @@ public class CoursePackageDraftUpdater {
   private Map<String,Long> upsertQuizzes(String name,long course,CoursePackageWorkbookRows book,Map<String,Long> lessons) {
     var existing=identities.entities(name,"QUIZ");Map<String,Long> ids=new HashMap<>();
     for(var row:book.rows("QUIZZES")) {
-      String key=row.get("quizKey");Long lesson="COURSE".equals(row.get("quizType"))?null:lessons.get(row.get("lessonKey"));
+      String key=row.get("quizKey");Long lesson=row.get("lessonKey").isBlank()?null:lessons.get(row.get("lessonKey"));
       var value=new ContentRequests.Quiz(row.get("titleEn"),row.get("descriptionEn"),row.get("quizType"),course,lesson,
           new BigDecimal(row.get("passingScore")),optionalInt(row,"timeLimitMinutes"),optionalInt(row,"maxAttempts"),
           yes(row,"randomizeQuestions"),blank(row.get("titleVi")),blank(row.get("descriptionVi")));
       long id=existing.containsKey(key)?existing.get(key).id():quizzes.create(value);
-      if(existing.containsKey(key))quizzes.edit(id,value);
+      if(existing.containsKey(key)) {
+        var current=db.one("SELECT lesson_id FROM quizzes WHERE id=?",id);
+        // Historical attempts prohibit moving a quiz. Legacy COURSE quizzes can keep a null lesson;
+        // their published QUIZ activity supplies the lesson association for readiness.
+        if(current.get("lessonId") == null && lesson != null
+            && db.count("SELECT count(*) FROM quiz_attempts WHERE quiz_id=?",id)>0) {
+          value=new ContentRequests.Quiz(row.get("titleEn"),row.get("descriptionEn"),row.get("quizType"),course,null,
+              new BigDecimal(row.get("passingScore")),optionalInt(row,"timeLimitMinutes"),optionalInt(row,"maxAttempts"),
+              yes(row,"randomizeQuestions"),blank(row.get("titleVi")),blank(row.get("descriptionVi")));
+        }
+        quizzes.edit(id,value);
+      }
       identities.put(name,"QUIZ",key,id,null);ids.put(key,id);
       if(yes(row,"isFinal"))courses.setFinalAssessment(course,id);
     }

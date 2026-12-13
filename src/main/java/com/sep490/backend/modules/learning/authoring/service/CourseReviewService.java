@@ -237,8 +237,10 @@ public class CourseReviewService {
         + " OR q.course_id<>c.id OR NOT EXISTS (SELECT 1 FROM quiz_questions qq"
         + " WHERE qq.quiz_id=q.id) OR EXISTS (SELECT 1 FROM quiz_questions qq JOIN questions x"
         + " ON x.id=qq.question_id WHERE qq.quiz_id=q.id AND x.status<>'PUBLISHED')"
-        + " OR NOT EXISTS (SELECT 1 FROM lesson_activities a"
-        + " WHERE a.quiz_id=q.id AND a.lesson_id=q.lesson_id AND a.status='PUBLISHED'))", courseId) > 0)
+        + " OR NOT EXISTS (SELECT 1 FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id"
+        + " WHERE a.quiz_id=q.id AND a.activity_type='QUIZ' AND a.status='PUBLISHED'"
+        + " AND l.course_id=c.id AND l.published=true AND l.publication_status='PUBLISHED'"
+        + " AND (q.lesson_id IS NULL OR q.lesson_id=l.id)))", courseId) > 0)
       issues.add("Set a published final course quiz and attach it to a lesson.");
     return issues;
   }

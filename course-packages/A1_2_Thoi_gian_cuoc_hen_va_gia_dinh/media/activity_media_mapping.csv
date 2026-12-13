@@ -1,0 +1,13 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b2/Vietnamese_family_daily_meal.jpg
+L01,A07,TEXT,Mẫu câu và cách sử dụng,imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/2d/Wall_clock_quartz.jpg
+L01,A07,TEXT,Mẫu câu và cách sử dụng,imageUrl,/media/bv-a1-02/L01/clock-reading.webp
+L01,A08,TEXT,Đọc ngữ liệu thực tế mô phỏng,imageUrl,/media/bv-a1-02/L01/daily-schedule.webp
+L02,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/9d/Tet_holiday_in_Vietnam.jpg
+L02,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/94/A_day_before_New_Year%27s_%28T%E1%BA%BFt%29_celebration.jpg
+L02,A08,TEXT,Đọc ngữ liệu thực tế mô phỏng,imageUrl,/media/bv-a1-02/L02/tet-visit-plan.webp
+L02,A08,TEXT,Đọc ngữ liệu thực tế mô phỏng,imageUrl,/media/bv-a1-02/L02/appointment-message.webp
+L03,A01,TEXT,Khám phá bối cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/d/dc/Black_H%27mong_family_%E2%80%93_Grandmother%2C_mother%2C_grandson-_Sapa_Vietnam.JPG
+L03,A03,TEXT,Văn hóa Việt Nam trong ngữ cảnh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/7d/M%C3%A2m_c%C6%A1m_gia_%C4%91%C3%ACnh_v%E1%BB%9Bi_c%C3%A1c_m%C3%B3n_canh%2C_rau%2C_c%C3%A1_v%C3%A0o_n%C4%83m_2016_%281%29.jpg
+L03,A03,TEXT,Văn hóa Việt Nam trong ngữ cảnh,imageUrl,/media/bv-a1-02/L03/forms-of-address.webp
+L03,A08,TEXT,Đọc ngữ liệu thực tế mô phỏng,imageUrl,/media/bv-a1-02/L03/family-tree.webp

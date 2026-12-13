@@ -1,0 +1,112 @@
+﻿lessonKey,activityOrder,proposedStableKey,activityType,titleVi
+L01,A01,BV-A2-01-L01-A01,TEXT,Khám phá bối cảnh tìm nhà tại Hà Nội
+L01,A02,BV-A2-01-L01-A02,VOCABULARY,Từ vựng trọng tâm
+L01,A03,BV-A2-01-L01-A03,TEXT,Nhà trong ngõ và cách gọi địa chỉ
+L01,A04,BV-A2-01-L01-A04,DIALOGUE,Hỏi chủ nhà về phòng trọ
+L01,A05,BV-A2-01-L01-A05,DIALOGUE,Hỏi tiện nghi và chi phí
+L01,A06,BV-A2-01-L01-A06,DIALOGUE,So sánh hai phòng với bạn
+L01,A07,BV-A2-01-L01-A07,TEXT,Mẫu câu và cách sử dụng
+L01,A08,BV-A2-01-L01-A08,TEXT,Đọc tin cho thuê phòng
+L01,A09,BV-A2-01-L01-A09,VIDEO,Video: Các phòng và cấu trúc nhà ở
+L01,A10,BV-A2-01-L01-A10,TEXT,So sánh hai phương án thuê nhà
+L01,A11,BV-A2-01-L01-A11,FLASHCARD,Ôn tập 24 từ vựng
+L01,A12,BV-A2-01-L01-A12,MATCHING,Ghép tên các phòng và tiện nghi
+L01,A13,BV-A2-01-L01-A13,MULTIPLE_CHOICE,Xác định tiện nghi có sẵn
+L01,A14,BV-A2-01-L01-A14,MULTIPLE_CHOICE,Chọn phòng theo ngân sách
+L01,A15,BV-A2-01-L01-A15,FILL_BLANK,Hoàn thành câu hỏi tiền thuê
+L01,A16,BV-A2-01-L01-A16,FILL_BLANK,Hoàn thành câu hỏi khoảng cách
+L01,A17,BV-A2-01-L01-A17,REORDER_SENTENCE,Sắp xếp câu hỏi tiện nghi
+L01,A18,BV-A2-01-L01-A18,REORDER_SENTENCE,Sắp xếp câu so sánh giá
+L01,A19,BV-A2-01-L01-A19,PRACTICE,Tính tổng tiền thuê và Wi-Fi
+L01,A20,BV-A2-01-L01-A20,PRACTICE,Xác định thông tin chưa được xác nhận
+L01,A21,BV-A2-01-L01-A21,TEXT,Đóng vai người thuê và chủ nhà
+L01,A22,BV-A2-01-L01-A22,QUIZ,Kiểm tra cuối bài
+L02,A01,BV-A2-01-L02-A01,TEXT,Khám phá bối cảnh đi chơi Hồ Gươm
+L02,A02,BV-A2-01-L02-A02,VOCABULARY,Từ vựng trọng tâm
+L02,A03,BV-A2-01-L02-A03,TEXT,Đi chợ hoa dịp Tết và thời tiết theo mùa
+L02,A04,BV-A2-01-L02-A04,DIALOGUE,Hỏi thời tiết trước khi đi chơi
+L02,A05,BV-A2-01-L02-A05,DIALOGUE,Thay đổi kế hoạch vì trời mưa
+L02,A06,BV-A2-01-L02-A06,DIALOGUE,Chuẩn bị đồ khi đi chợ hoa
+L02,A07,BV-A2-01-L02-A07,TEXT,Mẫu câu và cách sử dụng
+L02,A08,BV-A2-01-L02-A08,TEXT,Đọc bảng dự báo giả định
+L02,A09,BV-A2-01-L02-A09,VIDEO,Video: Học cách nói về thời tiết
+L02,A10,BV-A2-01-L02-A10,TEXT,Đọc hai phương án đi chơi
+L02,A11,BV-A2-01-L02-A11,FLASHCARD,Ôn tập 24 từ vựng
+L02,A12,BV-A2-01-L02-A12,MATCHING,Ghép từ chỉ thời tiết
+L02,A13,BV-A2-01-L02-A13,MULTIPLE_CHOICE,Xác định thời tiết buổi chiều
+L02,A14,BV-A2-01-L02-A14,MULTIPLE_CHOICE,Chọn hoạt động nếu trời mưa
+L02,A15,BV-A2-01-L02-A15,FILL_BLANK,Hoàn thành cấu trúc điều kiện
+L02,A16,BV-A2-01-L02-A16,FILL_BLANK,Hoàn thành câu nguyên nhân
+L02,A17,BV-A2-01-L02-A17,REORDER_SENTENCE,Sắp xếp câu điều kiện
+L02,A18,BV-A2-01-L02-A18,REORDER_SENTENCE,Sắp xếp câu chuẩn bị đi chơi
+L02,A19,BV-A2-01-L02-A19,PRACTICE,Chọn thời điểm đi dạo
+L02,A20,BV-A2-01-L02-A20,PRACTICE,Đề xuất kế hoạch thay thế
+L02,A21,BV-A2-01-L02-A21,TEXT,Lập kế hoạch và xác nhận với bạn
+L02,A22,BV-A2-01-L02-A22,QUIZ,Kiểm tra cuối bài
+L03,A01,BV-A2-01-L03-A01,TEXT,Khám phá bối cảnh học tiếng Việt tại trường
+L03,A02,BV-A2-01-L03-A02,VOCABULARY,Từ vựng trọng tâm
+L03,A03,BV-A2-01-L03-A03,TEXT,Văn hóa tôn sư trọng đạo và ngày 20/11
+L03,A04,BV-A2-01-L03-A04,DIALOGUE,Hỏi lịch học tiếng Việt
+L03,A05,BV-A2-01-L03-A05,DIALOGUE,Xin phép nghỉ học
+L03,A06,BV-A2-01-L03-A06,DIALOGUE,Chúc mừng và hẹn gặp cô giáo
+L03,A07,BV-A2-01-L03-A07,TEXT,Mẫu câu và cách sử dụng
+L03,A08,BV-A2-01-L03-A08,TEXT,Đọc thời khóa biểu
+L03,A09,BV-A2-01-L03-A09,VIDEO,Video: Hội thoại về trường học
+L03,A10,BV-A2-01-L03-A10,TEXT,Đọc thông báo đổi lịch học
+L03,A11,BV-A2-01-L03-A11,FLASHCARD,Ôn tập 24 từ vựng
+L03,A12,BV-A2-01-L03-A12,MATCHING,Ghép từ về hoạt động học tập
+L03,A13,BV-A2-01-L03-A13,MULTIPLE_CHOICE,Đọc thời khóa biểu
+L03,A14,BV-A2-01-L03-A14,MULTIPLE_CHOICE,Xác định phòng học mới
+L03,A15,BV-A2-01-L03-A15,FILL_BLANK,Hoàn thành lời xin phép
+L03,A16,BV-A2-01-L03-A16,FILL_BLANK,Hoàn thành lời chúc 20/11
+L03,A17,BV-A2-01-L03-A17,REORDER_SENTENCE,Sắp xếp câu hỏi lịch học
+L03,A18,BV-A2-01-L03-A18,REORDER_SENTENCE,Sắp xếp lời xin phép
+L03,A19,BV-A2-01-L03-A19,PRACTICE,Xác định giờ học và môn học
+L03,A20,BV-A2-01-L03-A20,PRACTICE,Xử lý tình huống đổi lịch
+L03,A21,BV-A2-01-L03-A21,TEXT,Viết lời chúc và tin nhắn hẹn giáo viên
+L03,A22,BV-A2-01-L03-A22,QUIZ,Kiểm tra cuối bài
+L04,A01,BV-A2-01-L04-A01,TEXT,Khám phá bối cảnh làng gốm Bát Tràng
+L04,A02,BV-A2-01-L04-A02,VOCABULARY,Từ vựng trọng tâm
+L04,A03,BV-A2-01-L04-A03,TEXT,Nghề gốm và văn hóa làng nghề
+L04,A04,BV-A2-01-L04-A04,DIALOGUE,Hỏi nghề nghiệp
+L04,A05,BV-A2-01-L04-A05,DIALOGUE,Phỏng vấn người thợ gốm
+L04,A06,BV-A2-01-L04-A06,DIALOGUE,Hỏi giờ và lịch làm việc
+L04,A07,BV-A2-01-L04-A07,TEXT,Mẫu câu và cách sử dụng
+L04,A08,BV-A2-01-L04-A08,TEXT,Đọc hồ sơ ba người lao động giả định
+L04,A09,BV-A2-01-L04-A09,VIDEO,Video: Nghề làm gốm Bát Tràng
+L04,A10,BV-A2-01-L04-A10,TEXT,Đọc quy trình làm gốm
+L04,A11,BV-A2-01-L04-A11,FLASHCARD,Ôn tập 24 từ vựng
+L04,A12,BV-A2-01-L04-A12,MATCHING,Ghép nghề nghiệp với nơi làm việc
+L04,A13,BV-A2-01-L04-A13,MULTIPLE_CHOICE,Xác định nghề qua hồ sơ
+L04,A14,BV-A2-01-L04-A14,MULTIPLE_CHOICE,Xác định công đoạn làm gốm
+L04,A15,BV-A2-01-L04-A15,FILL_BLANK,Hoàn thành mẫu hỏi nghề
+L04,A16,BV-A2-01-L04-A16,FILL_BLANK,Hoàn thành câu nói nơi làm việc
+L04,A17,BV-A2-01-L04-A17,REORDER_SENTENCE,Sắp xếp câu giới thiệu nghề nghiệp
+L04,A18,BV-A2-01-L04-A18,REORDER_SENTENCE,Sắp xếp câu mô tả giờ làm
+L04,A19,BV-A2-01-L04-A19,PRACTICE,Đọc hồ sơ và xác định giờ làm
+L04,A20,BV-A2-01-L04-A20,PRACTICE,Xác định trình tự công việc
+L04,A21,BV-A2-01-L04-A21,TEXT,Phỏng vấn người thợ gốm giả định
+L04,A22,BV-A2-01-L04-A22,QUIZ,Kiểm tra cuối bài
+L05,A01,BV-A2-01-L05-A01,TEXT,Khám phá trang phục và đồ lưu niệm Việt Nam
+L05,A02,BV-A2-01-L05-A02,VOCABULARY,Từ vựng trọng tâm
+L05,A03,BV-A2-01-L05-A03,TEXT,Văn hóa áo dài và nón lá
+L05,A04,BV-A2-01-L05-A04,DIALOGUE,Hỏi màu sắc áo dài
+L05,A05,BV-A2-01-L05-A05,DIALOGUE,Hỏi chất liệu đồ vật
+L05,A06,BV-A2-01-L05-A06,DIALOGUE,So sánh và chọn quà
+L05,A07,BV-A2-01-L05-A07,TEXT,Mẫu câu và cách sử dụng
+L05,A08,BV-A2-01-L05-A08,TEXT,Đọc bảng thông tin sản phẩm
+L05,A09,BV-A2-01-L05-A09,VIDEO,Video: Màu sắc trong tiếng Việt
+L05,A10,BV-A2-01-L05-A10,TEXT,Đọc sơ đồ chọn quà lưu niệm
+L05,A11,BV-A2-01-L05-A11,FLASHCARD,Ôn tập 24 từ vựng
+L05,A12,BV-A2-01-L05-A12,MATCHING,Ghép từ chỉ màu và chất liệu
+L05,A13,BV-A2-01-L05-A13,MULTIPLE_CHOICE,Xác định màu của áo dài
+L05,A14,BV-A2-01-L05-A14,MULTIPLE_CHOICE,So sánh giá hai món quà
+L05,A15,BV-A2-01-L05-A15,FILL_BLANK,Hoàn thành câu hỏi chất liệu
+L05,A16,BV-A2-01-L05-A16,FILL_BLANK,Hoàn thành cấu trúc so sánh
+L05,A17,BV-A2-01-L05-A17,REORDER_SENTENCE,Sắp xếp câu mô tả đồ vật
+L05,A18,BV-A2-01-L05-A18,REORDER_SENTENCE,Sắp xếp câu giải thích lựa chọn
+L05,A19,BV-A2-01-L05-A19,PRACTICE,Chọn quà theo ngân sách
+L05,A20,BV-A2-01-L05-A20,PRACTICE,Chọn món quà phù hợp sở thích
+L05,A21,BV-A2-01-L05-A21,TEXT,Đóng vai khách mua quà và người bán
+L05,A22,BV-A2-01-L05-A22,QUIZ,Kiểm tra cuối bài
+L05,A23,BV-A2-01-L05-A23,QUIZ,Bài kiểm tra cuối khóa

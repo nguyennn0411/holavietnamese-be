@@ -56,14 +56,8 @@ public class CoursePackageInitializer implements ApplicationRunner {
     var previous = db.rows("SELECT checksum,status,course_id FROM course_package_imports WHERE package_name=?", name);
     String code = courseCode(bytes);
 
-    if (!previous.isEmpty() && checksum.equals(previous.getFirst().get("checksum"))
-        && "COMPLETE".equals(previous.getFirst().get("status"))) {
-      long existingId = ((Number) previous.getFirst().get("courseId")).longValue();
-      if (!autoPublish || isFullyPublished(existingId)) {
-        log.info("Course package {} unchanged; skipped", name);
-        return;
-      }
-    }
+    // Even an unchanged COMPLETE package may contain legacy Final Assessment associations.
+    // The media and publication repair is idempotent and preserves entity identities.
 
     Long existingUntrackedCourseId = null;
     if (previous.isEmpty()) {
@@ -108,15 +102,6 @@ public class CoursePackageInitializer implements ApplicationRunner {
       }
       log.info("Course package {} synchronized course {} (autoPublish={})", name, courseId, autoPublish);
     }
-  }
-
-  private boolean isFullyPublished(long courseId) {
-    var rows = db.rows("SELECT status FROM courses WHERE id=?", courseId);
-    if (rows.isEmpty() || !"PUBLISHED".equals(rows.getFirst().get("status"))) {
-      return false;
-    }
-    return db.count("SELECT count(*) FROM lessons WHERE course_id=? AND publication_status<>'ARCHIVED' AND (publication_status<>'PUBLISHED' OR published=false)", courseId) == 0
-        && db.count("SELECT count(*) FROM quizzes WHERE course_id=? AND status<>'ARCHIVED' AND status<>'PUBLISHED'", courseId) == 0;
   }
 
   private static String courseCode(byte[] bytes) throws Exception {

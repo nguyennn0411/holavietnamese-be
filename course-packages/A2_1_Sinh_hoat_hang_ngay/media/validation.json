@@ -1,0 +1,69 @@
+{
+  "courseCode": "BV-A2-01",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 5,
+  "estimatedMinutes": 300,
+  "activities": 111,
+  "activitiesByLesson": {
+    "L01": 22,
+    "L02": 22,
+    "L03": 22,
+    "L04": 22,
+    "L05": 23
+  },
+  "activityCounts": {
+    "TEXT": 30,
+    "VOCABULARY": 5,
+    "DIALOGUE": 15,
+    "VIDEO": 5,
+    "FLASHCARD": 5,
+    "MATCHING": 5,
+    "MULTIPLE_CHOICE": 10,
+    "FILL_BLANK": 10,
+    "REORDER_SENTENCE": 10,
+    "PRACTICE": 10,
+    "QUIZ": 6
+  },
+  "questions": 80,
+  "questionsByQuiz": {
+    "Q01": 10,
+    "Q02": 10,
+    "Q03": 10,
+    "Q04": 10,
+    "Q05": 10,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 25,
+    "MULTIPLE_SELECT": 10,
+    "TRUE_FALSE": 5,
+    "FILL_BLANK": 15,
+    "MATCHING": 10,
+    "REORDER_SENTENCE": 15
+  },
+  "scoredPracticeActivities": 45,
+  "vocabularyOccurrences": 120,
+  "vocabularyWithImages": 0,
+  "dialogues": 15,
+  "videos": 5,
+  "realPhotoSources": 10,
+  "photoMetadataVerification": "All ten author/license fields checked against Commons file pages or indexed content. Actual image bytes not retrieved. IMG06 changed to a verified 20 November 2017 teacher gathering photograph; IMG09 has personality rights notice, use only documentary educational context, not endorsement. Confirm additional rights if needed.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 10,
+  "photoDownload": "curl: (6) Could not resolve host: upload.wikimedia.org; backend runtime downloads required",
+  "videoPlayback": "NOT_TESTED",
+  "runtimeImport": "NOT_RUN",
+  "publication": "NOT_TESTED",
+  "finalAssessment": "QF COURSE isFinal=true lessonKey=L05 QUIZ A23. Runtime ownership and readiness must be verified.",
+  "mediaPathMappings": 50,
+  "editorialNotes": [
+    "Approved activities and quiz content preserved, with bilingual prompts/explanations and explicit reorder target instructions; choices in target language where needed to avoid giving away answers.",
+    "All image-based practices have parallel textual data for accessibility.",
+    "Broad Northern segmental IPA approximation and tone labels; not expert reviewed.",
+    "Graphics use fictional listings, forecasts, schedules and prices; not live data or market quotes.",
+    "Activity identities CSV supplemental, not guaranteed supported by importer.",
+    "Free course and maxAttempts=3 follow previous course convention."
+  ],
+  "xlsxRoundTrip": "PASS: all exported worksheet cell values match source data, including JSON and booleans"
+}

@@ -1,0 +1,65 @@
+﻿lessonKey,previousActivityOrder,newActivityOrder,proposedStableKey,activityType,titleVi
+L01,A01,A01,L01-legacy-01,TEXT,Khám phá bối cảnh
+L01,A02,A02,L01-legacy-02,VOCABULARY,Từ vựng trọng tâm
+L01,A03,A03,L01-legacy-03,TEXT,Văn hóa Việt Nam trong ngữ cảnh
+L01,A04,A04,L01-legacy-04,DIALOGUE,Hẹn giờ ăn cơm
+L01,A05,A05,L01-legacy-05,DIALOGUE,Báo giờ đến
+L01,,A06,L01-new-06,DIALOGUE,Báo về muộn
+L01,A06,A07,L01-legacy-06,TEXT,Mẫu câu và cách sử dụng
+L01,A07,A08,L01-legacy-07,TEXT,Đọc ngữ liệu thực tế mô phỏng
+L01,A08,A09,L01-legacy-08,VIDEO,Video: Hỏi và nói giờ
+L01,A09,A10,L01-legacy-09,FLASHCARD,Ôn tập thẻ ghi nhớ
+L01,A10,A11,L01-legacy-10,MATCHING,Ghép cặp
+L01,A11,A12,L01-legacy-11,MULTIPLE_CHOICE,Chọn cách diễn đạt đúng
+L01,A12,A13,L01-legacy-12,MULTIPLE_CHOICE,Đọc và chọn đáp án
+L01,A13,A14,L01-legacy-13,FILL_BLANK,Hoàn thành câu
+L01,A14,A15,L01-legacy-14,FILL_BLANK,Hoàn thành mẫu câu
+L01,,A16,L01-new-16,REORDER_SENTENCE,Sắp xếp câu hỏi / giới thiệu
+L01,,A17,L01-new-17,REORDER_SENTENCE,Sắp xếp lời đáp / lời mời
+L01,A15,A18,L01-legacy-15,PRACTICE,Vận dụng tình huống
+L01,A17,A19,L01-legacy-17,TEXT,Nhiệm vụ vận dụng mở
+L01,A18,A20,L01-legacy-18,QUIZ,Kiểm tra cuối bài
+L02,A01,A01,L02-legacy-01,TEXT,Khám phá bối cảnh
+L02,A02,A02,L02-legacy-02,VOCABULARY,Từ vựng trọng tâm
+L02,A03,A03,L02-legacy-03,TEXT,Văn hóa Việt Nam trong ngữ cảnh
+L02,A04,A04,L02-legacy-04,DIALOGUE,Hẹn thăm ông bà
+L02,A05,A05,L02-legacy-05,DIALOGUE,Đổi lịch hẹn
+L02,,A06,L02-new-06,DIALOGUE,Xác nhận lịch thăm ngày Tết
+L02,A06,A07,L02-legacy-06,TEXT,Mẫu câu và cách sử dụng
+L02,A07,A08,L02-legacy-07,TEXT,Đọc ngữ liệu thực tế mô phỏng
+L02,A08,A09,L02-legacy-08,VIDEO,"Video: Thứ, ngày và cuộc hẹn"
+L02,A09,A10,L02-legacy-09,FLASHCARD,Ôn tập thẻ ghi nhớ
+L02,A10,A11,L02-legacy-10,MATCHING,Ghép cặp
+L02,A11,A12,L02-legacy-11,MULTIPLE_CHOICE,Chọn cách diễn đạt đúng
+L02,A12,A13,L02-legacy-12,MULTIPLE_CHOICE,Đọc và chọn đáp án
+L02,A13,A14,L02-legacy-13,FILL_BLANK,Hoàn thành câu
+L02,A14,A15,L02-legacy-14,FILL_BLANK,Hoàn thành mẫu câu
+L02,,A16,L02-new-16,REORDER_SENTENCE,Sắp xếp câu hỏi / giới thiệu
+L02,,A17,L02-new-17,REORDER_SENTENCE,Sắp xếp lời đáp / lời mời
+L02,A15,A18,L02-legacy-15,PRACTICE,Vận dụng tình huống
+L02,A17,A19,L02-legacy-17,TEXT,Nhiệm vụ vận dụng mở
+L02,A18,A20,L02-legacy-18,QUIZ,Kiểm tra cuối bài
+L03,A01,A01,L03-legacy-01,TEXT,Khám phá bối cảnh
+L03,A02,A02,L03-legacy-02,VOCABULARY,Từ vựng trọng tâm
+L03,A03,A03,L03-legacy-03,TEXT,Văn hóa Việt Nam trong ngữ cảnh
+L03,A04,A04,L03-legacy-04,DIALOGUE,Giới thiệu gia đình
+L03,A05,A05,L03-legacy-05,DIALOGUE,Mời cơm
+L03,,A06,L03-new-06,DIALOGUE,Hỏi về ông bà
+L03,A06,A07,L03-legacy-06,TEXT,Mẫu câu và cách sử dụng
+L03,A07,A08,L03-legacy-07,TEXT,Đọc ngữ liệu thực tế mô phỏng
+L03,A08,A09,L03-legacy-08,VIDEO,Video: Gia đình và cách xưng hô
+L03,A09,A10,L03-legacy-09,FLASHCARD,Ôn tập thẻ ghi nhớ
+L03,A10,A11,L03-legacy-10,MATCHING,Ghép cặp
+L03,A11,A12,L03-legacy-11,MULTIPLE_CHOICE,Chọn cách diễn đạt đúng
+L03,A12,A13,L03-legacy-12,MULTIPLE_CHOICE,Đọc và chọn đáp án
+L03,A13,A14,L03-legacy-13,FILL_BLANK,Hoàn thành câu
+L03,A14,A15,L03-legacy-14,FILL_BLANK,Hoàn thành mẫu câu
+L03,,A16,L03-new-16,REORDER_SENTENCE,Sắp xếp câu hỏi / giới thiệu
+L03,,A17,L03-new-17,REORDER_SENTENCE,Sắp xếp lời đáp / lời mời
+L03,A15,A18,L03-legacy-15,PRACTICE,Vận dụng tình huống
+L03,A17,A19,L03-legacy-17,TEXT,Nhiệm vụ vận dụng mở
+L03,A18,A20,L03-legacy-18,QUIZ,Kiểm tra cuối bài
+L03,A19,A21,L03-legacy-19,QUIZ,Bài kiểm tra cuối khóa
+L01,A16,,,PRACTICE,Vận dụng: hoàn thành lời đáp (retired)
+L02,A16,,,PRACTICE,Vận dụng: hoàn thành lời đáp (retired)
+L03,A16,,,PRACTICE,Vận dụng: hoàn thành lời đáp (retired)

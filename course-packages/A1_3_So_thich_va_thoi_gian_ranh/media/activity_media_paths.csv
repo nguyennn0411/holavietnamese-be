@@ -1,0 +1,26 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/88/Cafe%2C_Dinh_Tien_Hoang_street%2C_Hanoi.jpg
+L01,A03,TEXT,Văn hóa thưởng thức cà phê phin,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/3/32/Saigon_cafe_filtre_01.jpg
+L01,A08,TEXT,Đọc phiếu khảo sát sở thích,illustrations[0].imageUrl,/media/bv-a1-03/L01/hobby-survey.webp
+L01,A09,VIDEO,Video: Học cách nói về sở thích,videoUrl,https://www.youtube.com/watch?v=C51_3RhwlO0
+L01,A09,VIDEO,Video: Học cách nói về sở thích,embedUrl,https://www.youtube.com/embed/C51_3RhwlO0
+L01,A10,VIDEO,Video: Khám phá cách pha cà phê phin,videoUrl,https://www.youtube.com/watch?v=0oFpCYY60zs
+L01,A10,VIDEO,Video: Khám phá cách pha cà phê phin,embedUrl,https://www.youtube.com/embed/0oFpCYY60zs
+L01,A19,PRACTICE,Đọc phiếu khảo sát và trả lời,illustrations[0].imageUrl,/media/bv-a1-03/L01/hobby-survey.webp
+L01,A20,TEXT,Phỏng vấn bạn và giới thiệu ba sở thích,illustrations[0].imageUrl,/media/bv-a1-03/L01/hobby-interview.webp
+L02,A01,TEXT,Khám phá bối cảnh,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/6a/Taichi_exercise_at_Ng%E1%BB%8Dc_S%C6%A1n_Temple_02-12-2013.jpg
+L02,A03,TEXT,Văn hóa sinh hoạt thể thao tại công viên,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/5/59/Infanoj_ludas_badmintonon_en_la_parko_Tao_Dan_01.jpg
+L02,A08,TEXT,Đọc lịch tập thể thao trong tuần,illustrations[0].imageUrl,/media/bv-a1-03/L02/weekly-sports-schedule.webp
+L02,A09,VIDEO,Video: Học trạng từ chỉ tần suất,videoUrl,https://www.youtube.com/watch?v=XT4l-hAlWDY
+L02,A09,VIDEO,Video: Học trạng từ chỉ tần suất,embedUrl,https://www.youtube.com/embed/XT4l-hAlWDY
+L02,A10,TEXT,Phân biệt các mức độ tần suất,illustrations[0].imageUrl,/media/bv-a1-03/L02/frequency-scale.webp
+L02,A14,MULTIPLE_CHOICE,Đọc lịch và xác định số buổi tập,illustrations[0].imageUrl,/media/bv-a1-03/L02/weekly-sports-schedule.webp
+L02,A19,PRACTICE,Đọc lịch tập của Minh và trả lời,illustrations[0].imageUrl,/media/bv-a1-03/L02/weekly-sports-schedule.webp
+L03,A01,TEXT,Khám phá bối cảnh,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c4/Mua_lan.JPG
+L03,A01,TEXT,Khám phá bối cảnh,illustrations[1].imageUrl,https://upload.wikimedia.org/wikipedia/commons/d/d6/Mid-Autumn_Star_DN.JPG
+L03,A03,TEXT,"Văn hóa Trung thu, múa lân và bánh Trung thu",illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/2/2a/Different_flavours_of_Vietnamese_mid-Autumn_festival_moon_cakes_%282017%29.jpg
+L03,A08,TEXT,Đọc chương trình Trung thu giả định,illustrations[0].imageUrl,/media/bv-a1-03/L03/mid-autumn-program.webp
+L03,A09,VIDEO,Video: Khám phá Tết Trung thu Việt Nam,videoUrl,https://www.youtube.com/watch?v=cg4uICm80dk
+L03,A09,VIDEO,Video: Khám phá Tết Trung thu Việt Nam,embedUrl,https://www.youtube.com/embed/cg4uICm80dk
+L03,A10,TEXT,Đọc đoạn tin nhắn rủ bạn đi chơi,illustrations[0].imageUrl,/media/bv-a1-03/L03/invitation-message.webp
+L03,A19,PRACTICE,Đọc chương trình và chọn giờ hẹn,illustrations[0].imageUrl,/media/bv-a1-03/L03/mid-autumn-program.webp

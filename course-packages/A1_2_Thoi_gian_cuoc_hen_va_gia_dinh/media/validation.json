@@ -1,0 +1,62 @@
+{
+  "courseCode": "BV-A1-02",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 1,
+  "lessons": 3,
+  "estimatedMinutes": 150,
+  "activities": 61,
+  "activitiesByLesson": {
+    "L01": 20,
+    "L02": 20,
+    "L03": 21
+  },
+  "activityCounts": {
+    "TEXT": 15,
+    "VOCABULARY": 3,
+    "DIALOGUE": 9,
+    "VIDEO": 3,
+    "FLASHCARD": 3,
+    "MATCHING": 3,
+    "MULTIPLE_CHOICE": 6,
+    "FILL_BLANK": 6,
+    "REORDER_SENTENCE": 6,
+    "PRACTICE": 3,
+    "QUIZ": 4
+  },
+  "questions": 60,
+  "questionsByQuiz": {
+    "Q01": 10,
+    "Q02": 10,
+    "Q03": 10,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 18,
+    "MULTIPLE_SELECT": 6,
+    "TRUE_FALSE": 6,
+    "FILL_BLANK": 12,
+    "MATCHING": 6,
+    "REORDER_SENTENCE": 12
+  },
+  "vocabularyOccurrences": 60,
+  "vocabularyWithImages": 0,
+  "dialogues": 9,
+  "videos": 3,
+  "realPhotoSources": 6,
+  "expectedRealPhotoSources": 7,
+  "unresolvedSource": "IMG04 – ảnh lịch bloc Tết chưa xác minh được nguồn hợp lệ",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 6,
+  "photoDownload": "DNS resolution failed; runtime Wikimedia download required",
+  "videoPlayback": "NOT_TESTED",
+  "runtimeImport": "NOT_RUN",
+  "publication": "NOT_TESTED",
+  "finalAssessment": "QF COURSE isFinal=true lessonKey=L03 activity at A21. Validate runtime ownership and readiness.",
+  "identityMigration": "Supplemental CSV documents old-to-new activity identities. Confirm importer reads it or perform safe reconciliation; never blindly match by row position. New/revised questions have distinct keys; preserve historical question versions/attempts.",
+  "editorialNotes": [
+    "Approved design retained; six local diagrams authored with exact geometry and bilingual labels.",
+    "IMG04 intentionally omitted from workbook; GRAPHIC-03 supports reading a fictional Tet schedule, not a real lunar/Gregorian date conversion.",
+    "Reorder targets use explicit wording where alternative Vietnamese orders could otherwise be valid.",
+    "IPA is broad Northern reference, not expert-reviewed."
+  ]
+}
