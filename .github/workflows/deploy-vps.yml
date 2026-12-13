@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-backend
@@ -56,8 +57,20 @@ jobs:
 
           ls -lh
 
-      - name: Deploy Backend to VPS
+      - name: Upload Backend Artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-release-${{ github.run_id }}
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+      - name: Pull and Deploy Backend on VPS
         env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
@@ -76,61 +89,52 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
           SSH_OPTIONS=(
+            -T
             -i "$HOME/.ssh/deploy_key"
             -o StrictHostKeyChecking=yes
             -o IdentitiesOnly=yes
             -o BatchMode=yes
-            -o ConnectTimeout=30
+            -o ConnectTimeout=20
             -o ServerAliveInterval=15
             -o ServerAliveCountMax=4
             -p "$VPS_PORT"
           )
 
           REMOTE="$VPS_USER@$VPS_HOST"
-          RELEASE="/home/hola-deploy/releases/backend"
-          INCOMING="$RELEASE/.incoming-${GITHUB_RUN_ID}"
+
+          echo "===== CHECKING VPS CONNECTION ====="
 
           ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
-            "mkdir -p '$INCOMING'"
+            "test -x /usr/local/bin/hola-pull-release"
 
-          SUCCESS=false
+          echo "===== REQUESTING ARTIFACT DOWNLOAD URL ====="
 
-          for ATTEMPT in 1 2 3; do
-            echo "Upload attempt: $ATTEMPT"
+          DOWNLOAD_URL=$(curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 20 \
+            --output /dev/null \
+            --write-out '%{redirect_url}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
 
-            if rsync -rt \
-              --partial \
-              --checksum \
-              --timeout=120 \
-              --chmod=F600 \
-              --info=progress2 \
-              -e "ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -p $VPS_PORT" \
-              release/ \
-              "$REMOTE:$INCOMING/"; then
-
-              SUCCESS=true
-              break
-            fi
-
-            if [ "$ATTEMPT" -lt 3 ]; then
-              sleep 15
-            fi
-          done
-
-          if [ "$SUCCESS" != true ]; then
-            echo "Artifact upload failed"
+          if [[ "$DOWNLOAD_URL" != https://* ]]; then
+            echo "Cannot obtain artifact download URL"
             exit 1
           fi
 
-          ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
-            "set -e;
-             cd '$INCOMING';
-             sha256sum -c SHA256SUMS;
-             mv app.jar '$RELEASE/app.jar';
-             mv course-packages.tar.gz '$RELEASE/course-packages.tar.gz';
-             mv SHA256SUMS '$RELEASE/SHA256SUMS';
-             sudo -n /usr/local/bin/hola-deploy-backend;
-             rmdir '$INCOMING'"
+          echo "::add-mask::$DOWNLOAD_URL"
+
+          echo "===== STARTING HTTPS PULL DEPLOYMENT ====="
+
+          printf '%s\n' "$DOWNLOAD_URL" | \
+            ssh "${SSH_OPTIONS[@]}" "$REMOTE" \
+            "/usr/local/bin/hola-pull-release backend"
+
+          unset DOWNLOAD_URL
 
       - name: Verify Public API
         run: |
