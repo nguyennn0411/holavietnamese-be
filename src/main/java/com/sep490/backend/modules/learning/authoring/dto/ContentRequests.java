@@ -131,7 +131,7 @@ public final class ContentRequests {
       Long lessonId,
       @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal passingScore,
       @Min(1) Integer timeLimitMinutes,
-      @Min(1) Integer maxAttempts,
+      Integer maxAttempts,
       boolean randomizeQuestions, @Size(max=200) String titleVi, String descriptionVi) {
     public Quiz(String title,String description,String quizType,Long courseId,Long lessonId,BigDecimal passingScore,
         Integer timeLimitMinutes,Integer maxAttempts,boolean randomizeQuestions) {

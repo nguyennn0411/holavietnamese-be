@@ -469,14 +469,21 @@ class LearningContentIntegrationTests {
   }
 
   @Test
-  void doubleSubmitRejectedAndMaxAttemptsEnforced() {
+  void doubleSubmitRejectedButQuizCanBeRetakenWithoutLimit() {
+    assertThat(db.one("SELECT max_attempts FROM quizzes WHERE id=?", quiz).get("maxAttempts")).isNull();
     long id = start();
+    quizzes.save(user, id, question, answer("a"));
     quizzes.submit(user, id);
     assertThatThrownBy(() -> quizzes.submit(user, id)).hasMessageContaining("already");
-    long retry = start();
-    assertThat(retry).isNotEqualTo(id);
-    quizzes.submit(user, retry);
-    assertThatThrownBy(this::start).hasMessageContaining("limit");
+    for (int i = 0; i < 11; i++) {
+      long retry = start();
+      assertThat(retry).isNotEqualTo(id);
+      assertThat(quizzes.submit(user, retry).get("passed")).isEqualTo(false);
+    }
+    assertThat(progress.lessonProgress(user, lesson).get("completed")).isEqualTo(true);
+    assertThat(db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=?", user, quiz)).isEqualTo(12);
+    assertThat(db.count("SELECT count(*) FROM learning_events WHERE user_id=? AND entity_id=? AND event_type='QUIZ_PASSED'", user, quiz)).isEqualTo(1);
+    assertThat(((Number)db.one("SELECT best_score FROM lesson_progress WHERE lesson_id=? AND enrollment_id=(SELECT id FROM enrollments WHERE user_id=? AND course_id=?)", lesson, user, course).get("bestScore")).intValue()).isEqualTo(100);
   }
 
   @Test
@@ -486,6 +493,7 @@ class LearningContentIntegrationTests {
         "UPDATE quiz_attempts SET expires_at=? WHERE id=?",
         java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(1)),
         id);
+    assertThat(quizzes.detail(quiz, false, user)).doesNotContainKey("activeAttempt");
     assertThatThrownBy(() -> quizzes.save(user, id, question, answer("a")))
         .hasMessageContaining("expired");
     assertThat(quizzes.submit(user, id).get("passed")).isEqualTo(false);

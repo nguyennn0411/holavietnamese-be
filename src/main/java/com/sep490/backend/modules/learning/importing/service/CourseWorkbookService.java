@@ -100,7 +100,7 @@ public class CourseWorkbookService {
       courses.editLesson(lessons.get(l.get("lessonKey")),new ContentRequests.Lesson(l.get("code"),l.get("slug"),l.get("titleEn"),l.get("descriptionEn"),l.get("lessonType"),integer(l,"estimatedMinutes"),Arrays.stream(l.get("prerequisiteKeys").split(";")).map(String::strip).map(lessons::get).toList(),l.get("learningObjectiveEn"),blank(l.get("titleVi")),blank(l.get("descriptionVi")),blank(l.get("learningObjectiveVi"))));
     for(var q:book.rows("QUIZZES")) {
       Long lesson=q.get("lessonKey").isBlank()?null:lessons.get(q.get("lessonKey"));
-      long quiz=quizzes.create(new ContentRequests.Quiz(q.get("titleEn"),q.get("descriptionEn"),q.get("quizType"),courseId,lesson,new BigDecimal(q.get("passingScore")),optionalInt(q,"timeLimitMinutes"),optionalInt(q,"maxAttempts"),yes(q,"randomizeQuestions"),blank(q.get("titleVi")),blank(q.get("descriptionVi"))));
+      long quiz=quizzes.create(new ContentRequests.Quiz(q.get("titleEn"),q.get("descriptionEn"),q.get("quizType"),courseId,lesson,new BigDecimal(q.get("passingScore")),optionalInt(q,"timeLimitMinutes"),null,yes(q,"randomizeQuestions"),blank(q.get("titleVi")),blank(q.get("descriptionVi"))));
       quizIds.put(q.get("quizKey"),quiz);
       if(yes(q,"isFinal")) courses.setFinalAssessment(courseId,quiz);
     }
@@ -160,7 +160,7 @@ public class CourseWorkbookService {
       if(q.get("titleEn").length()>200||q.get("titleVi").length()>200)error(q,errors,"tên quiz vượt quá 200 ký tự.");
       if(q.get("quizType").equals("LESSON")&&q.get("lessonKey").isBlank()) error(q,errors,"quiz LESSON cần lessonKey.");
       try {double score=Double.parseDouble(q.get("passingScore"));if(score<0||score>100) throw new NumberFormatException();}catch(NumberFormatException ex){error(q,errors,"passingScore phải từ 0 đến 100.");}
-      positiveOptional(q,"timeLimitMinutes",errors);positiveOptional(q,"maxAttempts",errors);
+      positiveOptional(q,"timeLimitMinutes",errors);
       booleanValue(q,"randomizeQuestions",errors);booleanValue(q,"isFinal",errors);
       if(yes(q,"isFinal")){finalCount++;if(!q.get("quizType").equals("COURSE")) error(q,errors,"quiz cuối khóa phải có quizType COURSE.");}
     }
