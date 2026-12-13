@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 import com.sep490.backend.common.exception.ContentException;
+import com.sep490.backend.common.exception.LearningException;
 import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.modules.learning.course.service.CourseService;
 import com.sep490.backend.modules.learning.path.dto.LearningPathRequests;
@@ -34,16 +35,16 @@ class LearningPathServiceTests {
     var missingLevel = new LearningPathRequests.Preferences(null, "PROFILE", List.of(), 15, null);
 
     assertThatThrownBy(() -> service.updatePreferences(3L, missingSource))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(LearningException.class)
         .hasMessageContaining("cùng nhau");
     assertThatThrownBy(() -> service.updatePreferences(3L, missingLevel))
-        .isInstanceOf(IllegalArgumentException.class);
+        .isInstanceOf(LearningException.class);
   }
 
   @Test
   void applyRequiresAtLeastOnePublishedCourse() {
     assertThatThrownBy(() -> service.apply(3L, List.of()))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(LearningException.class)
         .hasMessageContaining("ít nhất một khóa học");
 
     when(db.rows(anyString(), eq(99L))).thenReturn(List.of());
@@ -153,10 +154,10 @@ class LearningPathServiceTests {
 
     // Any path change (even adding course 1 while keeping course 2) is blocked while course 2 is in progress.
     assertThatThrownBy(() -> service.apply(7L, List.of(1L, 2L, 3L)))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(LearningException.class)
         .hasMessageContaining("đang học dở");
     assertThatThrownBy(() -> service.apply(7L, List.of(3L)))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(LearningException.class)
         .hasMessageContaining("đang học dở");
     verifyNoInteractions(enrollments);
 
@@ -164,7 +165,7 @@ class LearningPathServiceTests {
     when(db.count(contains("FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id WHERE p.enrollment_id=? AND p.status='COMPLETED'"), eq(50L)))
         .thenReturn(4L);
     assertThatThrownBy(() -> service.apply(7L, List.of(3L)))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(LearningException.class)
         .hasMessageContaining("đã hoàn thành");
   }
 }
