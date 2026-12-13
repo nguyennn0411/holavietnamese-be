@@ -316,8 +316,8 @@ public class AiRoleplayService {
                 dùng cách xưng hô khớp với câu của nhân vật AI (ví dụ nhân vật gọi "cháu" thì học viên xưng "cháu"),
                 kèm "meaning" là nghĩa tiếng Anh. Nếu mọi mục tiêu đều đã đạt thì "suggestions" là [].
                 Chỉ trả về JSON, không giải thích, không markdown, đúng dạng:
-                {"results":[{"id":"task-1","parts":[{"part":"chào hỏi","done":true},{"part":"xác nhận chỗ ngồi","done":false}]}],
-                 "suggestions":[{"text":"Dạ cháu chào cô ạ, bàn này còn trống không cô?","meaning":"Hello, is this table free?"}]}
+                {"results":[{"id":"task-1","parts":[{"part":"hỏi đường","done":true},{"part":"cảm ơn","done":false}]}],
+                 "suggestions":[{"text":"Dạ chú cho cháu hỏi đường ra hồ Hoàn Kiếm ạ, cháu cảm ơn chú!","meaning":"Excuse me, could you tell me the way to Hoan Kiem Lake? Thank you!"}]}
                 Phải có đủ mọi mục tiêu trong danh sách.
                 """;
         String userPrompt = "KỊCH BẢN: " + (scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "")
@@ -1327,6 +1327,32 @@ public class AiRoleplayService {
                 .editRequestReviewNote(scenario.getEditRequestReviewNote())
                 .editRequestReviewedAt(scenario.getEditRequestReviewedAt() != null ? scenario.getEditRequestReviewedAt().toString() : null)
                 .build();
+    }
+
+    public Map<String, Object> translateRoleplayText(String text) {
+        User currentUser = getCurrentUser();
+        testGuard.assertNotInActiveTest(currentUser.getId());
+        String clean = text == null ? "" : text.trim();
+        if (clean.isEmpty()) {
+            return Map.of("translation", "");
+        }
+        AiSetting aiSetting = settingRepository.findAll().stream().findFirst().orElse(null);
+        String rawModel = aiSetting != null ? aiSetting.getActiveModel() : null;
+        String rawKey = aiSetting != null ? aiSetting.getApiKey() : null;
+        String resolved = aiProviderService.resolveEffectiveModel(rawModel, rawKey);
+        String activeModel = (resolved != null && !resolved.isBlank())
+                ? resolved
+                : (rawModel != null && !rawModel.isBlank() ? rawModel : "gemini-3.5-flash");
+        if (rawKey != null && !rawKey.isBlank()) {
+            aiProviderService.setRuntimeApiKey(activeModel, rawKey);
+        }
+        GeminiApiClient.GeminiResponse res = aiProviderService.generateContent(
+                "Translate the following Vietnamese dialogue naturally into English. Return ONLY the English translation, with no quotes, labels, or explanations.",
+                clean,
+                activeModel
+        );
+        String translated = res != null && res.text() != null ? res.text().trim() : "";
+        return Map.of("translation", translated);
     }
 
     private List<Object> parseJsonList(String json) {

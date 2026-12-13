@@ -194,6 +194,14 @@ public class AiTutorController {
                 .build();
     }
 
+    @PostMapping("/roleplay/translate")
+    public ApiResponse<Map<String, Object>> translateRoleplayText(@RequestBody Map<String, String> body) {
+        String text = body != null ? body.get("text") : "";
+        return ApiResponse.<Map<String, Object>>builder()
+                .result(aiRoleplayService.translateRoleplayText(text))
+                .build();
+    }
+
     /** The body (an old client may send a score) is ignored: the backend computes the score. */
     @PostMapping("/roleplay/scenarios/{scenarioId}/complete")
     public ApiResponse<Map<String, Object>> completeScenario(
