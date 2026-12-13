@@ -1,0 +1,77 @@
+{
+  "courseCode": "AV-C1-02",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 6,
+  "estimatedMinutes": 540,
+  "activities": 121,
+  "activitiesByLesson": {
+    "C01-R": 20,
+    "C01-S": 20,
+    "C01-W": 20,
+    "C02-R": 20,
+    "C02-S": 20,
+    "C02-W": 21
+  },
+  "activityCounts": {
+    "TEXT": 40,
+    "VOCABULARY": 6,
+    "DIALOGUE": 6,
+    "VIDEO": 2,
+    "FLASHCARD": 6,
+    "MATCHING": 6,
+    "MULTIPLE_CHOICE": 12,
+    "PRACTICE": 24,
+    "FILL_BLANK": 6,
+    "REORDER_SENTENCE": 6,
+    "QUIZ": 7
+  },
+  "questions": 112,
+  "questionsByQuiz": {
+    "Q01": 12,
+    "Q02": 12,
+    "Q03": 12,
+    "Q04": 12,
+    "Q05": 12,
+    "Q06": 12,
+    "QF": 40
+  },
+  "questionTypes": {
+    "FILL_BLANK": 6,
+    "MATCHING": 6,
+    "MULTIPLE_CHOICE": 82,
+    "TRUE_FALSE": 6,
+    "MULTIPLE_SELECT": 6,
+    "REORDER_SENTENCE": 6
+  },
+  "scoredPracticeActivities": 54,
+  "vocabularyOccurrences": 180,
+  "vocabularyWithImages": 0,
+  "dialogues": 6,
+  "videos": 2,
+  "realPhotoSources": 6,
+  "photoBytesPackaged": 0,
+  "originalGraphics": 20,
+  "photoMetadataVerification": "Preserved from user-uploaded C1.2; not independently rechecked in this restructuring pass.",
+  "videoPlayback": "NOT_TESTED",
+  "runtimeImport": "NOT_RUN",
+  "quizFinal": "QF, COURSE, C02-W, A21, 40 questions, 60 minutes, 70%, 3 attempts",
+  "cultureHistoryQuestions": 30,
+  "cultureQuizMappingRows": 112,
+  "questionMediaPaths": 7,
+  "activityMediaPaths": 46,
+  "courseMediaPaths": 1,
+  "noTestCode": true,
+  "pronunciation": "eSpeak reference segments plus tone names; not expert validated.",
+  "writingSampleWhitespaceWordCounts": {
+    "C01-R": 207,
+    "C01-W": 294,
+    "C02-W": 238
+  },
+  "notes": [
+    "Exact seven worksheet names and column order from uploaded C1.1; 540 minutes as C1.1.",
+    "Rebalanced 90+22 to 72+40. Preserved 112 assessed targets, adapted 30 questions into five additional question types.",
+    "All six dialogue blocks retained, no independent audio.",
+    "Photos remote; sources inherited; runtime importer and progress preservation not tested."
+  ]
+}
