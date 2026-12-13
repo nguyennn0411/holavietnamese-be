@@ -1,5 +1,7 @@
 package com.sep490.backend.modules.learning.path.service;
 
+import com.sep490.backend.common.exception.LearningException;
+
 import static com.sep490.backend.modules.learning.shared.repository.ContentStore.id;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -250,7 +252,7 @@ public class LearningPathAssessmentService {
       var allowed = new HashSet<>(recommendedIds);
       selectedCourseIds = requestedCourseIds.stream().filter(Objects::nonNull).distinct().toList();
       if (selectedCourseIds.isEmpty() || !allowed.containsAll(selectedCourseIds)) {
-        throw new IllegalArgumentException("Các khóa học được chọn không thuộc lộ trình đề xuất cho cấp độ tiếp theo.");
+        throw new LearningException(LearningException.Kind.INVALID, "Các khóa học được chọn không thuộc lộ trình đề xuất cho cấp độ tiếp theo.");
       }
     }
     String nextLevel = (String) next.get("level");
