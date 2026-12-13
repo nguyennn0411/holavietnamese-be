@@ -1,0 +1,85 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+C01-R,A01,TEXT,Khám phá văn hóa phở Việt Nam,imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg
+C01-R,A04,TEXT,Đọc hai cách kể về nguồn gốc phở,imageUrl,/media/av-c1-01/C01-R/pho-source-comparison.webp
+C01-R,A05,TEXT,Phân tích số liệu và phạm vi,imageUrl,/media/av-c1-01/C01-R/news-source-scope.webp
+C01-R,A07,VIDEO,Video: Phở bò Nam Định - Hương vị trăm năm,videoUrl,https://www.youtube.com/watch?v=2I9SYt4oJ8Q
+C01-R,A10,MULTIPLE_CHOICE,Phân biệt lời kể và khảo sát,imageUrl,/media/av-c1-01/C01-R/news-source-scope.webp
+C01-R,A11,MULTIPLE_CHOICE,Nhận diện tiêu đề vượt bằng chứng,imageUrl,/media/av-c1-01/C01-R/news-source-scope.webp
+C01-R,A12,PRACTICE,Xác định giới hạn nguồn A,imageUrl,/media/av-c1-01/C01-R/pho-source-comparison.webp
+C01-R,A15,PRACTICE,Đánh giá mâu thuẫn hai nguồn,imageUrl,/media/av-c1-01/C01-R/pho-source-comparison.webp
+C01-R,A16,PRACTICE,Chọn thông tin kiểm chứng,imageUrl,/media/av-c1-01/C01-R/source-verification-checklist.webp
+C01-R,A17,PRACTICE,Chọn tiêu đề phù hợp,imageUrl,/media/av-c1-01/C01-R/news-source-scope.webp
+C01-R,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C01-R/source-verification-checklist.webp
+C01-R,A19,TEXT,Lập bảng so sánh hai nguồn về phở,imageUrl,/media/av-c1-01/C01-R/pho-source-comparison.webp
+C01-R,A19,TEXT,Lập bảng so sánh hai nguồn về phở,imageUrl,/media/av-c1-01/C01-R/source-verification-checklist.webp
+C01-S,A01,TEXT,Truyền thông về trống đồng và hiện vật,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c7/Dong_Son_bronze_drum.JPG
+C01-S,A06,TEXT,So sánh ba phương án kiểm duyệt,imageUrl,/media/av-c1-01/C01-S/comment-policy-comparison.webp
+C01-S,A07,TEXT,Phân tích các nhóm bình luận,imageUrl,/media/av-c1-01/C01-S/comment-review-scenarios.webp
+C01-S,A10,MULTIPLE_CHOICE,Hạn chế tắt bình luận,imageUrl,/media/av-c1-01/C01-S/comment-policy-comparison.webp
+C01-S,A11,MULTIPLE_CHOICE,Phân biệt bất đồng và công kích,imageUrl,/media/av-c1-01/C01-S/comment-review-scenarios.webp
+C01-S,A12,PRACTICE,Xử lý tư liệu mới,imageUrl,/media/av-c1-01/C01-S/comment-review-scenarios.webp
+C01-S,A15,PRACTICE,Chọn phương án cân bằng,imageUrl,/media/av-c1-01/C01-S/comment-policy-comparison.webp
+C01-S,A16,PRACTICE,Xử lý tồn đọng,imageUrl,/media/av-c1-01/C01-S/moderation-pilot-workflow.webp
+C01-S,A17,PRACTICE,Giữ nội dung đính chính,imageUrl,/media/av-c1-01/C01-S/comment-review-scenarios.webp
+C01-S,A17,PRACTICE,Giữ nội dung đính chính,imageUrl,/media/av-c1-01/C01-S/moderation-pilot-workflow.webp
+C01-S,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C01-S/moderation-pilot-workflow.webp
+C01-S,A19,TEXT,Tranh luận theo ba vai,imageUrl,/media/av-c1-01/C01-S/comment-policy-comparison.webp
+C01-S,A19,TEXT,Tranh luận theo ba vai,imageUrl,/media/av-c1-01/C01-S/comment-review-scenarios.webp
+C01-S,A19,TEXT,Tranh luận theo ba vai,imageUrl,/media/av-c1-01/C01-S/moderation-pilot-workflow.webp
+C01-W,A01,TEXT,Báo chí chữ Quốc ngữ và trách nhiệm thông tin,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/af/Gia_Dinh_Bao.jpg
+C01-W,A05,TEXT,Phân tích cấu trúc lập luận,imageUrl,/media/av-c1-01/C01-W/argumentative-response-structure.webp
+C01-W,A07,TEXT,Phân tích bản đính chính,imageUrl,/media/av-c1-01/C01-W/editorial-correction-template.webp
+C01-W,A10,MULTIPLE_CHOICE,Xác định luận đề,imageUrl,/media/av-c1-01/C01-W/argumentative-response-structure.webp
+C01-W,A11,MULTIPLE_CHOICE,Nhận diện phản đề,imageUrl,/media/av-c1-01/C01-W/argumentative-response-structure.webp
+C01-W,A12,PRACTICE,Chọn bằng chứng,imageUrl,/media/av-c1-01/C01-W/editorial-correction-template.webp
+C01-W,A15,PRACTICE,Sửa câu công kích,imageUrl,/media/av-c1-01/C01-W/editorial-correction-template.webp
+C01-W,A16,PRACTICE,Phát hiện thiếu sót đính chính,imageUrl,/media/av-c1-01/C01-W/editorial-correction-template.webp
+C01-W,A17,PRACTICE,Chọn chỉ số đánh giá,imageUrl,/media/av-c1-01/C01-W/response-writing-rubric.webp
+C01-W,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C01-W/response-writing-rubric.webp
+C01-W,A19,TEXT,Viết phản hồi 220–280 từ,imageUrl,/media/av-c1-01/C01-W/argumentative-response-structure.webp
+C01-W,A19,TEXT,Viết phản hồi 220–280 từ,imageUrl,/media/av-c1-01/C01-W/editorial-correction-template.webp
+C01-W,A19,TEXT,Viết phản hồi 220–280 từ,imageUrl,/media/av-c1-01/C01-W/response-writing-rubric.webp
+C02-R,A01,TEXT,Thuyết minh bảo tàng và văn hóa xưng hô,imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/6e/Tr%E1%BB%91ng_%C4%90%E1%BB%93ng_building%2C_Vietnam_Museum_of_Ethnology.jpg
+C02-R,A04,TEXT,Đọc khảo sát chatbot,imageUrl,/media/av-c1-01/C02-R/automation-staff-survey.webp
+C02-R,A05,TEXT,Đọc báo cáo lỗi hội thoại,imageUrl,/media/av-c1-01/C02-R/chatbot-error-overlap.webp
+C02-R,A07,TEXT,Phân tích giới hạn mẫu,imageUrl,/media/av-c1-01/C02-R/chatbot-evaluation-matrix.webp
+C02-R,A10,MULTIPLE_CHOICE,Tính tỷ lệ tự báo cáo,imageUrl,/media/av-c1-01/C02-R/automation-staff-survey.webp
+C02-R,A11,MULTIPLE_CHOICE,Phân biệt lo ngại và lỗi,imageUrl,/media/av-c1-01/C02-R/automation-staff-survey.webp
+C02-R,A11,MULTIPLE_CHOICE,Phân biệt lo ngại và lỗi,imageUrl,/media/av-c1-01/C02-R/chatbot-error-overlap.webp
+C02-R,A12,PRACTICE,Tính số hội thoại lỗi,imageUrl,/media/av-c1-01/C02-R/chatbot-error-overlap.webp
+C02-R,A15,PRACTICE,Phát hiện sai lệch chọn mẫu,imageUrl,/media/av-c1-01/C02-R/chatbot-evaluation-matrix.webp
+C02-R,A16,PRACTICE,Đánh giá nhận định,imageUrl,/media/av-c1-01/C02-R/automation-staff-survey.webp
+C02-R,A17,PRACTICE,Chọn phép đo bổ sung,imageUrl,/media/av-c1-01/C02-R/chatbot-evaluation-matrix.webp
+C02-R,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C02-R/automation-staff-survey.webp
+C02-R,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C02-R/chatbot-error-overlap.webp
+C02-R,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C02-R/chatbot-evaluation-matrix.webp
+C02-R,A19,TEXT,Viết đánh giá 180–220 từ,imageUrl,/media/av-c1-01/C02-R/automation-staff-survey.webp
+C02-R,A19,TEXT,Viết đánh giá 180–220 từ,imageUrl,/media/av-c1-01/C02-R/chatbot-error-overlap.webp
+C02-R,A19,TEXT,Viết đánh giá 180–220 từ,imageUrl,/media/av-c1-01/C02-R/chatbot-evaluation-matrix.webp
+C02-S,A01,TEXT,Nhịp phục vụ Hội An và lễ hội,imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/60/LANTERNS_OF_HOI_AN_01.jpg
+C02-S,A06,TEXT,Phân tích kết quả theo bộ phận,imageUrl,/media/av-c1-01/C02-S/four-day-workweek-report.webp
+C02-S,A07,TEXT,Đọc lịch nhân sự giả định,imageUrl,/media/av-c1-01/C02-S/holiday-staffing-plan.webp
+C02-S,A10,MULTIPLE_CHOICE,Tổng giờ làm,imageUrl,/media/av-c1-01/C02-S/four-day-workweek-report.webp
+C02-S,A11,MULTIPLE_CHOICE,Phân biệt đầu ra và năng suất,imageUrl,/media/av-c1-01/C02-S/four-day-workweek-report.webp
+C02-S,A12,PRACTICE,Phát hiện thiếu nhân sự,imageUrl,/media/av-c1-01/C02-S/holiday-staffing-plan.webp
+C02-S,A15,PRACTICE,Đánh giá nghỉ ốm,imageUrl,/media/av-c1-01/C02-S/four-day-workweek-report.webp
+C02-S,A16,PRACTICE,Xử lý nhu cầu dịp lễ,imageUrl,/media/av-c1-01/C02-S/holiday-staffing-plan.webp
+C02-S,A17,PRACTICE,Điều kiện mở rộng,imageUrl,/media/av-c1-01/C02-S/workweek-expansion-criteria.webp
+C02-S,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C02-S/workweek-expansion-criteria.webp
+C02-S,A19,TEXT,Trình bày ba phút và trả lời chất vấn,imageUrl,/media/av-c1-01/C02-S/four-day-workweek-report.webp
+C02-S,A19,TEXT,Trình bày ba phút và trả lời chất vấn,imageUrl,/media/av-c1-01/C02-S/holiday-staffing-plan.webp
+C02-S,A19,TEXT,Trình bày ba phút và trả lời chất vấn,imageUrl,/media/av-c1-01/C02-S/workweek-expansion-criteria.webp
+C02-W,A01,TEXT,Khám phá mộc bản và tư liệu di sản,imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/bb/Woodblocks_of_the_Nguy%E1%BB%85n_Dynasty_01.jpg
+C02-W,A05,TEXT,Phân tích ma trận rủi ro,imageUrl,/media/av-c1-01/C02-W/digitisation-risk-register.webp
+C02-W,A07,VIDEO,Video: Số hóa di sản - Những bước khởi đầu trong không gian số,videoUrl,https://www.youtube.com/watch?v=LcacvWMPwss
+C02-W,A10,MULTIPLE_CHOICE,Xác định mục tiêu,imageUrl,/media/av-c1-01/C02-W/digital-assistant-pilot-kpis.webp
+C02-W,A11,MULTIPLE_CHOICE,Nhận diện rủi ro quyền,imageUrl,/media/av-c1-01/C02-W/digitisation-risk-register.webp
+C02-W,A12,PRACTICE,Tính thời gian chờ mục tiêu,imageUrl,/media/av-c1-01/C02-W/digital-assistant-pilot-kpis.webp
+C02-W,A15,PRACTICE,Đánh giá tư liệu chưa rõ quyền,imageUrl,/media/av-c1-01/C02-W/heritage-content-review-workflow.webp
+C02-W,A16,PRACTICE,Xử lý lỗi nghiêm trọng,imageUrl,/media/av-c1-01/C02-W/digitisation-risk-register.webp
+C02-W,A17,PRACTICE,Quyết định mở rộng hoặc dừng,imageUrl,/media/av-c1-01/C02-W/digital-assistant-pilot-kpis.webp
+C02-W,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C02-W/digitisation-risk-register.webp
+C02-W,A18,TEXT,Tổng hợp kiến thức và lập luận,imageUrl,/media/av-c1-01/C02-W/heritage-content-review-workflow.webp
+C02-W,A19,TEXT,Viết đề xuất 250–300 từ,imageUrl,/media/av-c1-01/C02-W/digitisation-risk-register.webp
+C02-W,A19,TEXT,Viết đề xuất 250–300 từ,imageUrl,/media/av-c1-01/C02-W/digital-assistant-pilot-kpis.webp
+C02-W,A19,TEXT,Viết đề xuất 250–300 từ,imageUrl,/media/av-c1-01/C02-W/heritage-content-review-workflow.webp

@@ -1,0 +1,86 @@
+{
+  "courseCode": "AV-B2-02",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 6,
+  "estimatedMinutes": 450,
+  "activities": 109,
+  "activitiesByLesson": {
+    "C06-R": 18,
+    "C06-S": 18,
+    "C06-W": 18,
+    "C07-R": 18,
+    "C07-S": 18,
+    "C07-W": 19
+  },
+  "activityCounts": {
+    "TEXT": 34,
+    "VOCABULARY": 6,
+    "FLASHCARD": 6,
+    "MATCHING": 6,
+    "MULTIPLE_CHOICE": 12,
+    "PRACTICE": 18,
+    "FILL_BLANK": 6,
+    "REORDER_SENTENCE": 6,
+    "QUIZ": 7,
+    "DIALOGUE": 6,
+    "VIDEO": 2
+  },
+  "questions": 90,
+  "questionsByQuiz": {
+    "Q01": 10,
+    "Q02": 10,
+    "Q03": 10,
+    "Q04": 10,
+    "Q05": 10,
+    "Q06": 10,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 36,
+    "MULTIPLE_SELECT": 9,
+    "TRUE_FALSE": 9,
+    "FILL_BLANK": 12,
+    "MATCHING": 9,
+    "REORDER_SENTENCE": 15
+  },
+  "scoredPracticeActivities": 48,
+  "vocabularyOccurrences": 150,
+  "vocabularyWithImages": 0,
+  "dialogues": 6,
+  "videos": 2,
+  "realPhotoSources": 6,
+  "photoMetadataVerification": "6/6 source author and licence checked via Commons pages or indexed text. IMG05 photo rights only; any underlying artwork rights require separate assessment. IMG06 public domain mark, 2000 x 1511 pixels per original file metadata, replaces 500 x 323 source. IMG03 portrait orientation.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 19,
+  "photoDownload": "DNS failure curl error 6; REMOTE_ONLY. Backend must validate and retrieve. Preserve IMG06 full composition, avoid crop or AI reconstruction.",
+  "videoPlayback": "NOT_TESTED",
+  "videoReview": {
+    "V01": "Title and description verified; suggested time segment not playback verified.",
+    "V02": "Title and description verified; playback not tested."
+  },
+  "runtimeImport": "NOT_RUN",
+  "quizFinal": "QF, COURSE, C07-W, A19, 30 questions, 45 minutes, 70%, 3 attempts",
+  "activityMediaPaths": 73,
+  "courseMediaPaths": 1,
+  "questionMediaPaths": 3,
+  "allMediaPaths": 77,
+  "questionGraphic": "G19 mapped to QF 06–08 with text alternative.",
+  "writingSampleWhitespaceWordCounts": {
+    "C06-W": 200,
+    "C07-W": 190
+  },
+  "noTestCode": true,
+  "pronunciation": "eSpeak Vietnamese broad IPA plus tone labels; not expert validated.",
+  "notes": [
+    "Stable lesson codes and proposed activity keys; runtime upsert not tested.",
+    "No image for vocabulary or flashcards.",
+    "All candidate scores and educational programme details fictional.",
+    "Historical and UNESCO facts sourced separately.",
+    "Matching LEFT/RIGHT and REORDER_SENTENCE follow preceding package; backend scoring untested.",
+    "Course free per preceding packages.",
+    "Some graphics are structured tables rather than arrows."
+  ],
+  "exportedWorkbookCellsVerified": 2825,
+  "workbookSheetCount": 7
+}
