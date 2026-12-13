@@ -202,6 +202,7 @@ public class AdminService {
         User user = findUser(id);
         String previousStatus = user.getStatus();
         String normalizedStatus = normalizeStatus(status);
+        requireAnotherActiveAdmin(user, previousStatus, normalizedStatus);
         user.setStatus(normalizedStatus);
         userRepository.save(user);
 
@@ -419,6 +420,20 @@ public class AdminService {
 
     public void logAdminAction(String action, String target, String details) {
         auditLogPort.record(action, target, details, null);
+    }
+
+    /** Blocks taking the last active ADMIN out of service, which would lock everyone out of administration. */
+    private void requireAnotherActiveAdmin(User user, String previousStatus, String newStatus) {
+        boolean leavingActive = "ACTIVE".equalsIgnoreCase(nullToEmpty(previousStatus))
+                && !"ACTIVE".equals(newStatus);
+        if (!leavingActive || !AccountRole.ADMIN.name().equals(user.getRole())) {
+            return;
+        }
+        boolean anotherActiveAdmin = userRepository.findActiveAdminsForUpdate().stream()
+                .anyMatch(admin -> !admin.getId().equals(user.getId()));
+        if (!anotherActiveAdmin) {
+            throw new AppException(ErrorCode.LAST_ACTIVE_ADMIN);
+        }
     }
 
     private User findUser(Long id) {

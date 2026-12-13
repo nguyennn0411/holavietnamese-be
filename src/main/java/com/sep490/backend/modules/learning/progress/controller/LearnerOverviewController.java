@@ -142,34 +142,8 @@ public class LearnerOverviewController {
         return ApiResponse.<Map<String, Object>>builder().result(res).build();
     }
 
-    @PostMapping("/api/users/xp/award")
-    @Transactional
-    public ApiResponse<Map<String, Object>> awardXp(
-            @AuthenticationPrincipal LearnerPrincipal principal,
-            @RequestBody Map<String, Object> body) {
-        var user = userRepository.findById(principal.id())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        int amount = body.get("amount") instanceof Number num ? num.intValue() : 10;
-        String eventType = String.valueOf(body.getOrDefault("eventType", "LESSON_COMPLETED"));
-        String description = String.valueOf(body.getOrDefault("description", "Hoàn thành bài học"));
-
-        // Optional: a client that sends the same eventId again is rewarded only once.
-        String eventId = body.get("eventId") == null ? null : String.valueOf(body.get("eventId"));
-        if (eventId != null && eventId.length() > 99)
-            throw com.sep490.backend.common.exception.ContentException.invalid("eventId is too long.");
-
-        userProgress.awardXp(user, eventType, amount, description, eventId);
-
-        Map<String, Object> res = new LinkedHashMap<>();
-        res.put("totalXp", user.getTotalXp() != null ? user.getTotalXp() : 0);
-        res.put("streakCount", user.getStreakCount() != null ? user.getStreakCount() : 1);
-        res.put("hearts", user.getHearts() != null ? user.getHearts() : 5);
-        res.put("streakFreezeCount", user.getStreakFreezeCount() != null ? user.getStreakFreezeCount() : 1);
-        res.put("hasCheckedInToday", true);
-
-        return ApiResponse.<Map<String, Object>>builder().result(res).build();
-    }
+    // XP is granted only by server-side events (lesson, quiz, check-in, vocabulary, roleplay).
+    // The former POST /api/users/xp/award let a client choose its own amount and event type.
 
     @PutMapping("/api/users/hearts")
     @Transactional

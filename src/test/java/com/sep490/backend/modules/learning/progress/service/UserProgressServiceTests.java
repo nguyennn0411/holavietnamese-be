@@ -65,6 +65,19 @@ class UserProgressServiceTests {
   }
 
   @Test
+  void onceOnlyAwardSkipsAnAlreadyRewardedEvent() {
+    when(transactions.existsByUser_IdAndEventTypeAndDescription(3L, "VOCAB_LEARNED", "Lưu từ vựng: xin chào"))
+        .thenReturn(true);
+    User user = user();
+
+    int awarded = service.awardXpOnce(user, "VOCAB_LEARNED", 5, "Lưu từ vựng: xin chào");
+
+    assertThat(awarded).isZero();
+    assertThat(user.getTotalXp()).isEqualTo(0);
+    verify(transactions, never()).save(any());
+  }
+
+  @Test
   void dailyCapClampsRewardAndStartsStreak() {
     XpRule rule = rule(true, 20, 25);
     when(rules.findByEventType("LESSON_COMPLETED")).thenReturn(Optional.of(rule));
