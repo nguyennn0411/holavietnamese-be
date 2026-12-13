@@ -1,0 +1,51 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh du lịch Hội An,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/06/Hoi_An_Ancient_Town.jpg
+L01,A03,TEXT,Kiến trúc và văn hóa phố cổ Hội An,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/f/fb/Hoi_An_-_HoiAn1457.jpg
+L01,A09,TEXT,Đọc bảng giá và loại phòng,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-room-price-list.webp
+L01,A10,VIDEO,Video: Đặt phòng khách sạn,videoUrl,https://www.youtube.com/watch?v=ZjY40AbVOcE
+L01,A10,VIDEO,Video: Đặt phòng khách sạn,embedUrl,https://www.youtube.com/embed/ZjY40AbVOcE
+L01,A11,TEXT,Đọc phiếu xác nhận đặt phòng,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-booking-confirmation.webp
+L01,A14,MULTIPLE_CHOICE,Chọn phòng phù hợp hai người,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-room-price-list.webp
+L01,A15,MULTIPLE_CHOICE,Xác định ngày trả phòng,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-booking-confirmation.webp
+L01,A20,PRACTICE,Tính tiền phòng ba đêm,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-room-price-list.webp
+L01,A21,PRACTICE,Kiểm tra thông tin đặt phòng,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-booking-confirmation.webp
+L01,A22,PRACTICE,Xác định giờ phục vụ bữa sáng,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-service-information.webp
+L01,A23,TEXT,Đọc bảng thông tin khách sạn,illustrations[0].imageUrl,/media/bv-a2-04/L01/hotel-service-information.webp
+L02,A01,TEXT,Khám phá bối cảnh nhà ga,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/f/ff/Hue_Railway_Station.jpg
+L02,A04,TEXT,Làm quen với tàu khách Việt Nam,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/8/8a/D11H-345_k%C3%A9o_t%C3%A0u_kh%C3%A1ch_di_s%E1%BA%A3n_H%C4%901_%28Hu%E1%BA%BF_-_%C4%90%C3%A0_N%E1%BA%B5ng%29_%C4%91%C3%B3n_kh%C3%A1ch_tr%C3%AAn_%C4%91%C6%B0%E1%BB%9Dng_s%E1%BA%AFt_s%E1%BB%91_2_ga_Hu%E1%BA%BF_l%C3%BAc_06h44_s%C3%A1ng_ng%C3%A0y_Qu%E1%BB%91c_kh%C3%A1nh_02.09.2026.jpg
+L02,A09,TEXT,Đọc bảng giờ tàu đi Huế,illustrations[0].imageUrl,/media/bv-a2-04/L02/hue-train-timetable.webp
+L02,A10,VIDEO,Video: Giao tiếp tại ga tàu,videoUrl,https://www.youtube.com/watch?v=0E50Kk0DNJk
+L02,A10,VIDEO,Video: Giao tiếp tại ga tàu,embedUrl,https://www.youtube.com/embed/0E50Kk0DNJk
+L02,A11,TEXT,Đọc vé tàu mẫu,illustrations[0].imageUrl,/media/bv-a2-04/L02/sample-train-ticket.webp
+L02,A14,MULTIPLE_CHOICE,Xác định giờ đến,illustrations[0].imageUrl,/media/bv-a2-04/L02/hue-train-timetable.webp
+L02,A15,MULTIPLE_CHOICE,Xác định số toa và ghế,illustrations[0].imageUrl,/media/bv-a2-04/L02/sample-train-ticket.webp
+L02,A20,PRACTICE,Chọn chuyến theo thời gian,illustrations[0].imageUrl,/media/bv-a2-04/L02/hue-train-timetable.webp
+L02,A21,PRACTICE,Đọc và xác nhận vé,illustrations[0].imageUrl,/media/bv-a2-04/L02/sample-train-ticket.webp
+L02,A22,PRACTICE,Xác định thông tin chuyến bị trễ,illustrations[0].imageUrl,/media/bv-a2-04/L02/train-delay-notice.webp
+L02,A23,TEXT,Đọc thông báo thay đổi giờ tàu,illustrations[0].imageUrl,/media/bv-a2-04/L02/train-delay-notice.webp
+L03,A01,TEXT,Khám phá bối cảnh tham quan chùa Thiên Mụ,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/d/dc/Ch%C3%B9a_Thi%C3%AAn_M%E1%BB%A5_%E1%BB%9F_Hu%E1%BA%BF.jpg
+L03,A03,TEXT,Phong tục đi chùa đầu năm,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/d/dc/Ch%C3%B9a_Thi%C3%AAn_M%E1%BB%A5_%E1%BB%9F_Hu%E1%BA%BF.jpg
+L03,A04,TEXT,Ứng xử tại không gian tôn giáo,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/be/Ch%C3%ADnh_%C4%91i%E1%BB%87n_ch%C3%B9a_Thi%C3%AAn_M%E1%BB%A5.jpg
+L03,A09,TEXT,Đọc bảng thông tin tham quan,illustrations[0].imageUrl,/media/bv-a2-04/L03/sightseeing-information.webp
+L03,A10,VIDEO,Video: Đi chùa đầu năm,videoUrl,https://www.youtube.com/watch?v=ttVFy0oldPE
+L03,A10,VIDEO,Video: Đi chùa đầu năm,embedUrl,https://www.youtube.com/embed/ttVFy0oldPE
+L03,A11,TEXT,Đọc bảng nội quy di tích,illustrations[0].imageUrl,/media/bv-a2-04/L03/heritage-visitor-rules.webp
+L03,A14,MULTIPLE_CHOICE,Xác định giờ bán vé cuối cùng,illustrations[0].imageUrl,/media/bv-a2-04/L03/sightseeing-information.webp
+L03,A15,MULTIPLE_CHOICE,Xác định quy định chụp ảnh,illustrations[0].imageUrl,/media/bv-a2-04/L03/heritage-visitor-rules.webp
+L03,A20,PRACTICE,Chọn giờ tham quan phù hợp,illustrations[0].imageUrl,/media/bv-a2-04/L03/sightseeing-information.webp
+L03,A21,PRACTICE,Chọn hành vi phù hợp nội quy,illustrations[0].imageUrl,/media/bv-a2-04/L03/heritage-visitor-rules.webp
+L03,A22,PRACTICE,Xác định điểm tham quan tiếp theo,illustrations[0].imageUrl,/media/bv-a2-04/L03/heritage-site-practice-map.webp
+L03,A23,TEXT,Đọc sơ đồ khu tham quan,illustrations[0].imageUrl,/media/bv-a2-04/L03/heritage-site-practice-map.webp
+L04,A01,TEXT,Khám phá bối cảnh chuyến đi Huế,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/0e/Ngo_Mon.jpg
+L04,A03,TEXT,Cố đô Huế và kiến trúc di sản,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/0e/Ngo_Mon.jpg
+L04,A04,TEXT,Khám phá bún bò Huế,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/5/56/B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_-_Hu%E1%BA%BF_%282024%29_01.jpg
+L04,A09,TEXT,Đọc lịch trình chuyến đi Huế,illustrations[0].imageUrl,/media/bv-a2-04/L04/hue-travel-itinerary.webp
+L04,A10,VIDEO,Video: Ẩm thực Huế,videoUrl,https://www.youtube.com/watch?v=j_lF3_Fi4_k
+L04,A10,VIDEO,Video: Ẩm thực Huế,embedUrl,https://www.youtube.com/embed/j_lF3_Fi4_k?start=1602&end=1855
+L04,A11,TEXT,Đọc bưu thiếp kể chuyến đi,illustrations[0].imageUrl,/media/bv-a2-04/L04/hue-travel-postcard.webp
+L04,A14,MULTIPLE_CHOICE,Xác định hoạt động đầu tiên,illustrations[0].imageUrl,/media/bv-a2-04/L04/hue-travel-itinerary.webp
+L04,A15,MULTIPLE_CHOICE,Xác định điều người viết thích,illustrations[0].imageUrl,/media/bv-a2-04/L04/hue-travel-postcard.webp
+L04,A20,PRACTICE,Xác định trình tự các hoạt động,illustrations[0].imageUrl,/media/bv-a2-04/L04/hue-travel-itinerary.webp
+L04,A21,PRACTICE,Đọc hiểu nội dung bưu thiếp,illustrations[0].imageUrl,/media/bv-a2-04/L04/hue-travel-postcard.webp
+L04,A22,PRACTICE,Chọn câu phù hợp với dàn ý,illustrations[0].imageUrl,/media/bv-a2-04/L04/travel-diary-outline.webp
+L04,A23,TEXT,Hướng dẫn viết nhật ký du lịch,illustrations[0].imageUrl,/media/bv-a2-04/L04/travel-diary-outline.webp

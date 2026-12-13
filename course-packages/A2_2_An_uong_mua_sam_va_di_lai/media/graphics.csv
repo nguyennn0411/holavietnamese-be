@@ -1,0 +1,13 @@
+﻿mediaKey,descriptionVi,descriptionEn,url,relativePath,type
+G01,Thực đơn quán ăn,Fictional food menu,/media/bv-a2-02/L01/vietnamese-food-menu.webp,bv-a2-02/L01/vietnamese-food-menu.webp,ORIGINAL_GRAPHIC
+G02,Phiếu gọi món bàn 05,Order ticket for table 05,/media/bv-a2-02/L01/restaurant-order-ticket.webp,bv-a2-02/L01/restaurant-order-ticket.webp,ORIGINAL_GRAPHIC
+G03,Hóa đơn bàn 05,Restaurant bill,/media/bv-a2-02/L01/restaurant-bill.webp,bv-a2-02/L01/restaurant-bill.webp,ORIGINAL_GRAPHIC
+G04,Bảng giá quầy lưu niệm,Souvenir price list,/media/bv-a2-02/L02/souvenir-price-list.webp,bv-a2-02/L02/souvenir-price-list.webp,ORIGINAL_GRAPHIC
+G05,Phiếu chọn quà,Shopping budget task,/media/bv-a2-02/L02/shopping-budget.webp,bv-a2-02/L02/shopping-budget.webp,ORIGINAL_GRAPHIC
+G06,Phiếu thanh toán,Payment receipt,/media/bv-a2-02/L02/shopping-payment-receipt.webp,bv-a2-02/L02/shopping-payment-receipt.webp,ORIGINAL_GRAPHIC
+G07,Sơ đồ luyện hỏi đường,Fictional direction map,/media/bv-a2-02/L03/direction-practice-map.webp,bv-a2-02/L03/direction-practice-map.webp,ORIGINAL_GRAPHIC
+G08,Lịch xe buýt giả định,Fictional bus timetable,/media/bv-a2-02/L03/bus-timetable.webp,bv-a2-02/L03/bus-timetable.webp,ORIGINAL_GRAPHIC
+G09,So sánh phương tiện,Transport comparison,/media/bv-a2-02/L03/transport-comparison.webp,bv-a2-02/L03/transport-comparison.webp,ORIGINAL_GRAPHIC
+G10,Thông báo đổi giờ biểu diễn,Water puppet show notice,/media/bv-a2-02/L04/water-puppet-announcement.webp,bv-a2-02/L04/water-puppet-announcement.webp,ORIGINAL_GRAPHIC
+G11,Vé xem biểu diễn,Fictional show ticket,/media/bv-a2-02/L04/water-puppet-ticket.webp,bv-a2-02/L04/water-puppet-ticket.webp,ORIGINAL_GRAPHIC
+G12,Bản tin văn hóa múa rối nước,Water puppetry teaching bulletin,/media/bv-a2-02/L04/water-puppetry-news.webp,bv-a2-02/L04/water-puppetry-news.webp,ORIGINAL_GRAPHIC

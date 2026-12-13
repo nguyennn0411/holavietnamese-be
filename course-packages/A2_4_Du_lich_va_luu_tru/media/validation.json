@@ -1,0 +1,75 @@
+{
+  "courseCode": "BV-A2-04",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 4,
+  "estimatedMinutes": 240,
+  "activities": 101,
+  "activitiesByLesson": {
+    "L01": 25,
+    "L02": 25,
+    "L03": 25,
+    "L04": 26
+  },
+  "activityCounts": {
+    "TEXT": 32,
+    "VOCABULARY": 4,
+    "DIALOGUE": 12,
+    "VIDEO": 4,
+    "FLASHCARD": 4,
+    "MATCHING": 4,
+    "MULTIPLE_CHOICE": 8,
+    "FILL_BLANK": 8,
+    "REORDER_SENTENCE": 8,
+    "PRACTICE": 12,
+    "QUIZ": 5
+  },
+  "questions": 78,
+  "questionsByQuiz": {
+    "Q01": 12,
+    "Q02": 12,
+    "Q03": 12,
+    "Q04": 12,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 28,
+    "MULTIPLE_SELECT": 8,
+    "TRUE_FALSE": 4,
+    "FILL_BLANK": 12,
+    "MATCHING": 8,
+    "REORDER_SENTENCE": 18
+  },
+  "scoredPracticeActivities": 40,
+  "vocabularyOccurrences": 112,
+  "vocabularyWithImages": 0,
+  "dialogues": 12,
+  "videos": 4,
+  "realPhotoSources": 8,
+  "photoMetadataVerification": "8/8 author and license checked on Commons file pages or indexed file-page text, 2026-12-13. Image bytes and individual image rights not independently inspected.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 12,
+  "photoDownload": "curl error 6: Could not resolve host upload.wikimedia.org. REMOTE_ONLY, runtime download needed. IMG02 is 12.28 MB, IMG05 is 7.36 MB; resolver should select suitable thumbnail rather than full-size file.",
+  "videoPlayback": "NOT_TESTED",
+  "videoReview": {
+    "V01": "Page title and description checked; booking, check-in and services",
+    "V02": "Page title and description checked; station phrases",
+    "V03": "Replaced VTV24 news with Learning Vietnamese with VTV ttVFy0oldPE; topic matches pagoda visits at Lunar New Year; description checked",
+    "V04": "Description and chapter list checked; 26:42–30:55 beef noodle soup excerpt; full playback not reviewed"
+  },
+  "runtimeImport": "NOT_RUN",
+  "publication": "NOT_TESTED",
+  "finalAssessment": "QF COURSE isFinal=true lessonKey=L04 QUIZ A26. Runtime ownership and readiness not verified.",
+  "mediaPathMappings": 50,
+  "editorialNotes": [
+    "All booking details, train schedules/fares and visitor rules are fictional; no real booking services implied.",
+    "V03 replaced with a more relevant language-learning video; V04 bounded excerpt. All videos optional; full video and embed permission not verified.",
+    "Pronunciation: eSpeak Vietnamese reference segmental transcription with explicit tone labels; machine generated, not expert-reviewed.",
+    "activity_identities.csv supplemental; importer support not confirmed.",
+    "Free course and 3 quiz attempts follow existing convention.",
+    "Text fallback for graphic-dependent exercises."
+  ],
+  "workbookRoundTrip": "PASS: all 7 sheets and values match authored data",
+  "graphicsVisualReview": "PASS: all 12 previewed, train route arrow replaced with dash to avoid missing font glyph",
+  "zipIntegrity": "PASS after archive CRC verification"
+}

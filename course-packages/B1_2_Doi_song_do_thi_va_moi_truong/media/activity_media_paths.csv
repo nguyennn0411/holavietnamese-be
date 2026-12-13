@@ -1,0 +1,53 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+C01-R,A01,TEXT,Khám phá đời sống chung cư và sinh hoạt Trung thu,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/ef/Nh%C3%A0_cao_t%E1%BA%A7ng%2C_chung_c%C6%B0%2C_Hanoi.jpg
+C01-R,A05,TEXT,Đọc: Thông báo điều chỉnh lịch Trung thu,illustrations[0].imageUrl,/media/av-b1-02/C01-R/community-event-change.webp
+C01-R,A06,TEXT,Đọc: Chương trình Trung thu,illustrations[0].imageUrl,/media/av-b1-02/C01-R/mid-autumn-programme.webp
+C01-R,A09,MULTIPLE_CHOICE,Xác định địa điểm mới,illustrations[0].imageUrl,/media/av-b1-02/C01-R/community-event-change.webp
+C01-R,A10,MULTIPLE_CHOICE,Xác định nội dung không thay đổi,illustrations[0].imageUrl,/media/av-b1-02/C01-R/community-event-change.webp
+C01-R,A13,PRACTICE,Chọn tin nhắn cập nhật,illustrations[0].imageUrl,/media/av-b1-02/C01-R/community-event-change.webp
+C01-R,A13,PRACTICE,Chọn tin nhắn cập nhật,illustrations[1].imageUrl,/media/av-b1-02/C01-R/mid-autumn-programme.webp
+C01-R,A14,TEXT,Viết thông báo đổi thời gian và địa điểm,illustrations[0].imageUrl,/media/av-b1-02/C01-R/community-event-change.webp
+C01-R,A14,TEXT,Viết thông báo đổi thời gian và địa điểm,illustrations[1].imageUrl,/media/av-b1-02/C01-R/mid-autumn-programme.webp
+C01-S,A01,TEXT,Nhà thuê và đời sống đô thị Việt Nam,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/bf/Mandarin_Garden%2C_1_Ho%C3%A0ng_Minh_Gi%C3%A1m%2C_H%C3%A0_N%E1%BB%99i_002.JPG
+C01-S,A06,TEXT,Mẫu câu và kỹ năng,illustrations[0].imageUrl,/media/av-b1-02/C01-S/apartment-comparison.webp
+C01-S,A09,MULTIPLE_CHOICE,Chọn căn phù hợp Alex,illustrations[0].imageUrl,/media/av-b1-02/C01-S/apartment-comparison.webp
+C01-S,A09,MULTIPLE_CHOICE,Chọn căn phù hợp Alex,illustrations[1].imageUrl,/media/av-b1-02/C01-S/tenant-profiles.webp
+C01-S,A10,MULTIPLE_CHOICE,Xác định thông tin chưa có,illustrations[0].imageUrl,/media/av-b1-02/C01-S/apartment-comparison.webp
+C01-S,A13,PRACTICE,Chọn căn phù hợp Lan,illustrations[0].imageUrl,/media/av-b1-02/C01-S/apartment-comparison.webp
+C01-S,A13,PRACTICE,Chọn căn phù hợp Lan,illustrations[1].imageUrl,/media/av-b1-02/C01-S/tenant-profiles.webp
+C01-S,A14,TEXT,Đóng vai hai người có lịch làm khác nhau,illustrations[0].imageUrl,/media/av-b1-02/C01-S/tenant-profiles.webp
+C01-W,A01,TEXT,Trung thu và văn hóa giữ hòa khí,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/e/e4/Star-shape_lanterns_in_Vietnam.jpg
+C01-W,A05,TEXT,Đọc: Phiếu ghi nhận sự việc,illustrations[0].imageUrl,/media/av-b1-02/C01-W/noise-incident-report.webp
+C01-W,A06,TEXT,Đọc: Cấu trúc thư phản ánh,illustrations[0].imageUrl,/media/av-b1-02/C01-W/complaint-letter-structure.webp
+C01-W,A09,MULTIPLE_CHOICE,Xác định sự việc,illustrations[0].imageUrl,/media/av-b1-02/C01-W/noise-incident-report.webp
+C01-W,A13,PRACTICE,Thay câu quy chụp bằng dữ kiện,illustrations[0].imageUrl,/media/av-b1-02/C01-W/noise-incident-report.webp
+C01-W,A14,TEXT,Viết thư phản ánh 100–130 từ,illustrations[0].imageUrl,/media/av-b1-02/C01-W/noise-incident-report.webp
+C01-W,A14,TEXT,Viết thư phản ánh 100–130 từ,illustrations[1].imageUrl,/media/av-b1-02/C01-W/complaint-letter-structure.webp
+C02-R,A01,TEXT,Thu gom rác trong đời sống đô thị,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c7/Th%C3%B9ng_r%C3%A1c%2C_Vincom_Nguy%E1%BB%85n_Ch%C3%AD_Thanh%2C_H%C3%A0_N%E1%BB%99i_001.JPG
+C02-R,A05,TEXT,Đọc: Điểm thu gom Sen Xanh,illustrations[0].imageUrl,/media/av-b1-02/C02-R/recycling-collection-point.webp
+C02-R,A06,VIDEO,Video: Phân loại rác: Chìa khóa biến rác thành tài nguyên,videoUrl,https://www.youtube.com/watch?v=bk8lU-M4kaI
+C02-R,A06,VIDEO,Video: Phân loại rác: Chìa khóa biến rác thành tài nguyên,embedUrl,https://www.youtube.com/embed/bk8lU-M4kaI
+C02-R,A09,MULTIPLE_CHOICE,Xác định giờ thu gom,illustrations[0].imageUrl,/media/av-b1-02/C02-R/recycling-collection-point.webp
+C02-R,A10,MULTIPLE_CHOICE,Xác định thông tin cần xác nhận,illustrations[0].imageUrl,/media/av-b1-02/C02-R/collection-confirmation-form.webp
+C02-R,A13,PRACTICE,Chọn nội dung bản tin chính xác,illustrations[0].imageUrl,/media/av-b1-02/C02-R/recycling-collection-point.webp
+C02-R,A13,PRACTICE,Chọn nội dung bản tin chính xác,illustrations[1].imageUrl,/media/av-b1-02/C02-R/collection-confirmation-form.webp
+C02-R,A14,TEXT,Viết tin ngắn cho tổ dân phố,illustrations[0].imageUrl,/media/av-b1-02/C02-R/recycling-collection-point.webp
+C02-R,A14,TEXT,Viết tin ngắn cho tổ dân phố,illustrations[1].imageUrl,/media/av-b1-02/C02-R/collection-confirmation-form.webp
+C02-S,A01,TEXT,Văn hóa cà phê và thói quen sử dụng bao bì,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/08/Coffee_cup_in_Hanoi%2C_Vietnam.jpg
+C02-S,A06,TEXT,Mẫu câu và kỹ năng,illustrations[0].imageUrl,/media/av-b1-02/C02-S/plastic-reduction-options.webp
+C02-S,A07,VIDEO,Video: Một ngày không rác thải nhựa sẽ như thế nào?,videoUrl,https://www.youtube.com/watch?v=KFIvGwAQXS4
+C02-S,A07,VIDEO,Video: Một ngày không rác thải nhựa sẽ như thế nào?,embedUrl,https://www.youtube.com/embed/KFIvGwAQXS4
+C02-S,A09,MULTIPLE_CHOICE,Chọn biện pháp cho khách tại quán,illustrations[0].imageUrl,/media/av-b1-02/C02-S/plastic-reduction-options.webp
+C02-S,A10,MULTIPLE_CHOICE,Xác định chỉ số phù hợp,illustrations[0].imageUrl,/media/av-b1-02/C02-S/single-use-cup-chart.webp
+C02-S,A13,PRACTICE,Tính mức giảm cốc nhựa,illustrations[0].imageUrl,/media/av-b1-02/C02-S/single-use-cup-chart.webp
+C02-S,A14,TEXT,Thảo luận hai biện pháp và tiêu chí,illustrations[0].imageUrl,/media/av-b1-02/C02-S/plastic-reduction-options.webp
+C02-S,A14,TEXT,Thảo luận hai biện pháp và tiêu chí,illustrations[1].imageUrl,/media/av-b1-02/C02-S/single-use-cup-chart.webp
+C02-W,A01,TEXT,Bảo vệ cảnh quan tại điểm văn hóa,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/03/Hoi_An%2C_Part_II_-_HoiAn10210.jpg
+C02-W,A05,TEXT,Đọc: Lượng rác tại khu di sản Sen Phố,illustrations[0].imageUrl,/media/av-b1-02/C02-W/heritage-waste-chart.webp
+C02-W,A06,TEXT,Đọc: Dàn ý bài viết về môi trường,illustrations[0].imageUrl,/media/av-b1-02/C02-W/environment-opinion-outline.webp
+C02-W,A09,MULTIPLE_CHOICE,Xác định xu hướng lượng rác,illustrations[0].imageUrl,/media/av-b1-02/C02-W/heritage-waste-chart.webp
+C02-W,A10,MULTIPLE_CHOICE,Nhận diện kết luận thiếu căn cứ,illustrations[0].imageUrl,/media/av-b1-02/C02-W/heritage-waste-chart.webp
+C02-W,A13,PRACTICE,Chọn chỉ số phù hợp,illustrations[0].imageUrl,/media/av-b1-02/C02-W/heritage-waste-chart.webp
+C02-W,A13,PRACTICE,Chọn chỉ số phù hợp,illustrations[1].imageUrl,/media/av-b1-02/C02-W/environment-opinion-outline.webp
+C02-W,A14,TEXT,Viết bài ý kiến 130–160 từ,illustrations[0].imageUrl,/media/av-b1-02/C02-W/heritage-waste-chart.webp
+C02-W,A14,TEXT,Viết bài ý kiến 130–160 từ,illustrations[1].imageUrl,/media/av-b1-02/C02-W/environment-opinion-outline.webp

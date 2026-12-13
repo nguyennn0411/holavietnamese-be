@@ -1,0 +1,66 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+C01-R,A01,TEXT,Văn hóa công sở và về quê dịp Tết,imageUrl,https://upload.wikimedia.org/wikipedia/commons/0/0a/Toong_Coworking_Space_in_Hanoi.jpg
+C01-R,A05,TEXT,Đọc: Bảng phân ca dịp Tết,imageUrl,/media/av-b1-01/C01-R/holiday-work-shifts.webp
+C01-R,A06,TEXT,Đọc: Phiếu phản hồi nhân viên,imageUrl,/media/av-b1-01/C01-R/employee-feedback-form.webp
+C01-R,A13,PRACTICE,Chọn phương án đổi lịch,imageUrl,/media/av-b1-01/C01-R/holiday-work-shifts.webp
+C01-R,A14,TEXT,Viết đề xuất ba câu và cách thu phản hồi,imageUrl,/media/av-b1-01/C01-R/employee-feedback-form.webp
+C01-S,A01,TEXT,Công việc tại cửa hàng thủ công,imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/4c/A_silk_and_painting_shop_in_Hoi_An.jpg
+C01-S,A06,TEXT,Mẫu câu và kỹ năng,imageUrl,/media/av-b1-01/C01-S/job-comparison.webp
+C01-S,A09,MULTIPLE_CHOICE,Chọn công việc phù hợp lịch học,imageUrl,/media/av-b1-01/C01-S/job-comparison.webp
+C01-S,A10,MULTIPLE_CHOICE,Xác định yếu tố cần hỏi thêm,imageUrl,/media/av-b1-01/C01-S/job-comparison.webp
+C01-S,A13,PRACTICE,Chọn công việc theo hồ sơ,imageUrl,/media/av-b1-01/C01-S/candidate-profile.webp
+C01-S,A14,TEXT,"Thảo luận theo cặp, nêu ít nhất hai lý do",imageUrl,/media/av-b1-01/C01-S/candidate-profile.webp
+C01-W,A01,TEXT,Dịch vụ văn hóa và phép lịch sự khi ứng tuyển,imageUrl,https://upload.wikimedia.org/wikipedia/commons/f/fd/Hoi_An_Lantern_Shop.jpg
+C01-W,A05,TEXT,Đọc: Cấu trúc email ứng tuyển,imageUrl,/media/av-b1-01/C01-W/application-email-structure.webp
+C01-W,A06,TEXT,Đọc: Tin tuyển dụng mẫu,imageUrl,/media/av-b1-01/C01-W/sample-job-posting.webp
+C01-W,A10,MULTIPLE_CHOICE,Chứng minh sự phù hợp,imageUrl,/media/av-b1-01/C01-W/sample-job-posting.webp
+C01-W,A13,PRACTICE,Phát hiện phần thiếu,imageUrl,/media/av-b1-01/C01-W/application-email-structure.webp
+C01-W,A14,TEXT,Viết email ứng tuyển 100–130 từ,imageUrl,/media/av-b1-01/C01-W/application-email-structure.webp
+C01-W,A14,TEXT,Viết email ứng tuyển 100–130 từ,imageUrl,/media/av-b1-01/C01-W/sample-job-posting.webp
+C02-R,A01,TEXT,Văn hóa mua sắm và biếu quà Tết,imageUrl,https://upload.wikimedia.org/wikipedia/commons/f/f8/Ch%E1%BB%A3_t%E1%BA%BFt.jpg
+C02-R,A05,TEXT,Đọc: Doanh thu quà Tết trong ba tháng,imageUrl,/media/av-b1-01/C02-R/tet-gift-revenue-chart.webp
+C02-R,A06,TEXT,Đọc: Phiếu khảo sát khách hàng mua quà Tết,imageUrl,/media/av-b1-01/C02-R/customer-survey.webp
+C02-R,A09,MULTIPLE_CHOICE,Đọc mức doanh thu tháng ba,imageUrl,/media/av-b1-01/C02-R/tet-gift-revenue-chart.webp
+C02-R,A13,PRACTICE,Chọn thông tin cần khảo sát,imageUrl,/media/av-b1-01/C02-R/customer-survey.webp
+C02-R,A14,TEXT,Viết bản tin kinh tế 80–100 từ,imageUrl,/media/av-b1-01/C02-R/tet-gift-revenue-chart.webp
+C02-R,A14,TEXT,Viết bản tin kinh tế 80–100 từ,imageUrl,/media/av-b1-01/C02-R/customer-survey.webp
+C02-S,A01,TEXT,Nông sản và sinh hoạt sản xuất Việt Nam,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c4/Vie12-138_Zitronatzitrone_Drachenfrucht.jpg
+C02-S,A06,TEXT,Mẫu câu và kỹ năng,imageUrl,/media/av-b1-01/C02-S/agricultural-order-form.webp
+C02-S,A07,VIDEO,Video: Trái cây nhiệt đới Việt Nam chinh phục thị trường thế giới,videoUrl,https://www.youtube.com/watch?v=-gLJwTTbJeI
+C02-S,A09,MULTIPLE_CHOICE,Xác định số lượng đơn hàng,imageUrl,/media/av-b1-01/C02-S/agricultural-order-form.webp
+C02-S,A10,MULTIPLE_CHOICE,Nhận diện điều kiện bên mua,imageUrl,/media/av-b1-01/C02-S/agricultural-order-form.webp
+C02-S,A13,PRACTICE,Chọn lịch mới phù hợp,imageUrl,/media/av-b1-01/C02-S/packing-schedule-change.webp
+C02-S,A14,TEXT,Đóng vai bên mua và nhà cung cấp,imageUrl,/media/av-b1-01/C02-S/agricultural-order-form.webp
+C02-S,A14,TEXT,Đóng vai bên mua và nhà cung cấp,imageUrl,/media/av-b1-01/C02-S/packing-schedule-change.webp
+C02-W,A01,TEXT,Lễ hội văn hóa và hoạt động tham quan,imageUrl,https://upload.wikimedia.org/wikipedia/commons/4/46/Festival_Hu%E1%BA%BF.jpg
+C02-W,A05,TEXT,Đọc: Lượng khách tham quan lễ hội,imageUrl,/media/av-b1-01/C02-W/festival-visitor-chart.webp
+C02-W,A06,TEXT,Đọc: Dàn ý mô tả biểu đồ,imageUrl,/media/av-b1-01/C02-W/chart-description-outline.webp
+C02-W,A09,MULTIPLE_CHOICE,Xác định lượng khách cao nhất,imageUrl,/media/av-b1-01/C02-W/festival-visitor-chart.webp
+C02-W,A10,MULTIPLE_CHOICE,Nhận diện kết luận vượt dữ liệu,imageUrl,/media/av-b1-01/C02-W/festival-visitor-chart.webp
+C02-W,A13,PRACTICE,Tính chênh lệch và mô tả,imageUrl,/media/av-b1-01/C02-W/festival-visitor-chart.webp
+C02-W,A14,TEXT,Viết bài mô tả 100–120 từ,imageUrl,/media/av-b1-01/C02-W/festival-visitor-chart.webp
+C02-W,A14,TEXT,Viết bài mô tả 100–120 từ,imageUrl,/media/av-b1-01/C02-W/chart-description-outline.webp
+C03-R,A01,TEXT,Văn hóa và đời sống làng chài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/6f/Fishing_Boats%2C_Mui_Ne.jpg
+C03-R,A05,TEXT,Đọc: Thông báo tham quan,imageUrl,/media/av-b1-01/C03-R/fishing-village-notice.webp
+C03-R,A06,VIDEO,Video: Buổi Sáng Ở Làng Chài Mũi Né,videoUrl,https://www.youtube.com/watch?v=_uq6pOeqCmk
+C03-R,A09,MULTIPLE_CHOICE,Xác định nguyên nhân hoãn,imageUrl,/media/av-b1-01/C03-R/fishing-village-notice.webp
+C03-R,A10,MULTIPLE_CHOICE,Nhận diện điều kiện tổ chức lại,imageUrl,/media/av-b1-01/C03-R/fishing-village-notice.webp
+C03-R,A13,PRACTICE,Chọn cách ứng xử phù hợp,imageUrl,/media/av-b1-01/C03-R/fishing-village-etiquette.webp
+C03-R,A14,TEXT,Giải thích thông báo cho bạn,imageUrl,/media/av-b1-01/C03-R/fishing-village-notice.webp
+C03-R,A14,TEXT,Giải thích thông báo cho bạn,imageUrl,/media/av-b1-01/C03-R/fishing-village-etiquette.webp
+C03-S,A01,TEXT,Thuyền thúng và sinh hoạt nghề biển,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c0/Vietnamese_fishing_coracles.jpg
+C03-S,A06,TEXT,Mẫu câu và kỹ năng,imageUrl,/media/av-b1-01/C03-S/tour-discussion-roles.webp
+C03-S,A09,MULTIPLE_CHOICE,Xác định mong muốn của Alex,imageUrl,/media/av-b1-01/C03-S/tour-discussion-roles.webp
+C03-S,A10,MULTIPLE_CHOICE,Xác định điều kiện đi thuyền,imageUrl,/media/av-b1-01/C03-S/conditional-tour-plan.webp
+C03-S,A13,PRACTICE,Chọn phương án cân bằng,imageUrl,/media/av-b1-01/C03-S/tour-discussion-roles.webp
+C03-S,A13,PRACTICE,Chọn phương án cân bằng,imageUrl,/media/av-b1-01/C03-S/conditional-tour-plan.webp
+C03-S,A14,TEXT,Thảo luận nhóm ba người và chốt lịch,imageUrl,/media/av-b1-01/C03-S/tour-discussion-roles.webp
+C03-S,A14,TEXT,Thảo luận nhóm ba người và chốt lịch,imageUrl,/media/av-b1-01/C03-S/conditional-tour-plan.webp
+C03-W,A01,TEXT,Du lịch có trách nhiệm tại làng chài,imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c9/Fishing_boats_in_Mui_Ne..JPG
+C03-W,A05,TEXT,Đọc: Lịch trình khám phá làng chài,imageUrl,/media/av-b1-01/C03-W/fishing-village-itinerary.webp
+C03-W,A06,TEXT,Đọc: Phiếu kiểm tra bài viết,imageUrl,/media/av-b1-01/C03-W/itinerary-writing-checklist.webp
+C03-W,A09,MULTIPLE_CHOICE,Xác định hoạt động lúc 09:00,imageUrl,/media/av-b1-01/C03-W/fishing-village-itinerary.webp
+C03-W,A10,MULTIPLE_CHOICE,Chọn điều kiện đổi lịch,imageUrl,/media/av-b1-01/C03-W/itinerary-writing-checklist.webp
+C03-W,A13,PRACTICE,Phát hiện phương án dự phòng còn thiếu,imageUrl,/media/av-b1-01/C03-W/itinerary-writing-checklist.webp
+C03-W,A14,TEXT,Viết lịch trình 120–150 từ,imageUrl,/media/av-b1-01/C03-W/fishing-village-itinerary.webp
+C03-W,A14,TEXT,Viết lịch trình 120–150 từ,imageUrl,/media/av-b1-01/C03-W/itinerary-writing-checklist.webp

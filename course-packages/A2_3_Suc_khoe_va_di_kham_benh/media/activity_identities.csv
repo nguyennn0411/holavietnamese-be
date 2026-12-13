@@ -1,0 +1,102 @@
+﻿lessonKey,activityOrder,proposedStableKey,activityType,titleVi
+L01,A01,BV-A2-03-L01-A01,TEXT,Khám phá bối cảnh đến bệnh viện
+L01,A02,BV-A2-03-L01-A02,VOCABULARY,Từ vựng trọng tâm
+L01,A03,BV-A2-03-L01-A03,TEXT,Văn hóa hỏi thăm sức khỏe
+L01,A04,BV-A2-03-L01-A04,TEXT,Cách xưng hô tại cơ sở y tế
+L01,A05,BV-A2-03-L01-A05,DIALOGUE,Hỏi thăm người bạn không khỏe
+L01,A06,BV-A2-03-L01-A06,DIALOGUE,Mô tả triệu chứng với lễ tân
+L01,A07,BV-A2-03-L01-A07,DIALOGUE,Trả lời câu hỏi của bác sĩ
+L01,A08,BV-A2-03-L01-A08,TEXT,Mẫu câu và kỹ năng
+L01,A09,BV-A2-03-L01-A09,TEXT,Quan sát sơ đồ vị trí trên cơ thể
+L01,A10,BV-A2-03-L01-A10,VIDEO,Video: Bộ phận cơ thể
+L01,A11,BV-A2-03-L01-A11,TEXT,Đọc nhật ký triệu chứng giả định
+L01,A12,BV-A2-03-L01-A12,FLASHCARD,Ôn tập 28 từ vựng
+L01,A13,BV-A2-03-L01-A13,MATCHING,Ghép bộ phận cơ thể với nghĩa
+L01,A14,BV-A2-03-L01-A14,MULTIPLE_CHOICE,Xác định vị trí được đánh dấu
+L01,A15,BV-A2-03-L01-A15,MULTIPLE_CHOICE,Đọc thời điểm xuất hiện triệu chứng
+L01,A16,BV-A2-03-L01-A16,FILL_BLANK,Hoàn thành câu mô tả cảm giác
+L01,A17,BV-A2-03-L01-A17,FILL_BLANK,Hoàn thành mẫu câu hỏi thời gian
+L01,A18,BV-A2-03-L01-A18,REORDER_SENTENCE,Sắp xếp câu mô tả triệu chứng
+L01,A19,BV-A2-03-L01-A19,REORDER_SENTENCE,Sắp xếp câu hỏi vị trí đau
+L01,A20,BV-A2-03-L01-A20,PRACTICE,Đọc nhật ký sức khỏe
+L01,A21,BV-A2-03-L01-A21,PRACTICE,Xác định thông tin người bệnh
+L01,A22,BV-A2-03-L01-A22,PRACTICE,Xác định thông tin còn thiếu
+L01,A23,BV-A2-03-L01-A23,TEXT,Đọc phiếu tiếp nhận người bệnh
+L01,A24,BV-A2-03-L01-A24,TEXT,Đóng vai lễ tân và người bệnh
+L01,A25,BV-A2-03-L01-A25,QUIZ,Kiểm tra cuối bài
+L02,A01,BV-A2-03-L02-A01,TEXT,Khám phá bối cảnh tại nhà thuốc
+L02,A02,BV-A2-03-L02-A02,VOCABULARY,Từ vựng trọng tâm
+L02,A03,BV-A2-03-L02-A03,TEXT,Biển hiệu và cách giao tiếp tại nhà thuốc
+L02,A04,BV-A2-03-L02-A04,TEXT,Dược sĩ và nghề dược tại Việt Nam
+L02,A05,BV-A2-03-L02-A05,DIALOGUE,Trao đổi thông tin với dược sĩ
+L02,A06,BV-A2-03-L02-A06,DIALOGUE,Xin giải thích một mục trên nhãn
+L02,A07,BV-A2-03-L02-A07,DIALOGUE,Xác nhận thông tin chưa rõ
+L02,A08,BV-A2-03-L02-A08,TEXT,Mẫu câu và kỹ năng
+L02,A09,BV-A2-03-L02-A09,TEXT,Đọc nhãn mẫu trên hộp
+L02,A10,BV-A2-03-L02-A10,VIDEO,Video: Giao tiếp tại nhà thuốc
+L02,A11,BV-A2-03-L02-A11,TEXT,Đọc phiếu hướng dẫn giả định
+L02,A12,BV-A2-03-L02-A12,FLASHCARD,Ôn tập 28 từ vựng
+L02,A13,BV-A2-03-L02-A13,MATCHING,Ghép từ về nhà thuốc
+L02,A14,BV-A2-03-L02-A14,MULTIPLE_CHOICE,Xác định ngày sản xuất trên nhãn
+L02,A15,BV-A2-03-L02-A15,MULTIPLE_CHOICE,Xác định mục chưa có thông tin
+L02,A16,BV-A2-03-L02-A16,FILL_BLANK,Hoàn thành câu xin giải thích
+L02,A17,BV-A2-03-L02-A17,FILL_BLANK,Hoàn thành mẫu câu xác nhận
+L02,A18,BV-A2-03-L02-A18,REORDER_SENTENCE,Sắp xếp lời hỏi dược sĩ
+L02,A19,BV-A2-03-L02-A19,REORDER_SENTENCE,Sắp xếp lời đề nghị nói chậm
+L02,A20,BV-A2-03-L02-A20,PRACTICE,Đọc hạn sử dụng trên nhãn mẫu
+L02,A21,BV-A2-03-L02-A21,PRACTICE,Xử lý tình huống chưa rõ hướng dẫn
+L02,A22,BV-A2-03-L02-A22,PRACTICE,Xác định nội dung đã được giải thích
+L02,A23,BV-A2-03-L02-A23,TEXT,Đọc phiếu xác nhận thông tin
+L02,A24,BV-A2-03-L02-A24,TEXT,Đóng vai khách và dược sĩ
+L02,A25,BV-A2-03-L02-A25,QUIZ,Kiểm tra cuối bài
+L03,A01,BV-A2-03-L03-A01,TEXT,Khám phá bối cảnh đến bệnh viện
+L03,A02,BV-A2-03-L03-A02,VOCABULARY,Từ vựng trọng tâm
+L03,A03,BV-A2-03-L03-A03,TEXT,Giao tiếp tại quầy tiếp nhận
+L03,A04,BV-A2-03-L03-A04,TEXT,Đọc biển chỉ dẫn và số thứ tự
+L03,A05,BV-A2-03-L03-A05,DIALOGUE,Gọi điện đặt lịch khám
+L03,A06,BV-A2-03-L03-A06,DIALOGUE,Đổi lịch sang thứ năm lúc 14:00
+L03,A07,BV-A2-03-L03-A07,DIALOGUE,Xác nhận phòng khám và số thứ tự
+L03,A08,BV-A2-03-L03-A08,TEXT,Mẫu câu và kỹ năng
+L03,A09,BV-A2-03-L03-A09,TEXT,Đọc lịch khám còn trống
+L03,A10,BV-A2-03-L03-A10,VIDEO,Video: Đặt lịch khám
+L03,A11,BV-A2-03-L03-A11,TEXT,Đọc phiếu hẹn khám
+L03,A12,BV-A2-03-L03-A12,FLASHCARD,Ôn tập 28 từ vựng
+L03,A13,BV-A2-03-L03-A13,MATCHING,Ghép từ liên quan đến lịch khám
+L03,A14,BV-A2-03-L03-A14,MULTIPLE_CHOICE,Xác định khung giờ còn trống
+L03,A15,BV-A2-03-L03-A15,MULTIPLE_CHOICE,Xác định phòng khám trên phiếu
+L03,A16,BV-A2-03-L03-A16,FILL_BLANK,Hoàn thành câu đặt lịch
+L03,A17,BV-A2-03-L03-A17,FILL_BLANK,Hoàn thành câu hỏi giờ còn trống
+L03,A18,BV-A2-03-L03-A18,REORDER_SENTENCE,Sắp xếp câu xin đổi lịch
+L03,A19,BV-A2-03-L03-A19,REORDER_SENTENCE,Sắp xếp câu xác nhận giờ khám
+L03,A20,BV-A2-03-L03-A20,PRACTICE,Chọn lịch phù hợp nhu cầu
+L03,A21,BV-A2-03-L03-A21,PRACTICE,Đọc thông tin trên phiếu hẹn
+L03,A22,BV-A2-03-L03-A22,PRACTICE,Xác định số thứ tự và phòng khám
+L03,A23,BV-A2-03-L03-A23,TEXT,Đọc bảng gọi số thứ tự
+L03,A24,BV-A2-03-L03-A24,TEXT,Đóng vai gọi điện đổi lịch khám
+L03,A25,BV-A2-03-L03-A25,QUIZ,Kiểm tra cuối bài
+L04,A01,BV-A2-03-L04-A01,TEXT,Khám phá bối cảnh trao đổi với bác sĩ
+L04,A02,BV-A2-03-L04-A02,VOCABULARY,Từ vựng trọng tâm
+L04,A03,BV-A2-03-L04-A03,TEXT,Văn hóa hỏi thăm và hỗ trợ người thân
+L04,A04,BV-A2-03-L04-A04,TEXT,Giao tiếp và đọc biển chỉ dẫn
+L04,A05,BV-A2-03-L04-A05,DIALOGUE,Xin bác sĩ giải thích lại
+L04,A06,BV-A2-03-L04-A06,DIALOGUE,Nhắc lại lịch tái khám
+L04,A07,BV-A2-03-L04-A07,DIALOGUE,Nhờ người thân hỗ trợ ghi thông tin
+L04,A08,BV-A2-03-L04-A08,TEXT,Mẫu câu và kỹ năng
+L04,A09,BV-A2-03-L04-A09,TEXT,Đọc phiếu dặn dò giả định
+L04,A10,BV-A2-03-L04-A10,VIDEO,Video: Giao tiếp tại bệnh viện
+L04,A11,BV-A2-03-L04-A11,TEXT,Đọc thẻ hẹn tái khám
+L04,A12,BV-A2-03-L04-A12,FLASHCARD,Ôn tập 28 từ vựng
+L04,A13,BV-A2-03-L04-A13,MATCHING,Ghép từ chỉ hướng dẫn
+L04,A14,BV-A2-03-L04-A14,MULTIPLE_CHOICE,Xác định nội dung cần ghi lại
+L04,A15,BV-A2-03-L04-A15,MULTIPLE_CHOICE,Đọc ngày giờ tái khám
+L04,A16,BV-A2-03-L04-A16,FILL_BLANK,Hoàn thành câu nhờ giải thích
+L04,A17,BV-A2-03-L04-A17,FILL_BLANK,Hoàn thành lời xác nhận
+L04,A18,BV-A2-03-L04-A18,REORDER_SENTENCE,Sắp xếp câu nhắc mang phiếu hẹn
+L04,A19,BV-A2-03-L04-A19,REORDER_SENTENCE,Sắp xếp câu xin nhắc lại
+L04,A20,BV-A2-03-L04-A20,PRACTICE,Xác định giấy tờ cần mang
+L04,A21,BV-A2-03-L04-A21,PRACTICE,Xác định thông tin chưa rõ
+L04,A22,BV-A2-03-L04-A22,PRACTICE,Chọn câu xác nhận lịch và phòng
+L04,A23,BV-A2-03-L04-A23,TEXT,Đọc phiếu kiểm tra mức độ hiểu
+L04,A24,BV-A2-03-L04-A24,TEXT,Đóng vai nhắc lại hai thông tin
+L04,A25,BV-A2-03-L04-A25,QUIZ,Kiểm tra cuối bài
+L04,A26,BV-A2-03-L04-A26,QUIZ,Bài kiểm tra cuối khóa
