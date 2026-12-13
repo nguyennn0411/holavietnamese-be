@@ -19,6 +19,7 @@ public enum ErrorCode {
     INVALID_PASSWORD_LENGTH(1007, "Mật khẩu phải từ 8 đến 128 ký tự", HttpStatus.BAD_REQUEST),
     INVALID_PASSWORD_FORMAT(1008, "Mật khẩu không hợp lệ", HttpStatus.BAD_REQUEST),
     PASSWORD_CONTAINS_USER_INFO(1013, "Mật khẩu không được chứa tên đăng nhập hoặc email", HttpStatus.BAD_REQUEST),
+    LAST_ACTIVE_ADMIN(1015, "Không thể vô hiệu hóa quản trị viên đang hoạt động cuối cùng", HttpStatus.BAD_REQUEST),
     PASSWORD_TOO_COMMON(1014, "Mật khẩu quá phổ biến hoặc dễ đoán. Vui lòng chọn mật khẩu an toàn hơn", HttpStatus.BAD_REQUEST),
     ROLE_NOT_FOUND(1009, "Vai trò không tồn tại trong hệ thống", HttpStatus.BAD_REQUEST),
     INVALID_FULL_NAME(1010, "Họ và tên không hợp lệ", HttpStatus.BAD_REQUEST),
