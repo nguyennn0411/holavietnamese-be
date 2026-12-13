@@ -466,7 +466,8 @@ public class AiRoleplayService {
         try {
             long completedCount = sessionRepository.countByUserIdAndStatus(currentUser.getId(), "COMPLETED");
             achievementService.checkAndAwardBadges(currentUser, "AI_ROLEPLAY_COMPLETED", (int) completedCount);
-            userProgressService.awardXp(currentUser, "AI_ROLEPLAY_COMPLETE", 25, "Hoàn thành tình huống giao tiếp AI: " + scenarioTitle);
+            userProgressService.awardXp(currentUser, "AI_ROLEPLAY_COMPLETE", 25, "Hoàn thành tình huống giao tiếp AI: " + scenarioTitle,
+                    "SESSION:" + session.getId());
         } catch (Exception e) {
             log.warn("Could not award AI roleplay badges/XP: {}", e.getMessage());
         }

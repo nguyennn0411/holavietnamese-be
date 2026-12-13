@@ -196,6 +196,19 @@ public class ActivityProgressService {
     return newlyCompleted;
   }
 
+  /** True when the course has no final assessment or the learner has passed it. */
+  public boolean finalAssessmentPassed(long user, long course) {
+    return db.count(
+            "SELECT count(*) FROM courses c WHERE c.id=? AND"
+                + " (c.final_assessment_quiz_id IS NULL OR EXISTS"
+                + " (SELECT 1 FROM quiz_attempts a WHERE"
+                + " a.quiz_id=c.final_assessment_quiz_id AND a.user_id=?"
+                + " AND a.status='SUBMITTED' AND a.passed=true))",
+            course,
+            user)
+        == 1;
+  }
+
   private boolean completeCourseIfEligible(
       long user, long course, long enrollment, Timestamp now) {
     long lessons =
@@ -205,16 +218,7 @@ public class ActivityProgressService {
             "SELECT count(*) FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id WHERE"
                 + " p.enrollment_id=? AND p.status='COMPLETED' AND l.published=true",
             enrollment);
-    boolean finalPassed =
-        db.count(
-                "SELECT count(*) FROM courses c WHERE c.id=? AND"
-                    + " (c.final_assessment_quiz_id IS NULL OR EXISTS"
-                    + " (SELECT 1 FROM quiz_attempts a WHERE"
-                    + " a.quiz_id=c.final_assessment_quiz_id AND a.user_id=?"
-                    + " AND a.status='SUBMITTED' AND a.passed=true))",
-                course,
-                user)
-            == 1;
+    boolean finalPassed = finalAssessmentPassed(user, course);
     if (lessons == 0 || completed != lessons || !finalPassed) {
       return false;
     }

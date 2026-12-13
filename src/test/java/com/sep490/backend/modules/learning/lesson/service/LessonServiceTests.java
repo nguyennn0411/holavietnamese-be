@@ -100,6 +100,7 @@ class LessonServiceTests {
     });
     when(courses.countPublishedLessons(9L)).thenReturn(1);
     when(enrollments.completedLessons(7L)).thenReturn(1);
+    when(activityProgress.finalAssessmentPassed(3L, 9L)).thenReturn(true);
     when(enrollments.save(any(Enrollment.class))).thenAnswer(i -> i.getArgument(0));
     when(lessons.findPublishedByCourse(9L)).thenReturn(List.of(lesson));
 

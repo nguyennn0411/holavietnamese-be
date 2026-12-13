@@ -47,6 +47,10 @@ public final class ContentList {
         || sort.length > 2
         || (sort.length == 2 && !Set.of("asc", "desc").contains(sort[1].toLowerCase(Locale.ROOT))))
       throw ContentException.invalid("Unsupported sort.");
+    String direction = sort.length == 2 && sort[1].equalsIgnoreCase("asc") ? " ASC" : " DESC";
+    // Rows sharing the sort value need a unique key, or they can repeat or vanish between pages.
+    String idColumn = allowed.get("id");
+    String tieBreaker = idColumn == null || idColumn.equals(column) ? "" : "," + idColumn + direction;
     args.add(size);
     args.add((long) page * size);
     var rows =
@@ -58,7 +62,8 @@ public final class ContentList {
                 + where
                 + " ORDER BY "
                 + column
-                + (sort.length == 2 && sort[1].equalsIgnoreCase("asc") ? " ASC" : " DESC")
+                + direction
+                + tieBreaker
                 + " LIMIT ? OFFSET ?",
             args.toArray());
     return PageResponse.of(rows, page, size, total);

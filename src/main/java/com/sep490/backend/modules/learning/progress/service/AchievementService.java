@@ -93,6 +93,7 @@ public class AchievementService {
                 case "VOCAB_LEARNED" -> finalVocab;
                 case "QUIZ_PERFECT" -> finalQuizzes;
                 case "AI_ROLEPLAY_COMPLETED" -> finalRoleplay;
+                case "TOTAL_XP" -> user.getTotalXp() != null ? user.getTotalXp() : 0;
                 default -> 0;
             };
 
@@ -217,6 +218,11 @@ public class AchievementService {
                     eventKey);
 
             log.info("Đã mở khóa huy hiệu [{}] cho người dùng ID: {}", badge.getCode(), user.getId());
+        }
+
+        // Badge rewards add XP too, so they can reach an XP milestone. Ends once nothing new is awarded.
+        if (newlyAwarded.stream().anyMatch(b -> b.getXpReward() != null && b.getXpReward() > 0)) {
+            newlyAwarded.addAll(checkAndAwardBadges(user, "TOTAL_XP", user.getTotalXp()));
         }
 
         return newlyAwarded;
