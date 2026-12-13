@@ -186,10 +186,15 @@ public class LearningPathService {
     }
     long firstCourseId = courseIds.getFirst();
     boolean pathStateChanged = !Objects.equals(active, firstCourseId) || pathChanged;
-    if (pathStateChanged)
+    if (pathStateChanged) {
       db.update("UPDATE learning_path_preferences SET active_course_id=?,path_revision=path_revision+1,"
           + " preference_version=preference_version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=?",
           firstCourseId, user);
+      db.update("""
+          UPDATE learning_path_assessments SET status='CANCELLED',score_percent=NULL,review_json=NULL,completed_at=NULL
+          WHERE user_id=? AND status='IN_PROGRESS'
+          """, user);
+    }
 
     String courseTitles = selectedCourses.stream()
         .map(item -> Objects.toString(item.get("title"), ""))

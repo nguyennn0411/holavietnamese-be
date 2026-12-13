@@ -21,7 +21,7 @@ public class GeminiApiClient {
     private static final long TOTAL_BUDGET_MS = 50_000;
     private static final int CONNECT_TIMEOUT_MS = 8_000;
     /** Longest a single model may take before the next fallback model is tried. */
-    private static final int PER_MODEL_READ_TIMEOUT_MS = 25_000;
+    private static final int PER_MODEL_READ_TIMEOUT_MS = 15_000;
     private static final int MIN_ATTEMPT_MS = 5_000;
 
     private final RestTemplate restTemplate;
