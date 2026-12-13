@@ -2,6 +2,7 @@ package com.sep490.backend.modules.auth.controller;
 
 import com.sep490.backend.modules.auth.security.CustomJwtDecoder;
 import com.sep490.backend.common.dto.ApiResponse;
+import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.notification.NotificationMessage;
 import com.sep490.backend.common.notification.NotificationProperties;
 import com.sep490.backend.modules.auth.dto.request.NotificationBroadcastRequest;
@@ -47,6 +48,7 @@ public class NotificationController {
     private final UserRepository userRepository;
     private final CustomJwtDecoder jwtDecoder;
     private final NotificationProperties notificationProperties;
+    private final AuditLogPort auditLogPort;
 
     /**
      * Lấy danh sách thông báo của người dùng hiện tại (hỗ trợ phân trang và lọc).
@@ -138,10 +140,18 @@ public class NotificationController {
 
     @PostMapping("/broadcast")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Integer> broadcast(@Valid @RequestBody NotificationBroadcastRequest request) {
+    public ApiResponse<Integer> broadcast(
+            @Valid @RequestBody NotificationBroadcastRequest request,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
         int recipients = notificationService.broadcast(NotificationMessage.standard(
                 request.title(), request.message(), request.type(), request.linkUrl())
                 .withEvent(com.sep490.backend.common.notification.NotificationEventCode.SYSTEM_BROADCAST));
+        auditLogPort.record(
+                "BROADCAST_NOTIFICATION",
+                "All active users",
+                "Title: " + request.title() + " | Type: " + request.type()
+                        + " | Recipients: " + recipients,
+                httpRequest == null ? null : httpRequest.getRemoteAddr());
         return ApiResponse.<Integer>builder()
                 .code(1000)
                 .message("Đã tạo thông báo cho " + recipients + " người dùng")

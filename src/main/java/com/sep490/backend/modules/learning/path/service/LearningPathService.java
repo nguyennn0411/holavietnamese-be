@@ -248,6 +248,7 @@ public class LearningPathService {
     var goals = list(preferences.get("learningGoals"));
     var courses = db.rows("SELECT id,code,slug,title,title_vi,description,description_vi,level,thumbnail_url,"
         + "estimated_duration,learning_outcomes,is_free FROM courses WHERE status='PUBLISHED' ORDER BY updated_at DESC,id");
+    courses.removeIf(c -> !supportedLevel(c));
     courses.forEach(c -> score(c,target,goals));
     courses.sort(Comparator.<Map<String,Object>>comparingInt(c -> ((Number)c.get("recommendationScore")).intValue()).reversed()
         .thenComparing(c -> id(c,"id")));
@@ -610,6 +611,12 @@ public class LearningPathService {
     String s = rawLevel == null ? null : rawLevel.toString().trim().toUpperCase(Locale.ROOT);
     int i = (s != null && LEVELS.contains(s)) ? LEVELS.indexOf(s) : 0;
     return new int[]{i, i};
+  }
+
+  /** A course whose level is outside A1-C2 must not be treated as A1. Courses without a level keep the A1 default. */
+  private static boolean supportedLevel(Map<String,Object> c) {
+    String level = Objects.toString(c.get("level"), "").trim().toUpperCase(Locale.ROOT);
+    return level.isEmpty() || LEVELS.contains(level) || RANGE.matcher(level).find();
   }
 
   static int courseUnitNumber(Map<String,Object> c) {

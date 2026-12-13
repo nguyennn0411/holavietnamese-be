@@ -25,6 +25,7 @@ public class LearnerOverviewController {
     private final com.sep490.backend.modules.learning.progress.service.UserProgressService userProgress;
     private final UserRepository userRepository;
     private final com.sep490.backend.modules.learning.progress.service.StudyTimeService studyTime;
+    private final com.sep490.backend.modules.learning.progress.service.LearningCalendar calendar;
 
     @GetMapping("/api/users/progress")
     @Transactional(readOnly = true)
@@ -35,7 +36,8 @@ public class LearnerOverviewController {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", c.courseId()); row.put("title", c.title());
             row.put("image", c.thumbnailUrl()); row.put("progress", c.progressPercentage());
-            row.put("nextLesson", c.progressPercentage() == 100 ? "Đã hoàn thành" : "Chọn bài học trong khóa");
+            row.put("status", c.status());
+            row.put("nextLesson", c.status() == com.sep490.backend.modules.learning.course.enums.EnrollmentStatus.COMPLETED ? "Đã hoàn thành" : "Chọn bài học trong khóa");
             return row;
         }).toList());
         result.put("completedLessons", enrolled.stream().mapToInt(c -> c.completedLessons()).sum());
@@ -117,11 +119,11 @@ public class LearnerOverviewController {
         var user = userRepository.findById(principal.id())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = calendar.today();
         boolean alreadyCheckedIn = today.equals(user.getLastActivityDate());
 
         if (!alreadyCheckedIn) {
-            userProgress.awardXp(user, "DAILY_CHECKIN", 10, "Điểm danh hàng ngày");
+            userProgress.awardXp(user, "DAILY_CHECKIN", 10, "Điểm danh hàng ngày", today.toString());
             user = userRepository.findById(principal.id()).orElse(user);
             if (user.getHearts() == null || user.getHearts() < 5) {
                 user.setHearts(Math.min(5, (user.getHearts() != null ? user.getHearts() : 4) + 1));
@@ -140,29 +142,8 @@ public class LearnerOverviewController {
         return ApiResponse.<Map<String, Object>>builder().result(res).build();
     }
 
-    @PostMapping("/api/users/xp/award")
-    @Transactional
-    public ApiResponse<Map<String, Object>> awardXp(
-            @AuthenticationPrincipal LearnerPrincipal principal,
-            @RequestBody Map<String, Object> body) {
-        var user = userRepository.findById(principal.id())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        int amount = body.get("amount") instanceof Number num ? num.intValue() : 10;
-        String eventType = String.valueOf(body.getOrDefault("eventType", "LESSON_COMPLETED"));
-        String description = String.valueOf(body.getOrDefault("description", "Hoàn thành bài học"));
-
-        userProgress.awardXp(user, eventType, amount, description);
-
-        Map<String, Object> res = new LinkedHashMap<>();
-        res.put("totalXp", user.getTotalXp() != null ? user.getTotalXp() : 0);
-        res.put("streakCount", user.getStreakCount() != null ? user.getStreakCount() : 1);
-        res.put("hearts", user.getHearts() != null ? user.getHearts() : 5);
-        res.put("streakFreezeCount", user.getStreakFreezeCount() != null ? user.getStreakFreezeCount() : 1);
-        res.put("hasCheckedInToday", true);
-
-        return ApiResponse.<Map<String, Object>>builder().result(res).build();
-    }
+    // XP is granted only by server-side events (lesson, quiz, check-in, vocabulary, roleplay).
+    // The former POST /api/users/xp/award let a client choose its own amount and event type.
 
     @PutMapping("/api/users/hearts")
     @Transactional

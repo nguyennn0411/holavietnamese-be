@@ -9,6 +9,7 @@ import com.sep490.backend.modules.learning.lesson.model.Lesson;
 import com.sep490.backend.modules.learning.lesson.repository.LessonRepository;
 import com.sep490.backend.modules.learning.lesson.entity.LessonJpaEntity;
 import com.sep490.backend.modules.learning.progress.service.AchievementService;
+import com.sep490.backend.modules.learning.progress.service.UserProgressService;
 import com.sep490.backend.modules.learning.progress.service.LearnerAccess;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyNotebookRequest;
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyNotebookResponse;
@@ -54,6 +55,7 @@ public class VocabularyNotebookService {
     private final Clock clock;
     private final UserRepository userRepository;
     private final AchievementService achievementService;
+    private final UserProgressService userProgressService;
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     public List<VocabularyNotebookResponse> search(
@@ -206,19 +208,27 @@ public class VocabularyNotebookService {
         updateEntry(entry, request);
         entry = vocabulary.saveAndFlush(entry);
 
+        // XP theo luat VOCAB_LEARNED (mac dinh 5 XP, gioi han theo ngay do Admin cau hinh).
+        // So XP tra ve la so thuc cong, de giao dien khong hien "+5 XP" khi da cham gioi han.
+        int xpAwarded = 0;
+        var owner = userRepository.findById(userId).orElse(null);
+        if (owner != null) {
+            // Moi tu chi duoc cong XP mot lan: xoa roi luu lai khong cong them.
+            String wordKey = entry.getWord().trim().toLowerCase(java.util.Locale.ROOT);
+            xpAwarded = userProgressService.awardXpOnce(
+                    owner, "VOCAB_LEARNED", 5, "Lưu từ vựng: " + wordKey);
+        }
+
         // Huy hieu duoc kiem tra sau khi tu da duoc luu vao so.
         try {
             int totalWords = vocabulary.countByUser(userId);
-            userRepository
-                    .findById(userId)
-                    .ifPresent(
-                            user ->
-                                    achievementService.checkAndAwardBadges(
-                                            user, "VOCAB_LEARNED", totalWords));
+            if (owner != null) {
+                achievementService.checkAndAwardBadges(owner, "VOCAB_LEARNED", totalWords);
+            }
         } catch (Exception exception) {
             log.warn("Không thể kiểm tra huy hiệu từ vựng: {}", exception.getMessage());
         }
-        return response(entry);
+        return response(entry).withXpAwarded(xpAwarded);
     }
 
     /** Cap nhat noi dung sau khi kiem tra du lieu va trang thai hien tai. */

@@ -49,4 +49,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.isRemoved = false AND u.enabled = true " +
            "AND UPPER(u.status) = 'ACTIVE'")
     List<User> findAllActiveUsers();
+
+    /**
+     * Active ADMIN rows, locked so two concurrent deactivations cannot both
+     * observe a second active admin and leave the system without one.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u " +
+           "WHERE u.isRemoved = false AND u.enabled = true AND UPPER(u.status) = 'ACTIVE' " +
+           "AND UPPER(u.role) = 'ADMIN'")
+    List<User> findActiveAdminsForUpdate();
 }

@@ -72,7 +72,10 @@ public class LessonService {
         p = progress.save(p);
         int total = courses.countPublishedLessons(l.courseId());
         int completed = enrollments.completedLessons(e.id());
-        EnrollmentStatus status = new LearningProgress(total, completed).isComplete() ? EnrollmentStatus.COMPLETED : EnrollmentStatus.ACTIVE;
+        // A course with a final assessment is completed by passing it; an already completed course stays completed.
+        boolean courseCompleted = new LearningProgress(total, completed).isComplete()
+            && (e.status() == EnrollmentStatus.COMPLETED || activityProgress.finalAssessmentPassed(userId, l.courseId()));
+        EnrollmentStatus status = courseCompleted ? EnrollmentStatus.COMPLETED : EnrollmentStatus.ACTIVE;
         enrollments.save(new Enrollment(e.id(), e.userId(), e.courseId(), e.enrolledAt(), status, l.id(), now));
         if (newlyCompleted) learningEvents.record(userId, lessonId, "LESSON_COMPLETED");
         if (status == EnrollmentStatus.COMPLETED && e.status() != EnrollmentStatus.COMPLETED)

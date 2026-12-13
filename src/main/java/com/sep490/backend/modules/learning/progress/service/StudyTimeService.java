@@ -33,6 +33,7 @@ public class StudyTimeService {
   private static final String[] DAY_LABELS = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
 
   private final ContentStore db;
+  private final LearningCalendar calendar;
 
   public static String source(String raw) {
     String value = raw == null ? "" : raw.trim().toLowerCase();
@@ -53,17 +54,17 @@ public class StudyTimeService {
           + " seconds=LEAST(86400, seconds + LEAST(VALUES(seconds),"
           + " GREATEST(0, TIMESTAMPDIFF(SECOND, updated_at, CURRENT_TIMESTAMP)) + ?)),"
           + " updated_at=CURRENT_TIMESTAMP",
-          user, Date.valueOf(LocalDate.now()), source(rawSource), add, CLOCK_SLACK_SECONDS);
+          user, Date.valueOf(calendar.today()), source(rawSource), add, CLOCK_SLACK_SECONDS);
     }
     Map<String, Object> result = new LinkedHashMap<>();
-    result.put("todayMinutes", minutes(secondsOn(user, LocalDate.now())));
+    result.put("todayMinutes", minutes(secondsOn(user, calendar.today())));
     return result;
   }
 
   /** Total, today and the current week (Monday to Sunday), in whole minutes. */
   @Transactional(readOnly = true)
   public Map<String, Object> summary(long user) {
-    LocalDate today = LocalDate.now();
+    LocalDate today = calendar.today();
     LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     long total = number(db.one(
         "SELECT COALESCE(SUM(seconds),0) AS total FROM study_time_daily WHERE user_id=?", user).get("total"));

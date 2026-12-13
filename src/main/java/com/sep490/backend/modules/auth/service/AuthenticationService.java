@@ -69,6 +69,9 @@ public class AuthenticationService {
     @NonFinal
     @Autowired(required = false)
     PasswordPolicyValidator passwordPolicyValidator = new PasswordPolicyValidator();
+    @NonFinal
+    @Autowired(required = false)
+    NotificationStreamHub notificationStreamHub;
 
     Set<String> invalidatedTokens = Collections.newSetFromMap(new ConcurrentHashMap<>());
     Map<String, Instant> userRoleChangedAt = new ConcurrentHashMap<>();
@@ -468,9 +471,20 @@ public class AuthenticationService {
             String jit = signToken.getJWTClaimsSet().getJWTID();
             invalidatedTokens.add(jit);
             log.info("Token [{}] đã được đưa vào blacklist thành công", jit);
+            closeNotificationStreams(signToken.getJWTClaimsSet().getSubject());
         } catch (Exception e) {
             log.info("Token đã hết hạn hoặc không hợp lệ khi logout - bỏ qua");
         }
+    }
+
+    /** An SSE stream outlives the request that opened it, so logout must end it explicitly. */
+    private void closeNotificationStreams(String subject) {
+        if (notificationStreamHub == null || subject == null || subject.isBlank()) {
+            return;
+        }
+        userRepository.findActiveByUsernameWithRoles(subject)
+                .map(User::getId)
+                .ifPresent(notificationStreamHub::disconnect);
     }
 
     public void logout(LogoutRequest request) {
