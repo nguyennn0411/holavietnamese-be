@@ -1,0 +1,21 @@
+﻿mediaKey,descriptionVi,descriptionEn,url,relativePath,type
+G01,Ma trận so sánh nguồn tin về phở,Pho source comparison,/media/av-c1-01/C01-R/pho-source-comparison.webp,av-c1-01/C01-R/pho-source-comparison.webp,ORIGINAL_GRAPHIC
+G02,So sánh phạm vi nguồn tin,News source scope,/media/av-c1-01/C01-R/news-source-scope.webp,av-c1-01/C01-R/news-source-scope.webp,ORIGINAL_GRAPHIC
+G03,Phiếu kiểm chứng nguồn,Source verification checklist,/media/av-c1-01/C01-R/source-verification-checklist.webp,av-c1-01/C01-R/source-verification-checklist.webp,ORIGINAL_GRAPHIC
+G04,So sánh chính sách bình luận,Comment policy comparison,/media/av-c1-01/C01-S/comment-policy-comparison.webp,av-c1-01/C01-S/comment-policy-comparison.webp,ORIGINAL_GRAPHIC
+G05,Bốn mẫu bình luận giả định,Comment review scenarios,/media/av-c1-01/C01-S/comment-review-scenarios.webp,av-c1-01/C01-S/comment-review-scenarios.webp,ORIGINAL_GRAPHIC
+G06,Quy trình thử nghiệm chính sách,Moderation pilot workflow,/media/av-c1-01/C01-S/moderation-pilot-workflow.webp,av-c1-01/C01-S/moderation-pilot-workflow.webp,ORIGINAL_GRAPHIC
+G07,Cấu trúc bài phản hồi C1,Argumentative response structure,/media/av-c1-01/C01-W/argumentative-response-structure.webp,av-c1-01/C01-W/argumentative-response-structure.webp,ORIGINAL_GRAPHIC
+G08,Mẫu thông báo đính chính,Editorial correction template,/media/av-c1-01/C01-W/editorial-correction-template.webp,av-c1-01/C01-W/editorial-correction-template.webp,ORIGINAL_GRAPHIC
+G09,Bộ tiêu chí đánh giá bài phản hồi,Response writing rubric,/media/av-c1-01/C01-W/response-writing-rubric.webp,av-c1-01/C01-W/response-writing-rubric.webp,ORIGINAL_GRAPHIC
+G10,Kết quả khảo sát nhân viên,Automation staff survey,/media/av-c1-01/C02-R/automation-staff-survey.webp,av-c1-01/C02-R/automation-staff-survey.webp,ORIGINAL_GRAPHIC
+G11,Lỗi trong 100 hội thoại,Chatbot error overlap,/media/av-c1-01/C02-R/chatbot-error-overlap.webp,av-c1-01/C02-R/chatbot-error-overlap.webp,ORIGINAL_GRAPHIC
+G12,Ma trận đánh giá chatbot,Chatbot evaluation matrix,/media/av-c1-01/C02-R/chatbot-evaluation-matrix.webp,av-c1-01/C02-R/chatbot-evaluation-matrix.webp,ORIGINAL_GRAPHIC
+G13,Báo cáo thử nghiệm theo bộ phận,Four-day workweek report,/media/av-c1-01/C02-S/four-day-workweek-report.webp,av-c1-01/C02-S/four-day-workweek-report.webp,ORIGINAL_GRAPHIC
+G14,Lịch phục vụ trung tâm trải nghiệm,Holiday staffing plan,/media/av-c1-01/C02-S/holiday-staffing-plan.webp,av-c1-01/C02-S/holiday-staffing-plan.webp,ORIGINAL_GRAPHIC
+G15,Điều kiện mở rộng thử nghiệm,Workweek expansion criteria,/media/av-c1-01/C02-S/workweek-expansion-criteria.webp,av-c1-01/C02-S/workweek-expansion-criteria.webp,ORIGINAL_GRAPHIC
+G16,Sổ đăng ký rủi ro,Digitisation risk register,/media/av-c1-01/C02-W/digitisation-risk-register.webp,av-c1-01/C02-W/digitisation-risk-register.webp,ORIGINAL_GRAPHIC
+G17,Bảng chỉ số thử nghiệm,Digital assistant pilot KPIs,/media/av-c1-01/C02-W/digital-assistant-pilot-kpis.webp,av-c1-01/C02-W/digital-assistant-pilot-kpis.webp,ORIGINAL_GRAPHIC
+G18,Quy trình kiểm duyệt tư liệu số,Heritage content review workflow,/media/av-c1-01/C02-W/heritage-content-review-workflow.webp,av-c1-01/C02-W/heritage-content-review-workflow.webp,ORIGINAL_GRAPHIC
+G19,Kết quả rà soát chatbot,Final chatbot error chart,/media/av-c1-01/FINAL/final-chatbot-error-chart.webp,av-c1-01/FINAL/final-chatbot-error-chart.webp,ORIGINAL_GRAPHIC
+G20,Kết quả thử nghiệm trợ lý tra cứu,Final digital pilot results,/media/av-c1-01/FINAL/final-digital-pilot-results.webp,av-c1-01/FINAL/final-digital-pilot-results.webp,ORIGINAL_GRAPHIC

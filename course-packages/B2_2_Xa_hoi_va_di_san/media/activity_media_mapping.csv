@@ -1,0 +1,72 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+C06-R,A01,TEXT,Văn Miếu và truyền thống tôn sư trọng đạo,imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/63/Chu_V%C4%83n_An_statue.jpg
+C06-R,A04,TEXT,Phân tích các mốc lịch sử,imageUrl,/media/av-b2-02/C06-R/chu-van-an-timeline.webp
+C06-R,A05,TEXT,Phân biệt dữ kiện và nhận định,imageUrl,/media/av-b2-02/C06-R/historical-facts-assessments.webp
+C06-R,A07,TEXT,Kiểm tra nguồn và bằng chứng,imageUrl,/media/av-b2-02/C06-R/historical-evidence-checklist.webp
+C06-R,A10,MULTIPLE_CHOICE,Xác định triều đại,imageUrl,/media/av-b2-02/C06-R/chu-van-an-timeline.webp
+C06-R,A11,MULTIPLE_CHOICE,Nhận diện nhận định,imageUrl,/media/av-b2-02/C06-R/historical-facts-assessments.webp
+C06-R,A12,PRACTICE,Phát hiện nhầm lẫn người sáng lập,imageUrl,/media/av-b2-02/C06-R/chu-van-an-timeline.webp
+C06-R,A15,PRACTICE,Đánh giá khẳng định thiếu căn cứ,imageUrl,/media/av-b2-02/C06-R/historical-evidence-checklist.webp
+C06-R,A16,PRACTICE,Chọn diễn đạt có giới hạn,imageUrl,/media/av-b2-02/C06-R/historical-facts-assessments.webp
+C06-R,A16,PRACTICE,Chọn diễn đạt có giới hạn,imageUrl,/media/av-b2-02/C06-R/historical-evidence-checklist.webp
+C06-R,A17,TEXT,Giới thiệu Chu Văn An 100–150 từ,imageUrl,/media/av-b2-02/C06-R/chu-van-an-timeline.webp
+C06-R,A17,TEXT,Giới thiệu Chu Văn An 100–150 từ,imageUrl,/media/av-b2-02/C06-R/historical-facts-assessments.webp
+C06-R,A17,TEXT,Giới thiệu Chu Văn An 100–150 từ,imageUrl,/media/av-b2-02/C06-R/historical-evidence-checklist.webp
+C06-S,A01,TEXT,Văn hóa làng nghề và sự đa dạng vai trò lao động,imageUrl,https://upload.wikimedia.org/wikipedia/commons/a/a5/Bat-Trang-Ceramic-Village11.jpg
+C06-S,A06,TEXT,Phân tích yêu cầu công việc,imageUrl,/media/av-b2-02/C06-S/craft-guide-evaluation-criteria.webp
+C06-S,A07,TEXT,Đọc kết quả đánh giá ứng viên,imageUrl,/media/av-b2-02/C06-S/candidate-assessment-results.webp
+C06-S,A11,MULTIPLE_CHOICE,Chọn tiêu chí liên quan,imageUrl,/media/av-b2-02/C06-S/craft-guide-evaluation-criteria.webp
+C06-S,A12,PRACTICE,Tính điểm theo trọng số,imageUrl,/media/av-b2-02/C06-S/craft-guide-evaluation-criteria.webp
+C06-S,A12,PRACTICE,Tính điểm theo trọng số,imageUrl,/media/av-b2-02/C06-S/candidate-assessment-results.webp
+C06-S,A15,PRACTICE,Phản hồi định kiến lịch sự,imageUrl,/media/av-b2-02/C06-S/evidence-based-counterargument.webp
+C06-S,A16,PRACTICE,Chọn quy trình công bằng,imageUrl,/media/av-b2-02/C06-S/craft-guide-evaluation-criteria.webp
+C06-S,A16,PRACTICE,Chọn quy trình công bằng,imageUrl,/media/av-b2-02/C06-S/candidate-assessment-results.webp
+C06-S,A17,TEXT,Đóng vai hội đồng tuyển dụng,imageUrl,/media/av-b2-02/C06-S/craft-guide-evaluation-criteria.webp
+C06-S,A17,TEXT,Đóng vai hội đồng tuyển dụng,imageUrl,/media/av-b2-02/C06-S/candidate-assessment-results.webp
+C06-S,A17,TEXT,Đóng vai hội đồng tuyển dụng,imageUrl,/media/av-b2-02/C06-S/evidence-based-counterargument.webp
+C06-W,A01,TEXT,Văn Miếu và hoạt động tưởng niệm nhà giáo,imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/90/Hanoi_-_Temple_of_Literature.jpg
+C06-W,A04,TEXT,Phân tích bố cục tiểu sử,imageUrl,/media/av-b2-02/C06-W/biography-writing-structure.webp
+C06-W,A05,TEXT,Đọc bảng dữ kiện và nguồn,imageUrl,/media/av-b2-02/C06-W/chu-van-an-fact-sheet.webp
+C06-W,A07,TEXT,Kiểm tra độ tin cậy lời đánh giá,imageUrl,/media/av-b2-02/C06-W/biography-claim-review.webp
+C06-W,A10,MULTIPLE_CHOICE,Xác định thông tin mở đầu,imageUrl,/media/av-b2-02/C06-W/biography-writing-structure.webp
+C06-W,A12,PRACTICE,Sắp xếp dữ kiện theo trình tự,imageUrl,/media/av-b2-02/C06-W/chu-van-an-fact-sheet.webp
+C06-W,A15,PRACTICE,Sửa nhận định vượt quá tư liệu,imageUrl,/media/av-b2-02/C06-W/biography-claim-review.webp
+C06-W,A16,PRACTICE,Chọn cách trích dẫn,imageUrl,/media/av-b2-02/C06-W/chu-van-an-fact-sheet.webp
+C06-W,A17,TEXT,Viết tiểu sử 180–220 từ,imageUrl,/media/av-b2-02/C06-W/biography-writing-structure.webp
+C06-W,A17,TEXT,Viết tiểu sử 180–220 từ,imageUrl,/media/av-b2-02/C06-W/chu-van-an-fact-sheet.webp
+C06-W,A17,TEXT,Viết tiểu sử 180–220 từ,imageUrl,/media/av-b2-02/C06-W/biography-claim-review.webp
+C07-R,A01,TEXT,Dân ca Quan họ và văn hóa Kinh Bắc,imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/19/Quan_h%E1%BB%8D_c%E1%BB%95_-_h%E1%BB%99i_Lim%2C_B%E1%BA%AFc_Ninh.JPG
+C07-R,A04,TEXT,So sánh sinh hoạt truyền thống và sân khấu,imageUrl,/media/av-b2-02/C07-R/quan-ho-context-comparison.webp
+C07-R,A05,TEXT,Đọc kế hoạch chương trình giáo dục,imageUrl,/media/av-b2-02/C07-R/quan-ho-education-programme.webp
+C07-R,A07,VIDEO,"Video: Những bài dân ca Quan họ Bắc Ninh hay nhất – Vào chùa, Lời thương ta ngỏ cùng nhau, Cây trúc xinh",videoUrl,https://www.youtube.com/watch?v=AZ3IrHiTS70
+C07-R,A11,MULTIPLE_CHOICE,Phân biệt phiên bản giáo dục,imageUrl,/media/av-b2-02/C07-R/quan-ho-context-comparison.webp
+C07-R,A12,PRACTICE,Chọn phương án giữ cốt lõi,imageUrl,/media/av-b2-02/C07-R/quan-ho-education-programme.webp
+C07-R,A15,PRACTICE,Đánh giá điều chỉnh di sản,imageUrl,/media/av-b2-02/C07-R/heritage-presentation-review.webp
+C07-R,A16,PRACTICE,Chọn chú thích phù hợp,imageUrl,/media/av-b2-02/C07-R/heritage-presentation-review.webp
+C07-R,A17,TEXT,Đề xuất cách giới thiệu Quan họ,imageUrl,/media/av-b2-02/C07-R/quan-ho-context-comparison.webp
+C07-R,A17,TEXT,Đề xuất cách giới thiệu Quan họ,imageUrl,/media/av-b2-02/C07-R/quan-ho-education-programme.webp
+C07-R,A17,TEXT,Đề xuất cách giới thiệu Quan họ,imageUrl,/media/av-b2-02/C07-R/heritage-presentation-review.webp
+C07-S,A01,TEXT,Khám phá nghề làm tranh Đông Hồ,imageUrl,https://upload.wikimedia.org/wikipedia/commons/1/10/Kreado_de_pentra%C4%B5o_en_vila%C4%9Do_%C4%90%C3%B4ng_H%E1%BB%93_03.jpg
+C07-S,A06,TEXT,Phân tích trình tự làm tranh,imageUrl,/media/av-b2-02/C07-S/dong-ho-printmaking-process.webp
+C07-S,A07,VIDEO,Video: Gìn giữ tranh dân gian Đông Hồ,videoUrl,https://www.youtube.com/watch?v=1YS624dv_ig
+C07-S,A10,MULTIPLE_CHOICE,Xác định vật dụng để in,imageUrl,/media/av-b2-02/C07-S/dong-ho-printmaking-process.webp
+C07-S,A11,MULTIPLE_CHOICE,Phân biệt bản in mới và hiện vật cổ,imageUrl,/media/av-b2-02/C07-S/print-provenance-form.webp
+C07-S,A12,PRACTICE,Sắp xếp thông tin quy trình,imageUrl,/media/av-b2-02/C07-S/dong-ho-printmaking-process.webp
+C07-S,A15,PRACTICE,Phản hồi xuất xứ chưa xác nhận,imageUrl,/media/av-b2-02/C07-S/print-provenance-form.webp
+C07-S,A16,PRACTICE,Đánh giá phương án truyền nghề,imageUrl,/media/av-b2-02/C07-S/craft-safeguarding-options.webp
+C07-S,A17,TEXT,Thuyết minh 2–3 phút về tranh Đông Hồ,imageUrl,/media/av-b2-02/C07-S/dong-ho-printmaking-process.webp
+C07-S,A17,TEXT,Thuyết minh 2–3 phút về tranh Đông Hồ,imageUrl,/media/av-b2-02/C07-S/print-provenance-form.webp
+C07-S,A17,TEXT,Thuyết minh 2–3 phút về tranh Đông Hồ,imageUrl,/media/av-b2-02/C07-S/craft-safeguarding-options.webp
+C07-W,A01,TEXT,Khám phá tranh Đám cưới chuột,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/77/%C4%90%C3%A1m_c%C6%B0%E1%BB%9Bi_chu%E1%BB%99t.JPG
+C07-W,A03,TEXT,Đọc ngữ liệu mô tả tranh,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/77/%C4%90%C3%A1m_c%C6%B0%E1%BB%9Bi_chu%E1%BB%99t.JPG
+C07-W,A05,TEXT,Phân biệt quan sát và diễn giải,imageUrl,/media/av-b2-02/C07-W/artwork-observation-interpretation.webp
+C07-W,A07,TEXT,Phân tích phiếu xuất xứ tác phẩm,imageUrl,/media/av-b2-02/C07-W/artwork-provenance-record.webp
+C07-W,A10,MULTIPLE_CHOICE,Nhận diện quan sát,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/77/%C4%90%C3%A1m_c%C6%B0%E1%BB%9Bi_chu%E1%BB%99t.JPG
+C07-W,A11,MULTIPLE_CHOICE,Phân biệt diễn giải và dữ kiện,imageUrl,/media/av-b2-02/C07-W/artwork-observation-interpretation.webp
+C07-W,A12,PRACTICE,Chọn mô tả phù hợp,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/77/%C4%90%C3%A1m_c%C6%B0%E1%BB%9Bi_chu%E1%BB%99t.JPG
+C07-W,A15,PRACTICE,Phát hiện nhãn gán sai xuất xứ,imageUrl,/media/av-b2-02/C07-W/artwork-provenance-record.webp
+C07-W,A16,PRACTICE,Chọn nội dung cần bổ sung,imageUrl,/media/av-b2-02/C07-W/exhibition-label-checklist.webp
+C07-W,A17,TEXT,Viết nhãn tác phẩm 150–200 từ,imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/77/%C4%90%C3%A1m_c%C6%B0%E1%BB%9Bi_chu%E1%BB%99t.JPG
+C07-W,A17,TEXT,Viết nhãn tác phẩm 150–200 từ,imageUrl,/media/av-b2-02/C07-W/artwork-observation-interpretation.webp
+C07-W,A17,TEXT,Viết nhãn tác phẩm 150–200 từ,imageUrl,/media/av-b2-02/C07-W/artwork-provenance-record.webp
+C07-W,A17,TEXT,Viết nhãn tác phẩm 150–200 từ,imageUrl,/media/av-b2-02/C07-W/exhibition-label-checklist.webp
