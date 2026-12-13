@@ -83,6 +83,45 @@ class LearningPathIntegrationTests {
   }
 
   @Test
+  void changingSelectedCoursesCancelsOnlyTheOpenAssessmentAndKeepsCourseProgress() {
+    long learner = user("A1");
+    long first = course("SWAP-A1-1", "Greetings", "A1", "PUBLISHED");
+    long removed = course("SWAP-A1-2", "Introductions", "A1", "PUBLISHED");
+    long replacement = course("SWAP-A1-3", "Daily life", "A1", "PUBLISHED");
+    long firstLesson = lesson(first, module(first, "SWAP-M1"), "SWAP-L1", 1);
+    long removedLesson = lesson(removed, module(removed, "SWAP-M2"), "SWAP-L2", 1);
+    lesson(replacement, module(replacement, "SWAP-M3"), "SWAP-L3", 1);
+    addPathQuestion(first, firstLesson, "Which phrase is a greeting?");
+    addPathQuestion(removed, removedLesson, "Which phrase introduces your name?");
+
+    var applied = paths.apply(learner, List.of(first, removed));
+    long revision = ((Number) pref(applied, "pathRevision")).longValue();
+    completeLesson(learner, first, firstLesson);
+    completeLesson(learner, removed, removedLesson);
+    var attempt = assessments.start(learner, revision);
+    long attemptNumber = ((Number) attempt.get("attemptNumber")).longValue();
+
+    var samePath = paths.apply(learner, List.of(removed, first));
+    assertThat(((Number) pref(samePath, "pathRevision")).longValue()).isEqualTo(revision);
+    assertThat(cast(assessments.me(learner).get("finalAssessment"))).containsEntry("status", "IN_PROGRESS");
+
+    var changed = paths.apply(learner, List.of(first, replacement));
+    assertThat(((Number) pref(changed, "pathRevision")).longValue()).isGreaterThan(revision);
+    assertThat((List<Map<String, Object>>) changed.get("activePath")).extracting("id")
+        .containsExactly(first, replacement);
+    assertThat(db.one("SELECT status,score_percent FROM learning_path_assessments WHERE user_id=? AND path_revision=?",
+        learner, revision)).containsEntry("status", "CANCELLED").containsEntry("scorePercent", null);
+    assertThatThrownBy(() -> assessments.submit(learner,
+        new LearningPathRequests.AssessmentSubmission(revision, attemptNumber, Map.of())))
+        .isInstanceOf(ContentException.class);
+    assertThat(cast(assessments.me(learner).get("finalAssessment"))).containsEntry("status", "LOCKED");
+
+    var restored = paths.apply(learner, List.of(first, removed));
+    assertThat(cast(restored.get("progress"))).containsEntry("completedLessons", 2L);
+    assertThat(cast(assessments.me(learner).get("finalAssessment"))).containsEntry("status", "AVAILABLE");
+  }
+
+  @Test
   void enforcesCourseFinalQuizAndProposesB1PathAfterCompletingA2() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
     long learner = user("A2");
