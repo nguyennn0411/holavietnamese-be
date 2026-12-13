@@ -1,0 +1,133 @@
+﻿questionKey,quizKey,lessonKey,category,evidenceActivityKey,sourceUrl,originalQuestionKey,originalQuestionVi,revisedQuestionType,revisedPromptVi
+AV-C2-01-Q01-01,Q01,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,"Khi nghe một người gọi người lạ là bác, kết luận nào hợp lý?"
+AV-C2-01-Q01-02,Q01,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,Bố và ba trong lời kể gia đình nên được xử lý thế nào?
+AV-C2-01-Q01-03,Q01,C01-R,LANGUAGE,AV-C2-01-C01-R-A06,,,,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học. Chủ đề: Xưng hô và quan hệ xã hội.
+AV-C2-01-Q01-04,Q01,C01-R,APPLICATION,AV-C2-01-C01-R-A05,,,,MULTIPLE_CHOICE,Lời giải thích nào tránh suy diễn nhất?
+AV-C2-01-Q01-05,Q01,C01-R,LANGUAGE,AV-C2-01-C01-R-A02,,,,FILL_BLANK,Nhập từ chỉ ý được gợi ra mà không nói thẳng.
+AV-C2-01-Q01-06,Q01,C01-R,LANGUAGE,AV-C2-01-C01-R-A02,,,,TRUE_FALSE,Từ hô ngữ chỉ thành phần dùng để gọi người nghe.
+AV-C2-01-Q01-07,Q01,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,Từ ạ trong lời đáp thường góp phần tạo sắc thái gì?
+AV-C2-01-Q01-08,Q01,C01-R,APPLICATION,AV-C2-01-C01-R-A05,,,,MULTIPLE_CHOICE,Một người nói tôi trong cuộc họp nhưng em khi nói riêng. Cần đối chiếu gì?
+AV-C2-01-Q01-09,Q01,C01-R,COMPREHENSION,AV-C2-01-C01-R-A03,,,,MULTIPLE_CHOICE,Tại cuộc họp Minh thay đổi yếu tố nào?
+AV-C2-01-Q01-10,Q01,C01-R,LANGUAGE,AV-C2-01-C01-R-A02,,,,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng. Chủ đề: Xưng hô và quan hệ xã hội.
+AV-C2-01-Q01-11,Q01,C01-R,COMPREHENSION,AV-C2-01-C01-R-A03,,,,MULTIPLE_CHOICE,Trong bữa ăn Minh tự xưng thế nào?
+AV-C2-01-Q01-12,Q01,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,Yếu tố nào giải thích việc chọn anh hoặc chị trong giao tiếp?
+AV-C2-01-Q01-13,Q01,C01-R,COMPREHENSION,AV-C2-01-C01-R-A03,,,,MULTIPLE_CHOICE,Chi tiết nào làm yếu giả thuyết bất hòa?
+AV-C2-01-Q01-14,Q01,C01-R,LANGUAGE,AV-C2-01-C01-R-A06,,,,MULTIPLE_SELECT,Chọn hai cụm diễn đạt sự thận trọng.
+AV-C2-01-Q01-15,Q01,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,Từ thân tộc trong tiếng Việt có phạm vi sử dụng nào?
+AV-C2-01-Q02-01,Q02,C01-S,APPLICATION,AV-C2-01-C01-S-A05,,,,MULTIPLE_CHOICE,Phản ví dụ nào bác bỏ câu mọi từ mượn đều khó hiểu?
+AV-C2-01-Q02-02,Q02,C01-S,APPLICATION,AV-C2-01-C01-S-A05,,,,MULTIPLE_CHOICE,"Một từ mượn dễ hiểu với chuyên gia, khó hiểu với khách mới. Giải pháp?"
+AV-C2-01-Q02-03,Q02,C01-S,COMPREHENSION,AV-C2-01-C01-S-A03,,,,MULTIPLE_CHOICE,Nhóm đề xuất cách viết lần đầu thế nào?
+AV-C2-01-Q02-04,Q02,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Truyện Kiều nguyên được viết bằng hệ chữ nào?
+AV-C2-01-Q02-05,Q02,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Chữ Nôm được phát triển nhằm ghi ngôn ngữ nào?
+AV-C2-01-Q02-06,Q02,C01-S,LANGUAGE,AV-C2-01-C01-S-A02,,,,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng. Chủ đề: Chữ viết và tiếp xúc ngôn ngữ.
+AV-C2-01-Q02-07,Q02,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.cambridge.org/core/books/abs/language-learning-and-teaching-in-missionary-and-colonial-contexts/romanized-writing-of-vietnamese-a-unique-case-in-the-far-east/BB64BA673E79394ECD5655D7791F2061,,,MULTIPLE_CHOICE,Chữ Quốc ngữ sử dụng nền mẫu tự nào?
+AV-C2-01-Q02-08,Q02,C01-S,LANGUAGE,AV-C2-01-C01-S-A02,,,,TRUE_FALSE,Phản ví dụ là ví dụ dùng để củng cố một mệnh đề tuyệt đối trong mọi trường hợp.
+AV-C2-01-Q02-09,Q02,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.cambridge.org/core/books/abs/language-learning-and-teaching-in-missionary-and-colonial-contexts/romanized-writing-of-vietnamese-a-unique-case-in-the-far-east/BB64BA673E79394ECD5655D7791F2061,,,MULTIPLE_CHOICE,Hoạt động ghi tiếng Việt bằng mẫu tự Latinh bắt đầu từ thế kỷ nào theo bài?
+AV-C2-01-Q02-10,Q02,C01-S,LANGUAGE,AV-C2-01-C01-S-A06,,,,MULTIPLE_SELECT,Chọn hai cụm phù hợp để nhượng bộ rồi phản biện.
+AV-C2-01-Q02-11,Q02,C01-S,LANGUAGE,AV-C2-01-C01-S-A02,,,,FILL_BLANK,Nhập từ chỉ việc thừa nhận một phần ý đối lập.
+AV-C2-01-Q02-12,Q02,C01-S,COMPREHENSION,AV-C2-01-C01-S-A03,,,,MULTIPLE_CHOICE,Thuật ngữ nào đang được tranh luận ở bảo tàng?
+AV-C2-01-Q02-13,Q02,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Chữ Nôm dựa trên hệ chữ nào?
+AV-C2-01-Q02-14,Q02,C01-S,COMPREHENSION,AV-C2-01-C01-S-A03,,,,MULTIPLE_CHOICE,Nhóm giáo dục lo điều gì?
+AV-C2-01-Q02-15,Q02,C01-S,LANGUAGE,AV-C2-01-C01-S-A06,,,,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học. Chủ đề: Chữ viết và tiếp xúc ngôn ngữ.
+AV-C2-01-Q03-01,Q03,C01-W,LANGUAGE,AV-C2-01-C01-W-A02,,,,TRUE_FALSE,Luận cứ là lý lẽ hoặc bằng chứng hỗ trợ luận điểm.
+AV-C2-01-Q03-02,Q03,C01-W,LANGUAGE,AV-C2-01-C01-W-A02,,,,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng. Chủ đề: Chuẩn mực và đa dạng phương ngữ.
+AV-C2-01-Q03-03,Q03,C01-W,LANGUAGE,AV-C2-01-C01-W-A02,,,,FILL_BLANK,Nhập thuật ngữ chỉ quan điểm trung tâm cần bảo vệ.
+AV-C2-01-Q03-04,Q03,C01-W,COMPREHENSION,AV-C2-01-C01-W-A03,,,,MULTIPLE_CHOICE,Bảo tàng giả định ban đầu muốn làm gì?
+AV-C2-01-Q03-05,Q03,C01-W,COMPREHENSION,AV-C2-01-C01-W-A03,,,,MULTIPLE_CHOICE,Giải pháp cho phản đề là gì?
+AV-C2-01-Q03-06,Q03,C01-W,COMPREHENSION,AV-C2-01-C01-W-A03,,,,MULTIPLE_CHOICE,Phản đề trong bài nghị luận là gì?
+AV-C2-01-Q03-07,Q03,C01-W,CULTURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Phương ngữ được hiểu đúng thế nào?
+AV-C2-01-Q03-08,Q03,C01-W,LANGUAGE,AV-C2-01-C01-W-A06,,,,MULTIPLE_SELECT,Chọn hai cách nối câu thể hiện đối lập hoặc nhượng bộ.
+AV-C2-01-Q03-09,Q03,C01-W,APPLICATION,AV-C2-01-C01-W-A05,,,,MULTIPLE_CHOICE,Chọn luận đề có thể kiểm chứng.
+AV-C2-01-Q03-10,Q03,C01-W,CULTURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Chú giải di sản nên thực hiện chức năng gì?
+AV-C2-01-Q03-11,Q03,C01-W,LANGUAGE,AV-C2-01-C01-W-A06,,,,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học. Chủ đề: Chuẩn mực và đa dạng phương ngữ.
+AV-C2-01-Q03-12,Q03,C01-W,APPLICATION,AV-C2-01-C01-W-A05,,,,MULTIPLE_CHOICE,Tiêu chí nào đo khả năng tiếp cận trực tiếp?
+AV-C2-01-Q03-13,Q03,C01-W,CULTURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,"Từ bố, ba, má có nên tự động sửa trong lời kể?"
+AV-C2-01-Q03-14,Q03,C01-W,CULTURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,"Trong trích dẫn lời nghệ nhân, phương án bảo tồn phù hợp là gì?"
+AV-C2-01-Q03-15,Q03,C01-W,CULTURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,"Khi viết nhãn hiện vật, chuẩn hóa có tác dụng nào?"
+AV-C2-01-Q04-01,Q04,C02-R,COMPREHENSION,AV-C2-01-C02-R-A03,,,,MULTIPLE_CHOICE,Hai tư thế nào được đặt đối lập?
+AV-C2-01-Q04-02,Q04,C02-R,LANGUAGE,AV-C2-01-C02-R-A06,,,,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học. Chủ đề: Ngõ phố và ký ức đô thị.
+AV-C2-01-Q04-03,Q04,C02-R,COMPREHENSION,AV-C2-01-C02-R-A03,,,,MULTIPLE_CHOICE,Bà làm gì vào buổi chiều?
+AV-C2-01-Q04-04,Q04,C02-R,APPLICATION,AV-C2-01-C02-R-A05,,,,MULTIPLE_CHOICE,Cụm như đếm những ngày đã qua là thủ pháp gì?
+AV-C2-01-Q04-05,Q04,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Ngõ phố trong bài có thể gắn với ý nghĩa văn hóa nào?
+AV-C2-01-Q04-06,Q04,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Ngõ Phất Lộc được ghi địa điểm ở đâu?
+AV-C2-01-Q04-07,Q04,C02-R,LANGUAGE,AV-C2-01-C02-R-A06,,,,MULTIPLE_SELECT,Chọn hai cụm phù hợp khi phân tích tác dụng nghệ thuật.
+AV-C2-01-Q04-08,Q04,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Ảnh Ngõ Phất Lộc minh họa gì?
+AV-C2-01-Q04-09,Q04,C02-R,LANGUAGE,AV-C2-01-C02-R-A02,,,,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng. Chủ đề: Ngõ phố và ký ức đô thị.
+AV-C2-01-Q04-10,Q04,C02-R,COMPREHENSION,AV-C2-01-C02-R-A03,,,,MULTIPLE_CHOICE,Vật nào chiếm chỗ trẻ từng chạy?
+AV-C2-01-Q04-11,Q04,C02-R,APPLICATION,AV-C2-01-C02-R-A05,,,,MULTIPLE_CHOICE,Câu nào phân tích điểm nhìn ngôi tôi đúng?
+AV-C2-01-Q04-12,Q04,C02-R,LANGUAGE,AV-C2-01-C02-R-A02,,,,FILL_BLANK,Nhập thuật ngữ chỉ vị trí quan sát trong tác phẩm.
+AV-C2-01-Q04-13,Q04,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Hình ảnh bà và cháu trong Bậc cửa có thể gợi điều gì?
+AV-C2-01-Q04-14,Q04,C02-R,LANGUAGE,AV-C2-01-C02-R-A02,,,,TRUE_FALSE,Tiết chế có nghĩa biểu hiện cảm xúc quá mức.
+AV-C2-01-Q04-15,Q04,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Bậc cửa trong văn bản vừa là vật thể vừa có thể là gì?
+AV-C2-01-Q05-01,Q05,C02-S,CULTURE,AV-C2-01-C02-S-A01,https://ich.unesco.org/en/RL/quan-ho-bac-ninh-folk-songs-00183,,,MULTIPLE_CHOICE,Tục ngữ thường thực hiện chức năng gì?
+AV-C2-01-Q05-02,Q05,C02-S,COMPREHENSION,AV-C2-01-C02-S-A03,,,,MULTIPLE_CHOICE,Người đọc thứ nhất diễn giải sự vắng mặt thế nào?
+AV-C2-01-Q05-03,Q05,C02-S,COMPREHENSION,AV-C2-01-C02-S-A03,,,,MULTIPLE_CHOICE,Hai dòng về sân đình trong bài có nguồn gốc gì?
+AV-C2-01-Q05-04,Q05,C02-S,LANGUAGE,AV-C2-01-C02-S-A02,,,,FILL_BLANK,Nhập từ chỉ bản khác nhau của tác phẩm lưu truyền.
+AV-C2-01-Q05-05,Q05,C02-S,COMPREHENSION,AV-C2-01-C02-S-A03,,,,MULTIPLE_CHOICE,Người đọc thứ hai nhấn mạnh điều gì?
+AV-C2-01-Q05-06,Q05,C02-S,CULTURE,AV-C2-01-C02-S-A01,https://ich.unesco.org/en/RL/quan-ho-bac-ninh-folk-songs-00183,,,MULTIPLE_CHOICE,Truyền miệng có thể dẫn đến hiện tượng nào?
+AV-C2-01-Q05-07,Q05,C02-S,HISTORY_LITERATURE,AV-C2-01-C02-S-A01,https://commons.wikimedia.org/wiki/File:Dinh_mong_phu.jpg,,,MULTIPLE_CHOICE,Đình Mông Phụ nằm ở đâu theo tư liệu ảnh?
+AV-C2-01-Q05-08,Q05,C02-S,CULTURE,AV-C2-01-C02-S-A01,https://ich.unesco.org/en/RL/quan-ho-bac-ninh-folk-songs-00183,,,MULTIPLE_CHOICE,Ca dao thường có đặc điểm nào?
+AV-C2-01-Q05-09,Q05,C02-S,LANGUAGE,AV-C2-01-C02-S-A06,,,,REORDER_SENTENCE,Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học. Chủ đề: Văn học dân gian và biểu tượng làng Việt.
+AV-C2-01-Q05-10,Q05,C02-S,APPLICATION,AV-C2-01-C02-S-A05,,,,MULTIPLE_CHOICE,"Gặp hai dị bản ca dao, xử lý thế nào?"
+AV-C2-01-Q05-11,Q05,C02-S,APPLICATION,AV-C2-01-C02-S-A05,,,,MULTIPLE_CHOICE,Cách phản biện nào có căn cứ?
+AV-C2-01-Q05-12,Q05,C02-S,LANGUAGE,AV-C2-01-C02-S-A06,,,,MULTIPLE_SELECT,Chọn hai cụm phù hợp để trình bày diễn giải có giới hạn.
+AV-C2-01-Q05-13,Q05,C02-S,LANGUAGE,AV-C2-01-C02-S-A02,,,,MATCHING,Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng. Chủ đề: Văn học dân gian và biểu tượng làng Việt.
+AV-C2-01-Q05-14,Q05,C02-S,LANGUAGE,AV-C2-01-C02-S-A02,,,,TRUE_FALSE,Đa nghĩa là chỉ có duy nhất một lớp nghĩa.
+AV-C2-01-Q05-15,Q05,C02-S,CULTURE,AV-C2-01-C02-S-A01,https://ich.unesco.org/en/RL/quan-ho-bac-ninh-folk-songs-00183,,,MULTIPLE_CHOICE,"Cây đa, bến nước, sân đình nên được hiểu thế nào?"
+AV-C2-01-Q06-01,Q06,C02-W,LANGUAGE,AV-C2-01-C02-W-A02,,,,FILL_BLANK,Nhập thuật ngữ chỉ cách tổ chức nghệ thuật có chủ ý.
+AV-C2-01-Q06-02,Q06,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,Thể thơ chủ đạo của Truyện Kiều là gì?
+AV-C2-01-Q06-03,Q06,C02-W,COMPREHENSION,AV-C2-01-C02-W-A03,,,,MULTIPLE_CHOICE,Cách đọc khác về hành động dịch chỗ nhấn mạnh gì?
+AV-C2-01-Q06-04,Q06,C02-W,COMPREHENSION,AV-C2-01-C02-W-A03,,,,MULTIPLE_CHOICE,Hai tư thế tạo hiệu ứng gì trong bình luận?
+AV-C2-01-Q06-05,Q06,C02-W,LANGUAGE,AV-C2-01-C02-W-A06,,,,REORDER_SENTENCE,"Sắp xếp các cụm thành câu đúng theo mẫu lập luận đã học. Chủ đề: Nguyễn Du, Truyện Kiều và nghệ thuật bình luận."
+AV-C2-01-Q06-06,Q06,C02-W,LANGUAGE,AV-C2-01-C02-W-A02,,,,MATCHING,"Ghép các thuật ngữ với nghĩa tiếng Anh tương ứng. Chủ đề: Nguyễn Du, Truyện Kiều và nghệ thuật bình luận."
+AV-C2-01-Q06-07,Q06,C02-W,APPLICATION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,"Trong cặp dòng tự sáng tác, cười hiệp vần với tiếng nào?"
+AV-C2-01-Q06-08,Q06,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,Tên gọi khác của Truyện Kiều là gì?
+AV-C2-01-Q06-09,Q06,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,Truyện Kiều gồm bao nhiêu câu thơ theo bài?
+AV-C2-01-Q06-10,Q06,C02-W,APPLICATION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,Bình luận gọi tên ẩn dụ nhưng không phân tích tác dụng. Cần bổ sung gì?
+AV-C2-01-Q06-11,Q06,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,Tác phẩm nào là nguồn cốt truyện được nhắc đến?
+AV-C2-01-Q06-12,Q06,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,Tác giả Truyện Kiều là ai?
+AV-C2-01-Q06-13,Q06,C02-W,LANGUAGE,AV-C2-01-C02-W-A02,,,,TRUE_FALSE,Niên đại chỉ thời điểm hoặc khoảng thời gian lịch sử.
+AV-C2-01-Q06-14,Q06,C02-W,COMPREHENSION,AV-C2-01-C02-W-A03,,,,MULTIPLE_CHOICE,Bài bình luận mẫu phân tích tác phẩm nào trực tiếp?
+AV-C2-01-Q06-15,Q06,C02-W,LANGUAGE,AV-C2-01-C02-W-A06,,,,MULTIPLE_SELECT,Chọn hai cụm giúp liên kết dẫn chứng với nhận định.
+AV-C2-01-QF-01,QF,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,"Nếu chưa rõ người Việt mới gặp muốn được gọi thế nào, nên làm gì?"
+AV-C2-01-QF-02,QF,C01-R,CULTURE,AV-C2-01-C01-R-A01,https://vjol.info.vn/NNDS/en/article/view/20274/,,,MULTIPLE_CHOICE,Vì sao một bảng xưng hô chỉ theo tuổi chưa đủ?
+AV-C2-01-QF-03,QF,C01-R,COMPREHENSION,AV-C2-01-C01-R-A04,,,,MULTIPLE_CHOICE,Minh xác nhận lý do gì trong hội thoại?
+AV-C2-01-QF-04,QF,C01-R,APPLICATION,AV-C2-01-C01-R-A05,,,,MULTIPLE_CHOICE,Câu nào thể hiện mức độ chắc chắn phù hợp?
+AV-C2-01-QF-05,QF,C01-R,APPLICATION,AV-C2-01-C01-R-A05,,,,MULTIPLE_CHOICE,"Muốn kiểm chứng cách đọc thứ hai, bằng chứng nào hữu ích nhất?"
+AV-C2-01-QF-06,QF,C01-R,APPLICATION,AV-C2-01-C01-R-A05,,,,MULTIPLE_CHOICE,Chọn lời hỏi cách gọi lịch sự.
+AV-C2-01-QF-07,QF,C01-R,APPLICATION,AV-C2-01-C01-R-A05,,,,MULTIPLE_CHOICE,"Khi phân tích lời mời cơm sau họp, giới hạn nào cần nêu?"
+AV-C2-01-QF-08,QF,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.cambridge.org/core/books/abs/language-learning-and-teaching-in-missionary-and-colonial-contexts/romanized-writing-of-vietnamese-a-unique-case-in-the-far-east/BB64BA673E79394ECD5655D7791F2061,,,MULTIPLE_CHOICE,Yếu tố nào góp phần phổ biến chữ Quốc ngữ theo bài?
+AV-C2-01-QF-09,QF,C01-S,HISTORY_LITERATURE,AV-C2-01-C01-S-A01,https://www.cambridge.org/core/books/abs/language-learning-and-teaching-in-missionary-and-colonial-contexts/romanized-writing-of-vietnamese-a-unique-case-in-the-far-east/BB64BA673E79394ECD5655D7791F2061,,,MULTIPLE_CHOICE,Nhận định nào về ba hệ chữ phù hợp với tư liệu?
+AV-C2-01-QF-10,QF,C01-S,COMPREHENSION,AV-C2-01-C01-S-A03,,,,MULTIPLE_CHOICE,Hai bên thống nhất kiểm tra điều gì?
+AV-C2-01-QF-11,QF,C01-S,APPLICATION,AV-C2-01-C01-S-A05,,,,MULTIPLE_CHOICE,Chọn câu nhượng bộ hợp lý.
+AV-C2-01-QF-12,QF,C01-S,APPLICATION,AV-C2-01-C01-S-A05,https://www.cambridge.org/core/books/abs/language-learning-and-teaching-in-missionary-and-colonial-contexts/romanized-writing-of-vietnamese-a-unique-case-in-the-far-east/BB64BA673E79394ECD5655D7791F2061,,,MULTIPLE_CHOICE,Bản Nôm và bản phiên âm Quốc ngữ có nên mặc nhiên xem là hai tác phẩm khác nhau?
+AV-C2-01-QF-13,QF,C01-S,APPLICATION,AV-C2-01-C01-S-A05,,,,MULTIPLE_CHOICE,Dữ liệu nào tốt nhất cho quyết định nhãn mới?
+AV-C2-01-QF-14,QF,C01-S,APPLICATION,AV-C2-01-C01-S-A05,,,,MULTIPLE_CHOICE,"Từ lịch sử chữ viết, kết luận nào không vượt quá căn cứ?"
+AV-C2-01-QF-15,QF,C01-W,CULTURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Phần thuyết minh phổ thông và trích dẫn khác nhau thế nào?
+AV-C2-01-QF-16,QF,C01-W,HISTORY_LITERATURE,AV-C2-01-C01-W-A01,https://www.nomfoundation.org/nom-project/Digital-Library-of-Han-Nom/Project-Overview?uiLang=en,,,MULTIPLE_CHOICE,Đơn vị nào hợp tác với Hội Bảo tồn di sản chữ Nôm để số hóa bộ sưu tập Hán Nôm theo bài?
+AV-C2-01-QF-17,QF,C01-W,COMPREHENSION,AV-C2-01-C01-W-A04,,,,MULTIPLE_CHOICE,Nghệ nhân đồng ý với điều kiện nào?
+AV-C2-01-QF-18,QF,C01-W,APPLICATION,AV-C2-01-C01-W-A05,,,,MULTIPLE_CHOICE,Nhãn có thuật ngữ Hán Nôm khó. Phương án hợp lý?
+AV-C2-01-QF-19,QF,C01-W,APPLICATION,AV-C2-01-C01-W-A05,,,,MULTIPLE_CHOICE,Mẫu thử chỉ có năm độc giả. Kết luận nào phù hợp?
+AV-C2-01-QF-20,QF,C01-W,APPLICATION,AV-C2-01-C01-W-A05,,,,MULTIPLE_CHOICE,Câu đáp nào xử lý phản đề về độ dài?
+AV-C2-01-QF-21,QF,C01-W,APPLICATION,AV-C2-01-C01-W-A05,,,,MULTIPLE_CHOICE,"Khi biên tập lời kể, điều nào cần minh bạch?"
+AV-C2-01-QF-22,QF,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Có thể dùng truyện hư cấu để chứng minh mọi ngõ Việt Nam thu hẹp không?
+AV-C2-01-QF-23,QF,C02-R,CULTURE,AV-C2-01-C02-R-A01,https://commons.wikimedia.org/wiki/File:Ng%C3%B5_Ph%E1%BA%A5t_L%E1%BB%99c.jpg,,,MULTIPLE_CHOICE,Cách đọc về sinh hoạt ngõ phố nào thận trọng?
+AV-C2-01-QF-24,QF,C02-R,COMPREHENSION,AV-C2-01-C02-R-A03,,,,MULTIPLE_CHOICE,Chi tiết cuối nào cho thấy hai bà cháu còn không gian chung?
+AV-C2-01-QF-25,QF,C02-R,APPLICATION,AV-C2-01-C02-R-A05,,,,MULTIPLE_CHOICE,Chọn cách diễn giải không phàn nàn phù hợp.
+AV-C2-01-QF-26,QF,C02-R,APPLICATION,AV-C2-01-C02-R-A05,,,,MULTIPLE_CHOICE,"Muốn phân tích hiệu ứng đối lập, cần làm gì?"
+AV-C2-01-QF-27,QF,C02-R,APPLICATION,AV-C2-01-C02-R-A05,,,,MULTIPLE_CHOICE,Cách đọc nào bổ sung cho luận điểm mất không gian?
+AV-C2-01-QF-28,QF,C02-R,APPLICATION,AV-C2-01-C02-R-A05,,,,MULTIPLE_CHOICE,"Để kiểm chứng ngoài đời sự thu hẹp ngõ, cần gì?"
+AV-C2-01-QF-29,QF,C02-S,HISTORY_LITERATURE,AV-C2-01-C02-S-A01,https://ich.unesco.org/en/RL/quan-ho-bac-ninh-folk-songs-00183,,,MULTIPLE_CHOICE,Quan họ Bắc Ninh được UNESCO ghi danh năm nào?
+AV-C2-01-QF-30,QF,C02-S,HISTORY_LITERATURE,AV-C2-01-C02-S-A01,https://ich.unesco.org/en/RL/quan-ho-bac-ninh-folk-songs-00183,,,MULTIPLE_CHOICE,"Theo nguồn UNESCO, Quan họ gắn với các làng ở hai tỉnh nào trong hồ sơ ghi danh?"
+AV-C2-01-QF-31,QF,C02-S,COMPREHENSION,AV-C2-01-C02-S-A03,,,,MULTIPLE_CHOICE,Từ nào trong đoạn thơ làm danh tính mơ hồ?
+AV-C2-01-QF-32,QF,C02-S,APPLICATION,AV-C2-01-C02-S-A05,,,,MULTIPLE_CHOICE,Từ vắng một người có chứng minh người đó đã qua đời?
+AV-C2-01-QF-33,QF,C02-S,APPLICATION,AV-C2-01-C02-S-A05,,,,MULTIPLE_CHOICE,"Hai cách đọc cùng có chứng cứ, nên làm gì?"
+AV-C2-01-QF-34,QF,C02-S,APPLICATION,AV-C2-01-C02-S-A05,,,,MULTIPLE_CHOICE,"Khi liên hệ biểu tượng sân đình với đời sống thật, cần tránh gì?"
+AV-C2-01-QF-35,QF,C02-S,APPLICATION,AV-C2-01-C02-S-A05,,,,MULTIPLE_CHOICE,Câu trình bày nào tách liên tưởng và dữ kiện?
+AV-C2-01-QF-36,QF,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,Ai là tác giả Kim Vân Kiều truyện theo bài?
+AV-C2-01-QF-37,QF,C02-W,HISTORY_LITERATURE,AV-C2-01-C02-W-A01,https://vnexpress.net/sau-cau-do-ve-truyen-kieu-4362903-p2.html,,,MULTIPLE_CHOICE,"Về thời điểm sáng tác chính xác Truyện Kiều, cách nói nào có căn cứ?"
+AV-C2-01-QF-38,QF,C02-W,COMPREHENSION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,Hai dòng lục bát minh họa trong bài có phải lời Nguyễn Du?
+AV-C2-01-QF-39,QF,C02-W,APPLICATION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,Câu nào phân biệt tác giả và người kể đúng?
+AV-C2-01-QF-40,QF,C02-W,APPLICATION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,"Khi trích một câu Kiều từ bản chú giải, cần ghi gì?"
+AV-C2-01-QF-41,QF,C02-W,APPLICATION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,Lời phản hồi nào hợp lý với cách đọc bà tiếc nuối?
+AV-C2-01-QF-42,QF,C02-W,APPLICATION,AV-C2-01-C02-W-A05,,,,MULTIPLE_CHOICE,"Khi liên hệ Bậc cửa và di sản thơ lục bát, cách làm nào đúng?"
