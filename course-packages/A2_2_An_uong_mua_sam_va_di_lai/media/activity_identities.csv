@@ -1,0 +1,102 @@
+﻿lessonKey,activityOrder,proposedStableKey,activityType,titleVi
+L01,A01,BV-A2-02-L01-A01,TEXT,Khám phá bối cảnh ăn uống tại Việt Nam
+L01,A02,BV-A2-02-L01-A02,VOCABULARY,Từ vựng trọng tâm
+L01,A03,BV-A2-02-L01-A03,TEXT,Nguồn gốc và thành phần của phở
+L01,A04,BV-A2-02-L01-A04,TEXT,Văn hóa bánh mì Việt Nam
+L01,A05,BV-A2-02-L01-A05,DIALOGUE,Gọi phở tại quán ăn
+L01,A06,BV-A2-02-L01-A06,DIALOGUE,Mua bánh mì và yêu cầu riêng
+L01,A07,BV-A2-02-L01-A07,DIALOGUE,Hỏi thành phần và xin hóa đơn
+L01,A08,BV-A2-02-L01-A08,TEXT,Mẫu câu và kỹ năng
+L01,A09,BV-A2-02-L01-A09,TEXT,Đọc thực đơn quán ăn
+L01,A10,BV-A2-02-L01-A10,VIDEO,Video: Hướng dẫn gọi món
+L01,A11,BV-A2-02-L01-A11,TEXT,Đọc phiếu gọi món
+L01,A12,BV-A2-02-L01-A12,FLASHCARD,Ôn tập 28 từ vựng
+L01,A13,BV-A2-02-L01-A13,MATCHING,"Ghép món ăn, nguyên liệu và nghĩa"
+L01,A14,BV-A2-02-L01-A14,MULTIPLE_CHOICE,Chọn món theo thực đơn
+L01,A15,BV-A2-02-L01-A15,MULTIPLE_CHOICE,Xác định yêu cầu riêng của khách
+L01,A16,BV-A2-02-L01-A16,FILL_BLANK,Hoàn thành câu gọi món
+L01,A17,BV-A2-02-L01-A17,FILL_BLANK,Hoàn thành câu hỏi nguyên liệu
+L01,A18,BV-A2-02-L01-A18,REORDER_SENTENCE,Sắp xếp lời gọi phở
+L01,A19,BV-A2-02-L01-A19,REORDER_SENTENCE,Sắp xếp lời yêu cầu không cay
+L01,A20,BV-A2-02-L01-A20,PRACTICE,Chọn món và đồ uống theo ngân sách
+L01,A21,BV-A2-02-L01-A21,PRACTICE,Kiểm tra yêu cầu trong phiếu gọi món
+L01,A22,BV-A2-02-L01-A22,PRACTICE,Kiểm tra tổng tiền trên hóa đơn
+L01,A23,BV-A2-02-L01-A23,TEXT,Hướng dẫn đọc hóa đơn quán ăn
+L01,A24,BV-A2-02-L01-A24,TEXT,Đóng vai khách và nhân viên
+L01,A25,BV-A2-02-L01-A25,QUIZ,Kiểm tra cuối bài
+L02,A01,BV-A2-02-L02-A01,TEXT,Khám phá bối cảnh đi chợ Đồng Xuân
+L02,A02,BV-A2-02-L02-A02,VOCABULARY,Từ vựng trọng tâm
+L02,A03,BV-A2-02-L02-A03,TEXT,Văn hóa mua bán tại chợ truyền thống
+L02,A04,BV-A2-02-L02-A04,TEXT,Nón lá và đồ lưu niệm Việt Nam
+L02,A05,BV-A2-02-L02-A05,DIALOGUE,Hỏi giá một chiếc nón
+L02,A06,BV-A2-02-L02-A06,DIALOGUE,So sánh và đề nghị giảm giá
+L02,A07,BV-A2-02-L02-A07,DIALOGUE,Mua nhiều món và thanh toán
+L02,A08,BV-A2-02-L02-A08,TEXT,Mẫu câu và kỹ năng
+L02,A09,BV-A2-02-L02-A09,TEXT,Đọc bảng giá quầy lưu niệm
+L02,A10,BV-A2-02-L02-A10,VIDEO,Video: Mua sắm và trả giá
+L02,A11,BV-A2-02-L02-A11,TEXT,Đọc phiếu lựa chọn sản phẩm
+L02,A12,BV-A2-02-L02-A12,FLASHCARD,Ôn tập 28 từ vựng
+L02,A13,BV-A2-02-L02-A13,MATCHING,Ghép từ mua sắm với nghĩa
+L02,A14,BV-A2-02-L02-A14,MULTIPLE_CHOICE,So sánh giá hai loại nón
+L02,A15,BV-A2-02-L02-A15,MULTIPLE_CHOICE,Chọn sản phẩm theo ngân sách
+L02,A16,BV-A2-02-L02-A16,FILL_BLANK,Hoàn thành câu hỏi giá
+L02,A17,BV-A2-02-L02-A17,FILL_BLANK,Hoàn thành lời đề nghị giảm giá
+L02,A18,BV-A2-02-L02-A18,REORDER_SENTENCE,Sắp xếp câu so sánh giá
+L02,A19,BV-A2-02-L02-A19,REORDER_SENTENCE,Sắp xếp lời trả giá lịch sự
+L02,A20,BV-A2-02-L02-A20,PRACTICE,Chọn hai món với 180.000 đ
+L02,A21,BV-A2-02-L02-A21,PRACTICE,Tính số tiền tiết kiệm
+L02,A22,BV-A2-02-L02-A22,PRACTICE,Tính tiền trả lại
+L02,A23,BV-A2-02-L02-A23,TEXT,Đọc phiếu thanh toán
+L02,A24,BV-A2-02-L02-A24,TEXT,Đóng vai khách và người bán
+L02,A25,BV-A2-02-L02-A25,QUIZ,Kiểm tra cuối bài
+L03,A01,BV-A2-02-L03-A01,TEXT,Khám phá bối cảnh tham quan Văn Miếu
+L03,A02,BV-A2-02-L03-A02,VOCABULARY,Từ vựng trọng tâm
+L03,A03,BV-A2-02-L03-A03,TEXT,Văn Miếu và truyền thống học tập
+L03,A04,BV-A2-02-L03-A04,TEXT,Sử dụng xe buýt và đọc biển chỉ dẫn
+L03,A05,BV-A2-02-L03-A05,DIALOGUE,Hỏi đường đến Văn Miếu
+L03,A06,BV-A2-02-L03-A06,DIALOGUE,Hỏi điểm dừng xe buýt
+L03,A07,BV-A2-02-L03-A07,DIALOGUE,Lựa chọn phương tiện phù hợp
+L03,A08,BV-A2-02-L03-A08,TEXT,Mẫu câu và kỹ năng
+L03,A09,BV-A2-02-L03-A09,TEXT,Đọc sơ đồ đường đi
+L03,A10,BV-A2-02-L03-A10,VIDEO,Video: Hỏi và chỉ đường
+L03,A11,BV-A2-02-L03-A11,TEXT,Đọc lịch xe buýt giả định
+L03,A12,BV-A2-02-L03-A12,FLASHCARD,Ôn tập 28 từ vựng
+L03,A13,BV-A2-02-L03-A13,MATCHING,Ghép hướng đi với nghĩa
+L03,A14,BV-A2-02-L03-A14,MULTIPLE_CHOICE,Xác định vị trí trên sơ đồ
+L03,A15,BV-A2-02-L03-A15,MULTIPLE_CHOICE,Chọn chuyến xe phù hợp
+L03,A16,BV-A2-02-L03-A16,FILL_BLANK,Hoàn thành câu hỏi đường
+L03,A17,BV-A2-02-L03-A17,FILL_BLANK,Hoàn thành câu chỉ hướng
+L03,A18,BV-A2-02-L03-A18,REORDER_SENTENCE,Sắp xếp lời hỏi đường
+L03,A19,BV-A2-02-L03-A19,REORDER_SENTENCE,Sắp xếp câu chỉ đường
+L03,A20,BV-A2-02-L03-A20,PRACTICE,Xác định hướng đến Văn Miếu
+L03,A21,BV-A2-02-L03-A21,PRACTICE,Chọn giờ xe buýt theo lịch
+L03,A22,BV-A2-02-L03-A22,PRACTICE,Lựa chọn phương tiện theo nhu cầu
+L03,A23,BV-A2-02-L03-A23,TEXT,Đọc bảng so sánh phương tiện
+L03,A24,BV-A2-02-L03-A24,TEXT,Đóng vai người hỏi và người chỉ đường
+L03,A25,BV-A2-02-L03-A25,QUIZ,Kiểm tra cuối bài
+L04,A01,BV-A2-02-L04-A01,TEXT,Khám phá bối cảnh xem múa rối nước
+L04,A02,BV-A2-02-L04-A02,VOCABULARY,Từ vựng trọng tâm
+L04,A03,BV-A2-02-L04-A03,TEXT,Nguồn gốc và đặc điểm múa rối nước
+L04,A04,BV-A2-02-L04-A04,TEXT,"Nghệ sĩ, sân khấu và con rối"
+L04,A05,BV-A2-02-L04-A05,DIALOGUE,Hỏi giờ biểu diễn
+L04,A06,BV-A2-02-L04-A06,DIALOGUE,Xác nhận thông báo thay đổi lịch
+L04,A07,BV-A2-02-L04-A07,DIALOGUE,Báo lại thông tin cho bạn
+L04,A08,BV-A2-02-L04-A08,TEXT,Mẫu câu và kỹ năng
+L04,A09,BV-A2-02-L04-A09,TEXT,Đọc thông báo đổi giờ biểu diễn
+L04,A10,BV-A2-02-L04-A10,VIDEO,Video: Nghệ thuật múa rối nước
+L04,A11,BV-A2-02-L04-A11,TEXT,Đọc vé xem biểu diễn
+L04,A12,BV-A2-02-L04-A12,FLASHCARD,Ôn tập 28 từ vựng
+L04,A13,BV-A2-02-L04-A13,MATCHING,Ghép từ thông báo với nghĩa
+L04,A14,BV-A2-02-L04-A14,MULTIPLE_CHOICE,Xác định giờ biểu diễn mới
+L04,A15,BV-A2-02-L04-A15,MULTIPLE_CHOICE,Xác định số ghế trên vé
+L04,A16,BV-A2-02-L04-A16,FILL_BLANK,Hoàn thành câu thông báo
+L04,A17,BV-A2-02-L04-A17,FILL_BLANK,Hoàn thành câu về giờ có mặt
+L04,A18,BV-A2-02-L04-A18,REORDER_SENTENCE,Sắp xếp câu đổi lịch
+L04,A19,BV-A2-02-L04-A19,REORDER_SENTENCE,Sắp xếp câu yêu cầu đến sớm
+L04,A20,BV-A2-02-L04-A20,PRACTICE,Tính giờ cần đến trước buổi diễn
+L04,A21,BV-A2-02-L04-A21,PRACTICE,Đọc và xác nhận thông tin ghế
+L04,A22,BV-A2-02-L04-A22,PRACTICE,Tìm ý chính trong tin văn hóa
+L04,A23,BV-A2-02-L04-A23,TEXT,Đọc bản tin văn hóa ngắn
+L04,A24,BV-A2-02-L04-A24,TEXT,Viết tin nhắn thông báo cho bạn
+L04,A25,BV-A2-02-L04-A25,QUIZ,Kiểm tra cuối bài
+L04,A26,BV-A2-02-L04-A26,QUIZ,Bài kiểm tra cuối khóa

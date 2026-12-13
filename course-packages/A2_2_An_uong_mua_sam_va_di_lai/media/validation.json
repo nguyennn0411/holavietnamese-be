@@ -1,0 +1,76 @@
+{
+  "courseCode": "BV-A2-02",
+  "status": "PASS_OFFLINE_STRUCTURE_ONLY",
+  "modules": 2,
+  "lessons": 4,
+  "estimatedMinutes": 240,
+  "activities": 101,
+  "activitiesByLesson": {
+    "L01": 25,
+    "L02": 25,
+    "L03": 25,
+    "L04": 26
+  },
+  "activityCounts": {
+    "TEXT": 32,
+    "VOCABULARY": 4,
+    "DIALOGUE": 12,
+    "VIDEO": 4,
+    "FLASHCARD": 4,
+    "MATCHING": 4,
+    "MULTIPLE_CHOICE": 8,
+    "FILL_BLANK": 8,
+    "REORDER_SENTENCE": 8,
+    "PRACTICE": 12,
+    "QUIZ": 5
+  },
+  "questions": 78,
+  "questionsByQuiz": {
+    "Q01": 12,
+    "Q02": 12,
+    "Q03": 12,
+    "Q04": 12,
+    "QF": 30
+  },
+  "questionTypes": {
+    "MULTIPLE_CHOICE": 28,
+    "MULTIPLE_SELECT": 8,
+    "TRUE_FALSE": 4,
+    "FILL_BLANK": 12,
+    "MATCHING": 8,
+    "REORDER_SENTENCE": 18
+  },
+  "scoredPracticeActivities": 40,
+  "vocabularyOccurrences": 112,
+  "vocabularyWithImages": 0,
+  "dialogues": 12,
+  "videos": 4,
+  "realPhotoSources": 8,
+  "photoMetadataVerification": "8/8 checked against Wikimedia Commons indexed file pages; IMG02 replaced by photo taken in Saigon with verified author and license.",
+  "photoBytesPackaged": 0,
+  "originalGraphics": 12,
+  "photoDownload": "curl: (6) Could not resolve host: upload.wikimedia.org; backend runtime download required.",
+  "largePhotoHint": {
+    "mediaKey": "IMG03",
+    "originalBytes": 15543451,
+    "preferredThumbUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Ch%E1%BB%A3_%C4%90%E1%BB%93ng_Xu%C3%A2n_-_NKS.jpg/960px-Ch%E1%BB%A3_%C4%90%E1%BB%93ng_Xu%C3%A2n_-_NKS.jpg",
+    "note": "Resolve a suitably sized thumbnail using Commons API; direct thumbnail URL is a derived hint, not byte-tested."
+  },
+  "videoPlayback": "NOT_TESTED",
+  "runtimeImport": "NOT_RUN",
+  "publication": "NOT_TESTED",
+  "finalAssessment": "QF COURSE isFinal=true lessonKey=L04 QUIZ A26. Runtime ownership and readiness must be verified.",
+  "mediaPathMappings": 55,
+  "editorialNotes": [
+    "Approved content, order and quiz counts preserved. Some yes/no practice prompts encoded TRUE_FALSE within PRACTICE, and L02-A15 as MULTIPLE_CHOICE.",
+    "Regional accepted answers bát/tô, lạc/đậu phộng, bớt/giảm, rẽ/quẹo.",
+    "Target language choices deliberately retained; English prompts and explanations provided.",
+    "Media-dependent practice includes parallel textual stimulus in prompt for renderer fallback.",
+    "Broad Northern segmental IPA approximation and tone labels; not expert reviewed.",
+    "All prices, travel schedules, maps and show notices are fictional.",
+    "activity_identities.csv supplemental; importer compatibility not verified on current local code.",
+    "Free course and maxAttempts=3 follow previous course convention."
+  ],
+  "workbookRoundTrip": "All 7 sheets and cell values match the authored data after export.",
+  "exportedMappingCheck": "55/55 paths match the exported workbook and local graphics exist."
+}

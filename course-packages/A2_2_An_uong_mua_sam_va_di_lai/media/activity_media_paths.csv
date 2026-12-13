@@ -1,0 +1,56 @@
+﻿lessonKey,activityOrder,activityType,titleVi,field,url
+L01,A01,TEXT,Khám phá bối cảnh ăn uống tại Việt Nam,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg
+L01,A01,TEXT,Khám phá bối cảnh ăn uống tại Việt Nam,illustrations[1].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c5/2023-12-10_Coffee_and_b%C3%A1nh_m%C3%AC_in_Saigon.jpg
+L01,A03,TEXT,Nguồn gốc và thành phần của phở,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg
+L01,A04,TEXT,Văn hóa bánh mì Việt Nam,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/c/c5/2023-12-10_Coffee_and_b%C3%A1nh_m%C3%AC_in_Saigon.jpg
+L01,A09,TEXT,Đọc thực đơn quán ăn,illustrations[0].imageUrl,/media/bv-a2-02/L01/vietnamese-food-menu.webp
+L01,A10,VIDEO,Video: Hướng dẫn gọi món,videoUrl,https://www.youtube.com/watch?v=1oJtgBMKQcc
+L01,A10,VIDEO,Video: Hướng dẫn gọi món,embedUrl,https://www.youtube.com/embed/1oJtgBMKQcc
+L01,A11,TEXT,Đọc phiếu gọi món,illustrations[0].imageUrl,/media/bv-a2-02/L01/restaurant-order-ticket.webp
+L01,A14,MULTIPLE_CHOICE,Chọn món theo thực đơn,illustrations[0].imageUrl,/media/bv-a2-02/L01/vietnamese-food-menu.webp
+L01,A15,MULTIPLE_CHOICE,Xác định yêu cầu riêng của khách,illustrations[0].imageUrl,/media/bv-a2-02/L01/restaurant-order-ticket.webp
+L01,A20,PRACTICE,Chọn món và đồ uống theo ngân sách,illustrations[0].imageUrl,/media/bv-a2-02/L01/vietnamese-food-menu.webp
+L01,A21,PRACTICE,Kiểm tra yêu cầu trong phiếu gọi món,illustrations[0].imageUrl,/media/bv-a2-02/L01/restaurant-order-ticket.webp
+L01,A22,PRACTICE,Kiểm tra tổng tiền trên hóa đơn,illustrations[0].imageUrl,/media/bv-a2-02/L01/restaurant-bill.webp
+L01,A23,TEXT,Hướng dẫn đọc hóa đơn quán ăn,illustrations[0].imageUrl,/media/bv-a2-02/L01/restaurant-bill.webp
+L02,A01,TEXT,Khám phá bối cảnh đi chợ Đồng Xuân,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/6b/Ch%E1%BB%A3_%C4%90%E1%BB%93ng_Xu%C3%A2n_-_NKS.jpg
+L02,A03,TEXT,Văn hóa mua bán tại chợ truyền thống,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/6b/Ch%E1%BB%A3_%C4%90%E1%BB%93ng_Xu%C3%A2n_-_NKS.jpg
+L02,A04,TEXT,Nón lá và đồ lưu niệm Việt Nam,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/6/67/Vietnamese_conical_hat_nonla.jpg
+L02,A09,TEXT,Đọc bảng giá quầy lưu niệm,illustrations[0].imageUrl,/media/bv-a2-02/L02/souvenir-price-list.webp
+L02,A10,VIDEO,Video: Mua sắm và trả giá,videoUrl,https://www.youtube.com/watch?v=ycOTfSTRev4
+L02,A10,VIDEO,Video: Mua sắm và trả giá,embedUrl,https://www.youtube.com/embed/ycOTfSTRev4
+L02,A11,TEXT,Đọc phiếu lựa chọn sản phẩm,illustrations[0].imageUrl,/media/bv-a2-02/L02/shopping-budget.webp
+L02,A14,MULTIPLE_CHOICE,So sánh giá hai loại nón,illustrations[0].imageUrl,/media/bv-a2-02/L02/souvenir-price-list.webp
+L02,A15,MULTIPLE_CHOICE,Chọn sản phẩm theo ngân sách,illustrations[0].imageUrl,/media/bv-a2-02/L02/shopping-budget.webp
+L02,A20,PRACTICE,Chọn hai món với 180.000 đ,illustrations[0].imageUrl,/media/bv-a2-02/L02/souvenir-price-list.webp
+L02,A21,PRACTICE,Tính số tiền tiết kiệm,illustrations[0].imageUrl,/media/bv-a2-02/L02/shopping-budget.webp
+L02,A22,PRACTICE,Tính tiền trả lại,illustrations[0].imageUrl,/media/bv-a2-02/L02/shopping-payment-receipt.webp
+L02,A23,TEXT,Đọc phiếu thanh toán,illustrations[0].imageUrl,/media/bv-a2-02/L02/shopping-payment-receipt.webp
+L03,A01,TEXT,Khám phá bối cảnh tham quan Văn Miếu,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b6/Main_gate_of_the_Temple_of_Literature%2C_Hanoi.jpg
+L03,A03,TEXT,Văn Miếu và truyền thống học tập,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/b/b6/Main_gate_of_the_Temple_of_Literature%2C_Hanoi.jpg
+L03,A04,TEXT,Sử dụng xe buýt và đọc biển chỉ dẫn,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/7/7c/Noibai_International_Airport_Bus_Stop.jpg
+L03,A09,TEXT,Đọc sơ đồ đường đi,illustrations[0].imageUrl,/media/bv-a2-02/L03/direction-practice-map.webp
+L03,A10,VIDEO,Video: Hỏi và chỉ đường,videoUrl,https://www.youtube.com/watch?v=sFqetG3p5rI
+L03,A10,VIDEO,Video: Hỏi và chỉ đường,embedUrl,https://www.youtube.com/embed/sFqetG3p5rI
+L03,A11,TEXT,Đọc lịch xe buýt giả định,illustrations[0].imageUrl,/media/bv-a2-02/L03/bus-timetable.webp
+L03,A14,MULTIPLE_CHOICE,Xác định vị trí trên sơ đồ,illustrations[0].imageUrl,/media/bv-a2-02/L03/direction-practice-map.webp
+L03,A15,MULTIPLE_CHOICE,Chọn chuyến xe phù hợp,illustrations[0].imageUrl,/media/bv-a2-02/L03/bus-timetable.webp
+L03,A20,PRACTICE,Xác định hướng đến Văn Miếu,illustrations[0].imageUrl,/media/bv-a2-02/L03/direction-practice-map.webp
+L03,A21,PRACTICE,Chọn giờ xe buýt theo lịch,illustrations[0].imageUrl,/media/bv-a2-02/L03/bus-timetable.webp
+L03,A22,PRACTICE,Lựa chọn phương tiện theo nhu cầu,illustrations[0].imageUrl,/media/bv-a2-02/L03/transport-comparison.webp
+L03,A23,TEXT,Đọc bảng so sánh phương tiện,illustrations[0].imageUrl,/media/bv-a2-02/L03/transport-comparison.webp
+L03,A24,TEXT,Đóng vai người hỏi và người chỉ đường,illustrations[0].imageUrl,/media/bv-a2-02/L03/direction-practice-map.webp
+L04,A01,TEXT,Khám phá bối cảnh xem múa rối nước,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/97/Water_Puppets_and_Ducks%2C_Hanoi.jpg
+L04,A03,TEXT,Nguồn gốc và đặc điểm múa rối nước,illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/9/97/Water_Puppets_and_Ducks%2C_Hanoi.jpg
+L04,A04,TEXT,"Nghệ sĩ, sân khấu và con rối",illustrations[0].imageUrl,https://upload.wikimedia.org/wikipedia/commons/d/d1/Water_Puppet_Theater_Show.JPG
+L04,A09,TEXT,Đọc thông báo đổi giờ biểu diễn,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppet-announcement.webp
+L04,A10,VIDEO,Video: Nghệ thuật múa rối nước,videoUrl,https://www.youtube.com/watch?v=ubwtYlvPKuU
+L04,A10,VIDEO,Video: Nghệ thuật múa rối nước,embedUrl,https://www.youtube.com/embed/ubwtYlvPKuU
+L04,A11,TEXT,Đọc vé xem biểu diễn,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppet-ticket.webp
+L04,A14,MULTIPLE_CHOICE,Xác định giờ biểu diễn mới,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppet-announcement.webp
+L04,A15,MULTIPLE_CHOICE,Xác định số ghế trên vé,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppet-ticket.webp
+L04,A20,PRACTICE,Tính giờ cần đến trước buổi diễn,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppet-announcement.webp
+L04,A21,PRACTICE,Đọc và xác nhận thông tin ghế,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppet-announcement.webp
+L04,A21,PRACTICE,Đọc và xác nhận thông tin ghế,illustrations[1].imageUrl,/media/bv-a2-02/L04/water-puppet-ticket.webp
+L04,A22,PRACTICE,Tìm ý chính trong tin văn hóa,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppetry-news.webp
+L04,A23,TEXT,Đọc bản tin văn hóa ngắn,illustrations[0].imageUrl,/media/bv-a2-02/L04/water-puppetry-news.webp
