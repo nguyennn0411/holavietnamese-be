@@ -30,6 +30,10 @@ public class XpTransaction {
     @Column(name = "description", length = 255)
     private String description;
 
+    /** Identity of the rewarded event, unique per user; null when the event has none. */
+    @Column(name = "event_key", length = 150)
+    private String eventKey;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 }

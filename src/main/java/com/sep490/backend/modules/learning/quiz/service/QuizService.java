@@ -256,6 +256,28 @@ public class QuizService {
     }
   }
 
+  /** The course final opens only after every published lesson of the course is completed. */
+  private void requireCompletedLessons(long user, long quiz) {
+    var finalOf = db.rows(
+        "SELECT c.id FROM courses c WHERE (SELECT q.id FROM quizzes q WHERE q.status='PUBLISHED'"
+            + " AND (q.id=c.final_assessment_quiz_id OR (q.course_id=c.id AND q.quiz_type='COURSE'))"
+            + " ORDER BY CASE WHEN q.id=c.final_assessment_quiz_id THEN 0 ELSE 1 END,q.id LIMIT 1)=?"
+            + " AND c.id=(SELECT course_id FROM quizzes WHERE id=?)",
+        quiz, quiz);
+    if (finalOf.isEmpty()) return;
+    // A lesson that contains the final itself can only be completed by taking it, so it is not required.
+    long unfinished = db.count(
+        "SELECT count(*) FROM lessons l WHERE l.course_id=? AND l.published=true"
+            + " AND NOT EXISTS(SELECT 1 FROM lesson_progress p JOIN enrollments e ON e.id=p.enrollment_id"
+            + " WHERE p.lesson_id=l.id AND e.user_id=? AND p.status='COMPLETED')"
+            + " AND NOT EXISTS(SELECT 1 FROM lesson_activities a WHERE a.lesson_id=l.id AND a.quiz_id=?"
+            + " AND a.status='PUBLISHED')",
+        id(finalOf.getFirst(), "id"), user, quiz);
+    if (unfinished > 0)
+      throw ContentException.conflict(
+          "FINAL_ASSESSMENT_LOCKED", "Complete every lesson in this course before the final assessment.");
+  }
+
   @Transactional
   public Map<String, Object> start(long user, long quiz) {
     return start(user, quiz, false);
@@ -281,6 +303,8 @@ public class QuizService {
       // Done before the attempt-limit check so the abandoned try counts towards it.
       forfeitOpenAttempt(id(a, "id"));
     }
+    // Checked for new attempts only, so an attempt that is already open can still be finished.
+    if (q.get("lessonId") == null) requireCompletedLessons(user, quiz);
     if (q.get("maxAttempts") != null
         && db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status != 'ABANDONED'", user, quiz)
             >= id(q, "maxAttempts"))

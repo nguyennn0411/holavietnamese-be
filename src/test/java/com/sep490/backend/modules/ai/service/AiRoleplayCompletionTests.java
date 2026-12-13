@@ -104,7 +104,7 @@ class AiRoleplayCompletionTests {
     }
 
     private void assertNoReward() {
-        verify(userProgressService, never()).awardXp(any(), anyString(), anyInt(), anyString());
+        verify(userProgressService, never()).awardXp(any(), anyString(), anyInt(), anyString(), any());
         verify(scenarioRepository, never()).save(any());
         verify(notifications, never()).sendOnce(any(), any(), anyString());
     }
@@ -145,7 +145,7 @@ class AiRoleplayCompletionTests {
         // 2 turns, 15 words: (76 + 77 + 77 + 81) / 4 = 77.75 -> 78
         assertThat(result.get("totalScore")).isEqualTo(78);
         assertThat(s.getTotalScore()).isEqualTo(78);
-        verify(userProgressService).awardXp(eq(user), eq("AI_ROLEPLAY_COMPLETE"), eq(25), anyString());
+        verify(userProgressService).awardXp(eq(user), eq("AI_ROLEPLAY_COMPLETE"), eq(25), anyString(), eq("SESSION:s-done"));
     }
 
     @Test

@@ -43,7 +43,8 @@ class UserProgressServiceTests {
     notifications = mock(NotificationPort.class);
     achievements = mock(AchievementService.class);
     service = new UserProgressService(
-        users, transactions, rules, enrollments, vocabulary, notifications, achievements);
+        users, transactions, rules, enrollments, vocabulary, notifications, achievements,
+        new LearningCalendar(java.time.Clock.systemUTC(), new com.sep490.backend.common.notification.NotificationProperties()));
   }
 
   @AfterEach
@@ -76,7 +77,7 @@ class UserProgressServiceTests {
 
     assertThat(user.getTotalXp()).isEqualTo(5);
     assertThat(user.getStreakCount()).isEqualTo(1);
-    assertThat(user.getLastActivityDate()).isEqualTo(LocalDate.now());
+    assertThat(user.getLastActivityDate()).isEqualTo(LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")));
     verify(transactions).save(argThat(tx -> tx.getAmount() == 5));
     verify(achievements).checkAndAwardBadges(user, "STREAK_DAYS", 1);
   }
@@ -86,7 +87,7 @@ class UserProgressServiceTests {
     User user = user();
     user.setTotalXp(175);
     user.setDailyLearningGoalMinutes(5);
-    user.setLastActivityDate(LocalDate.now());
+    user.setLastActivityDate(LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")));
     when(transactions.findByUserIdOrderByCreatedAtDesc(3L)).thenReturn(List.of());
     when(transactions.sumAmountByUserIdSince(eq(3L), any(LocalDateTime.class))).thenReturn(50);
     when(enrollments.completedLessonsByUser(3L)).thenReturn(4);
