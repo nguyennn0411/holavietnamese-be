@@ -8,6 +8,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+/**
+ * Chạy tạo dữ liệu điểm đến mẫu khi khởi động (nếu bật).
+ */
 @Component
 @Order(170)
 @RequiredArgsConstructor

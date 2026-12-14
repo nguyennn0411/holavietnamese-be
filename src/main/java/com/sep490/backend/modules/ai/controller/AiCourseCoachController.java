@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API trợ lý AI trong bài học (tạo phiên, gửi câu hỏi).
+ */
 @RestController
 @RequestMapping("/api/ai/coach")
 @RequiredArgsConstructor

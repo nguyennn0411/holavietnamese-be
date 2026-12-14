@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Truy vấn lịch sử XP.
+ */
 @Repository
 public interface XpTransactionRepository extends JpaRepository<XpTransaction, Long> {
     List<XpTransaction> findByUserIdOrderByCreatedAtDesc(Long userId);

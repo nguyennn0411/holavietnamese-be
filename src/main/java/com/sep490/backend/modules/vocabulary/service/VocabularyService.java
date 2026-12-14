@@ -13,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Nghiệp vụ kho từ vựng cho học viên (tìm kiếm, chi tiết).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

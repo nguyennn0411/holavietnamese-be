@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng huy hiệu người dùng đã đạt.
+ */
 @Getter
 @Setter
 @Entity

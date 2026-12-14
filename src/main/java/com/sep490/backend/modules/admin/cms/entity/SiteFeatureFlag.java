@@ -12,6 +12,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 
+/**
+ * Bảng cờ bật/tắt tính năng.
+ */
 @Entity
 @Table(name = "site_feature_flags")
 @Getter

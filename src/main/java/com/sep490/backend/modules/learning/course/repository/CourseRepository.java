@@ -9,6 +9,9 @@ import java.util.*;
 import org.springframework.stereotype.Repository;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Kho khóa học (bọc JPA, trả model).
+ */
 @Repository 
 @RequiredArgsConstructor
 public class CourseRepository {

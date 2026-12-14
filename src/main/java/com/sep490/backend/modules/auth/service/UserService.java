@@ -34,6 +34,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ người dùng: hồ sơ, ảnh đại diện, đổi mật khẩu, danh sách người dùng.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -102,6 +105,7 @@ public class UserService {
         return response;
     }
 
+    /** Xem hồ sơ. */
     public UserResponse getMyProfile() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -113,6 +117,7 @@ public class UserService {
         return toUserResponse(user);
     }
 
+    /** Cập nhật hồ sơ. */
     @Transactional
     public UserResponse updateProfile(UserUpdateRequest request) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -150,6 +155,7 @@ public class UserService {
         return toUserResponse(updatedUser);
     }
 
+    /** Chữ ký tải ảnh đại diện. */
     public CloudinaryUploadSignatureResponse createProfileAvatarUploadSignature() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findActiveByUsernameWithRoles(username)
@@ -157,6 +163,7 @@ public class UserService {
         return cloudinarySignatureService.createAvatarSignature(user.getId());
     }
 
+    /** Lưu URL ảnh đại diện. */
     @Transactional
     public UserResponse updateProfileAvatarUrl(AvatarUrlRequest request) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -174,6 +181,7 @@ public class UserService {
         return toUserResponse(updatedUser);
     }
 
+    /** Đổi mật khẩu. */
     @Transactional
     public void changePassword(ChangePasswordRequest request) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -200,6 +208,7 @@ public class UserService {
         log.info("User [{}] changed password", username);
     }
 
+    /** Danh sách người dùng. */
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
         return userRepository.findAll().stream()

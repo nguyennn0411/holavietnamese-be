@@ -8,6 +8,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng phản hồi của người học về AI.
+ */
 @Entity
 @Table(name = "ai_reviews")
 @Getter

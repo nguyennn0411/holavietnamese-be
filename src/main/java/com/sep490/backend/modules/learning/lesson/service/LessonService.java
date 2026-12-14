@@ -24,6 +24,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.sep490.backend.common.exception.LearningException;
+/**
+ * Nghiệp vụ bài học cho học viên.
+ */
 @Service @RequiredArgsConstructor @Transactional(readOnly = true)
 public class LessonService {
     private final LessonRepository lessons;
@@ -36,6 +39,7 @@ public class LessonService {
     private final ActivityProgressService activityProgress;
     private final CourseContentService contentCourses;
     private final LearningEventService learningEvents;
+    /** Danh sách bài của khóa. */
     public List<LessonResponse> lessons(Long userId, Long courseId) {
         Enrollment e = access.requireEnrollment(userId, courseId, false);
         List<Lesson> list = lessons.findPublishedByCourse(courseId);
@@ -44,6 +48,7 @@ public class LessonService {
         for (int i = 0; i < list.size(); i++) result.add(response(list.get(i), states.get(list.get(i).id()), list, i, false));
         return result;
     }
+    /** Chi tiết bài. */
     public LessonResponse lesson(Long userId, Long lessonId) {
         requireUnlocked(userId,lessonId);
         Lesson l = published(lessonId);

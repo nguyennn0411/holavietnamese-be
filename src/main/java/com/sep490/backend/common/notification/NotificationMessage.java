@@ -1,3 +1,6 @@
+/**
+ * Nội dung một thông báo (tiêu đề, nội dung song ngữ, liên kết, loại, có gửi email không).
+ */
 package com.sep490.backend.common.notification;
 
 import java.util.Map;
@@ -45,11 +48,13 @@ public record NotificationMessage(
         this(title, message, type, linkUrl, mandatory, null, null, null, Map.of());
     }
 
+    /** Thông báo thường (người dùng có thể tắt email). */
     public static NotificationMessage standard(
             String title, String message, NotificationType type, String linkUrl) {
         return new NotificationMessage(title, message, type, linkUrl, false);
     }
 
+    /** Thông báo bắt buộc (luôn gửi). */
     public static NotificationMessage mandatory(
             String title, String message, NotificationType type, String linkUrl) {
         return new NotificationMessage(title, message, type, linkUrl, true);

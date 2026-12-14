@@ -7,6 +7,9 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/**
+ * Bảng trạng thái ôn (lặp lại ngắt quãng: hạn ôn tiếp theo, khoảng cách…).
+ */
 @Entity
 @Table(name = "vocabulary_review_states")
 @Getter

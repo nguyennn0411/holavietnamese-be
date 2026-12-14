@@ -28,6 +28,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ thành tích: danh sách huy hiệu, kiểm tra và trao huy hiệu, tạo huy hiệu mặc định.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -42,6 +45,7 @@ public class AchievementService {
     private final AiProgressReader aiProgressReader;
     private final JdbcTemplate jdbcTemplate;
 
+    /** Huy hiệu của tôi. */
     @Transactional
     public List<BadgeResponse> getUserBadges() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -164,6 +168,7 @@ public class AchievementService {
         }).collect(Collectors.toList());
     }
 
+    /** Kiểm tra điều kiện và trao huy hiệu mới. */
     @Transactional
     public List<Badge> checkAndAwardBadges(User user, String conditionType, int currentValue) {
         if (user == null || conditionType == null || conditionType.isBlank()) {
@@ -228,6 +233,7 @@ public class AchievementService {
         return newlyAwarded;
     }
 
+    /** Khởi tạo khi ứng dụng chạy. */
     @Transactional
     @jakarta.annotation.PostConstruct
     public void init() {
@@ -238,6 +244,7 @@ public class AchievementService {
         }
     }
 
+    /** Tạo các huy hiệu mặc định nếu chưa có. */
     @Transactional
     public void ensureDefaultBadges() {
         createBadgeIfAbsent("FIRST_LESSON", "Bước Đầu Tiên", "Hoàn thành bài học đầu tiên của bạn", "/badges/first_lesson.png", "LESSON", "LESSON_COMPLETED", 1, 50);
@@ -277,6 +284,7 @@ public class AchievementService {
         }
     }
 
+    /** Tạo huy hiệu. */
     public Badge createBadge(Badge badge) {
         return badgeRepository.save(badge);
     }

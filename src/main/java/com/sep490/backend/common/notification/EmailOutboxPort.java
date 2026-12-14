@@ -1,3 +1,6 @@
+/**
+ * Cổng đưa email vào hàng đợi gửi (outbox).
+ */
 package com.sep490.backend.common.notification;
 
 /**

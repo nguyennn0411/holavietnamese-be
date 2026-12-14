@@ -8,6 +8,9 @@ import lombok.*;
 
 import java.time.Instant;
 
+/**
+ * Bảng lịch sử ôn tập.
+ */
 @Entity
 @Table(name = "vocabulary_review_logs")
 @Getter

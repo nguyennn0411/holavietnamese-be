@@ -1,3 +1,6 @@
+/**
+ * Truy vấn danh sách có lọc, tìm kiếm, phân trang.
+ */
 package com.sep490.backend.modules.learning.shared.util;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import com.sep490.backend.modules.learning.shared.dto.PageResponse;
@@ -10,6 +13,7 @@ import java.util.*;
 public final class ContentList {
   private ContentList() {}
 
+  /** Chạy truy vấn. */
   public static PageResponse<Map<String, Object>> query(
       ContentStore db,
       String select,

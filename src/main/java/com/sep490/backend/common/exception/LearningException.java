@@ -1,5 +1,8 @@
 package com.sep490.backend.common.exception;
 
+/**
+ * Lỗi nghiệp vụ học tập; Kind quyết định HTTP status trả về cho người dùng.
+ */
 public class LearningException extends RuntimeException {
     public enum Kind { NOT_FOUND, CONFLICT, FORBIDDEN, INVALID }
     private final Kind kind;

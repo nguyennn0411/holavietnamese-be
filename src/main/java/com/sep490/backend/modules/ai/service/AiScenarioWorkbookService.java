@@ -1,3 +1,6 @@
+/**
+ * Nhập/xuất kịch bản AI bằng Excel: tạo file mẫu, kiểm tra, nhập thành bản nháp.
+ */
 package com.sep490.backend.modules.ai.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -64,6 +67,7 @@ public class AiScenarioWorkbookService {
     private final AiScenarioRepository scenarioRepository;
     private final ObjectMapper objectMapper;
 
+    /** Tạo file mẫu. */
     public byte[] template() {
         List<Map<String, String>> sampleRows = new ArrayList<>();
         sampleRows.add(row(
@@ -119,10 +123,12 @@ public class AiScenarioWorkbookService {
         return writeWorkbook(sampleRows);
     }
 
+    /** Kiểm tra file. */
     public Map<String, Object> validate(byte[] bytes, String filename) {
         return toReport(readWorkbook(bytes, filename));
     }
 
+    /** Nhập thành bản nháp. */
     @Transactional
     public Map<String, Object> importDraft(byte[] bytes, String filename, Long actorId) {
         if (actorId == null) {

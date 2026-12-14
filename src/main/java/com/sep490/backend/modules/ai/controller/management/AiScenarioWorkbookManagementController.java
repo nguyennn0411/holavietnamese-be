@@ -14,6 +14,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.Map;
 
+/**
+ * API nhập/xuất kịch bản AI bằng Excel.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/api/admin/ai/scenarios/workbook", "/api/content/ai/scenarios/workbook"})
@@ -25,6 +28,7 @@ public class AiScenarioWorkbookManagementController {
 
     private final AiScenarioWorkbookService workbooks;
 
+    /** Tải file mẫu. */
     @GetMapping("/template")
     public ResponseEntity<byte[]> template() {
         return ResponseEntity.ok()
@@ -33,12 +37,14 @@ public class AiScenarioWorkbookManagementController {
                 .body(workbooks.template());
     }
 
+    /** Kiểm tra file. */
     @PostMapping(value = "/validate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public Map<String, Object> validate(@RequestParam MultipartFile file) throws IOException {
         return workbooks.validate(file.getBytes(), file.getOriginalFilename());
     }
 
+    /** Nhập thành bản nháp. */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public Map<String, Object> importDraft(

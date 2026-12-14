@@ -30,6 +30,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.*;
 
+/**
+ * Nghiệp vụ trợ lý AI trong bài học: trả lời dựa trên nội dung bài đang học.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -46,6 +49,7 @@ public class AiCourseCoachService {
     private static final int MAX_LESSON_CONTENT_CHARS = 2000;
     private static final int MAX_HISTORY_MESSAGES = 10;
 
+    /** Lấy hoặc tạo phiên trợ lý cho bài học. */
     @Transactional
     public AiSessionResponse getOrCreateCoachSession(Long courseId, Long lessonId, String lessonTitle) {
         User user = getCurrentUser();
@@ -71,6 +75,7 @@ public class AiCourseCoachService {
                 });
     }
 
+    /** Gửi câu hỏi và nhận trả lời. */
     @Transactional
     public AiMessageResponse sendCoachMessage(String sessionId, AiMessageSendRequest request) {
         User user = getCurrentUser();

@@ -17,6 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ * Tác vụ định kỳ gửi nhắc học hằng ngày.
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -27,6 +30,7 @@ public class LearningReminderScheduler {
     private final NotificationProperties properties;
     private final Clock clock;
 
+    /** Gửi nhắc. */
     @Scheduled(
             cron = "${app.notification.learning-reminder-cron:0 0 19 * * *}",
             zone = "${app.notification.learning-reminder-zone:Asia/Ho_Chi_Minh}")

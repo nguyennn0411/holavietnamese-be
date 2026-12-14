@@ -19,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ bài kiểm tra cuối cấp của lộ trình: tạo đề, chấm, lên cấp.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -31,6 +34,7 @@ public class LearningPathAssessmentService {
   private final QuestionScoring scoring;
   private final NotificationPort notifications;
 
+  /** Lộ trình kèm trạng thái bài kiểm tra. */
   public Map<String, Object> me(long user) {
     return me(user, null);
   }
@@ -39,11 +43,13 @@ public class LearningPathAssessmentService {
     return withAssessment(user, paths.me(user, selectedCourseId));
   }
 
+  /** Gợi ý cho cấp tiếp theo. */
   public Map<String, Object> nextRecommendation(long user) {
     var payload = me(user);
     return castMap(payload.get("progression"));
   }
 
+  /** Gắn thông tin bài kiểm tra vào lộ trình. */
   public Map<String, Object> withAssessment(long user, Map<String, Object> path) {
     var context = context(path);
     var assessment = currentAssessment(user, context);
@@ -127,6 +133,7 @@ public class LearningPathAssessmentService {
     return path;
   }
 
+  /** Bắt đầu bài kiểm tra. */
   @Transactional
   public Map<String, Object> start(long user, long revision) {
     var context = lockedContext(user, revision);
@@ -151,6 +158,7 @@ public class LearningPathAssessmentService {
     return attempt(currentAssessment(user, context));
   }
 
+  /** Nộp và chấm. */
   @Transactional
   public Map<String, Object> submit(long user, LearningPathRequests.AssessmentSubmission request) {
     var context = lockedContext(user, request.revision());
@@ -217,6 +225,7 @@ public class LearningPathAssessmentService {
     return me(user);
   }
 
+  /** Lên cấp (áp dụng khóa học cấp mới). */
   @Transactional
   public Map<String, Object> advance(long user, long revision) {
     return advance(user, revision, null);

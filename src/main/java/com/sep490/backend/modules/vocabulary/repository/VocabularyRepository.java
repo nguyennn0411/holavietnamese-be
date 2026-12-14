@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Truy vấn kho từ vựng.
+ */
 public interface VocabularyRepository
         extends JpaRepository<VocabularyWord, Long>, JpaSpecificationExecutor<VocabularyWord> {
     java.util.List<VocabularyWord> findByWordIgnoreCaseAndPartOfSpeechIgnoreCase(

@@ -1,3 +1,6 @@
+/**
+ * Kiểm tra và chấm câu hỏi theo từng loại (trắc nghiệm, điền từ, sắp xếp, ghép cặp…).
+ */
 package com.sep490.backend.modules.learning.quiz.service;
 import com.sep490.backend.modules.learning.shared.util.ContentRules;
 
@@ -26,6 +29,7 @@ public class QuestionScoring {
   private static final Set<String> CHOICE =
       Set.of("MULTIPLE_CHOICE", "MULTIPLE_SELECT", "TRUE_FALSE", "IMAGE_SELECTION");
 
+  /** Kiểm tra đáp án hợp lệ với loại câu hỏi. */
   public void validate(String type, JsonNode options, JsonNode correct) {
     ContentRules.member(type, TYPES);
     if (!correct.isObject() || !options.isArray() || options.size() > 100)
@@ -77,6 +81,7 @@ public class QuestionScoring {
     }
   }
 
+  /** Câu trả lời có đúng không. */
   public boolean correct(String type, JsonNode options, JsonNode key, JsonNode answer) {
     if (answer == null || answer.isNull()) return false;
     if (CHOICE.contains(type) || (type.equals("LISTENING") && !options.isEmpty())) {
@@ -102,6 +107,7 @@ public class QuestionScoring {
     return sensitive ? n : n.toLowerCase(Locale.ROOT);
   }
 
+  /** Lựa chọn an toàn để gửi FE (không lộ đáp án). */
   public List<Map<String, Object>> safeOptions(JsonNode options) {
     List<Map<String, Object>> result = new ArrayList<>();
     for (var o : options) {

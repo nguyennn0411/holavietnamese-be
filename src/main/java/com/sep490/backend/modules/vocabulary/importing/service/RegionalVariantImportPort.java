@@ -1,3 +1,6 @@
+/**
+ * Cổng ghi biến thể vùng miền khi nhập từ vựng.
+ */
 package com.sep490.backend.modules.vocabulary.importing.service;
 
 /**
@@ -5,6 +8,7 @@ package com.sep490.backend.modules.vocabulary.importing.service;
  * trang thai ban nhap.
  */
 public interface RegionalVariantImportPort {
+    /** Một biến thể. */
     record Variant(
             String region,
             String word,

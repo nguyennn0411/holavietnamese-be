@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Câu ví dụ.
+ */
 public record VocabularyExampleRequest(
         @NotBlank String exampleVi,
         String translationEn,

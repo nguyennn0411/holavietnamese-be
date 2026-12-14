@@ -17,12 +17,17 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.UUID;
 
+/**
+ * Tạo chữ ký tải file lên Cloudinary (ảnh đại diện, audio, ảnh bìa, media bài học/câu hỏi)
+ * và kiểm tra URL được phép.
+ */
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CloudinarySignatureService {
     CloudinaryProperties properties;
 
+    /** Chữ ký tải ảnh đại diện. */
     public CloudinaryUploadSignatureResponse createAvatarSignature(Long userId) {
         ensureConfigured();
 
@@ -45,6 +50,7 @@ public class CloudinarySignatureService {
                 .build();
     }
 
+    /** Chữ ký tải audio. */
     public CloudinaryUploadSignatureResponse createAudioSignature(String titleOrPrefix) {
         ensureConfigured();
 
@@ -71,6 +77,7 @@ public class CloudinarySignatureService {
                 .build();
     }
 
+    /** Chữ ký tải ảnh bìa khóa học. */
     public CloudinaryUploadSignatureResponse createCourseCoverSignature() {
         ensureConfigured();
 
@@ -93,6 +100,7 @@ public class CloudinarySignatureService {
                 .build();
     }
 
+    /** Chữ ký tải media bài học. */
     public CloudinaryUploadSignatureResponse createLessonMediaSignature(String type) {
         ensureConfigured();
         if (!"image".equals(type) && !"video".equals(type)) {
@@ -119,6 +127,7 @@ public class CloudinarySignatureService {
                 .build();
     }
 
+    /** Chữ ký tải media câu hỏi. */
     public CloudinaryUploadSignatureResponse createQuestionMediaSignature(String type) {
         ensureConfigured();
         if (!"image".equals(type) && !"audio".equals(type)) {
@@ -146,6 +155,7 @@ public class CloudinarySignatureService {
                 .build();
     }
 
+    /** URL ảnh đại diện có thuộc Cloudinary của hệ thống không. */
     public boolean isAllowedAvatarUrl(String avatarUrl) {
         ensureConfigured();
         if (avatarUrl == null || avatarUrl.isBlank()) {
@@ -163,6 +173,7 @@ public class CloudinarySignatureService {
         }
     }
 
+    /** URL audio có hợp lệ không. */
     public boolean isAllowedAudioUrl(String audioUrl) {
         ensureConfigured();
         if (audioUrl == null || audioUrl.isBlank()) {

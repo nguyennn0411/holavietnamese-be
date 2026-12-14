@@ -1,3 +1,6 @@
+/**
+ * Quản lý các kết nối SSE để đẩy thông báo theo thời gian thực tới trình duyệt.
+ */
 package com.sep490.backend.modules.auth.service;
 
 import com.sep490.backend.common.exception.AppException;
@@ -30,6 +33,7 @@ public class NotificationStreamHub {
     private final NotificationProperties properties;
     private final Map<Long, Collection<SseEmitter>> connections = new ConcurrentHashMap<>();
 
+    /** Mở kết nối SSE cho người dùng. */
     public SseEmitter subscribe(Long userId) {
         if (!properties.isEnabled() || !properties.isRealtimeEnabled()) {
             throw new AppException(ErrorCode.NOTIFICATION_REALTIME_UNAVAILABLE);
@@ -65,12 +69,14 @@ public class NotificationStreamHub {
         return emitter;
     }
 
+    /** Đẩy thông báo mới. */
     public void push(Long userId, NotificationResponse payload) {
         if (realtimeEnabled()) {
             send(userId, SseEmitter.event().name(EVENT_CREATED).data(payload));
         }
     }
 
+    /** Đẩy sự kiện đã đọc / đọc tất cả / đã xóa. */
     public void pushRead(Long userId, Long notificationId, long unreadCount) {
         if (realtimeEnabled()) {
             send(userId, SseEmitter.event().name(EVENT_READ)
@@ -91,6 +97,7 @@ public class NotificationStreamHub {
         }
     }
 
+    /** Gửi heartbeat giữ kết nối. */
     @Scheduled(fixedDelayString = "${app.notification.heartbeat-interval:25s}")
     public void heartbeat() {
         if (!realtimeEnabled()) {
@@ -105,6 +112,7 @@ public class NotificationStreamHub {
         return emitters == null ? 0 : emitters.size();
     }
 
+    /** Ngắt kết nối của người dùng. */
     public void disconnect(Long userId) {
         Collection<SseEmitter> emitters = connections.remove(userId);
         if (emitters != null) {

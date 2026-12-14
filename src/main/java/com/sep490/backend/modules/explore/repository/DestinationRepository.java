@@ -18,6 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Truy vấn điểm đến.
+ */
 public interface DestinationRepository
         extends JpaRepository<Destination, Long>, JpaSpecificationExecutor<Destination> {
 

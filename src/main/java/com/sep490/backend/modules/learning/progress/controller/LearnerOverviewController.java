@@ -1,3 +1,6 @@
+/**
+ * API tổng quan học viên: số liệu, điểm danh hằng ngày, tim.
+ */
 package com.sep490.backend.modules.learning.progress.controller;
 import com.sep490.backend.modules.learning.course.service.MyCoursesService;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
@@ -27,6 +30,7 @@ public class LearnerOverviewController {
     private final com.sep490.backend.modules.learning.progress.service.StudyTimeService studyTime;
     private final com.sep490.backend.modules.learning.progress.service.LearningCalendar calendar;
 
+    /** Tổng quan. */
     @GetMapping("/api/users/progress")
     @Transactional(readOnly = true)
     public ApiResponse<Map<String, Object>> overview(@AuthenticationPrincipal LearnerPrincipal user) {
@@ -113,6 +117,7 @@ public class LearnerOverviewController {
                 .build();
     }
 
+    /** Điểm danh hôm nay. */
     @PostMapping("/api/users/checkin")
     @Transactional
     public ApiResponse<Map<String, Object>> checkIn(@AuthenticationPrincipal LearnerPrincipal principal) {
@@ -145,6 +150,7 @@ public class LearnerOverviewController {
     // XP is granted only by server-side events (lesson, quiz, check-in, vocabulary, roleplay).
     // The former POST /api/users/xp/award let a client choose its own amount and event type.
 
+    /** Cập nhật tim. */
     @PutMapping("/api/users/hearts")
     @Transactional
     public ApiResponse<Map<String, Object>> updateHearts(

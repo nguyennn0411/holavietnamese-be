@@ -13,9 +13,13 @@ import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
 import java.util.List;
 
+/**
+ * Chuyển đổi entity từ vựng ↔ DTO.
+ */
 public final class VocabularyMapper {
     private VocabularyMapper() {}
 
+    /** Từ → DTO. */
     public static VocabularyResponse toResponse(VocabularyWord entity) {
         return new VocabularyResponse(
                 entity.getId(),
@@ -39,6 +43,7 @@ public final class VocabularyMapper {
                         entity.getLexicalData(), DictionaryMetadata.Lexical.class));
     }
 
+    /** Nghĩa → DTO. */
     public static VocabularyMeaningResponse toResponse(VocabularyMeaning entity) {
         return new VocabularyMeaningResponse(
                 entity.getId(),
@@ -53,6 +58,7 @@ public final class VocabularyMapper {
                 DictionaryMetadata.labels(entity.getLabels()));
     }
 
+    /** Ví dụ → DTO. */
     public static VocabularyExampleResponse toResponse(VocabularyExample entity) {
         return new VocabularyExampleResponse(
                 entity.getId(),
@@ -62,6 +68,7 @@ public final class VocabularyMapper {
                 entity.getDisplayOrder());
     }
 
+    /** Cập nhật entity từ DTO. */
     public static void updateEntity(VocabularyWord entity, VocabularyResponse word) {
         entity.setWord(word.word());
         entity.setSearchWord(VocabularyText.searchKey(word.word()));
@@ -114,6 +121,7 @@ public final class VocabularyMapper {
         }
     }
 
+    /** Danh sách nghĩa → DTO. */
     public static List<VocabularyMeaningResponse> mapMeanings(
             List<VocabularyMeaningRequest> requests) {
         return requests.stream().map(VocabularyMapper::mapMeaning).toList();

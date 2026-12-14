@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
+/**
+ * Truy vấn mục so sánh.
+ */
 public interface CultureArticleComparisonRepository
         extends JpaRepository<CultureArticleComparison, Long> {
 

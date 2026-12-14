@@ -20,6 +20,9 @@ import java.util.List;
 @Table(
         name = "vocabularies",
         indexes = {
+/**
+ * Bảng từ trong kho từ vựng.
+ */
             @Index(name = "idx_vocabularies_word", columnList = "word"),
             @Index(name = "idx_vocabularies_status", columnList = "status"),
             @Index(name = "idx_vocabularies_part_of_speech", columnList = "part_of_speech")

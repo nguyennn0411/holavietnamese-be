@@ -5,6 +5,9 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Từ trong kho trả về FE.
+ */
 public record VocabularyResponse(
         Long id,
         String word,

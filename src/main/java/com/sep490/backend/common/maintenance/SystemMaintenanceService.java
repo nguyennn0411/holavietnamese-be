@@ -13,6 +13,9 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * Quản lý chế độ bảo trì (có cache ngắn hạn).
+ */
 @Service
 @RequiredArgsConstructor
 public class SystemMaintenanceService {
@@ -24,6 +27,7 @@ public class SystemMaintenanceService {
     private final MaintenanceSettingReader settings;
     private volatile Snapshot snapshot = new Snapshot(false, null, Instant.EPOCH);
 
+    /** Trạng thái bảo trì hiện tại. */
     public MaintenanceStatusResponse status() {
         Snapshot current = current();
         return MaintenanceStatusResponse.builder()
@@ -36,6 +40,7 @@ public class SystemMaintenanceService {
         return current().enabled();
     }
 
+    /** Vai trò này có được dùng hệ thống khi bảo trì không. */
     public boolean isAllowedRole(String role) {
         if (role == null) return false;
         return ALLOWED_ROLES.contains(role.replaceFirst("^ROLE_", "").trim().toUpperCase(Locale.ROOT));
@@ -49,6 +54,7 @@ public class SystemMaintenanceService {
         if (isEnabled()) throw new AppException(ErrorCode.SYSTEM_MAINTENANCE);
     }
 
+    /** Kiểm tra giá trị cài đặt bảo trì hợp lệ. */
     public void validateSetting(String key, String value) {
         if (!MODE_KEY.equalsIgnoreCase(key)) return;
         String normalized = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
@@ -58,6 +64,7 @@ public class SystemMaintenanceService {
         }
     }
 
+    /** Xóa cache để đọc lại cài đặt. */
     public void invalidate() {
         snapshot = new Snapshot(snapshot.enabled(), snapshot.notice(), Instant.EPOCH);
     }

@@ -8,6 +8,9 @@ import java.util.*;
 import org.springframework.stereotype.Repository;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Kho bài học.
+ */
 @Repository 
 @RequiredArgsConstructor
 public class LessonRepository {

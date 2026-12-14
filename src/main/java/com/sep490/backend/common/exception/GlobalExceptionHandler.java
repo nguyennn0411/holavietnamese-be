@@ -17,6 +17,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
+/**
+ * Bắt mọi exception ném ra từ controller và đổi thành ApiResponse lỗi gửi về FE
+ * (người dùng thấy thông báo, không lộ stack trace).
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -26,6 +30,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(e.status).body(new ContentError(e.code,e.getMessage(),e.status.value()));
     }
 
+    /** Lỗi học tập (LearningException) → 404/409/403/400 kèm thông báo. */
     @ExceptionHandler(LearningException.class)
     public ResponseEntity<ApiResponse<Void>> handleLearningException(LearningException e) {
         HttpStatus status = switch (e.kind()) {
@@ -38,6 +43,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(status.value(), e.getMessage()));
     }
 
+    /** Vi phạm ràng buộc CSDL (trùng dữ liệu…). */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolation(DataIntegrityViolationException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -46,6 +52,7 @@ public class GlobalExceptionHandler {
 
     // --- Auth & General Exception Handlers ---
 
+    /** Request sai định dạng (JSON hỏng, thiếu tham số). */
     @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
             org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class, java.time.format.DateTimeParseException.class})
     public ResponseEntity<ApiResponse<Void>> handleMalformedRequest(Exception exception) {
@@ -53,6 +60,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(400, "Dữ liệu yêu cầu không đúng định dạng"));
     }
 
+    /** Chưa đăng nhập / token không hợp lệ → 401. */
     @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthentication(
             org.springframework.security.core.AuthenticationException exception) {
@@ -61,6 +69,7 @@ public class GlobalExceptionHandler {
                         ErrorCode.UNAUTHENTICATED.getMessage()));
     }
 
+    /** Không đủ quyền → 403. */
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(
             org.springframework.security.access.AccessDeniedException exception) {
@@ -69,6 +78,7 @@ public class GlobalExceptionHandler {
                         ErrorCode.UNAUTHORIZED.getMessage()));
     }
 
+    /** Lỗi nghiệp vụ AppException. */
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ApiResponse<Void>> handleAppException(AppException exception) {
         ErrorCode errorCode = exception.getErrorCode();
@@ -79,6 +89,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(errorCode.getStatusCode()).body(response);
     }
 
+    /** Dữ liệu không qua kiểm tra (@Valid). */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidationException(
             MethodArgumentNotValidException exception) {
@@ -93,6 +104,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
+    /** Lỗi có sẵn HTTP status. */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> handleResponseStatusException(
             ResponseStatusException exception) {
@@ -103,18 +115,21 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(exception.getStatusCode().value(), message));
     }
 
+    /** Đường dẫn không tồn tại → 404. */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNoResourceFound(NoResourceFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(), "API endpoint not found."));
     }
 
+    /** Client ngắt kết nối giữa chừng (SSE) — bỏ qua. */
     @ExceptionHandler(AsyncRequestNotUsableException.class)
     public ResponseEntity<Void> handleClientDisconnected(AsyncRequestNotUsableException exception) {
         log.debug("Client đã ngắt request bất đồng bộ: {}", exception.getMessage());
         return null;
     }
 
+    /** Lỗi không lường trước → 500, chỉ ghi log ở server. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnhandledException(
             Exception exception, HttpServletResponse response) {

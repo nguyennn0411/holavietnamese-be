@@ -2,6 +2,9 @@ package com.sep490.backend.modules.vocabulary.dto.response;
 
 import java.util.List;
 
+/**
+ * Tổng kết mức ghi nhớ từ vựng.
+ */
 public record VocabularyMasterySummaryResponse(
         long totalWords,
         long newWords,

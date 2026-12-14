@@ -7,6 +7,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Tin nhắn gửi tới AI.
+ */
 @Data
 @Builder
 @NoArgsConstructor

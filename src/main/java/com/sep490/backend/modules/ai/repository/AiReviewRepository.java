@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Truy vấn phản hồi AI.
+ */
 @Repository
 public interface AiReviewRepository extends JpaRepository<AiReview, String> {
     List<AiReview> findByUserIdOrderByCreatedAtDesc(Long userId);

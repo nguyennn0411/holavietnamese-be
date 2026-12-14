@@ -1,3 +1,6 @@
+/**
+ * Kiểm tra mật khẩu đủ mạnh (độ dài, ký tự, không chứa tên/email).
+ */
 package com.sep490.backend.modules.auth.service;
 
 import com.sep490.backend.common.exception.AppException;
@@ -19,6 +22,7 @@ public class PasswordPolicyValidator {
             "11111111", "00000000", "testpassword", "testing123"
     );
 
+    /** Kiểm tra mật khẩu. */
     public void validate(String password, String username, String email) {
         if (password == null || password.trim().length() < 8 || password.length() > 128) {
             throw new AppException(ErrorCode.INVALID_PASSWORD_LENGTH);

@@ -1,3 +1,6 @@
+/**
+ * Ghi nhận thời gian học của người dùng.
+ */
 package com.sep490.backend.modules.learning.progress.service;
 
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
@@ -35,6 +38,7 @@ public class StudyTimeService {
   private final ContentStore db;
   private final LearningCalendar calendar;
 
+  /** Chuẩn hóa nguồn thời gian học. */
   public static String source(String raw) {
     String value = raw == null ? "" : raw.trim().toLowerCase();
     return SOURCES.contains(value) ? value : "other";

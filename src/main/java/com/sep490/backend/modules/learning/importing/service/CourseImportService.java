@@ -12,6 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
+/**
+ * Nghiệp vụ nhập khóa học từ Excel.
+ */
 @Service
 public class CourseImportService {
     private final ExcelCourseParser parser;
@@ -20,10 +23,12 @@ public class CourseImportService {
     public CourseImportService(ExcelCourseParser parser, CourseImportValidator validator, CourseImportRepository repository) {
         this.parser = parser; this.validator = validator; this.repository = repository;
     }
+    /** Kiểm tra. */
     @Transactional(readOnly = true)
     public CourseImportPreview validate(byte[] bytes, String filename, ImportMode mode) {
         return preview(parser.parse(bytes, filename), mode);
     }
+    /** Nhập. */
     @Transactional(rollbackFor = Exception.class)
     public CourseImportPreview importCourse(byte[] bytes, String filename, ImportMode mode) {
         var command = parser.parse(bytes, filename);

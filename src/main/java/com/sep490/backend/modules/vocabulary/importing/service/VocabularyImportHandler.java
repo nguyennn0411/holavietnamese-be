@@ -1,3 +1,6 @@
+/**
+ * Xử lý ghi dữ liệu từ vựng nhập từ Excel vào CSDL.
+ */
 package com.sep490.backend.modules.vocabulary.importing.service;
 
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyExampleRequest;
@@ -28,6 +31,7 @@ public class VocabularyImportHandler {
             Set.of(
                     "FOOD", "TRAVEL", "DAILY_LIFE", "WORK", "FAMILY", "CULTURE",
                     "HISTORY", "EDUCATION", "TRANSPORTATION", "SHOPPING");
+    /** Kết quả ghi. */
     public record WriteResult(int importedRows, Map<String, Object> summary) {
         public WriteResult {
             summary = summary == null ? Map.of() : Map.copyOf(summary);

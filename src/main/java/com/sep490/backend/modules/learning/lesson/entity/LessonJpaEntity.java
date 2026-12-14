@@ -5,6 +5,9 @@ import com.sep490.backend.modules.learning.course.entity.CourseJpaEntity;
 
 import jakarta.persistence.*;
 import lombok.*;
+/**
+ * Bảng bài học.
+ */
 @Entity @Table(name = "lessons", uniqueConstraints = @UniqueConstraint(name = "uk_lesson_order", columnNames = {"course_id", "lesson_order"}))
 @Getter @Setter @NoArgsConstructor
 public class LessonJpaEntity {

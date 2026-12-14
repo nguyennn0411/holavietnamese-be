@@ -19,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ lộ trình học: xem, gợi ý, cập nhật mục tiêu, áp dụng khóa học.
+ */
 @Service
 @RequiredArgsConstructor
 public class LearningPathService {
@@ -44,6 +47,7 @@ public class LearningPathService {
   private final CourseService enrollments;
   private final NotificationPort notifications;
 
+  /** Lộ trình của tôi. */
   @Transactional(readOnly = true)
   public Map<String,Object> me(long user) {
     return me(user, null);
@@ -98,11 +102,13 @@ public class LearningPathService {
     return result;
   }
 
+  /** Gợi ý khóa học. */
   @Transactional(readOnly = true)
   public Map<String,Object> recommendation(long user) {
     return recommendationFor(user, resolvedPreferences(user));
   }
 
+  /** Cập nhật mục tiêu/trình độ. */
   @Transactional
   public Map<String,Object> updatePreferences(long user, LearningPathRequests.Preferences request) {
     if ((request.level() == null) != (request.levelSource() == null))
@@ -154,6 +160,7 @@ public class LearningPathService {
     return me(user);
   }
 
+  /** Áp dụng khóa học. */
   @Transactional
   public Map<String,Object> apply(long user, long courseId) {
     return apply(user, List.of(courseId));

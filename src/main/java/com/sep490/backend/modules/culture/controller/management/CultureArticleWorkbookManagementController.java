@@ -1,3 +1,6 @@
+/**
+ * API nhập/xuất bài văn hóa bằng Excel.
+ */
 package com.sep490.backend.modules.culture.controller.management;
 
 import com.sep490.backend.common.security.ContentPermissions;
@@ -26,6 +29,7 @@ public class CultureArticleWorkbookManagementController {
 
     private final CultureArticleWorkbookService workbooks;
 
+    /** Tải file mẫu. */
     @GetMapping("/template")
     @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ResponseEntity<byte[]> template() {
@@ -35,12 +39,14 @@ public class CultureArticleWorkbookManagementController {
                 .body(workbooks.template());
     }
 
+    /** Kiểm tra file. */
     @PostMapping(value = "/validate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public Map<String, Object> validate(@RequestParam MultipartFile file) throws IOException {
         return workbooks.validate(file.getBytes(), file.getOriginalFilename());
     }
 
+    /** Nhập thành bản nháp. */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public Map<String, Object> importDraft(

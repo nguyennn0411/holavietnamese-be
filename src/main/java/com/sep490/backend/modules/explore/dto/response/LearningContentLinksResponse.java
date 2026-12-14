@@ -2,6 +2,9 @@ package com.sep490.backend.modules.explore.dto.response;
 
 import java.util.List;
 
+/**
+ * Liên kết nội dung học trả về FE.
+ */
 public record LearningContentLinksResponse(
         List<Long> lessonIds,
         List<Long> vocabularyIds,
@@ -22,6 +25,7 @@ public record LearningContentLinksResponse(
         this(lessonIds, vocabularyIds, cultureArticleIds, vocabularyLinks, List.of());
     }
 
+    /** Liên kết một từ vựng. */
     public record VocabularyLink(
             Long vocabularyId,
             String word,

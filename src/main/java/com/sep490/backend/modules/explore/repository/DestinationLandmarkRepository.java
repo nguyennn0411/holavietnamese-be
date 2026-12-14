@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
+/**
+ * Truy vấn địa danh.
+ */
 public interface DestinationLandmarkRepository extends JpaRepository<DestinationLandmark, Long> {
 
     List<DestinationLandmark> findByDestinationIdOrderByDisplayOrderAscIdAsc(Long destinationId);

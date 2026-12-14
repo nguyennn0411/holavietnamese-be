@@ -1,5 +1,8 @@
 package com.sep490.backend.modules.explore.dto.response;
 
+/**
+ * Địa danh trả về FE.
+ */
 public record DestinationLandmarkResponse(
         Long id,
         String slug,

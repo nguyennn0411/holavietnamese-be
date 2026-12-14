@@ -12,6 +12,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * API nhập khóa học bằng workbook Excel (mẫu, kiểm tra, nhập bản nháp).
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/api/admin/courses/workbook", "/api/content/courses/workbook"})
@@ -23,12 +26,14 @@ public class CourseWorkbookController {
   @GetMapping("/template")
   public ResponseEntity<byte[]> template() {return file("course-studio-template.xlsx",workbooks.template());}
 
+  /** Kiểm tra file. */
   @PostMapping(value="/validate",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
   @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Map<String,Object> validate(@RequestParam MultipartFile file) throws IOException {
     return workbooks.validate(file.getBytes(),file.getOriginalFilename());
   }
 
+  /** Nhập thành bản nháp. */
   @PostMapping(value="/import",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
   @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Map<String,Object> importDraft(@RequestParam MultipartFile file,@AuthenticationPrincipal LearnerPrincipal actor) throws IOException {

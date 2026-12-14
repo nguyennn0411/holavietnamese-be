@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Truy vấn kịch bản AI.
+ */
 @Repository
 public interface AiScenarioRepository extends JpaRepository<AiScenario, String> {
     List<AiScenario> findByStatusOrderByCreatedAtDesc(String status);

@@ -9,6 +9,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Ghi sự kiện học tập (không trùng lặp) và phát sự kiện.
+ */
 @Service
 @RequiredArgsConstructor
 public class LearningEventService {
@@ -17,6 +20,7 @@ public class LearningEventService {
     private final Clock clock;
     private final ApplicationEventPublisher publisher;
 
+    /** Ghi sự kiện. */
     @Transactional
     public boolean record(long userId, long entityId, String eventType) {
         String normalizedType = eventType == null ? "" : eventType.trim().toUpperCase();

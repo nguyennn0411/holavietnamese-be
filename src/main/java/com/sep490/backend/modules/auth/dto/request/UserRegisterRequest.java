@@ -10,6 +10,9 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Dữ liệu đăng ký tài khoản.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

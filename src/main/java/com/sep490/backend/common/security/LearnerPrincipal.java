@@ -4,6 +4,9 @@ import java.util.*;
 import org.springframework.security.core.*;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+/**
+ * Thông tin người dùng đang đăng nhập (id, email, vai trò, quyền).
+ */
 public record LearnerPrincipal(Long id, String email, String passwordHash, boolean enabled, String role,
         Set<String> permissions) implements UserDetails {
     public LearnerPrincipal {
@@ -23,6 +26,7 @@ public record LearnerPrincipal(Long id, String email, String passwordHash, boole
     public LearnerPrincipal(Long id, String email, String passwordHash, boolean enabled) {
         this(id, email, passwordHash, enabled, "LEARNER");
     }
+    /** Danh sách quyền cho Spring Security. */
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Set<GrantedAuthority> authorities = new LinkedHashSet<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + role));

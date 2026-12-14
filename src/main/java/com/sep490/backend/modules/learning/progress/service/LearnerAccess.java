@@ -11,10 +11,14 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 import com.sep490.backend.common.exception.LearningException;
 import static com.sep490.backend.common.exception.LearningException.Kind.*;
+/**
+ * Kiểm tra quyền truy cập khóa học của học viên.
+ */
 @Component @RequiredArgsConstructor
 public class LearnerAccess {
     private final CourseRepository courses;
     private final EnrollmentRepository enrollments;
+    /** Bắt buộc đã đăng ký khóa học. */
     public Enrollment requireEnrollment(Long userId, Long courseId, boolean lock) {
         var course = courses.findById(courseId).filter(c -> c.status() == CourseStatus.PUBLISHED || c.status() == CourseStatus.ARCHIVED)
             .orElseThrow(() -> LearningException.notFound("Available course"));

@@ -1,3 +1,6 @@
+/**
+ * Phục vụ file media của gói khóa học (ảnh, audio) từ thư mục cục bộ.
+ */
 package com.sep490.backend.modules.learning.importing.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +16,7 @@ public class CoursePackageMediaController {
   @Value("${app.course-packages.path:course-packages}") private Path root;
   @Value("${app.course-packages.media-cache:course-package-media-cache}") private Path cache;
 
+  /** Trả file media. */
   @GetMapping("/media/**")
   public ResponseEntity<FileSystemResource> media(HttpServletRequest request) throws Exception {
     String relative = request.getRequestURI().substring("/media/".length());

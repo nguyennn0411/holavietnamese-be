@@ -8,9 +8,13 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.*;
 
+/**
+ * Tập hợp các DTO request của khu soạn nội dung học.
+ */
 public final class ContentRequests {
   private ContentRequests() {}
 
+  /** Khóa học. */
   public record Course(
       @NotBlank @Size(max = 80) String code,
       @NotBlank @Pattern(regexp = "[a-z0-9]+(?:-[a-z0-9]+)*") @Size(max = 200) String slug,
@@ -27,10 +31,12 @@ public final class ContentRequests {
     }
   }
 
+  /** Chương. */
   public record Module(@NotBlank @Size(max = 200) @JsonProperty("titleEn") @JsonAlias("title") String title, @JsonProperty("descriptionEn") @JsonAlias("description") String description, @Size(max=200) String titleVi, String descriptionVi) {
     public Module(String title, String description) { this(title,description,null,null); }
   }
 
+  /** Bài học. */
   public record Lesson(
       @NotBlank @Size(max = 80) String code,
       @NotBlank @Size(max = 200) @Pattern(regexp = "[a-z0-9]+(?:-[a-z0-9]+)*") String slug,
@@ -50,6 +56,7 @@ public final class ContentRequests {
     }
   }
 
+  /** Hoạt động. */
   public record Activity(
       @NotBlank String activityType,
       @NotBlank @Size(max = 200) @JsonProperty("titleEn") @JsonAlias("title") String title,
@@ -66,24 +73,31 @@ public final class ContentRequests {
     }
   }
 
+  /** Đổi trạng thái. */
   public record Status(@NotBlank String status) {}
 
+  /** Bài kiểm tra cuối khóa. */
   public record FinalAssessment(@NotNull Long quizId) {}
 
+  /** Duyệt khóa học. */
   public record CourseReview(
       @NotBlank @Pattern(regexp = "APPROVE|REJECT") String decision,
       @Size(max = 2000) String note) {}
 
+  /** Yêu cầu sửa. */
   public record CourseEditRequest(
       @NotBlank @Size(max = 2000) String reason) {}
 
+  /** Thứ tự mới. */
   public record Reorder(@NotNull List<@NotNull Long> ids) {}
 
+  /** Ví dụ ngữ pháp. */
   public record Example(
       @NotBlank @Size(max = 2000) String vietnameseText,
       @NotBlank @Size(max = 2000) String translation,
       @JsonProperty("explanationEn") @JsonAlias("explanation") String explanation) {}
 
+  /** Điểm ngữ pháp. */
   public record Grammar(
       @NotBlank @Size(max = 80) String code,
       @NotBlank @Size(max = 200) String slug,
@@ -106,6 +120,7 @@ public final class ContentRequests {
     }
   }
 
+  /** Câu hỏi. */
   public record Question(
       @NotBlank String questionType,
       @NotBlank @JsonProperty("promptEn") @JsonAlias("prompt") String prompt,
@@ -123,6 +138,7 @@ public final class ContentRequests {
     }
   }
 
+  /** Bài kiểm tra. */
   public record Quiz(
       @NotBlank @Size(max = 200) @JsonProperty("titleEn") @JsonAlias("title") String title,
       @JsonProperty("descriptionEn") @JsonAlias("description") String description,
@@ -139,9 +155,11 @@ public final class ContentRequests {
     }
   }
 
+  /** Thêm câu hỏi vào bài kiểm tra. */
   public record QuizQuestion(
       @NotNull Long questionId,
       @NotNull @DecimalMin("0.01") @DecimalMax("10000") BigDecimal points) {}
 
+  /** Câu trả lời. */
   public record Answer(@NotNull JsonNode answer) {}
 }

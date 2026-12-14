@@ -14,6 +14,9 @@ import org.springframework.data.jpa.domain.Specification;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Truy vấn từ vựng vùng miền.
+ */
 public interface RegionalVocabularyRepository
         extends JpaRepository<RegionalVocabulary, Long>,
                 JpaSpecificationExecutor<RegionalVocabulary> {

@@ -18,6 +18,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 
+/**
+ * Bảng mục menu sidebar.
+ */
 @Entity
 @Table(name = "site_menu_items", uniqueConstraints =
         @UniqueConstraint(name = "uk_site_menu_items_code", columnNames = "code"))

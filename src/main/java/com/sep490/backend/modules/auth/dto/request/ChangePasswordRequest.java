@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Dữ liệu đổi mật khẩu (mật khẩu cũ, mới).
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

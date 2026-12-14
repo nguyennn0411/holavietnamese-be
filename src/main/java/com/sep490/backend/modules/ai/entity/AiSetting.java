@@ -6,6 +6,9 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Bảng cài đặt AI (mô hình, giới hạn, lời nhắc hệ thống).
+ */
 @Entity
 @Table(name = "ai_settings")
 @Getter

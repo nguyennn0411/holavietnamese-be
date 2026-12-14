@@ -2,6 +2,9 @@ package com.sep490.backend.modules.vocabulary.dto.request;
 
 import jakarta.validation.constraints.*;
 
+/**
+ * Dữ liệu mục sổ tay.
+ */
 public record VocabularyNotebookRequest(
         @Positive Long lessonId,
         @NotBlank @Size(max = 200) String word,

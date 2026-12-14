@@ -7,6 +7,9 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Tiến độ học của người dùng (XP, cấp, chuỗi ngày, tim, lịch sử XP).
+ */
 @Getter
 @Setter
 @Builder
@@ -37,6 +40,7 @@ public class UserProgressResponse {
     private Integer dailyGoalProgressPercent;
     private Boolean isDailyGoalCompleted;
 
+    /** Một dòng lịch sử XP. */
     @Getter
     @Setter
     @Builder

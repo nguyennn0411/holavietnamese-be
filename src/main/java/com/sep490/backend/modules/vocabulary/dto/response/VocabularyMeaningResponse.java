@@ -2,6 +2,9 @@ package com.sep490.backend.modules.vocabulary.dto.response;
 
 import java.util.List;
 
+/**
+ * Nghĩa của từ trả về FE.
+ */
 public record VocabularyMeaningResponse(
         Long id,
         String translationEn,

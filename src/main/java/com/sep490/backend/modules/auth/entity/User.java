@@ -11,6 +11,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+/**
+ * Bảng người dùng: tài khoản, hồ sơ, cài đặt, tiến độ, trạng thái khảo sát.
+ */
 @Getter
 @Setter
 @Entity
@@ -35,6 +38,7 @@ public class User extends BaseEntity {
     @Column(name = "enabled", nullable = false)
     private Boolean enabled = true;
 
+    /** Tài khoản có đang hoạt động không. */
     public boolean isEnabled() {
         return Boolean.TRUE.equals(this.enabled);
     }
@@ -43,6 +47,7 @@ public class User extends BaseEntity {
     @Column(name = "role", nullable = false, length = 20)
     private String role = "LEARNER";
 
+    /** Vai trò chính của người dùng. */
     public String getRole() {
         return AccountRole.normalizeStored(this.role);
     }
@@ -128,6 +133,7 @@ public class User extends BaseEntity {
     @Column(name = "content_review_email_enabled", nullable = false)
     private Boolean contentReviewEmailEnabled = true;
 
+    /** Người dùng có nhận loại email này không. */
     public boolean allowsEmail(EmailCategory category) {
         if (category == null) {
             return false;

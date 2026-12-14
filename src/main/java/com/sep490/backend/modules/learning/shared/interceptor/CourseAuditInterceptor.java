@@ -9,6 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+/**
+ * Ghi nhật ký sau mỗi thao tác sửa nội dung học.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -17,6 +20,7 @@ public class CourseAuditInterceptor implements HandlerInterceptor {
     private static final Set<String> WRITE_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
     private final AuditLogPort auditLog;
 
+    /** Ghi nhật ký. */
     @Override
     public void afterCompletion(
             HttpServletRequest request,

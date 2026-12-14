@@ -5,6 +5,9 @@ import com.sep490.backend.modules.learning.course.enums.CourseStatus;
 
 import jakarta.persistence.*;
 import lombok.*;
+/**
+ * Bảng khóa học.
+ */
 @Entity @Table(name = "courses")
 @Getter @Setter @NoArgsConstructor
 public class CourseJpaEntity {

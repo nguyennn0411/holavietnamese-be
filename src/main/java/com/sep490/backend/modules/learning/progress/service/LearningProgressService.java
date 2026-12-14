@@ -14,11 +14,15 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+/**
+ * Nghiệp vụ tiến độ khóa học.
+ */
 @Service @RequiredArgsConstructor @Transactional(readOnly = true)
 public class LearningProgressService {
     private final LearnerAccess access;
     private final LessonRepository lessons;
     private final LessonProgressRepository progress;
+    /** Tiến độ. */
     public LearningProgressResponse progress(Long userId, Long courseId) {
         var e = access.requireEnrollment(userId, courseId, false);
         var states = progress.findByEnrollment(e.id()).stream().collect(Collectors.toMap(LessonProgress::lessonId, Function.identity()));

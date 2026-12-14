@@ -16,6 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import com.sep490.backend.common.exception.LearningException;
+/**
+ * Nghiệp vụ khóa học: danh sách, đăng ký, trạng thái đăng ký.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -25,6 +28,7 @@ public class CourseService {
     private final Clock clock;
     private final ContentStore contentStore;
     private final LearningEventService learningEvents;
+    /** Khóa học đang mở. */
     public List<CourseResponse> availableCourses() {
         return courses.findAvailable().stream().map(this::response).toList();
     }
@@ -36,6 +40,7 @@ public class CourseService {
             .orElseThrow(() -> LearningException.notFound("Available course"));
     }
     private CourseResponse response(Course c) { return CourseResponse.from(c, courses.countPublishedLessons(c.id())); }
+    /** Đăng ký khóa học. */
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public EnrollmentResponse enroll(Long userId, Long courseId) {
         contentStore.one("SELECT id FROM users WHERE id=? FOR UPDATE",userId);
@@ -56,6 +61,7 @@ public class CourseService {
         learningEvents.record(userId, courseId, "COURSE_ENROLLED");
         return toResponse(saved, c);
     }
+    /** Trạng thái đăng ký. */
     public Optional<EnrollmentResponse> enrollmentStatus(Long userId, Long courseId) {
         Course c = available(courseId);
         return enrollments.find(userId, courseId).map(e -> toResponse(e, c));

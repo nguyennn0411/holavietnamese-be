@@ -6,6 +6,9 @@ import jakarta.persistence.*;
 
 import lombok.*;
 
+/**
+ * Bảng liên kết điểm đến – từ vựng.
+ */
 @Entity
 @Table(
         name = "destination_vocabularies",

@@ -7,6 +7,9 @@ import lombok.Setter;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Số liệu trang tổng quan quản trị.
+ */
 @Getter
 @Setter
 @Builder

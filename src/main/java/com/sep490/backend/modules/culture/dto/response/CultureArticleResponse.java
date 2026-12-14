@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Bài văn hóa trả về FE.
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -81,12 +84,15 @@ public class CultureArticleResponse {
     private String editRequestReviewNote;
     private LocalDateTime editRequestReviewedAt;
 
+    /** Kịch bản AI chính gắn với bài. */
     public record PrimaryScenario(String id, String titleVi, String titleEn,
                                   String level, String thumbnail, String status) {}
 
+    /** Điểm đến liên kết. */
     public record LinkedDestination(Long id, String slug, String nameVi,
                                     String nameEn, String region) {}
 
+    /** Mục so sánh văn hóa. */
     public record CulturalComparison(
             String articleId,
             String titleVi,

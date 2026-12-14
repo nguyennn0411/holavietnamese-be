@@ -7,6 +7,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng bài văn hóa.
+ */
 @Entity
 @Table(name = "culture_articles")
 @Getter

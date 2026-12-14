@@ -1,3 +1,6 @@
+/**
+ * Giới hạn phạm vi AI: chỉ trả lời chủ đề học tiếng Việt, từ chối câu hỏi ngoài lề.
+ */
 package com.sep490.backend.modules.ai.service;
 
 import java.text.Normalizer;
@@ -48,6 +51,7 @@ public final class AiScopeGuard {
         return BLOCKED.stream().anyMatch(p -> p.matcher(folded).find());
     }
 
+    /** Câu từ chối. */
     public static String refusal(boolean english) {
         return english
                 ? "I'm Hola AI, and I can only help you learn Vietnamese and explore Vietnam: vocabulary, grammar, "

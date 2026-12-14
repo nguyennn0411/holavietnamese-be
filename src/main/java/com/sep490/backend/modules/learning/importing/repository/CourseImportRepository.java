@@ -1,3 +1,6 @@
+/**
+ * Ghi dữ liệu khóa học nhập từ Excel vào CSDL.
+ */
 package com.sep490.backend.modules.learning.importing.repository;
 import com.sep490.backend.modules.learning.course.enums.CourseStatus;
 import com.sep490.backend.modules.learning.course.entity.CourseJpaEntity;
@@ -59,10 +62,12 @@ public class CourseImportRepository {
             sheet.parent == null ? null : rs.getString("parent_code")), args);
         return rows.isEmpty() ? null : rows.getFirst();
     }
+    /** Khóa theo mã khóa học (tránh nhập đồng thời). */
     public void lockCourse(String code) {
         em.createQuery("select c from CourseJpaEntity c where c.code=:code", CourseJpaEntity.class)
             .setParameter("code", code).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList();
     }
+    /** Kiểm tra dữ liệu với CSDL. */
     public List<CourseImportError> validate(CourseImportCommand command, ImportMode mode) {
         List<CourseImportError> errors = new ArrayList<>();
         var course = find(COURSE, command.courseCode(), null);
@@ -117,6 +122,7 @@ public class CourseImportRepository {
             }
         }
     }
+    /** Lưu. */
     public void save(CourseImportCommand command) {
         Map<ImportSheet, Map<String, Long>> ids = new EnumMap<>(ImportSheet.class);
         var row = command.rows(COURSE).getFirst();

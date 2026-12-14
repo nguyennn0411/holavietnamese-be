@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Kết quả khảo sát ban đầu (lý do, trình độ, mục tiêu…).
+ */
 @Getter
 @Setter
 public class OnboardingRequest extends RoleMutationProtectedRequest {

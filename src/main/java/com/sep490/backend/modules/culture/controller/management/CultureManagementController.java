@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * API quản trị văn hóa: bài viết (soạn, duyệt, lưu trữ, khôi phục) và danh mục.
+ */
 @RestController
 @RequestMapping({"/api/admin/culture", "/api/content/culture"})
 @RequiredArgsConstructor
@@ -29,6 +32,7 @@ public class CultureManagementController {
 
     // --- ARTICLES ---
 
+    /** Danh sách bài viết. */
     @GetMapping("/articles")
     @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<List<CultureArticleResponse>> getAllArticles(
@@ -41,6 +45,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Chi tiết bài. */
     @GetMapping("/articles/{id}")
     @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<CultureArticleResponse> getArticle(@PathVariable String id) {
@@ -49,6 +54,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Tạo bài. */
     @PostMapping("/articles")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> createArticle(
@@ -62,6 +68,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Sửa bài. */
     @PutMapping("/articles/{id}")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> updateArticle(
@@ -77,6 +84,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Gửi duyệt. */
     @PostMapping("/articles/{id}/submit-review")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> submitReview(
@@ -90,6 +98,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Rút lại yêu cầu duyệt. */
     @PostMapping("/articles/{id}/withdraw-review")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> withdrawReview(@PathVariable String id) {
@@ -114,6 +123,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Yêu cầu sửa bài đã xuất bản. */
     @PostMapping("/articles/{id}/edit-request")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS)
     public ApiResponse<CultureArticleResponse> requestEdit(
@@ -128,6 +138,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Duyệt yêu cầu sửa. */
     @PostMapping("/articles/{id}/edit-request/review")
     @PreAuthorize(ContentPermissions.CULTURE_REVIEW_ACCESS)
     public ApiResponse<CultureArticleResponse> reviewEditRequest(
@@ -145,6 +156,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Lưu trữ. */
     @PostMapping("/articles/{id}/archive")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS + " or " + ContentPermissions.CULTURE_REVIEW_ACCESS)
     public ApiResponse<CultureArticleResponse> archive(@PathVariable String id) {
@@ -154,6 +166,7 @@ public class CultureManagementController {
                 .build();
     }
 
+    /** Khôi phục. */
     @PostMapping("/articles/{id}/restore")
     @PreAuthorize(ContentPermissions.CULTURE_WRITE_ACCESS + " or " + ContentPermissions.CULTURE_REVIEW_ACCESS)
     public ApiResponse<CultureArticleResponse> restore(@PathVariable String id) {
@@ -162,6 +175,7 @@ public class CultureManagementController {
 
     // --- CATEGORIES ---
 
+    /** --- Danh mục --- */
     @GetMapping("/categories")
     @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<List<CultureCategoryResponse>> getAllCategories() {

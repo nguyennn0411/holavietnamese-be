@@ -1,3 +1,6 @@
+/**
+ * Truy vấn người dùng theo email.
+ */
 package com.sep490.backend.modules.auth.repository.jpa;
 
 import java.util.Optional;

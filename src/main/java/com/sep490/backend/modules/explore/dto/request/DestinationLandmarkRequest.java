@@ -3,6 +3,9 @@ package com.sep490.backend.modules.explore.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Dữ liệu một địa danh.
+ */
 public record DestinationLandmarkRequest(
         Long id,
         @Size(max = 180) String slug,

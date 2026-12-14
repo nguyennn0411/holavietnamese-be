@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import lombok.RequiredArgsConstructor;
 import com.sep490.backend.common.security.LearnerPrincipal;
+/**
+ * API bài học cho học viên.
+ */
 @RestController @RequiredArgsConstructor
 public class LessonController {
     private final LessonService lessons;

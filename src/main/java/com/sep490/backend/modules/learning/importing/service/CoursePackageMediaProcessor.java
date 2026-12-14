@@ -1,3 +1,6 @@
+/**
+ * Xử lý media của gói khóa học (ảnh Wikimedia, audio) trước khi nhập.
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import java.io.*;
@@ -35,11 +38,14 @@ public class CoursePackageMediaProcessor {
     this.resolver=resolver;this.json=json;this.db=db;
   }
 
+  /** Kết quả xử lý một media. */
   public record MediaResult(String sourceUrl,WikimediaPhotoResolver.Resolution resolution) {}
+  /** Workbook đã chuẩn bị kèm danh sách media. */
   public record Prepared(byte[] workbook,List<MediaResult> media) {
     public boolean pending() {return media.stream().anyMatch(m->!"RESOLVED".equals(m.resolution().status()));}
   }
 
+  /** Chuẩn bị gói. */
   public Prepared prepare(Path packageDir, byte[] bytes) throws Exception {
     Path media = packageDir.resolve("media").toRealPath();
     for (String name:List.of("sources.csv","videos.csv","activity_media_mapping.csv","question_media_mapping.csv","validation.json"))

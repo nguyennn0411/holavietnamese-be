@@ -34,6 +34,9 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ quản trị AI: cài đặt, thống kê, vòng đời kịch bản (nháp → chờ duyệt → xuất bản), phản hồi.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -293,10 +296,12 @@ public class AiManagementService {
         return actor != null && "ADMIN".equals(actor.role());
     }
 
+    /** Người dùng có phải người soạn nội dung không. */
     public boolean isContentCreator(LearnerPrincipal actor) {
         return actor != null && "CONTENT_CREATOR".equals(actor.role());
     }
 
+    /** Danh sách kịch bản (người soạn chỉ thấy của mình). */
     public List<AiScenarioResponse> getAllScenarios(LearnerPrincipal actor) {
         boolean admin = isAdmin(actor);
         Long actorId = actor != null ? actor.id() : null;
@@ -309,6 +314,7 @@ public class AiManagementService {
                 .collect(Collectors.toList());
     }
 
+    /** Lưu kịch bản. */
     @Transactional
     public AiScenarioResponse saveScenario(AiScenarioRequest req, LearnerPrincipal actor) {
         if (!isContentCreator(actor)) {
@@ -381,6 +387,7 @@ public class AiManagementService {
         return aiRoleplayService.toScenarioResponse(sc);
     }
 
+    /** Gửi duyệt. */
     @Transactional
     public AiScenarioResponse submitScenario(String id, LearnerPrincipal actor) {
         if (!isContentCreator(actor)) {
@@ -432,6 +439,7 @@ public class AiManagementService {
         return aiRoleplayService.toScenarioResponse(sc);
     }
 
+    /** Duyệt (đồng ý / từ chối). */
     @Transactional
     public AiScenarioResponse reviewScenario(String id, String decision, String note, LearnerPrincipal actor) {
         if (!isAdmin(actor)) {
@@ -495,6 +503,7 @@ public class AiManagementService {
         return aiRoleplayService.toScenarioResponse(sc);
     }
 
+    /** Yêu cầu sửa kịch bản đã xuất bản. */
     @Transactional
     public AiScenarioResponse requestScenarioEdit(String id, String reason, LearnerPrincipal actor) {
         if (!isContentCreator(actor)) {
@@ -545,6 +554,7 @@ public class AiManagementService {
         return aiRoleplayService.toScenarioResponse(sc);
     }
 
+    /** Duyệt yêu cầu sửa. */
     @Transactional
     public AiScenarioResponse reviewScenarioEditRequest(String id, String decision, String note, LearnerPrincipal actor) {
         if (!isAdmin(actor)) {
@@ -628,6 +638,7 @@ public class AiManagementService {
         return issues;
     }
 
+    /** Xóa kịch bản. */
     @Transactional
     public void deleteScenario(String id, LearnerPrincipal actor) {
         AiScenario sc = scenarioRepository.findById(id)
@@ -654,6 +665,7 @@ public class AiManagementService {
         scenarioRepository.deleteById(id);
     }
 
+    /** Đổi trạng thái kịch bản. */
     @Transactional
     public AiScenarioResponse updateScenarioStatus(String id, String status, LearnerPrincipal actor) {
         if (!isAdmin(actor)) {
@@ -686,6 +698,7 @@ public class AiManagementService {
                 .collect(Collectors.toList());
     }
 
+    /** Cập nhật trạng thái phản hồi. */
     @Transactional
     public AiReviewResponse updateReviewStatus(String reviewId, String status, String adminNote) {
         AiReview rev = reviewRepository.findById(reviewId)

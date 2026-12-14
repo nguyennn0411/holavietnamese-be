@@ -14,6 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Nghiệp vụ điểm đến cho học viên (chỉ bản đã xuất bản).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

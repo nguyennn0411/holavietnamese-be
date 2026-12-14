@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Dữ liệu lưu URL ảnh đại diện.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Email cần gửi mã (quên mật khẩu / gửi lại mã xác minh).
+ */
 @Getter
 @Setter
 public class ForgotPasswordInitiateRequest {

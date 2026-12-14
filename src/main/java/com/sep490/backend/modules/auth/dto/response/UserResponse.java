@@ -7,6 +7,9 @@ import lombok.experimental.FieldDefaults;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+/**
+ * Thông tin người dùng trả về FE.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

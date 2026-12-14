@@ -21,6 +21,9 @@ import lombok.Setter;
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_email_outbox_idempotency",
                 columnNames = {"idempotency_key"}))
+/**
+ * Bảng hàng đợi email: mỗi dòng là một email chờ gửi / đã gửi / lỗi.
+ */
 public class EmailOutbox {
 
     @Id

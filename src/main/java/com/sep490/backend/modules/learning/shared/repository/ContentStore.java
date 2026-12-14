@@ -1,3 +1,6 @@
+/**
+ * Lớp truy vấn SQL chung (JdbcTemplate) cho module học tập.
+ */
 package com.sep490.backend.modules.learning.shared.repository;
 
 import com.sep490.backend.common.exception.ContentException;
@@ -15,12 +18,14 @@ public class ContentStore {
   private final JdbcTemplate jdbc;
   private final ObjectMapper mapper;
 
+  /** Lấy một dòng. */
   public Map<String, Object> one(String sql, Object... args) {
     var rows = rows(sql, args);
     if (rows.isEmpty()) throw ContentException.missing("CONTENT_NOT_FOUND");
     return rows.getFirst();
   }
 
+  /** Lấy nhiều dòng. */
   public List<Map<String, Object>> rows(String sql, Object... args) {
     return jdbc.query(
         sql,
@@ -39,6 +44,7 @@ public class ContentStore {
         args);
   }
 
+  /** Thêm và trả id. */
   public long insert(String sql, Object... args) {
     var key = new GeneratedKeyHolder();
     jdbc.update(
@@ -51,14 +57,17 @@ public class ContentStore {
     return Objects.requireNonNull(key.getKey()).longValue();
   }
 
+  /** Cập nhật. */
   public int update(String sql, Object... args) {
     return jdbc.update(sql, args);
   }
 
+  /** Đếm. */
   public long count(String sql, Object... args) {
     return Objects.requireNonNull(jdbc.queryForObject(sql, Long.class, args));
   }
 
+  /** Đọc / ghi JSON. */
   public JsonNode json(Object value) {
     try {
       return value == null ? mapper.nullNode() : mapper.readTree(value.toString());
@@ -75,6 +84,7 @@ public class ContentStore {
     }
   }
 
+  /** Đọc id / boolean từ dòng. */
   public static long id(Map<String, Object> r, String key) {
     return ((Number) r.get(key)).longValue();
   }

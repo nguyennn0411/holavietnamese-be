@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Dữ liệu đăng nhập (tài khoản + mật khẩu).
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

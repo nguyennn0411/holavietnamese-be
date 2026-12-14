@@ -10,10 +10,14 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+/**
+ * Danh sách khóa học của tôi.
+ */
 @Service @RequiredArgsConstructor @Transactional(readOnly = true)
 public class MyCoursesService {
     private final EnrollmentRepository enrollments;
     private final CourseRepository courses;
+    /** Lấy danh sách. */
     public List<MyCourseResponse> myCourses(Long userId) {
         return enrollments.findByUser(userId).stream().filter(e -> e.status() != EnrollmentStatus.CANCELLED && e.status() != EnrollmentStatus.DROPPED).map(e -> {
             var c = courses.findById(e.courseId()).orElseThrow();

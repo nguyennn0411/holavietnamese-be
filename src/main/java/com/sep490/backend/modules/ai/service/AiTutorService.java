@@ -42,6 +42,10 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ gia sư AI: phiên trò chuyện, gửi tin nhắn, giới hạn lượt, cấu hình khóa API,
+ * bổ sung thông tin từ vựng.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -59,6 +63,7 @@ public class AiTutorService {
     private final IntentClassifier intentClassifier;
     private final AiTestGuardService testGuard;
 
+    /** AI bổ sung nghĩa/ví dụ cho từ vựng. */
     public AiVocabularyEnrichmentResponse enrichVocabulary(AiVocabularyEnrichmentRequest request) {
         User user = getCurrentUser();
         testGuard.assertNotInActiveTest(user.getId());
@@ -239,6 +244,7 @@ public class AiTutorService {
         return toSessionResponse(session, messages);
     }
 
+    /** Sửa phiên. */
     @Transactional
     public AiSessionResponse updateSession(String sessionId, Map<String, String> updates) {
         User currentUser = getCurrentUser();
@@ -262,6 +268,7 @@ public class AiTutorService {
         return toSessionResponse(session, messages);
     }
 
+    /** Xóa phiên. */
     @Transactional
     public void deleteSession(String sessionId) {
         User currentUser = getCurrentUser();
@@ -574,6 +581,7 @@ public class AiTutorService {
         usageLogRepository.save(usage);
     }
 
+    /** Trạng thái AI. */
     public Map<String, Object> getAiStatus() {
         AiSetting settings = getOrInitSettings();
         String activeModel = settings.getActiveModel() != null ? settings.getActiveModel() : "openrouter/free";
@@ -625,6 +633,7 @@ public class AiTutorService {
         return statusMap;
     }
 
+    /** Cấu hình khóa API. */
     @Transactional
     public Map<String, Object> configureApiKey(String apiKey) {
         return configureApiKey(apiKey, null);
@@ -735,6 +744,7 @@ public class AiTutorService {
                 : "\n\n# QUY TẮC NGÔN NGỮ BẮT BUỘC\nNgười học đang nhắn bằng TIẾNG VIỆT. Hãy viết `text` và `explanation` (nếu có) hoàn toàn bằng TIẾNG VIỆT. Khi đưa ví dụ thì dùng '**Ví dụ:**' (không dùng '**Example:**') và kết thúc `text` bằng một câu hỏi gợi mở tự nhiên bằng tiếng Việt. Tuyệt đối không xuất quá trình suy nghĩ (thinking process).");
     }
 
+    /** Tin nhắn có phải tiếng Anh không. */
     public boolean isEnglishMessage(String text) {
         if (text == null || text.isBlank()) return false;
         String trimmed = text.trim();
@@ -1519,6 +1529,7 @@ public class AiTutorService {
         };
     }
 
+    /** Chuyển entity sang DTO. */
     public AiSessionResponse toSessionResponse(AiSession session, List<AiMessage> messages) {
         List<AiMessageResponse> msgResponses = messages != null
                 ? messages.stream().map(this::toMessageResponse).collect(Collectors.toList())

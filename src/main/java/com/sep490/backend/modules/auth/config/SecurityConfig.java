@@ -19,6 +19,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.web.cors.*;
 
+/**
+ * Cấu hình bảo mật: đường dẫn công khai / cần đăng nhập, xác thực JWT, CORS, mã hóa mật khẩu.
+ */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {

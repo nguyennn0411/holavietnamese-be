@@ -18,6 +18,9 @@ import javax.crypto.spec.SecretKeySpec;
 import java.text.ParseException;
 import java.util.Objects;
 
+/**
+ * Giải mã và kiểm tra JWT (chữ ký, hạn dùng, token đã bị đăng xuất).
+ */
 @Component
 public class CustomJwtDecoder implements JwtDecoder {
 
@@ -30,6 +33,7 @@ public class CustomJwtDecoder implements JwtDecoder {
 
     private NimbusJwtDecoder nimbusJwtDecoder = null;
 
+    /** Giải mã token. */
     @Override
     public Jwt decode(String token) throws JwtException {
         try {

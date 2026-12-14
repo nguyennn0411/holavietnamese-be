@@ -1,3 +1,6 @@
+/**
+ * Truy vấn trạng thái ôn.
+ */
 package com.sep490.backend.modules.vocabulary.repository;
 
 import com.sep490.backend.modules.vocabulary.entity.VocabularyReviewState;

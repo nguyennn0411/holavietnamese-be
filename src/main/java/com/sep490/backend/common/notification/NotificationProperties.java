@@ -6,6 +6,9 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+/**
+ * Cấu hình thông báo (thời gian giữ, nhịp heartbeat SSE…).
+ */
 @Getter
 @Setter
 @Component

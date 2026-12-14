@@ -15,6 +15,9 @@ import java.time.Instant;
 @Table(
         name = "vocabulary_examples",
         indexes = {
+/**
+ * Bảng câu ví dụ.
+ */
             @Index(name = "idx_vocabulary_examples_meaning", columnList = "vocabulary_meaning_id")
         })
 @Getter

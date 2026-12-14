@@ -1,3 +1,6 @@
+/**
+ * Các quy tắc chung đưa vào lời nhắc (prompt) gửi AI.
+ */
 package com.sep490.backend.modules.ai.service;
 
 /**

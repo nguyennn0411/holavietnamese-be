@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Dữ liệu cài đặt hệ thống (key, value).
+ */
 @Getter
 @Setter
 public class SystemSettingRequest {

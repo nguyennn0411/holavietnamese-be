@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Truy vấn tin nhắn AI.
+ */
 @Repository
 public interface AiMessageRepository extends JpaRepository<AiMessage, String> {
     List<AiMessage> findBySessionIdOrderByCreatedAtAsc(String sessionId);

@@ -9,12 +9,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Ghi nhật ký hoạt động vào CSDL.
+ */
 @Service
 @RequiredArgsConstructor
 public class AdminAuditLogService implements AuditLogPort {
 
     private final AuditLogRepository auditLogRepository;
 
+    /** Ghi một dòng nhật ký. */
     @Override
     @Transactional
     public void record(String action, String target, String details, String ipAddress) {

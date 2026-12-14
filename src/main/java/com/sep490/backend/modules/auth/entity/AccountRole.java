@@ -1,3 +1,6 @@
+/**
+ * Các vai trò tài khoản (LEARNER, CONTENT_CREATOR, ADMIN) và hàm chuẩn hóa/kiểm tra.
+ */
 package com.sep490.backend.modules.auth.entity;
 
 import java.util.Locale;
@@ -16,6 +19,7 @@ public enum AccountRole {
 
     private static final Set<String> ASSIGNABLE_BY_ADMIN = Set.of(LEARNER.name(), CONTENT_CREATOR.name());
 
+    /** Chuẩn hóa tên vai trò lưu trong CSDL. */
     public static String normalizeStored(String value) {
         if (value == null || value.isBlank()) {
             return LEARNER.name();
@@ -31,6 +35,7 @@ public enum AccountRole {
         }
     }
 
+    /** Bắt buộc là vai trò đã định nghĩa. */
     public static String requireDefined(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("Account role is required.");
@@ -46,6 +51,7 @@ public enum AccountRole {
         }
     }
 
+    /** Admin có được gán vai trò này không. */
     public static boolean isAssignableByAdmin(String value) {
         return ASSIGNABLE_BY_ADMIN.contains(value);
     }

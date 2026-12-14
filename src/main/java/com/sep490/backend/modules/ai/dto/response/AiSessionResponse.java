@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Phiên AI trả về FE.
+ */
 @Data
 @Builder
 @NoArgsConstructor

@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng lịch sử cộng XP.
+ */
 @Getter
 @Setter
 @Entity

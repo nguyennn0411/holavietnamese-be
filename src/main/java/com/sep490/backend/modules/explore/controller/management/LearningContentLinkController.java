@@ -19,12 +19,16 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API quản trị liên kết nội dung học giữa điểm đến, văn hóa, từ vựng, khóa học, bài học.
+ */
 @RestController
 @RequestMapping({"/api/admin/learning-content-links", "/api/content/learning-content-links"})
 @RequiredArgsConstructor
 public class LearningContentLinkController {
     private final LearningContentLinkService service;
 
+    /** Xem / thay liên kết của điểm đến. */
     @GetMapping("/destinations/{destinationId}")
     @PreAuthorize(ContentPermissions.EXPLORE_READ_ACCESS)
     public ApiResponse<LearningContentLinksResponse> destination(
@@ -40,6 +44,7 @@ public class LearningContentLinkController {
         return ApiResponse.success(service.replaceDestinationLinks(destinationId, request));
     }
 
+    /** Xem / thay khóa học liên quan của điểm đến. */
     @GetMapping("/destinations/{destinationId}/courses")
     @PreAuthorize(ContentPermissions.EXPLORE_READ_ACCESS)
     public ApiResponse<RelatedCourseLinksResponse> destinationCourses(
@@ -58,6 +63,7 @@ public class LearningContentLinkController {
                 service.replaceDestinationCourseLinks(destinationId, request, principal));
     }
 
+    /** Xem / thay khóa học liên quan của bài văn hóa. */
     @GetMapping("/culture/{cultureId}/courses")
     @PreAuthorize(ContentPermissions.CULTURE_READ_ACCESS)
     public ApiResponse<RelatedCourseLinksResponse> cultureCourses(
@@ -76,6 +82,7 @@ public class LearningContentLinkController {
                 service.replaceCultureCourseLinks(cultureId, request, principal));
     }
 
+    /** Xem / thay khóa học liên quan của từ vựng. */
     @GetMapping("/vocabulary/{vocabularyId}/courses")
     @PreAuthorize(ContentPermissions.VOCABULARY_READ_ACCESS)
     public ApiResponse<RelatedCourseLinksResponse> vocabularyCourses(
@@ -94,6 +101,7 @@ public class LearningContentLinkController {
                 service.replaceVocabularyCourseLinks(vocabularyId, request, principal));
     }
 
+    /** Xem / thay nội dung liên kết của khóa học. */
     @GetMapping("/courses/{courseId}")
     @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
     public ApiResponse<CourseContentLinksResponse> course(
@@ -111,6 +119,7 @@ public class LearningContentLinkController {
         return ApiResponse.success(service.replaceCourseLinks(courseId, request, principal));
     }
 
+    /** Xem / thay nội dung liên kết của bài học. */
     @GetMapping("/lessons/{lessonId}")
     @PreAuthorize(ContentPermissions.VOCABULARY_READ_ACCESS)
     public ApiResponse<LearningContentLinksResponse> lesson(@PathVariable long lessonId) {

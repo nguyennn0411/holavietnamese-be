@@ -1,3 +1,6 @@
+/**
+ * Nghiệp vụ nội dung liên kết của điểm đến (từ vựng, văn hóa, kịch bản, khóa học, bài học).
+ */
 package com.sep490.backend.modules.explore.service;
 
 import com.sep490.backend.common.exception.LearningException;

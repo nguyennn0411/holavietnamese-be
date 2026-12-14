@@ -7,9 +7,13 @@ import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Phân loại ý định của tin nhắn người học.
+ */
 @Component
 public class IntentClassifier {
 
+    /** Phân loại. */
     public ConversationIntent classify(String message, List<AiMessage> previousMessages) {
         if (message == null || message.trim().isEmpty()) {
             return ConversationIntent.UNCLEAR;
@@ -78,6 +82,7 @@ public class IntentClassifier {
         return ConversationIntent.CONTEXTUAL_FOLLOW_UP;
     }
 
+    /** Chuẩn hóa chuỗi. */
     public String normalize(String input) {
         if (input == null) return "";
         String lower = input.toLowerCase(Locale.ROOT);

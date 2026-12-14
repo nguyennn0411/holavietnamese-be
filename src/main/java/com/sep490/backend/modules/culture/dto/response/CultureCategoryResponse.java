@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Danh mục trả về FE.
+ */
 @Data
 @Builder
 @NoArgsConstructor

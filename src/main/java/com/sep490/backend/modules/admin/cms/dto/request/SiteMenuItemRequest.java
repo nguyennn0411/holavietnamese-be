@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Dữ liệu tạo/sửa mục menu.
+ */
 public record SiteMenuItemRequest(
         @NotBlank(message = "Menu code is required")
         @Size(max = 100, message = "Menu code must be at most 100 characters")

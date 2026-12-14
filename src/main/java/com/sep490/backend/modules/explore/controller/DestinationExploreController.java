@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * API nội dung liên kết của điểm đến (xem, lưu, tìm từ vựng ứng viên).
+ */
 @RestController
 @RequiredArgsConstructor
 public class DestinationExploreController {
@@ -37,6 +40,7 @@ public class DestinationExploreController {
         "/api/admin/destinations/vocabulary-candidates",
         "/api/content/destinations/vocabulary-candidates"
     })
+    /** Tìm từ vựng có thể gắn vào điểm đến. */
     public ApiResponse<List<DestinationExploreContentResponse.Word>> vocabularyCandidates(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) VietnamRegion region,
@@ -50,6 +54,7 @@ public class DestinationExploreController {
         "/api/admin/destinations/vocabulary-variants",
         "/api/content/destinations/vocabulary-variants"
     })
+    /** Biến thể vùng miền của các từ. */
     public ApiResponse<List<RegionalVocabularyResponse>> vocabularyVariants(
             @RequestParam(required = false) VietnamRegion region,
             @RequestParam(required = false) List<Long> vocabularyIds) {

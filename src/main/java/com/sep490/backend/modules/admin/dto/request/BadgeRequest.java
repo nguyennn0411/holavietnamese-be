@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Dữ liệu tạo/sửa huy hiệu.
+ */
 @Getter
 @Setter
 public class BadgeRequest {

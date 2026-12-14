@@ -3,10 +3,14 @@ package com.sep490.backend.modules.learning.progress.util;
 import lombok.Builder;
 import lombok.Getter;
 
+/**
+ * Tính cấp độ người dùng từ tổng XP.
+ */
 public final class UserLevelCalculator {
 
     private UserLevelCalculator() {}
 
+    /** Định nghĩa một cấp. */
     public record LevelDefinition(
             int level,
             int minXp,
@@ -28,6 +32,7 @@ public final class UserLevelCalculator {
             new LevelDefinition(10, 4250, Integer.MAX_VALUE, "Bậc Thầy Tiếng Việt", "Master of Vietnamese")
     };
 
+    /** Thông tin cấp hiện tại. */
     @Getter
     @Builder
     public static class LevelInfo {
@@ -39,6 +44,7 @@ public final class UserLevelCalculator {
         private final int levelProgressPercent;
     }
 
+    /** Tính cấp. */
     public static LevelInfo calculate(int totalXp) {
         int safeXp = Math.max(0, totalXp);
         LevelDefinition currentDef = LEVELS[0];

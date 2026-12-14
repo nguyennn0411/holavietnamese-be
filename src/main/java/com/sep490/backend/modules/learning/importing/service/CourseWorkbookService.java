@@ -1,3 +1,6 @@
+/**
+ * Nhập khóa học bằng workbook: tạo mẫu, kiểm tra, nhập bản nháp.
+ */
 package com.sep490.backend.modules.learning.importing.service;
 import com.sep490.backend.modules.learning.authoring.service.ActivityService;
 import com.sep490.backend.modules.learning.authoring.service.CourseContentService;
@@ -48,6 +51,7 @@ public class CourseWorkbookService {
     List<Map<String,String>> rows(String name) { return sheets.getOrDefault(name,List.of()); }
   }
 
+  /** Tạo file mẫu. */
   public byte[] template() {
     var data=empty();
     data.get("COURSE").add(row("COURSE","EXCEL-CAFE-A1","excel-cafe-a1","Vietnamese at the café","Tiếng Việt ở quán cà phê","A complete beginner course for ordering drinks, asking prices, and paying at a Vietnamese café.","Khóa học nhập môn đầy đủ về gọi đồ uống, hỏi giá và thanh toán tại quán cà phê Việt Nam.","A1","90","Gọi đồ uống, hỏi giá, xác nhận đơn và thanh toán bằng tiếng Việt.","true","/media/tv123/images/scans/cover.jpg"));
@@ -75,14 +79,17 @@ public class CourseWorkbookService {
     return write(data);
   }
 
+  /** Kiểm tra file. */
   public Map<String,Object> validate(byte[] bytes,String filename) {
     return report(read(bytes,filename),false);
   }
 
+  /** Kiểm tra file để cập nhật. */
   public Map<String,Object> validateForUpdate(byte[] bytes,String filename) {
     return report(read(bytes,filename),true);
   }
 
+  /** Nhập thành bản nháp. */
   @Transactional
   public Map<String,Object> importDraft(byte[] bytes,String filename,long author) {
     Book book=read(bytes,filename);

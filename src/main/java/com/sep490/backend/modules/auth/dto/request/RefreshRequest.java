@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Token cần làm mới.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

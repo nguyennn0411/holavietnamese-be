@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Chọn nhà cung cấp AI (Gemini / OpenAI) theo mô hình và chuyển tiếp lời gọi.
+ */
 @Service
 @RequiredArgsConstructor
 public class AiProviderService {
@@ -15,6 +18,7 @@ public class AiProviderService {
     private final GeminiApiClient geminiApiClient;
     private final OpenAiApiClient openAiApiClient;
 
+    /** Gửi hội thoại nhiều lượt. */
     public GeminiApiClient.GeminiResponse generateMultiTurn(
             String systemInstruction,
             List<Map<String, Object>> contents,
@@ -26,6 +30,7 @@ public class AiProviderService {
         return geminiApiClient.generateMultiTurn(systemInstruction, contents, model);
     }
 
+    /** Gửi một lượt. */
     public GeminiApiClient.GeminiResponse generateContent(
             String systemInstruction,
             String userPrompt,
@@ -59,6 +64,7 @@ public class AiProviderService {
         }
     }
 
+    /** Chọn mô hình thực sự dùng. */
     public String resolveEffectiveModel(String savedModel, String savedApiKey) {
         String envDefault = geminiApiClient.getDefaultModel();
         if (envDefault != null && !envDefault.isBlank()
@@ -81,6 +87,7 @@ public class AiProviderService {
         return isOpenAiModel(model) ? openAiApiClient.getEffectiveApiKey() : geminiApiClient.getEffectiveApiKey();
     }
 
+    /** Mô hình có thuộc OpenAI không. */
     public boolean isOpenAiModel(String model) {
         if (model == null) return false;
         String normalized = model.toLowerCase();

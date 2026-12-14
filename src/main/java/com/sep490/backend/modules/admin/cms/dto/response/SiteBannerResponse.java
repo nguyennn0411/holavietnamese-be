@@ -5,6 +5,9 @@ import com.sep490.backend.modules.admin.cms.entity.enums.SiteBannerPlacement;
 
 import java.time.Instant;
 
+/**
+ * Banner trả về FE.
+ */
 public record SiteBannerResponse(
         Long id,
         String code,

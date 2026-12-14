@@ -8,6 +8,9 @@ import com.sep490.backend.modules.learning.lesson.entity.LessonJpaEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.Instant;
+/**
+ * Bảng tiến độ bài học.
+ */
 @Entity @Table(name = "lesson_progress", uniqueConstraints = @UniqueConstraint(name = "uk_progress_enrollment_lesson", columnNames = {"enrollment_id", "lesson_id"}))
 @Getter @Setter @NoArgsConstructor
 public class LessonProgressJpaEntity {

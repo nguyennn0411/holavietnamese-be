@@ -23,6 +23,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 import java.util.List;
 
+/**
+ * API nhập từ vựng bằng Excel: xem trước, sửa, xác nhận, lịch sử, file mẫu.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/api/admin/imports", "/api/content/imports"})

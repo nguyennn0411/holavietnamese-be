@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Cài đặt cổng hồ sơ học viên (chuyển tiếp sang UserProgressService).
+ */
 @Service
 @RequiredArgsConstructor
 public class LearnerProfileService implements LearnerProfileUseCase {

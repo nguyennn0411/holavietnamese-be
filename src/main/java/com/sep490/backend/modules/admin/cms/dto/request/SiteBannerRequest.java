@@ -9,6 +9,9 @@ import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 
+/**
+ * Dữ liệu tạo/sửa banner.
+ */
 public record SiteBannerRequest(
         @NotBlank(message = "Banner code is required")
         @Size(max = 100, message = "Banner code must be at most 100 characters")

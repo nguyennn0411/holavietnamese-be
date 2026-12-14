@@ -31,6 +31,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * API quản trị (/admin): thống kê, người dùng, cài đặt hệ thống, huy hiệu, quy tắc XP, nhật ký.
+ */
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
@@ -40,6 +43,7 @@ public class AdminController {
 
     AdminService adminService;
 
+    /** Thống kê tổng quan. */
     @GetMapping("/dashboard/stats")
     public ApiResponse<AdminDashboardStatsResponse> getDashboardStats() {
         return ApiResponse.<AdminDashboardStatsResponse>builder()
@@ -47,6 +51,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Tìm kiếm người dùng (phân trang). */
     @GetMapping("/users")
     public ApiResponse<PageResponse<AdminUserResponse>> getAllUsers(
             @RequestParam(value = "search", required = false) String search,
@@ -59,6 +64,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Chi tiết người dùng. */
     @GetMapping("/users/{id}")
     public ApiResponse<AdminUserResponse> getUserById(@PathVariable Long id) {
         return ApiResponse.<AdminUserResponse>builder()
@@ -66,6 +72,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Khóa / mở khóa tài khoản. */
     @PatchMapping("/users/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AdminUserResponse> toggleUserStatus(
@@ -98,6 +105,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Danh sách cài đặt hệ thống. */
     @GetMapping("/settings")
     public ApiResponse<List<SystemSettingResponse>> getSettings() {
         return ApiResponse.<List<SystemSettingResponse>>builder()
@@ -105,6 +113,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Thêm/sửa cài đặt. */
     @PutMapping("/settings")
     public ApiResponse<SystemSettingResponse> upsertSetting(@Valid @RequestBody SystemSettingRequest request) {
         return ApiResponse.<SystemSettingResponse>builder()
@@ -113,6 +122,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Xóa cài đặt. */
     @DeleteMapping("/settings/{id}")
     public ApiResponse<Void> deleteSetting(@PathVariable Long id) {
         adminService.deleteSetting(id);
@@ -121,6 +131,7 @@ public class AdminController {
                 .build();
     }
 
+    /** --- Huy hiệu --- */
     @GetMapping("/achievements")
     public ApiResponse<List<BadgeResponse>> getAchievements() {
         return ApiResponse.<List<BadgeResponse>>builder()
@@ -152,6 +163,7 @@ public class AdminController {
                 .build();
     }
 
+    /** --- Quy tắc XP --- */
     @GetMapping("/xp-rules")
     public ApiResponse<List<XpRuleResponse>> getXpRules() {
         return ApiResponse.<List<XpRuleResponse>>builder()
@@ -183,6 +195,7 @@ public class AdminController {
                 .build();
     }
 
+    /** Nhật ký hoạt động. */
     @GetMapping("/audit-logs")
     public ApiResponse<List<AuditLogResponse>> getAuditLogs() {
         return ApiResponse.<List<AuditLogResponse>>builder()

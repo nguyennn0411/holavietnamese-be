@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * API văn hóa cho học viên: danh mục, điểm đến, bài viết.
+ */
 @RestController
 @RequestMapping("/api/culture")
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class CultureController {
 
     CultureService cultureService;
 
+    /** Danh mục. */
     @GetMapping("/categories")
     public ApiResponse<List<CultureCategoryResponse>> getCategories() {
         return ApiResponse.<List<CultureCategoryResponse>>builder()
@@ -31,6 +35,7 @@ public class CultureController {
                 .build();
     }
 
+    /** Điểm đến. */
     @GetMapping("/destinations")
     public ApiResponse<List<Map<String, String>>> getDestinations() {
         return ApiResponse.<List<Map<String, String>>>builder()
@@ -38,6 +43,7 @@ public class CultureController {
                 .build();
     }
 
+    /** Danh sách bài viết (lọc). */
     @GetMapping("/articles")
     public ApiResponse<List<CultureArticleResponse>> listArticles(
             @RequestParam(required = false) String search,
@@ -51,6 +57,7 @@ public class CultureController {
                 .build();
     }
 
+    /** Bài nổi bật. */
     @GetMapping("/articles/featured")
     public ApiResponse<List<CultureArticleResponse>> getFeaturedArticles() {
         return ApiResponse.<List<CultureArticleResponse>>builder()
@@ -58,6 +65,7 @@ public class CultureController {
                 .build();
     }
 
+    /** Lấy nhiều bài theo id. */
     @GetMapping("/articles/batch")
     public ApiResponse<List<CultureArticleResponse>> getArticlesByIds(
             @RequestParam List<String> ids) {
@@ -66,6 +74,7 @@ public class CultureController {
                 .build();
     }
 
+    /** Chi tiết bài viết. */
     @GetMapping("/articles/{id}")
     public ApiResponse<CultureArticleResponse> getArticle(@PathVariable String id, HttpServletRequest request) {
         return ApiResponse.<CultureArticleResponse>builder()

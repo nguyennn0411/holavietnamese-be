@@ -23,6 +23,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Tạo dữ liệu điểm đến mẫu từ file JSON.
+ */
 @Component
 @RequiredArgsConstructor
 public class DestinationDemoSeed {
@@ -33,6 +36,7 @@ public class DestinationDemoSeed {
     private final DestinationManagementService service;
     private final DestinationLandmarkService landmarkService;
 
+    /** Chạy tạo dữ liệu. */
     @Transactional
     public SeedResult seed() throws IOException {
         List<DestinationRequest> destinations;

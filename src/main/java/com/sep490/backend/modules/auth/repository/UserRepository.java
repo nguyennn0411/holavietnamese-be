@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 import java.util.List;
 
+/**
+ * Truy vấn người dùng.
+ */
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 

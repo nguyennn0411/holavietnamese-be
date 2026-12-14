@@ -1,3 +1,6 @@
+/**
+ * Chuyển đổi định danh cũ của gói khóa học sang ánh xạ mới.
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,6 +23,7 @@ public class CoursePackageIdentityMigration {
   private final ObjectMapper json;
   @Value("${app.course-packages.path:course-packages}") private Path root;
 
+  /** Thực hiện chuyển đổi. */
   public void apply(String packageName, long courseId, byte[] workbook) throws Exception {
     relinkCorrectedPronunciations(packageName, CoursePackageWorkbookRows.read(workbook, json));
     Path media = root.resolve(packageName).resolve("media");

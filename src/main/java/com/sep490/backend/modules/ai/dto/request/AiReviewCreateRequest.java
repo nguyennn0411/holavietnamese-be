@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Phản hồi của người học về câu trả lời AI.
+ */
 @Data
 @Builder
 @NoArgsConstructor

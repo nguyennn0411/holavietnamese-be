@@ -1,3 +1,6 @@
+/**
+ * Tác vụ định kỳ gửi thông báo nhắc ôn từ vựng đến hạn.
+ */
 package com.sep490.backend.modules.vocabulary.scheduler;
 
 import com.sep490.backend.common.notification.NotificationEventCode;
@@ -66,6 +69,7 @@ public class VocabularyReviewReminderScheduler {
     private final NotificationProperties properties;
     private final Clock clock;
 
+    /** Gửi nhắc nhở. */
     @Scheduled(
             cron = "${app.notification.vocabulary-reminder-cron:0 0 18 * * *}",
             zone = "${app.notification.vocabulary-reminder-zone:Asia/Ho_Chi_Minh}")

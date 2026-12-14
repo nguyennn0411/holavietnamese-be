@@ -29,6 +29,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Nghiệp vụ cấu hình site: CRUD menu/banner/cờ tính năng và trả cấu hình công khai.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -47,6 +50,7 @@ public class SiteContentService {
     private final AdminService adminService;
     private final Clock clock;
 
+    /** Cấu hình công khai (chỉ mục đang bật và trong thời gian hiển thị). */
     public SiteContentResponse getPublicContent() {
         Map<String, Boolean> features = featureMap();
         Instant now = clock.instant();
@@ -67,6 +71,7 @@ public class SiteContentService {
         return new SiteContentResponse(menuItems, banners, features);
     }
 
+    /** --- Menu: danh sách, xem, tạo, sửa, bật/tắt, xóa --- */
     public List<SiteMenuItemResponse> getMenus() {
         return menuRepository.findAll(CONTENT_SORT).stream()
                 .map(SiteContentService::toMenuResponse)
@@ -122,6 +127,7 @@ public class SiteContentService {
         audit("DELETE_SITE_MENU", "Site menu ID: " + id, "Deleted site menu " + item.getCode());
     }
 
+    /** --- Banner --- */
     public List<SiteBannerResponse> getBanners() {
         return bannerRepository.findAll(CONTENT_SORT).stream()
                 .map(SiteContentService::toBannerResponse)
@@ -177,6 +183,7 @@ public class SiteContentService {
         audit("DELETE_SITE_BANNER", "Site banner ID: " + id, "Deleted site banner " + banner.getCode());
     }
 
+    /** --- Cờ tính năng --- */
     public List<SiteFeatureFlagResponse> getFeatures() {
         return featureRepository.findAll(FEATURE_SORT).stream()
                 .map(SiteContentService::toFeatureResponse)

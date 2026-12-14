@@ -6,6 +6,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng cài đặt hệ thống (key-value).
+ */
 @Getter
 @Setter
 @Entity

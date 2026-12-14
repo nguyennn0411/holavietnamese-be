@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.*;
 
 import java.util.Optional;
 
+/**
+ * Truy vấn lần nhập.
+ */
 public interface VocabularyImportJobRepository extends JpaRepository<VocabularyImportJob, String> {
     /** Khoa phien import de tranh xac nhan dong thoi. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

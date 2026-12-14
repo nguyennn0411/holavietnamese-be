@@ -4,6 +4,9 @@ import com.sep490.backend.modules.vocabulary.dto.response.VocabularyNotebookResp
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyReviewStateResponse;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyNotebookEntry;
 
+/**
+ * Chuyển đổi mục sổ tay → DTO.
+ */
 public final class VocabularyNotebookMapper {
     private VocabularyNotebookMapper() {}
 

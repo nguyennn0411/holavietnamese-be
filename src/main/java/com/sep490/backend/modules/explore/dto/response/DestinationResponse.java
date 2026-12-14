@@ -6,6 +6,9 @@ import com.sep490.backend.modules.explore.entity.enums.VietnamRegion;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Điểm đến trả về FE.
+ */
 public record DestinationResponse(
         Long id,
         String nameVi,

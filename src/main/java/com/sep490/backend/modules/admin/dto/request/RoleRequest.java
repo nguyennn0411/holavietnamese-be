@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.util.Set;
 
+/**
+ * Dữ liệu vai trò.
+ */
 @Getter
 @Setter
 public class RoleRequest {

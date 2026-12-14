@@ -13,6 +13,9 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 
+/**
+ * Client gọi Google Gemini API (có thử mô hình dự phòng khi lỗi).
+ */
 @Service
 @Slf4j
 public class GeminiApiClient {
@@ -54,10 +57,12 @@ public class GeminiApiClient {
         return new RestTemplate(factory);
     }
 
+    /** Mô hình mặc định. */
     public String getDefaultModel() {
         return defaultModel;
     }
 
+    /** Khóa API đang dùng (khóa runtime hoặc cấu hình). */
     public String getEffectiveApiKey() {
         if (runtimeApiKey != null && !runtimeApiKey.isBlank()) {
             return runtimeApiKey.trim();
@@ -113,10 +118,12 @@ public class GeminiApiClient {
         return !getEffectiveApiKey().isBlank();
     }
 
+    /** Đặt khóa API lúc chạy. */
     public void setRuntimeApiKey(String key) {
         this.runtimeApiKey = (key != null && !key.isBlank()) ? key.trim() : null;
     }
 
+    /** Thử khóa API. */
     public boolean testApiKey(String key) {
         if (key == null || key.isBlank()) return false;
         try {
@@ -139,6 +146,7 @@ public class GeminiApiClient {
         }
     }
 
+    /** Kết quả trả về từ AI. */
     public record GeminiResponse(
             String text,
             int tokensIn,

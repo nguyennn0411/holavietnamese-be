@@ -8,6 +8,9 @@ import lombok.Setter;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * Bảng vai trò và quyền.
+ */
 @Getter
 @Setter
 @Entity

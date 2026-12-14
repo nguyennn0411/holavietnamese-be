@@ -5,6 +5,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Cụm từ hữu ích trong bài.
+ */
 @Data
 @Builder
 @NoArgsConstructor

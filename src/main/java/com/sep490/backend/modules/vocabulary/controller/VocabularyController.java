@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * API kho từ vựng (từ điển) cho học viên: tìm kiếm, chi tiết.
+ */
 @RestController
 @RequestMapping("/api/vocabulary")
 @RequiredArgsConstructor

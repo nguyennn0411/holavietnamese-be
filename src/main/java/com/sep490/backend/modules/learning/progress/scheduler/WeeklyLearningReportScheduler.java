@@ -1,3 +1,6 @@
+/**
+ * Tác vụ định kỳ gửi báo cáo học tập hằng tuần qua email.
+ */
 package com.sep490.backend.modules.learning.progress.scheduler;
 
 import com.sep490.backend.common.notification.EmailOutboxPort;
@@ -56,8 +59,10 @@ public class WeeklyLearningReportScheduler {
             LIMIT ?
             """;
 
+    /** Người dùng đủ điều kiện nhận báo cáo. */
     private record EligibleUser(long userId, String email, String fullName, long streakDays) {}
 
+    /** Số liệu tuần. */
     record WeeklyStats(
             long lessonsCompleted,
             long coursesCompleted,
@@ -97,6 +102,7 @@ public class WeeklyLearningReportScheduler {
         this.clock = clock == null ? Clock.systemUTC() : clock;
     }
 
+    /** Gửi báo cáo. */
     @Scheduled(
             cron = "${app.notification.weekly-report-cron:0 0 8 * * MON}",
             zone = "${app.notification.weekly-report-zone:Asia/Ho_Chi_Minh}")

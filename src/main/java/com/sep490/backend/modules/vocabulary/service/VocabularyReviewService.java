@@ -22,6 +22,9 @@ import java.time.Clock;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+/**
+ * Nghiệp vụ ôn tập lặp lại ngắt quãng: tạo phiên, chấm, tính hạn ôn tiếp theo.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

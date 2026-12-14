@@ -1,3 +1,6 @@
+/**
+ * Cổng gửi thông báo: các module gọi qua interface này.
+ */
 package com.sep490.backend.common.notification;
 
 /**

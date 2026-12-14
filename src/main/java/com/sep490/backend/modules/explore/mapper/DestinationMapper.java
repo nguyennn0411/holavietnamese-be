@@ -8,10 +8,14 @@ import com.sep490.backend.modules.explore.entity.Destination;
 
 import java.util.List;
 
+/**
+ * Chuyển đổi entity điểm đến ↔ DTO.
+ */
 public final class DestinationMapper {
 
     private DestinationMapper() {}
 
+    /** Entity → DTO. */
     public static DestinationResponse toResponse(Destination entity) {
         return toResponse(entity, List.of());
     }
@@ -39,6 +43,7 @@ public final class DestinationMapper {
                 landmarks == null ? List.of() : landmarks);
     }
 
+    /** Cập nhật entity từ DTO. */
     public static void updateEntity(Destination entity, DestinationResponse destination) {
         entity.setNameVi(destination.nameVi());
         entity.setNameEn(destination.nameEn());

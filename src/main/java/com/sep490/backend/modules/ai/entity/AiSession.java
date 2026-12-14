@@ -8,6 +8,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng phiên trò chuyện AI (gia sư, nhập vai, trợ lý bài học).
+ */
 @Entity
 @Table(name = "ai_sessions")
 @Getter

@@ -1,3 +1,6 @@
+/**
+ * Cho module thông báo tra số từ đến hạn ôn.
+ */
 package com.sep490.backend.modules.vocabulary.service;
 
 import com.sep490.backend.common.notification.DueVocabularyLookupPort;
@@ -30,6 +33,7 @@ public class VocabularyDueLookupAdapter implements DueVocabularyLookupPort {
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
+    /** Lấy số liệu từ đến hạn. */
     @Override
     @Transactional(readOnly = true)
     public Optional<VocabularyDueSnapshot> findDueSnapshot(long userId) {

@@ -7,6 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API cấp chữ ký tải media lên Cloudinary cho người soạn nội dung.
+ */
 @RestController
 @RequestMapping("/api/media")
 @RequiredArgsConstructor
@@ -14,6 +17,7 @@ public class MediaController {
 
     private final CloudinarySignatureService cloudinarySignatureService;
 
+    /** Chữ ký ảnh bìa khóa học. */
     @PostMapping("/courses/cover/signature")
     @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
     public ApiResponse<CloudinaryUploadSignatureResponse> createCourseCoverUploadSignature() {
@@ -23,6 +27,7 @@ public class MediaController {
                 .build();
     }
 
+    /** Chữ ký media bài học. */
     @PostMapping("/lessons/signature")
     @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
     public ApiResponse<CloudinaryUploadSignatureResponse> createLessonMediaUploadSignature(
@@ -33,6 +38,7 @@ public class MediaController {
                 .build();
     }
 
+    /** Chữ ký media câu hỏi. */
     @PostMapping("/questions/signature")
     @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
     public ApiResponse<CloudinaryUploadSignatureResponse> createQuestionMediaUploadSignature(

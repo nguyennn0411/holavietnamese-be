@@ -6,6 +6,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Một quy tắc XP.
+ */
 @Getter
 @Setter
 @Builder
