@@ -50,6 +50,10 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ xác thực: đăng nhập (mật khẩu, Google), xác minh email bằng OTP, quên mật khẩu,
+ * tạo/làm mới/vô hiệu JWT.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -76,6 +80,7 @@ public class AuthenticationService {
     Set<String> invalidatedTokens = Collections.newSetFromMap(new ConcurrentHashMap<>());
     Map<String, Instant> userRoleChangedAt = new ConcurrentHashMap<>();
 
+    /** Vô hiệu mọi phiên của một người dùng (khi đổi mật khẩu, khóa tài khoản). */
     public void invalidateUserSessions(String username) {
         if (username != null && !username.isBlank()) {
             userRoleChangedAt.put(username.trim().toLowerCase(Locale.ROOT), Instant.now());
@@ -118,6 +123,7 @@ public class AuthenticationService {
     @Autowired(required = false)
     Environment springEnvironment;
 
+    /** Đăng nhập bằng mật khẩu. */
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         String identifier = request.getUsername() != null ? request.getUsername().trim() : "";
         var user = userRepository
@@ -148,6 +154,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    /** Đăng nhập bằng Google (tạo tài khoản nếu chưa có). */
     @Transactional
     public AuthenticationResponse authenticateGoogle(GoogleLoginRequest request) {
         if (GOOGLE_CLIENT_ID == null || GOOGLE_CLIENT_ID.isBlank() || GOOGLE_CLIENT_ID.contains("your-google-client-id")) {
@@ -243,6 +250,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    /** Xác minh email bằng liên kết. */
     @Transactional
     public void verifyEmail(String token) {
         if (token == null || token.matches("\\d{6}")) {
@@ -254,6 +262,7 @@ public class AuthenticationService {
         completeEmailVerification(user);
     }
 
+    /** Xác minh email bằng OTP. */
     @Transactional
     public void verifyRegistrationOtp(String email, String otp) {
         User user = userRepository.findByEmail(normalizeEmail(email))
@@ -269,6 +278,7 @@ public class AuthenticationService {
         completeEmailVerification(user);
     }
 
+    /** Tạo và gửi mã OTP xác minh đăng ký. */
     @Transactional
     public String sendRegistrationVerificationOtp(User user) {
         String otp = generateOtp();
@@ -312,6 +322,7 @@ public class AuthenticationService {
                 .withEvent(NotificationEventCode.WELCOME_ACCOUNT));
     }
 
+    /** Gửi lại mã xác minh. */
     @Transactional
     public String resendVerificationEmail(String email) {
         User user = userRepository.findByEmail(normalizeEmail(email))
@@ -343,6 +354,7 @@ public class AuthenticationService {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Quên mật khẩu: tạo và gửi OTP. */
     @Transactional
     public String initiateForgotPassword(String email) {
         User user = userRepository.findByEmail(email)
@@ -385,6 +397,7 @@ public class AuthenticationService {
                 .isLocalDevelopmentOrigin();
     }
 
+    /** Kiểm tra OTP quên mật khẩu. */
     @Transactional
     public boolean verifyForgotPasswordOtp(String email, String otp) {
         User user = userRepository.findByEmail(email)
@@ -396,6 +409,7 @@ public class AuthenticationService {
         return user.getResetPasswordOtpExpiry() != null && user.getResetPasswordOtpExpiry().isAfter(LocalDateTime.now());
     }
 
+    /** Đặt lại mật khẩu bằng OTP. */
     @Transactional
     public void resetPasswordWithOtp(ResetPasswordRequest request) {
         if (!verifyForgotPasswordOtp(request.getEmail(), request.getOtp())) {
@@ -421,6 +435,7 @@ public class AuthenticationService {
                 .withEvent(NotificationEventCode.SECURITY_PASSWORD_RESET));
     }
 
+    /** Kiểm tra token. */
     public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {
         boolean isValid = true;
         try {
@@ -431,6 +446,7 @@ public class AuthenticationService {
         return IntrospectResponse.builder().valid(isValid).build();
     }
 
+    /** Làm mới token. */
     public AuthenticationResponse refreshToken(RefreshRequest request) throws ParseException, JOSEException {
         String rawToken = cleanToken(request.getToken());
         var signedJWT = verifyToken(rawToken, true);
@@ -460,6 +476,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    /** Đăng xuất: đưa token vào danh sách vô hiệu. */
     public void logout(String token) {
         if (token == null || token.isBlank()) {
             log.info("Logout được gọi mà không có token hợp lệ - bỏ qua");
@@ -493,6 +510,7 @@ public class AuthenticationService {
         }
     }
 
+    /** Bỏ tiền tố Bearer khỏi token. */
     public String cleanToken(String token) {
         if (token == null) return null;
         token = token.trim();
@@ -502,6 +520,7 @@ public class AuthenticationService {
         return token;
     }
 
+    /** Tạo JWT cho người dùng. */
     public String generateToken(User user) {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS256);
 

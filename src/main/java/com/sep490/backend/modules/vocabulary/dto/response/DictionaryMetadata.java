@@ -1,3 +1,6 @@
+/**
+ * Thông tin từ điển mở rộng (nguồn, phát âm, từ liên quan) lưu dạng JSON.
+ */
 package com.sep490.backend.modules.vocabulary.dto.response;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -11,6 +14,7 @@ public final class DictionaryMetadata {
 
     private DictionaryMetadata() {}
 
+    /** Nguồn từ điển. */
     public record Source(
             String id,
             String name,
@@ -59,6 +63,7 @@ public final class DictionaryMetadata {
             List<String> etymologies,
             List<String> notes) {}
 
+    /** Mã hóa / giải mã JSON. */
     public static String encode(Object value) {
         if (value == null) return null;
         try {
@@ -77,6 +82,7 @@ public final class DictionaryMetadata {
         }
     }
 
+    /** Đọc danh sách nhãn. */
     public static List<String> labels(String value) {
         if (value == null || value.isBlank()) return List.of();
         try {

@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 
+/**
+ * API nhập khóa học từ Excel.
+ */
 @RestController
 @RequestMapping({"/api/admin/courses/import", "/api/content/courses/import"})
 @PreAuthorize("hasRole('ADMIN')")
@@ -18,11 +21,13 @@ public class CourseImportController {
     public CourseImportController(CourseImportService service) {
         this.service = service;
     }
+    /** Kiểm tra file. */
     @PostMapping(value = "/validate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CourseImportPreview validate(@RequestParam("file") MultipartFile file,
             @RequestParam(defaultValue = "CREATE_ONLY") ImportMode importMode) throws IOException {
         return service.validate(file.getBytes(), file.getOriginalFilename(), importMode);
     }
+    /** Nhập khóa học. */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CourseImportPreview importCourse(@RequestParam("file") MultipartFile file,
             @RequestParam ImportMode importMode) throws IOException {

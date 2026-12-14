@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
+/**
+ * Nghiệp vụ từ vựng vùng miền cho học viên.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -28,6 +31,7 @@ public class RegionalVocabularyService {
     public static final int PUBLIC_PAGE_SIZE = 10;
     public static final int DESTINATION_GROUP_PAGE_SIZE = 6;
 
+    /** Một trang nhóm so sánh theo vùng. */
     public record DestinationRegionalGroupPage(
             List<RegionalVocabularyResponse> variants,
             int page,

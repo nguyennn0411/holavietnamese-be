@@ -13,10 +13,14 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.zip.ZipInputStream;
 
+/**
+ * Đọc file Excel từ vựng thành các dòng dữ liệu.
+ */
 @Component
 public class VocabularyExcelReader {
     public static final int MAX_BYTES = 10 * 1024 * 1024;
 
+    /** Dữ liệu đọc được và lỗi. */
     public record WorkbookData(List<Row> rows, List<Error> errors) {}
 
     /** Doc workbook va thu thap loi sheet, cot, kieu du lieu va cong thuc. */

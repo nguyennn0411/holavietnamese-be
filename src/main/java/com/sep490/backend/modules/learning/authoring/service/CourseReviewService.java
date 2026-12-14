@@ -1,3 +1,6 @@
+/**
+ * Nghiệp vụ duyệt khóa học: quyền xem/sửa, gửi duyệt, duyệt, yêu cầu sửa, kiểm tra đủ điều kiện.
+ */
 package com.sep490.backend.modules.learning.authoring.service;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 
@@ -24,10 +27,12 @@ public class CourseReviewService {
   private final CourseContentService courses;
   private final NotificationPort notifications;
 
+  /** Có phải admin không. */
   public boolean isAdmin(LearnerPrincipal actor) {
     return actor != null && "ADMIN".equals(actor.role());
   }
 
+  /** Kiểm tra quyền xem. */
   public void assertCanView(long courseId, LearnerPrincipal actor) {
     Map<String,Object> course=db.one("SELECT created_by,status FROM courses WHERE id=?",courseId);
     if ("PUBLISHED".equals(course.get("status"))) return;
@@ -36,6 +41,7 @@ public class CourseReviewService {
       throw ContentException.forbidden("COURSE_NOT_OWNED","You can only view courses assigned to you.");
   }
 
+  /** Kiểm tra quyền sửa. */
   public void assertCanEdit(long courseId, LearnerPrincipal actor) {
     Map<String,Object> course=db.one("SELECT c.created_by,c.submitted_by,c.status,u.role AS author_role FROM courses c LEFT JOIN users u ON u.id=c.created_by WHERE c.id=?",courseId);
     if(isAdmin(actor)) {
@@ -50,6 +56,7 @@ public class CourseReviewService {
       throw ContentException.conflict("COURSE_NOT_EDITABLE","Only draft or rejected courses can be edited.");
   }
 
+  /** Kiểm tra được đổi trạng thái không. */
   public void assertCanChangeStatus(long courseId, String status) {
     Map<String,Object> course=db.one("SELECT c.submitted_by,u.role AS author_role FROM courses c LEFT JOIN users u ON u.id=c.created_by WHERE c.id=?",courseId);
     if(isCreatorCourse(course) && ("REVIEW".equals(status) || "PUBLISHED".equals(status)))
@@ -60,6 +67,7 @@ public class CourseReviewService {
     return course.get("submittedBy") != null || "CONTENT_CREATOR".equals(course.get("authorRole"));
   }
 
+  /** Tìm khóa học chứa chương / bài / hoạt động. */
   public long courseForModule(long moduleId) {
     return ContentStore.id(db.one("SELECT course_id FROM course_units WHERE id=?",moduleId),"courseId");
   }
@@ -72,6 +80,7 @@ public class CourseReviewService {
     return ContentStore.id(db.one("SELECT l.course_id FROM lesson_activities a JOIN lessons l ON l.id=a.lesson_id WHERE a.id=?",activityId),"courseId");
   }
 
+  /** Gửi duyệt. */
   @Transactional
   public void submit(long courseId, LearnerPrincipal actor) {
     courses.lock(courseId);
@@ -98,6 +107,7 @@ public class CourseReviewService {
         .withEvent(NotificationEventCode.CONTENT_REVIEW_SUBMITTED));
   }
 
+  /** Duyệt. */
   @Transactional
   public void review(long courseId, String decision, String note, LearnerPrincipal actor) {
     if(!isAdmin(actor)) throw ContentException.forbidden("ADMIN_REQUIRED","Only an administrator can review courses.");
@@ -136,6 +146,7 @@ public class CourseReviewService {
     }
   }
 
+  /** Yêu cầu sửa. */
   @Transactional
   public void requestEdit(long courseId, String reason, LearnerPrincipal actor) {
     if (isAdmin(actor))
@@ -160,6 +171,7 @@ public class CourseReviewService {
         .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_REQUEST));
   }
 
+  /** Duyệt yêu cầu sửa. */
   @Transactional
   public void reviewEditRequest(long courseId, String decision, String note, LearnerPrincipal actor) {
     if (!isAdmin(actor))
@@ -197,6 +209,7 @@ public class CourseReviewService {
         .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_DECISION));
   }
 
+  /** Danh sách thiếu sót trước khi gửi duyệt. */
   public List<String> readiness(long courseId) {
     Object status = db.one("SELECT status FROM courses WHERE id=?", courseId).get("status");
     boolean editable = "DRAFT".equals(status) || "REJECTED".equals(status);

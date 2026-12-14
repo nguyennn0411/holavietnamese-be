@@ -6,6 +6,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Một dòng nhật ký hoạt động.
+ */
 @Getter
 @Setter
 @Builder

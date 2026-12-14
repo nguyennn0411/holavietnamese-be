@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Dữ liệu tạo/sửa cờ tính năng.
+ */
 public record SiteFeatureFlagRequest(
         @NotBlank(message = "Feature key is required")
         @Size(max = 100, message = "Feature key must be at most 100 characters")

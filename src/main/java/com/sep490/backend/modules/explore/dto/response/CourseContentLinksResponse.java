@@ -1,3 +1,6 @@
+/**
+ * Nội dung liên kết của khóa học (gắn tay và suy ra tự động).
+ */
 package com.sep490.backend.modules.explore.dto.response;
 
 import java.util.List;
@@ -16,6 +19,7 @@ public record CourseContentLinksResponse(
         List<InferredContentItem> inferredDestinations,
         List<InferredContentItem> inferredCultureArticles) {
 
+    /** Mục gắn tay. */
     public record LinkedContentItem(
             String id,
             String title,
@@ -25,6 +29,7 @@ public record CourseContentLinksResponse(
             String status,
             int displayOrder) {}
 
+    /** Mục suy ra tự động. */
     public record InferredContentItem(
             String id,
             String title,

@@ -9,6 +9,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Lớp cha của các entity: tự ghi thời gian tạo/cập nhật.
+ */
 @Getter
 @Setter
 @MappedSuperclass

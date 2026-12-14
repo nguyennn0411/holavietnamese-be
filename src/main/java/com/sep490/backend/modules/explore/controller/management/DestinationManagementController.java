@@ -20,6 +20,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API quản trị điểm đến: tạo, sửa, gửi duyệt, duyệt, lưu trữ, khôi phục.
+ */
 @RestController
 @RequestMapping({"/api/admin/destinations", "/api/content/destinations"})
 @RequiredArgsConstructor

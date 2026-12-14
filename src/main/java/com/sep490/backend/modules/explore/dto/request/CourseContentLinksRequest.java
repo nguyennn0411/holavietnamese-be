@@ -1,3 +1,6 @@
+/**
+ * Dữ liệu thay nội dung liên kết của khóa học.
+ */
 package com.sep490.backend.modules.explore.dto.request;
 
 import jakarta.validation.constraints.NotBlank;

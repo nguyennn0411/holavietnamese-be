@@ -2,6 +2,9 @@ package com.sep490.backend.common.exception;
 
 import lombok.Getter;
 
+/**
+ * Lỗi nghiệp vụ chung, mang theo ErrorCode (mã lỗi + HTTP status).
+ */
 @Getter
 public class AppException extends RuntimeException {
 

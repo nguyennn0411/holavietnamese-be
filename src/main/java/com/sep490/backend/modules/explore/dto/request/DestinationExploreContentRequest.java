@@ -4,6 +4,9 @@ import jakarta.validation.constraints.*;
 
 import java.util.List;
 
+/**
+ * Dữ liệu lưu nội dung liên kết của điểm đến.
+ */
 public record DestinationExploreContentRequest(
         @NotNull @Size(max = 500) List<@NotNull @Positive Long> vocabularyIds,
         @NotNull @Size(max = 100)

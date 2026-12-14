@@ -7,6 +7,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Truy vấn danh mục.
+ */
 @Repository
 public interface CultureCategoryRepository extends JpaRepository<CultureCategory, String> {
     List<CultureCategory> findAllByOrderByDisplayOrderAsc();

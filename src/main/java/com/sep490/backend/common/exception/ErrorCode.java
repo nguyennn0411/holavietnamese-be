@@ -4,6 +4,9 @@ import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 
+/**
+ * Danh sách mã lỗi của hệ thống (mã, thông báo, HTTP status).
+ */
 @Getter
 public enum ErrorCode {
     // === General ===

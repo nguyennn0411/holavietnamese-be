@@ -1,3 +1,6 @@
+/**
+ * Chặn AI giúp người học khi đang làm bài kiểm tra (chống gian lận).
+ */
 package com.sep490.backend.modules.ai.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -52,6 +55,7 @@ public class AiTestGuardService {
 
     // ------------------------------------------------------------------ active test
 
+    /** Người học có đang làm bài kiểm tra không. */
     public boolean isInActiveTest(Long userId) {
         if (userId == null) return false;
         try {
@@ -72,6 +76,7 @@ public class AiTestGuardService {
         }
     }
 
+    /** Báo lỗi nếu đang làm bài kiểm tra. */
     public void assertNotInActiveTest(Long userId) {
         if (isInActiveTest(userId)) throw new AppException(ErrorCode.AI_BLOCKED_DURING_TEST);
     }
@@ -199,6 +204,7 @@ public class AiTestGuardService {
 
     // ------------------------------------------------------------------ replies & prompts
 
+    /** Câu từ chối. */
     public String refusalMessage(boolean english) {
         return english
                 ? "I can't help solve a question from a test you haven't passed yet. 🙂\n\n"

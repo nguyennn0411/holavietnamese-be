@@ -1,3 +1,6 @@
+/**
+ * Khi khởi động: nạp các gói khóa học có sẵn trong thư mục course-packages.
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;

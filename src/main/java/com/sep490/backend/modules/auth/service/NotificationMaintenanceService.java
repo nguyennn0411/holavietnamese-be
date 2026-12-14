@@ -14,6 +14,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+/**
+ * Dọn thông báo đã đọc quá hạn.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -24,6 +27,7 @@ public class NotificationMaintenanceService {
     private final Clock clock;
     private final PlatformTransactionManager transactionManager;
 
+    /** Xóa định kỳ. */
     @Scheduled(cron = "${app.notification.cleanup-cron:0 0 3 * * *}")
     public void deleteExpiredReadNotifications() {
         if (!properties.isEnabled() || properties.getRetentionDays() <= 0) {

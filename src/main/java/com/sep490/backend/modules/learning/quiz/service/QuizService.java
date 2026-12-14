@@ -20,6 +20,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ bài kiểm tra: soạn, làm bài, lưu câu trả lời, nộp, chấm, kết quả, thống kê.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -29,6 +32,7 @@ public class QuizService {
   private final ActivityProgressService progress;
   private final Clock clock;
 
+  /** Danh sách. */
   public PageResponse<Map<String, Object>> list(Map<String, String> p) {
     return listForEditor(p, null);
   }
@@ -51,6 +55,7 @@ public class QuizService {
     return detail(id, admin, null);
   }
 
+  /** Chi tiết. */
   public Map<String, Object> detail(long id, boolean admin, Long user) {
     var q =
         db.one("SELECT * FROM quizzes WHERE id=?" + (admin ? "" : " AND status='PUBLISHED'"), id);
@@ -106,6 +111,7 @@ public class QuizService {
       throw ContentException.invalid("Course quiz requires a course.");
   }
 
+  /** Tạo. */
   @Transactional
   public long create(ContentRequests.Quiz r) {
     validate(r);
@@ -126,6 +132,7 @@ public class QuizService {
     return quiz;
   }
 
+  /** Sửa. */
   @Transactional
   public void edit(long id, ContentRequests.Quiz r) {
     var q = db.one("SELECT * FROM quizzes WHERE id=? FOR UPDATE", id);
@@ -155,6 +162,7 @@ public class QuizService {
     db.update("UPDATE quizzes SET title_vi=COALESCE(?,title_vi),description_vi=COALESCE(?,description_vi) WHERE id=?",r.titleVi(),r.descriptionVi(),id);
   }
 
+  /** Đổi trạng thái. */
   @Transactional
   public void status(long id, String status) {
     ContentRules.member(status, ContentRules.STATUSES);
@@ -188,6 +196,7 @@ public class QuizService {
     return rows;
   }
 
+  /** Thêm / xóa / sắp xếp câu hỏi. */
   @Transactional
   public void addQuestion(long quiz, ContentRequests.QuizQuestion r) {
     db.one("SELECT id FROM quizzes WHERE id=? FOR UPDATE", quiz);
@@ -289,6 +298,7 @@ public class QuizService {
           "FINAL_ASSESSMENT_LOCKED", "Complete every lesson in this course before the final assessment.");
   }
 
+  /** Bắt đầu làm bài. */
   @Transactional
   public Map<String, Object> start(long user, long quiz) {
     return start(user, quiz, false);
@@ -354,6 +364,7 @@ public class QuizService {
     return attempt(user, attempt, false);
   }
 
+  /** Xem lượt làm. */
   public Map<String, Object> attempt(long user, long id, boolean admin) {
     var a = owned(user, id, admin, false);
     boolean submitted = "SUBMITTED".equals(a.get("status"));
@@ -494,6 +505,7 @@ public class QuizService {
     return new BigDecimal(o.toString());
   }
 
+  /** Lưu câu trả lời. */
   @Transactional
   public void save(long user, long attempt, long question, JsonNode answer) {
     progress.lockUser(user);
@@ -514,6 +526,7 @@ public class QuizService {
         != 1) throw ContentException.missing("QUESTION_VERSION_NOT_FOUND");
   }
 
+  /** Nộp và chấm bài. */
   @Transactional
   public Map<String, Object> submit(long user, long attempt) {
     progress.lockUser(user);
@@ -609,6 +622,7 @@ public class QuizService {
     return attempt(user, attempt, false);
   }
 
+  /** Làm lại. */
   @Transactional
   public Map<String, Object> restartAttempt(long user, long attemptId) {
     progress.lockUser(user);
@@ -647,6 +661,7 @@ public class QuizService {
         attemptId);
   }
 
+  /** Kết quả. */
   public Map<String, Object> result(long user, long attempt) {
     var a = owned(user, attempt, false, false);
     if (!"SUBMITTED".equals(a.get("status")))
@@ -655,6 +670,7 @@ public class QuizService {
     return attempt(user, attempt, false);
   }
 
+  /** Xem trước bài kiểm tra. */
   public List<Map<String, Object>> preview(long quiz) {
     List<Map<String, Object>> result = new ArrayList<>();
     for (var row :
@@ -671,6 +687,7 @@ public class QuizService {
     return result;
   }
 
+  /** Danh sách lượt làm. */
   public PageResponse<Map<String, Object>> attempts(Map<String, String> p) {
     var filter = new HashMap<>(p);
     String base = "1=1"; // Dates are validated before insertion into SQL.
@@ -697,6 +714,7 @@ public class QuizService {
         filter);
   }
 
+  /** Thống kê bài kiểm tra. */
   public Map<String, Object> analytics(long quiz) {
     db.one("SELECT id FROM quizzes WHERE id=?", quiz);
     var result =

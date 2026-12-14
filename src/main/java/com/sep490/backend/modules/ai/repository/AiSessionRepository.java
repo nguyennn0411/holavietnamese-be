@@ -11,6 +11,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Truy vấn phiên AI.
+ */
 @Repository
 public interface AiSessionRepository extends JpaRepository<AiSession, String> {
     List<AiSession> findByUserIdOrderByCreatedAtDesc(Long userId);

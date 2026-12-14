@@ -33,6 +33,10 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+/**
+ * Nghiệp vụ thông báo: lấy danh sách, đánh dấu đã đọc, xóa, tạo và gửi
+ * (kèm đẩy SSE và email).
+ */
 @Service
 @Slf4j
 public class NotificationService implements NotificationPort {
@@ -85,6 +89,7 @@ public class NotificationService implements NotificationPort {
         this(notificationRepository, userRepository, streamHub, properties, clock, null, null);
     }
 
+    /** Danh sách thông báo của tôi. */
     @Transactional(readOnly = true)
     public List<NotificationResponse> getUserNotifications() {
         User user = getCurrentUser();
@@ -94,6 +99,7 @@ public class NotificationService implements NotificationPort {
                 .toList();
     }
 
+    /** Danh sách có phân trang và lọc đã đọc. */
     @Transactional(readOnly = true)
     public PageResponse<NotificationResponse> getUserNotifications(int page, int size, Boolean isRead) {
         User user = getCurrentUser();
@@ -115,11 +121,13 @@ public class NotificationService implements NotificationPort {
                 .build();
     }
 
+    /** Số thông báo chưa đọc. */
     @Transactional(readOnly = true)
     public long countUnread() {
         return notificationRepository.countByUserIdAndIsReadFalse(getCurrentUser().getId());
     }
 
+    /** Đánh dấu một thông báo đã đọc. */
     @Transactional
     public void markAsRead(Long notificationId) {
         User user = getCurrentUser();
@@ -136,6 +144,7 @@ public class NotificationService implements NotificationPort {
         afterCommit(() -> streamHub.pushRead(user.getId(), notificationId, unreadCount));
     }
 
+    /** Đánh dấu tất cả đã đọc. */
     @Transactional
     public void markAllAsRead() {
         User user = getCurrentUser();
@@ -145,6 +154,7 @@ public class NotificationService implements NotificationPort {
         }
     }
 
+    /** Xóa thông báo. */
     @Transactional
     public void deleteNotification(Long notificationId) {
         User user = getCurrentUser();
@@ -169,6 +179,7 @@ public class NotificationService implements NotificationPort {
                 title, message, parseType(type), linkUrl));
     }
 
+    /** Tạo thông báo. */
     @Transactional
     public NotificationResponse createNotification(
             Long userId, String title, String message, String type, String linkUrl) {
@@ -184,12 +195,14 @@ public class NotificationService implements NotificationPort {
         return broadcast(NotificationMessage.standard(title, message, parseType(type), linkUrl));
     }
 
+    /** Gửi thông báo cho một người. */
     @Override
     @Transactional
     public boolean send(Long userId, NotificationMessage message) {
         return sendOnce(userId, message, null);
     }
 
+    /** Gửi một lần duy nhất cho một sự kiện (không gửi trùng). */
     @Override
     @Transactional
     public boolean sendOnce(Long userId, NotificationMessage message, String eventKey) {
@@ -219,6 +232,7 @@ public class NotificationService implements NotificationPort {
         return true;
     }
 
+    /** Gửi cho tất cả người có vai trò. */
     @Override
     @Transactional
     public int sendToRole(String role, NotificationMessage message) {
@@ -237,6 +251,7 @@ public class NotificationService implements NotificationPort {
         return sent;
     }
 
+    /** Gửi cho tất cả người dùng. */
     @Override
     @Transactional
     public int broadcast(NotificationMessage message) {
@@ -255,6 +270,7 @@ public class NotificationService implements NotificationPort {
         return sent;
     }
 
+    /** Người dùng đang đăng nhập. */
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()

@@ -1,3 +1,6 @@
+/**
+ * Đăng ký interceptor chặn dùng AI khi người học đang làm bài kiểm tra.
+ */
 package com.sep490.backend.modules.ai.config;
 
 import com.sep490.backend.common.security.LearnerPrincipal;
@@ -22,6 +25,7 @@ public class AiTestGuardWebConfig implements WebMvcConfigurer {
 
     private final AiTestGuardService testGuard;
 
+    /** Gắn interceptor vào các đường dẫn AI. */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {

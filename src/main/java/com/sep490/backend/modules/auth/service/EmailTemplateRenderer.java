@@ -1,3 +1,6 @@
+/**
+ * Dựng nội dung HTML cho các email (OTP, thông báo) theo mẫu của HolaVietnamese.
+ */
 package com.sep490.backend.modules.auth.service;
 
 import com.sep490.backend.common.notification.NotificationEventCode;
@@ -54,6 +57,7 @@ public class EmailTemplateRenderer {
         this(linkResolver, Clock.systemUTC());
     }
 
+    /** Email OTP đăng ký. */
     public RenderedEmail renderRegistrationVerificationOtp(String otp, long expiryMinutes) {
         String safeOtp = sanitizeSingleLine(otp);
         String subject = "Verify your HolaVietnamese account";
@@ -92,6 +96,7 @@ public class EmailTemplateRenderer {
         return new RenderedEmail(subject, preheader, html, plain);
     }
 
+    /** Email OTP đặt lại mật khẩu. */
     public RenderedEmail renderPasswordResetOtp(String otp, long expiryMinutes) {
         String safeOtp = sanitizeSingleLine(otp);
         String subject = "Reset your HolaVietnamese password";
@@ -132,6 +137,7 @@ public class EmailTemplateRenderer {
         return new RenderedEmail(subject, preheader, html, plain);
     }
 
+    /** Email thông báo. */
     public RenderedEmail renderNotification(String recipientName, NotificationMessage notification) {
         String rawTitle = normalizeBrandSpacing(stripDecorativeEmojis(notification.titleFor(true)));
         String rawMessage = normalizeBrandSpacing(stripDecorativeEmojis(notification.messageFor(true)));
@@ -641,6 +647,7 @@ public class EmailTemplateRenderer {
         return escapeHtml(normalized).replace("\n", "<br />");
     }
 
+    /** Thoát ký tự HTML. */
     public static String escapeHtml(String value) {
         if (value == null) {
             return "";
@@ -649,6 +656,7 @@ public class EmailTemplateRenderer {
         return HtmlUtils.htmlEscape(sanitized, StandardCharsets.UTF_8.name());
     }
 
+    /** Làm sạch tiêu đề email. */
     public static String sanitizeHeader(String value) {
         if (value == null) {
             return "";

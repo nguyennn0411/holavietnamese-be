@@ -1,3 +1,6 @@
+/**
+ * Danh sách khóa học liên quan.
+ */
 package com.sep490.backend.modules.explore.dto.response;
 
 import java.util.List;
@@ -11,6 +14,7 @@ public record RelatedCourseLinksResponse(
         List<CourseLinkSummary> directCourses,
         List<CourseLinkSummary> inferredCourses) {
 
+    /** Tóm tắt một khóa học. */
     public record CourseLinkSummary(
             Long courseId,
             String code,

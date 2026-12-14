@@ -1,3 +1,6 @@
+/**
+ * Tạo đường dẫn trong email (trang chủ, liên kết thông báo, logo, email hỗ trợ).
+ */
 package com.sep490.backend.modules.auth.service;
 
 import java.net.URI;
@@ -80,6 +83,7 @@ public class EmailLinkResolver {
         return normalizedBaseOrigin.isEmpty() ? Optional.empty() : Optional.of(normalizedBaseOrigin);
     }
 
+    /** Đổi liên kết thông báo thành URL đầy đủ của FE. */
     public Optional<String> resolveNotificationUrl(String rawLinkUrl) {
         if (rawLinkUrl == null || rawLinkUrl.isBlank()) {
             return Optional.empty();
@@ -146,6 +150,7 @@ public class EmailLinkResolver {
                 : sanitized;
     }
 
+    /** Đang chạy ở môi trường dev không. */
     public boolean isLocalDevelopmentOrigin() {
         return isLocalOriginUri(baseOriginUri);
     }

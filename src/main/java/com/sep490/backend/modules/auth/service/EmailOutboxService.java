@@ -1,3 +1,6 @@
+/**
+ * Hàng đợi email: đưa email vào hàng đợi, gửi theo lô, thử lại khi lỗi, dọn bản ghi cũ.
+ */
 package com.sep490.backend.modules.auth.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -102,6 +105,7 @@ public class EmailOutboxService implements EmailOutboxPort {
         this.defaultWorkerOwner = defaultWorkerOwner;
     }
 
+    /** Đưa một email vào hàng đợi (chống gửi trùng bằng idempotency key). */
     @Override
     public boolean enqueue(
             Long userId,
@@ -152,6 +156,7 @@ public class EmailOutboxService implements EmailOutboxPort {
         return normalizedKey != null && outboxRepository.existsByIdempotencyKey(normalizedKey);
     }
 
+    /** Gửi một lô email đang chờ. */
     public int processPendingBatch() {
         return processPendingBatch(defaultWorkerOwner);
     }
@@ -190,6 +195,7 @@ public class EmailOutboxService implements EmailOutboxPort {
         return sentCount;
     }
 
+    /** Xóa các bản ghi đã xong và quá hạn. */
     public int cleanupExpiredTerminalRows() {
         if (!properties.isEmailOutboxEnabled()) {
             return 0;

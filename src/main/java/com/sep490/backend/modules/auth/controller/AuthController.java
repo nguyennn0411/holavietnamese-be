@@ -26,6 +26,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
 
+/**
+ * API xác thực (/auth): đăng ký, đăng nhập, Google, xác minh email, quên mật khẩu,
+ * kiểm tra/làm mới token, đăng xuất.
+ */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -36,6 +40,7 @@ public class AuthController {
     AuthenticationService authenticationService;
     UserService userService;
 
+    /** Đăng ký tài khoản. */
     @PostMapping("/register")
     public ApiResponse<UserResponse> register(
             @Valid @RequestBody UserRegisterRequest request) {
@@ -47,6 +52,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Đăng nhập bằng email/mật khẩu. */
     @PostMapping("/token")
     public ApiResponse<AuthenticationResponse> authenticate(
             @Valid @RequestBody AuthenticationRequest request) {
@@ -57,6 +63,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Đăng nhập bằng Google. */
     @PostMapping("/google")
     public ApiResponse<AuthenticationResponse> authenticateGoogle(
             @Valid @RequestBody GoogleLoginRequest request) {
@@ -68,6 +75,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Xác minh email bằng liên kết. */
     @GetMapping("/verify-email")
     public ApiResponse<Void> verifyEmail(@RequestParam("token") String token) {
         authenticationService.verifyEmail(token);
@@ -77,6 +85,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Xác minh email bằng mã OTP. */
     @PostMapping("/verify-email/otp")
     public ApiResponse<Void> verifyEmailOtp(@Valid @RequestBody VerifyOtpRequest request) {
         authenticationService.verifyRegistrationOtp(request.getEmail(), request.getOtp());
@@ -86,6 +95,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Gửi lại mã xác minh. */
     @PostMapping("/verify-email/resend")
     public ApiResponse<String> resendVerifyEmail(@Valid @RequestBody ForgotPasswordInitiateRequest request) {
         String otp = authenticationService.resendVerificationEmail(request.getEmail());
@@ -96,6 +106,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Quên mật khẩu: gửi mã OTP. */
     @PostMapping("/forgot-password/initiate")
     public ApiResponse<String> initiateForgotPassword(@Valid @RequestBody ForgotPasswordInitiateRequest request) {
         String otp = authenticationService.initiateForgotPassword(request.getEmail());
@@ -106,6 +117,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Quên mật khẩu: kiểm tra mã OTP. */
     @PostMapping("/forgot-password/verify-otp")
     public ApiResponse<Boolean> verifyForgotPasswordOtp(@Valid @RequestBody VerifyOtpRequest request) {
         boolean valid = authenticationService.verifyForgotPasswordOtp(request.getEmail(), request.getOtp());
@@ -116,6 +128,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Đặt lại mật khẩu. */
     @PostMapping("/forgot-password/reset-password")
     public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authenticationService.resetPasswordWithOtp(request);
@@ -125,6 +138,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Kiểm tra token còn hợp lệ. */
     @PostMapping("/introspect")
     public ApiResponse<IntrospectResponse> introspect(
             @Valid @RequestBody IntrospectRequest request) throws ParseException, JOSEException {
@@ -132,6 +146,7 @@ public class AuthController {
         return ApiResponse.<IntrospectResponse>builder().result(result).build();
     }
 
+    /** Làm mới token. */
     @PostMapping("/refresh")
     public ApiResponse<AuthenticationResponse> refreshToken(
             @Valid @RequestBody RefreshRequest request) throws ParseException, JOSEException {
@@ -142,6 +157,7 @@ public class AuthController {
                 .build();
     }
 
+    /** Đăng xuất (vô hiệu token). */
     @PostMapping("/logout")
     public ApiResponse<Void> logout(
             @RequestBody(required = false) LogoutRequest request,

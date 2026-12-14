@@ -17,6 +17,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Set;
 
+/**
+ * Bộ lọc request: khi đang bảo trì thì chặn người dùng thường (trả 503), admin vẫn dùng được.
+ */
 @Component
 @RequiredArgsConstructor
 public class SystemMaintenanceFilter extends OncePerRequestFilter {
@@ -25,6 +28,7 @@ public class SystemMaintenanceFilter extends OncePerRequestFilter {
     private final SystemMaintenanceService maintenance;
     private final ObjectMapper objectMapper;
 
+    /** Kiểm tra từng request. */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {

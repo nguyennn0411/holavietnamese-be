@@ -1,3 +1,6 @@
+/**
+ * API báo cáo tiến độ học của học viên.
+ */
 package com.sep490.backend.modules.learning.progress.controller;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 

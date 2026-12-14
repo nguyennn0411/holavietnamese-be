@@ -7,6 +7,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng kịch bản hội thoại nhập vai.
+ */
 @Entity
 @Table(name = "ai_scenarios")
 @Getter

@@ -1,3 +1,6 @@
+/**
+ * Trả lỗi 401 dạng ApiResponse khi request chưa đăng nhập hoặc token sai.
+ */
 package com.sep490.backend.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,6 +22,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** Ghi phản hồi lỗi 401. */
     @Override
     public void commence(
             HttpServletRequest request,

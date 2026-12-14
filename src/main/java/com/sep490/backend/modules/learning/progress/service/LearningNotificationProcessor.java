@@ -18,6 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Tạo thông báo từ sự kiện học tập (hoàn thành bài, khóa, đạt huy hiệu…).
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -37,6 +40,7 @@ public class LearningNotificationProcessor {
     private final AchievementService achievementService;
     private final UserRepository userRepository;
 
+    /** Xử lý một sự kiện. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void process(String eventKey) {
         if (!properties.isEnabled()) {
@@ -233,5 +237,6 @@ public class LearningNotificationProcessor {
         return eventType + ":" + userId + ":" + entityId;
     }
 
+    /** Thông báo dự kiến gửi. */
     private record NotificationCandidate(NotificationMessage message, String eventKey) {}
 }

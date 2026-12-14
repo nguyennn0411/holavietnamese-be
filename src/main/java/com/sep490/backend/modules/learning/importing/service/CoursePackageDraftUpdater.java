@@ -1,3 +1,6 @@
+/**
+ * Cập nhật bản nháp khóa học từ gói khóa học (đồng bộ thay đổi).
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,6 +27,7 @@ public class CoursePackageDraftUpdater {
   private final QuestionBankService questions;
   private final ObjectMapper json;
 
+  /** Cập nhật. */
   public void update(String packageName,long courseId,byte[] bytes,long author) throws Exception {
     var book=CoursePackageWorkbookRows.read(bytes,json);
     var current=db.one("SELECT * FROM courses WHERE id=? FOR UPDATE",courseId);

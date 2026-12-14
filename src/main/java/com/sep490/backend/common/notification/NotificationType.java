@@ -1,3 +1,6 @@
+/**
+ * Loại thông báo (hệ thống, học tập, thành tích…).
+ */
 package com.sep490.backend.common.notification;
 
 /** Stable notification categories shared by business modules and API clients. */

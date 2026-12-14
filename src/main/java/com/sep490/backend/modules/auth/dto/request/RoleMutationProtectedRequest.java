@@ -1,3 +1,7 @@
+/**
+ * Lớp cha của các request người dùng: từ chối nếu client cố gửi trường vai trò/quyền
+ * (chống tự nâng quyền).
+ */
 package com.sep490.backend.modules.auth.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -9,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonAnySetter;
  */
 public abstract class RoleMutationProtectedRequest {
 
+    /** Báo lỗi khi gặp trường vai trò. */
     @JsonAnySetter
     public void rejectRoleMutationField(String field, Object value) {
         if ("role".equalsIgnoreCase(field) || "roles".equalsIgnoreCase(field)) {

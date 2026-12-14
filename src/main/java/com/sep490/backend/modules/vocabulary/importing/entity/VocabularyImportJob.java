@@ -6,6 +6,9 @@ import lombok.*;
 
 import java.time.Instant;
 
+/**
+ * Bảng lần nhập từ vựng.
+ */
 @Entity
 @Table(name = "content_import_jobs")
 @Getter

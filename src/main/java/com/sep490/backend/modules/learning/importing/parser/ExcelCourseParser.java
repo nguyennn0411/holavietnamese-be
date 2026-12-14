@@ -12,10 +12,14 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.zip.ZipInputStream;
 
+/**
+ * Đọc file Excel khóa học.
+ */
 @Component
 public class ExcelCourseParser {
     public static final int MAX_BYTES = 10 * 1024 * 1024;
     private static final int MAX_ROWS = 20000;
+    /** Đọc thành CourseImportCommand. */
     public CourseImportCommand parse(byte[] bytes, String filename) {
         Map<ImportSheet, List<CourseImportCommand.Row>> data = new EnumMap<>(ImportSheet.class);
         List<CourseImportError> errors = new ArrayList<>(), warnings = new ArrayList<>();

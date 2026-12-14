@@ -2,6 +2,9 @@ package com.sep490.backend.modules.explore.dto.response;
 
 import java.util.List;
 
+/**
+ * Nội dung liên kết của điểm đến trả về FE.
+ */
 public record DestinationExploreContentResponse(
         List<Word> vocabulary,
         List<RegionalVocabularyResponse> regionalVariants,
@@ -39,6 +42,7 @@ public record DestinationExploreContentResponse(
                 List.of(),
                 List.of());
     }
+    /** Một từ vựng. */
     public record Word(
             Long id,
             String word,
@@ -63,6 +67,7 @@ public record DestinationExploreContentResponse(
         }
     }
 
+    /** Một kịch bản AI. */
     public record Scenario(
             String id,
             String title,

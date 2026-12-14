@@ -2,6 +2,9 @@ package com.sep490.backend.common.exception;
 
 import org.springframework.http.HttpStatus;
 
+/**
+ * Lỗi của khu quản lý nội dung (không hợp lệ, không tìm thấy, xung đột, không có quyền).
+ */
 public class ContentException extends RuntimeException {
   public final String code;
   public final HttpStatus status;
@@ -12,6 +15,7 @@ public class ContentException extends RuntimeException {
     this.status = status;
   }
 
+  /** Các hàm tạo nhanh cho từng loại lỗi. */
   public static ContentException invalid(String message) {
     return new ContentException("VALIDATION_ERROR", message, HttpStatus.BAD_REQUEST);
   }

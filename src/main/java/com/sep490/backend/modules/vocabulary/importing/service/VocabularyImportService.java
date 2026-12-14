@@ -25,6 +25,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.util.*;
 
+/**
+ * Nghiệp vụ nhập từ vựng: xem trước, sửa, xác nhận ghi, lịch sử.
+ */
 @Service
 @RequiredArgsConstructor
 public class VocabularyImportService {

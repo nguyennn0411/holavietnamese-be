@@ -64,6 +64,7 @@ public class CultureArticleWorkbookService {
     private final ObjectMapper objectMapper;
     private final AuditLogPort auditLog;
 
+    /** Tạo file mẫu. */
     public byte[] template() {
         List<Map<String, String>> sampleRows = new ArrayList<>();
         sampleRows.add(row(
@@ -109,6 +110,7 @@ public class CultureArticleWorkbookService {
         return writeWorkbook(sampleRows);
     }
 
+    /** Kiểm tra file. */
     public Map<String, Object> validate(byte[] bytes, String filename) {
         ReadResult parsed = readWorkbook(bytes, filename);
         Map<String, Object> summary = new LinkedHashMap<>();
@@ -120,6 +122,7 @@ public class CultureArticleWorkbookService {
         return report;
     }
 
+    /** Nhập thành bản nháp. */
     @Transactional
     public Map<String, Object> importDraft(byte[] bytes, String filename, Long actorId) {
         if (actorId == null) {

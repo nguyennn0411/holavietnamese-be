@@ -2,6 +2,9 @@ package com.sep490.backend.modules.vocabulary.dto.response;
 
 import java.time.Instant;
 
+/**
+ * Mục sổ tay trả về FE.
+ */
 public record VocabularyNotebookResponse(
         Long id,
         Long lessonId,
@@ -38,6 +41,7 @@ public record VocabularyNotebookResponse(
                 exampleSentence, note, createdAt, masterVocabularyId, audioUrl, review, null);
     }
 
+    /** Bản sao kèm số XP được cộng. */
     public VocabularyNotebookResponse withXpAwarded(int amount) {
         return new VocabularyNotebookResponse(id, lessonId, courseId, lessonTitle, courseTitle, word, meaning,
                 pronunciation, exampleSentence, note, createdAt, masterVocabularyId, audioUrl, review, amount);

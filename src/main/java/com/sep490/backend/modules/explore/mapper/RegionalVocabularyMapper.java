@@ -3,6 +3,9 @@ package com.sep490.backend.modules.explore.mapper;
 import com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse;
 import com.sep490.backend.modules.explore.entity.RegionalVocabulary;
 
+/**
+ * Chuyển đổi entity từ vựng vùng miền → DTO.
+ */
 public final class RegionalVocabularyMapper {
     private RegionalVocabularyMapper() {}
 

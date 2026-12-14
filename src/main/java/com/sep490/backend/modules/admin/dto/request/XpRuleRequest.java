@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Dữ liệu quy tắc XP.
+ */
 @Getter
 @Setter
 public class XpRuleRequest {

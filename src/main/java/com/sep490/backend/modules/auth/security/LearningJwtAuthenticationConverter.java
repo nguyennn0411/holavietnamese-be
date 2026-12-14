@@ -1,3 +1,6 @@
+/**
+ * Chuyển JWT thành thông tin đăng nhập (LearnerPrincipal) kèm quyền.
+ */
 package com.sep490.backend.modules.auth.security;
 import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.auth.entity.AccountRole;

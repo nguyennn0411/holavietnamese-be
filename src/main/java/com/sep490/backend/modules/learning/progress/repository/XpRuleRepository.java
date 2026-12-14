@@ -7,6 +7,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * Truy vấn quy tắc XP.
+ */
 @Repository
 public interface XpRuleRepository extends JpaRepository<XpRule, Long> {
     Optional<XpRule> findByEventType(String eventType);

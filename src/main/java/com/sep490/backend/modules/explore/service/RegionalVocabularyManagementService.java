@@ -26,6 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.*;
 
+/**
+ * Nghiệp vụ quản trị từ vựng vùng miền (vòng đời duyệt).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

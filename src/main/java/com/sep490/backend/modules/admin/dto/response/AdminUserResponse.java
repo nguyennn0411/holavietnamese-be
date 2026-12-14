@@ -4,6 +4,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Thông tin người dùng cho trang quản trị.
+ */
 @Getter
 @Setter
 @Builder

@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * API ôn tập từ vựng: phiên ôn, chấm mức nhớ, tổng kết.
+ */
 @RestController
 @RequestMapping("/api/me/vocabulary")
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class VocabularyReviewController {
     private final VocabularyReviewService reviews;
     private final VocabularyMasterySummaryService summaries;
 
+    /** Tổng kết mức độ ghi nhớ. */
     @GetMapping("/summary")
     public VocabularyMasterySummaryResponse summary(
             @AuthenticationPrincipal LearnerPrincipal user) {

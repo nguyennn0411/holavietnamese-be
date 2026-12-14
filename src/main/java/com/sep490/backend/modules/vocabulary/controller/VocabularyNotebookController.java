@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * API sổ tay từ vựng: thêm, sửa, xóa, phân trang, luyện tập.
+ */
 @RestController
 @RequestMapping("/api/me/vocabulary")
 @RequiredArgsConstructor
@@ -32,6 +35,7 @@ public class VocabularyNotebookController {
         return vocabulary.search(user.id(), search, courseId, lessonId);
     }
 
+    /** Danh sách (phân trang). */
     @GetMapping("/page")
     public Page<VocabularyNotebookResponse> page(
             @AuthenticationPrincipal LearnerPrincipal user,
@@ -43,6 +47,7 @@ public class VocabularyNotebookController {
         return vocabulary.page(user.id(), search, courseId, lessonId, page, size);
     }
 
+    /** Lấy từ để luyện tập. */
     @GetMapping("/practice")
     public List<VocabularyNotebookResponse> practice(
             @AuthenticationPrincipal LearnerPrincipal user,
@@ -50,6 +55,7 @@ public class VocabularyNotebookController {
         return vocabulary.practice(user.id(), limit);
     }
 
+    /** Tìm mục sổ tay theo từ gốc. */
     @GetMapping("/by-master/{masterVocabularyId}")
     public VocabularyNotebookResponse findByMasterVocabulary(
             @AuthenticationPrincipal LearnerPrincipal user,

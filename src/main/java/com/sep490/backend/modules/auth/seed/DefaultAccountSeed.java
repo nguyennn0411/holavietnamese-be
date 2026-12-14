@@ -10,6 +10,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Tạo sẵn các tài khoản mặc định (admin, người soạn nội dung…) nếu chưa có.
+ */
 @Component
 @RequiredArgsConstructor
 public class DefaultAccountSeed {
@@ -30,6 +33,7 @@ public class DefaultAccountSeed {
     @Value("${DEMO_LEARNER_PASSWORD:123456}")
     private String demoPassword;
 
+    /** Chạy tạo tài khoản. */
     @Transactional
     public SeedResult seed() {
         int created = 0;

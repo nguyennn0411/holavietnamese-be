@@ -8,6 +8,9 @@ import com.sep490.backend.modules.auth.dto.response.UserResponse;
 
 import java.util.List;
 
+/**
+ * Cổng cho module khác đọc/cập nhật hồ sơ học viên.
+ */
 public interface LearnerProfileUseCase {
     UserResponse completeOnboarding(OnboardingRequest request);
 

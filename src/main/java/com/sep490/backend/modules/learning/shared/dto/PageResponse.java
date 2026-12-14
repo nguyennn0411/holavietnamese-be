@@ -2,6 +2,9 @@ package com.sep490.backend.modules.learning.shared.dto;
 
 import java.util.*;
 
+/**
+ * Dữ liệu phân trang của module học tập.
+ */
 public record PageResponse<T>(
     List<T> content,
     int page,
@@ -10,6 +13,7 @@ public record PageResponse<T>(
     long totalPages,
     boolean first,
     boolean last) {
+  /** Tạo trang. */
   public static <T> PageResponse<T> of(List<T> items, int page, int size, long total) {
     return new PageResponse<>(
         items,

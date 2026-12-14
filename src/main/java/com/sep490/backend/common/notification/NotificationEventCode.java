@@ -1,3 +1,6 @@
+/**
+ * Mã sự kiện thông báo (hoàn thành bài, lên cấp, đạt huy hiệu…).
+ */
 package com.sep490.backend.common.notification;
 
 /** Stable event identifiers decoupling notification policy from localized VI/EN copy. */

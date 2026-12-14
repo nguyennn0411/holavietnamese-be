@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.*;
 
+/**
+ * Truy vấn lịch sử ôn.
+ */
 public interface VocabularyReviewLogRepository extends JpaRepository<VocabularyReviewLog, Long> {
     /** Lay ket qua da danh gia trong phien theo thu tu thoi gian va ID. */
     @EntityGraph(

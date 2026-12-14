@@ -19,6 +19,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 
+/**
+ * Bảng banner trang chủ.
+ */
 @Entity
 @Table(name = "site_banners", uniqueConstraints =
         @UniqueConstraint(name = "uk_site_banners_code", columnNames = "code"))

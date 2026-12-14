@@ -24,6 +24,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * API người dùng (/users): hồ sơ, ảnh đại diện, khảo sát, cài đặt, tiến độ, thành tích,
+ * thông báo, đổi mật khẩu.
+ */
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -34,6 +38,7 @@ public class UserController {
     LearnerProfileUseCase learnerProfile;
     NotificationService notificationService;
 
+    /** Đăng ký (đường dẫn cũ). */
     @PostMapping("/register")
     public ApiResponse<UserResponse> register(@Valid @RequestBody UserRegisterRequest request) {
         UserResponse response = userService.register(request);
@@ -43,6 +48,7 @@ public class UserController {
                 .build();
     }
 
+    /** Xem hồ sơ của tôi. */
     @GetMapping("/me")
     public ApiResponse<UserResponse> getMyProfile() {
         UserResponse response = userService.getMyProfile();
@@ -51,6 +57,7 @@ public class UserController {
                 .build();
     }
 
+    /** Cập nhật hồ sơ. */
     @PutMapping("/me")
     public ApiResponse<UserResponse> updateProfile(@Valid @RequestBody UserUpdateRequest request) {
         UserResponse response = userService.updateProfile(request);
@@ -60,6 +67,7 @@ public class UserController {
                 .build();
     }
 
+    /** Lấy chữ ký tải ảnh đại diện. */
     @PostMapping("/me/avatar/signature")
     public ApiResponse<CloudinaryUploadSignatureResponse> createProfileAvatarUploadSignature() {
         CloudinaryUploadSignatureResponse response = userService.createProfileAvatarUploadSignature();
@@ -68,6 +76,7 @@ public class UserController {
                 .build();
     }
 
+    /** Lưu URL ảnh đại diện. */
     @PutMapping("/me/avatar")
     public ApiResponse<UserResponse> updateProfileAvatarUrl(@Valid @RequestBody AvatarUrlRequest request) {
         UserResponse response = userService.updateProfileAvatarUrl(request);
@@ -77,6 +86,7 @@ public class UserController {
                 .build();
     }
 
+    /** Lưu kết quả khảo sát ban đầu. */
     @PostMapping("/onboarding")
     public ApiResponse<UserResponse> completeOnboarding(@Valid @RequestBody OnboardingRequest request) {
         UserResponse response = learnerProfile.completeOnboarding(request);
@@ -86,6 +96,7 @@ public class UserController {
                 .build();
     }
 
+    /** Xem cài đặt. */
     @GetMapping("/settings")
     public ApiResponse<UserResponse> getSettings() {
         UserResponse response = userService.getMyProfile();
@@ -94,6 +105,7 @@ public class UserController {
                 .build();
     }
 
+    /** Cập nhật cài đặt. */
     @PutMapping("/settings")
     public ApiResponse<UserResponse> updateSettings(@RequestBody UserSettingsRequest request) {
         UserResponse response = learnerProfile.updateUserSettings(request);
@@ -103,6 +115,7 @@ public class UserController {
                 .build();
     }
 
+    /** Xem tiến độ học (XP, chuỗi ngày, cấp độ). */
     @GetMapping("/progress/summary")
     public ApiResponse<UserProgressResponse> getUserProgress() {
         UserProgressResponse response = learnerProfile.getUserProgress();
@@ -111,11 +124,13 @@ public class UserController {
                 .build();
     }
 
+    /** Tổng quan học tập. */
     @GetMapping("/learning-overview")
     public ApiResponse<UserProgressResponse> getLearningOverview() {
         return getUserProgress();
     }
 
+    /** Danh sách thành tích. */
     @GetMapping("/achievements")
     public ApiResponse<List<BadgeResponse>> getUserAchievements() {
         List<BadgeResponse> response = learnerProfile.getUserBadges();
@@ -124,6 +139,7 @@ public class UserController {
                 .build();
     }
 
+    /** Dùng vật phẩm giữ chuỗi ngày. */
     @PostMapping("/streak-freeze/equip")
     public ApiResponse<UserProgressResponse> equipStreakFreeze() {
         UserProgressResponse response = learnerProfile.equipStreakFreeze();
@@ -133,6 +149,7 @@ public class UserController {
                 .build();
     }
 
+    /** Danh sách thông báo. */
     @GetMapping("/notifications")
     public ApiResponse<List<NotificationResponse>> getNotifications() {
         List<NotificationResponse> response = notificationService.getUserNotifications();
@@ -141,6 +158,7 @@ public class UserController {
                 .build();
     }
 
+    /** Đánh dấu một thông báo đã đọc. */
     @PutMapping("/notifications/{id}/read")
     public ApiResponse<Void> markNotificationAsRead(@PathVariable("id") Long id) {
         notificationService.markAsRead(id);
@@ -149,6 +167,7 @@ public class UserController {
                 .build();
     }
 
+    /** Đánh dấu tất cả đã đọc. */
     @PutMapping("/notifications/read-all")
     public ApiResponse<Void> markAllNotificationsAsRead() {
         notificationService.markAllAsRead();
@@ -157,6 +176,7 @@ public class UserController {
                 .build();
     }
 
+    /** Đổi mật khẩu. */
     @PutMapping("/change-password")
     public ApiResponse<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         userService.changePassword(request);
@@ -165,6 +185,7 @@ public class UserController {
                 .build();
     }
 
+    /** Danh sách tất cả người dùng (admin). */
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<UserResponse>> getAllUsers() {

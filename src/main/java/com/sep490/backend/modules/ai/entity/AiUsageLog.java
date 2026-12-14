@@ -8,6 +8,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Bảng ghi lượt dùng AI.
+ */
 @Entity
 @Table(name = "ai_usage_logs")
 @Getter

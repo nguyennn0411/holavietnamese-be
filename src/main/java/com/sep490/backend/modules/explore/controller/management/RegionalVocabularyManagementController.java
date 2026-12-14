@@ -18,6 +18,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API quản trị từ vựng vùng miền: tạo, sửa, duyệt, lưu trữ.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/api/admin/regional-language", "/api/content/regional-language"})

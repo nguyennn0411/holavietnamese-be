@@ -5,6 +5,9 @@ import lombok.experimental.FieldDefaults;
 
 import java.util.Set;
 
+/**
+ * Kết quả đăng nhập (token, thông tin người dùng).
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

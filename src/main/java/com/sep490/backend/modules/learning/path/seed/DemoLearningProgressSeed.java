@@ -1,3 +1,6 @@
+/**
+ * Tạo dữ liệu tiến độ học mẫu cho tài khoản demo.
+ */
 package com.sep490.backend.modules.learning.path.seed;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -28,6 +31,7 @@ public class DemoLearningProgressSeed {
   private final QuizService quizzes;
   private final QuestionScoring scoring;
 
+  /** Chạy tạo dữ liệu. */
   @Transactional
   public boolean seed() {
     var owned = db.rows("SELECT s.user_id,s.status FROM demo_learning_seed_state s JOIN users u ON u.id=s.user_id "

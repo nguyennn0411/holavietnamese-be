@@ -9,6 +9,9 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+/**
+ * Dữ liệu tạo/sửa từ trong kho.
+ */
 public record VocabularyRequest(
         @NotBlank @Size(max = 200) String word,
         @Size(max = 200) String pronunciation,

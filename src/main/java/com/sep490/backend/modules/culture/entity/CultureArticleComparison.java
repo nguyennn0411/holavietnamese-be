@@ -13,6 +13,9 @@ import java.time.Instant;
 @Table(
         name = "culture_article_comparisons",
         uniqueConstraints = {
+/**
+ * Bảng so sánh văn hóa của bài.
+ */
             @UniqueConstraint(
                     name = "uk_culture_article_comparisons_pair",
                     columnNames = {"article_id", "compared_article_id"})

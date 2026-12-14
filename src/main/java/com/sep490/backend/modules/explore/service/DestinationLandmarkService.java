@@ -17,6 +17,9 @@ import java.text.Normalizer;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ địa danh của điểm đến.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -27,6 +30,7 @@ public class DestinationLandmarkService {
 
     private final DestinationLandmarkRepository repository;
 
+    /** Danh sách địa danh. */
     public List<DestinationLandmarkResponse> listByDestinationId(Long destinationId) {
         return repository.findByDestinationIdOrderByDisplayOrderAscIdAsc(destinationId).stream()
                 .map(DestinationLandmarkService::toResponse)
@@ -178,6 +182,7 @@ public class DestinationLandmarkService {
         }
     }
 
+    /** Entity → DTO. */
     public static DestinationLandmarkResponse toResponse(DestinationLandmark entity) {
         return new DestinationLandmarkResponse(
                 entity.getId(),

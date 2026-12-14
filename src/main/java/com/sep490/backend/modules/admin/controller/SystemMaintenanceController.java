@@ -8,12 +8,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * API công khai: trạng thái bảo trì.
+ */
 @RestController
 @RequestMapping("/api/system")
 @RequiredArgsConstructor
 public class SystemMaintenanceController {
     private final SystemMaintenanceService maintenance;
 
+    /** Lấy trạng thái bảo trì. */
     @GetMapping("/maintenance")
     public ApiResponse<MaintenanceStatusResponse> status() {
         return ApiResponse.<MaintenanceStatusResponse>builder().result(maintenance.status()).build();

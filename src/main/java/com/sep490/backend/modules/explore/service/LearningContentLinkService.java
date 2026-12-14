@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Nghiệp vụ liên kết nội dung học (xem và thay liên kết).
+ */
 @Service
 @Transactional(readOnly = true)
 public class LearningContentLinkService {
@@ -40,6 +43,7 @@ public class LearningContentLinkService {
         this(jdbc, null);
     }
 
+    /** Liên kết của điểm đến. */
     public LearningContentLinksResponse findDestinationLinks(long destinationId) {
         requireExists("destinations", destinationId, "Destination");
         return new LearningContentLinksResponse(
@@ -51,6 +55,7 @@ public class LearningContentLinkService {
                 List.of());
     }
 
+    /** Thay liên kết của điểm đến. */
     @Transactional
     public LearningContentLinksResponse replaceDestinationLinks(
             long destinationId, LearningContentLinksRequest request) {
@@ -73,6 +78,7 @@ public class LearningContentLinkService {
         return findDestinationLinks(destinationId);
     }
 
+    /** Liên kết của bài học. */
     public LearningContentLinksResponse findLessonLinks(long lessonId) {
         requireExists("lessons", lessonId, "Lesson");
         var vocabularyLinks =
@@ -102,6 +108,7 @@ public class LearningContentLinkService {
                         lessonId));
     }
 
+    /** Thay liên kết của bài học. */
     @Transactional
     public LearningContentLinksResponse replaceLessonLinks(
             long lessonId, LearningContentLinksRequest request) {

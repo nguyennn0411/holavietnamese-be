@@ -1,3 +1,6 @@
+/**
+ * Các sheet trong file Excel khóa học và quy tắc cột.
+ */
 package com.sep490.backend.modules.learning.importing.enums;
 
 import java.util.*;
@@ -45,12 +48,15 @@ public enum ImportSheet {
         this.parent = parent; this.reference = reference;
         this.columns = List.of(columns.split(",")); this.required = Set.of(required.split(","));
     }
+    /** Khóa có phạm vi theo cha không. */
     public boolean scopedKey() {
         return this == VOCABULARY || this == DIALOGUE_LINES || this == DRILLS || this == OPTIONS;
     }
+    /** Cột kiểu số. */
     public static boolean numeric(String column) {
         return Set.of("sort_order", "estimated_minutes", "estimated_hours").contains(column);
     }
+    /** Độ dài tối đa của cột. */
     public static int maxLength(String column) {
         if (column.endsWith("_code") || column.equals("code")) return 80;
         if (column.startsWith("title_") || column.equals("word") || column.equals("speaker")) return 200;

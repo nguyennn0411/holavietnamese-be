@@ -17,6 +17,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API bài kiểm tra: ngân hàng câu hỏi, soạn bài kiểm tra (quản trị) và làm bài (học viên).
+ */
 @RestController
 @RequiredArgsConstructor
 public class QuizController {
@@ -56,6 +59,7 @@ public class QuizController {
     } else workflow.assertCanEdit(ContentStore.id(quiz, "courseId"), user);
   }
 
+  /** --- Ngân hàng câu hỏi --- */
   @GetMapping({"/api/admin/questions", "/api/content/questions"})
   public Object questions(@RequestParam Map<String, String> p, @AuthenticationPrincipal LearnerPrincipal user) {
     return questions.listForEditor(p, workflow.isAdmin(user) ? null : user.id());
@@ -91,6 +95,7 @@ public class QuizController {
     return editQuestion(id, r, user);
   }
 
+  /** --- Soạn bài kiểm tra --- */
   @GetMapping({"/api/admin/quizzes", "/api/content/quizzes"})
   public Object quizzes(@RequestParam Map<String, String> p, @AuthenticationPrincipal LearnerPrincipal user) {
     return quizzes.listForEditor(p, workflow.isAdmin(user) ? null : user.id());
@@ -157,6 +162,7 @@ public class QuizController {
     quizzes.reorder(id, r.ids());
   }
 
+  /** --- Thống kê lượt làm --- */
   @GetMapping({"/api/admin/quiz-attempts", "/api/content/quiz-attempts"})
   @PreAuthorize("hasRole('ADMIN')")
   public Object attempts(@RequestParam Map<String, String> p) {
@@ -175,6 +181,7 @@ public class QuizController {
     return quizzes.analytics(id);
   }
 
+  /** --- Học viên làm bài: xem, bắt đầu, làm lại, bỏ, trả lời, nộp, kết quả --- */
   @GetMapping("/api/quizzes/{id}")
   public Object quiz(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
     return quizzes.detail(id, false, u != null ? u.id() : null);

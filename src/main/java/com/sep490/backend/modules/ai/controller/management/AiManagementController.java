@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * API quản trị AI: cài đặt, thống kê, kịch bản (soạn, duyệt, yêu cầu sửa, xóa), phản hồi.
+ */
 @RestController
 @RequestMapping({"/api/admin/ai", "/api/content/ai"})
 @RequiredArgsConstructor
@@ -31,6 +34,7 @@ public class AiManagementController {
 
     // --- AI SETTINGS (UC-107, Admin Only) ---
 
+    /** Xem cài đặt AI. */
     @GetMapping("/settings")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiSettingResponse> getSettings() {
@@ -40,6 +44,7 @@ public class AiManagementController {
                 .build();
     }
 
+    /** Cập nhật cài đặt AI. */
     @PutMapping("/settings")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiSettingResponse> updateSettings(@Valid @RequestBody AiSettingUpdateRequest request) {
@@ -52,6 +57,7 @@ public class AiManagementController {
 
     // --- AI USAGE STATS (UC-108, Admin Only) ---
 
+    /** Thống kê lượt dùng. */
     @GetMapping("/usage")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<AiUsageStatsResponse> getUsageStats() {
@@ -63,6 +69,7 @@ public class AiManagementController {
 
     // --- AI SCENARIOS AUTHORING (Content Creator) & REVIEW (Admin) ---
 
+    /** --- Kịch bản --- */
     @GetMapping("/scenarios")
     public ApiResponse<List<AiScenarioResponse>> getAllScenarios(@AuthenticationPrincipal LearnerPrincipal actor) {
         List<AiScenarioResponse> response = AiManagementService.getAllScenarios(actor);
@@ -176,6 +183,7 @@ public class AiManagementController {
 
     // --- AI REVIEWS & QUALITY AUDIT (Admin Only) ---
 
+    /** --- Phản hồi về AI --- */
     @GetMapping("/reviews")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<AiReviewResponse>> getReviews() {

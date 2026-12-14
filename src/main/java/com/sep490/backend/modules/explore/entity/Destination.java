@@ -18,6 +18,9 @@ import java.time.Instant;
 @Table(
         name = "destinations",
         uniqueConstraints = {
+/**
+ * Bảng điểm đến (địa điểm du lịch/văn hóa).
+ */
             @UniqueConstraint(name = "uk_destinations_slug", columnNames = "slug")
         })
 @Getter

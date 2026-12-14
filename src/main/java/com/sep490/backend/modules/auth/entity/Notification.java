@@ -14,6 +14,9 @@ import java.time.LocalDateTime;
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_notification_user_event",
                 columnNames = {"user_id", "event_key"}))
+/**
+ * Bảng thông báo của người dùng.
+ */
 public class Notification {
 
     @Id

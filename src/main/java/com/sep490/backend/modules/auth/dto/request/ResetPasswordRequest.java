@@ -6,6 +6,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Dữ liệu đặt lại mật khẩu (email, OTP, mật khẩu mới).
+ */
 @Getter
 @Setter
 public class ResetPasswordRequest {

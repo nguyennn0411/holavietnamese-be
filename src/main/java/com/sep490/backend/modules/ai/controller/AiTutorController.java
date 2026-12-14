@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * API gia sư AI và hội thoại nhập vai.
+ */
 @RestController
 @RequestMapping("/api/ai")
 @RequiredArgsConstructor
@@ -30,6 +33,7 @@ public class AiTutorController {
     AiTutorService aiTutorService;
     AiRoleplayService aiRoleplayService;
 
+    /** Trạng thái AI (đã cấu hình chưa). */
     @GetMapping("/status")
     public ApiResponse<Map<String, Object>> getStatus() {
         Map<String, Object> status = aiTutorService.getAiStatus();
@@ -38,6 +42,7 @@ public class AiTutorController {
                 .build();
     }
 
+    /** AI bổ sung thông tin cho từ vựng. */
     @PostMapping("/vocabulary/enrich")
     public ApiResponse<AiVocabularyEnrichmentResponse> enrichVocabulary(
             @Valid @RequestBody AiVocabularyEnrichmentRequest request
@@ -48,6 +53,7 @@ public class AiTutorController {
                 .build();
     }
 
+    /** Cấu hình khóa API. */
     @PostMapping("/configure-key")
     public ApiResponse<Map<String, Object>> configureApiKey(@RequestBody Map<String, String> request) {
         String apiKey = request.get("apiKey");
@@ -61,6 +67,7 @@ public class AiTutorController {
 
     // --- AI TUTOR (UC-099, UC-100, UC-101, UC-102, UC-103) ---
 
+    /** --- Phiên gia sư: tạo, danh sách, chi tiết, sửa, xóa, gửi tin, kết thúc --- */
     @PostMapping("/sessions")
     public ApiResponse<AiSessionResponse> createSession(@Valid @RequestBody AiSessionCreateRequest request) {
         AiSessionResponse response = aiTutorService.createSession(request);
@@ -127,6 +134,7 @@ public class AiTutorController {
                 .build();
     }
 
+    /** Gửi phản hồi về câu trả lời AI. */
     @PostMapping("/reviews")
     public ApiResponse<AiReviewResponse> submitReview(@Valid @RequestBody AiReviewCreateRequest request) {
         AiReviewResponse response = aiTutorService.submitReview(request);
@@ -138,6 +146,7 @@ public class AiTutorController {
 
     // --- AI ROLEPLAY (UC-104, UC-105, UC-106) ---
 
+    /** --- Nhập vai: danh sách kịch bản, chi tiết, bắt đầu, gửi tin, chấm, dịch --- */
     @GetMapping("/scenarios")
     public ApiResponse<List<AiScenarioResponse>> getScenarios() {
         List<AiScenarioResponse> response = aiRoleplayService.getActiveScenarios();

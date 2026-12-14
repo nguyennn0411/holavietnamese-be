@@ -6,6 +6,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Dữ liệu tạo phiên AI.
+ */
 @Data
 @Builder
 @NoArgsConstructor

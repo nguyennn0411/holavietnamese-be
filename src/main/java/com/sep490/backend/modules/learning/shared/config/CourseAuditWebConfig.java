@@ -6,12 +6,16 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Đăng ký interceptor ghi nhật ký thao tác nội dung học.
+ */
 @Configuration
 @RequiredArgsConstructor
 public class CourseAuditWebConfig implements WebMvcConfigurer {
 
     private final CourseAuditInterceptor courseAuditInterceptor;
 
+    /** Gắn interceptor. */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(courseAuditInterceptor)

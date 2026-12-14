@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Token Google gửi lên khi đăng nhập bằng Google.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

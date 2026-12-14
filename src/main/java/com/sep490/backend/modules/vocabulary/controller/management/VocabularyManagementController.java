@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * API quản trị kho từ vựng: tạo, sửa, gửi duyệt, duyệt (cả hàng loạt), lưu trữ.
+ */
 @RestController
 @RequestMapping({"/api/admin/vocabulary", "/api/content/vocabulary"})
 @RequiredArgsConstructor

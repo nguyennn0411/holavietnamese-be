@@ -9,6 +9,9 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.*;
 
+/**
+ * Truy vấn sổ tay.
+ */
 public interface VocabularyNotebookRepository
         extends JpaRepository<VocabularyNotebookEntry, Long>, VocabularyProgressReader {
 

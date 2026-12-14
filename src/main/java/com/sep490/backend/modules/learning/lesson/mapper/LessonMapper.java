@@ -6,6 +6,9 @@ import com.sep490.backend.modules.learning.progress.entity.LessonProgressJpaEnti
 
 
 
+/**
+ * Chuyển entity bài học → model.
+ */
 public final class LessonMapper {
     private LessonMapper() {}
     public static Lesson toDomain(LessonJpaEntity e) { return new Lesson(e.getId(), e.getCourse().getId(), e.getTitle(), e.getDescription(), e.getLessonOrder(), e.getContent(), e.getVideoUrl(), e.getAudioUrl(), e.getEstimatedDuration(), e.isPublished()); }

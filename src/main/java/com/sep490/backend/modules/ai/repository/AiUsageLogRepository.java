@@ -9,6 +9,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Truy vấn và thống kê lượt dùng AI.
+ */
 @Repository
 public interface AiUsageLogRepository extends JpaRepository<AiUsageLog, String> {
     List<AiUsageLog> findTop50ByOrderByCreatedAtDesc();

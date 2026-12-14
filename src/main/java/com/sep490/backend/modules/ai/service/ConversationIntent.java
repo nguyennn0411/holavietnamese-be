@@ -1,3 +1,6 @@
+/**
+ * Ý định của tin nhắn (hỏi nghĩa, sửa ngữ pháp, chào hỏi…).
+ */
 package com.sep490.backend.modules.ai.service;
 
 /**

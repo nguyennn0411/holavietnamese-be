@@ -5,6 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Các bước nhập gói khóa học trong giao dịch CSDL.
+ */
 @Service
 @RequiredArgsConstructor
 public class CoursePackageImportTransaction {
@@ -16,11 +19,13 @@ public class CoursePackageImportTransaction {
   private final CoursePackageMediaRepair repair;
   private final CoursePackagePublisher publisher;
 
+  /** Nhập thành bản nháp. */
   @Transactional
   public long importDraft(String name, String checksum, CoursePackageMediaProcessor.Prepared prepared, String filename, long author) throws Exception {
     return importPackage(name, checksum, prepared, filename, author, false);
   }
 
+  /** Nhập gói. */
   @Transactional
   public long importPackage(String name, String checksum, CoursePackageMediaProcessor.Prepared prepared, String filename, long author, boolean autoPublish) throws Exception {
     var result = workbooks.importDraft(prepared.workbook(), filename, author);
@@ -33,6 +38,7 @@ public class CoursePackageImportTransaction {
     return courseId;
   }
 
+  /** Nhận khóa học có sẵn và đồng bộ. */
   @Transactional
   public void adoptAndSync(String name, String checksum, long courseId, CoursePackageMediaProcessor.Prepared prepared, long author, boolean autoPublish) throws Exception {
     entityMap.bootstrapExisting(name, courseId, prepared.workbook());
@@ -46,6 +52,7 @@ public class CoursePackageImportTransaction {
         name, checksum, courseId, status);
   }
 
+  /** Ghi thông tin media. */
   public void recordMedia(String name, CoursePackageMediaProcessor.Prepared prepared) {
     var current = new java.util.HashSet<String>();
     for (var item : prepared.media()) {
@@ -67,11 +74,13 @@ public class CoursePackageImportTransaction {
     }
   }
 
+  /** Cập nhật bản nháp. */
   @Transactional
   public void updateDraft(String name, String checksum, long courseId, CoursePackageMediaProcessor.Prepared prepared, long author) throws Exception {
     updateCourse(name, checksum, courseId, prepared, author, false);
   }
 
+  /** Cập nhật khóa học. */
   @Transactional
   public void updateCourse(String name, String checksum, long courseId, CoursePackageMediaProcessor.Prepared prepared, long author, boolean autoPublish) throws Exception {
     entityMap.bootstrapExisting(name, courseId, prepared.workbook());
@@ -83,11 +92,13 @@ public class CoursePackageImportTransaction {
         checksum, status, name, courseId);
   }
 
+  /** Sửa media còn chờ. */
   @Transactional
   public int repairPending(String name, long courseId, CoursePackageMediaProcessor.Prepared prepared) throws Exception {
     return repairAndPublish(name, courseId, prepared, false);
   }
 
+  /** Sửa media rồi xuất bản. */
   @Transactional
   public int repairAndPublish(String name, long courseId, CoursePackageMediaProcessor.Prepared prepared, boolean autoPublish) throws Exception {
     entityMap.bootstrapExisting(name, courseId, prepared.workbook());

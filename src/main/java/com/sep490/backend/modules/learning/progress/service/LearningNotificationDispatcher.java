@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+/**
+ * Nhận sự kiện học tập và chuyển cho bộ xử lý thông báo.
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -19,6 +22,7 @@ public class LearningNotificationDispatcher {
     private final LearningNotificationProcessor processor;
     private final NotificationProperties properties;
 
+    /** Xử lý sự kiện. */
     @TransactionalEventListener(
             phase = TransactionPhase.AFTER_COMMIT,
             fallbackExecution = true)

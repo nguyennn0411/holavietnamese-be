@@ -18,6 +18,9 @@ import java.util.List;
 @Table(
         name = "vocabulary_meanings",
         indexes = {
+/**
+ * Bảng nghĩa của từ.
+ */
             @Index(name = "idx_vocabulary_meanings_vocabulary", columnList = "vocabulary_id"),
             @Index(name = "idx_vocabulary_meanings_translation", columnList = "translation_en")
         })

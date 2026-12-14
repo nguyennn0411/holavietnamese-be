@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Dữ liệu thông tin điểm đến.
+ */
 public record DestinationRequest(
         @NotBlank @Size(max = 150) String nameVi,
         @NotBlank @Size(max = 150) String nameEn,

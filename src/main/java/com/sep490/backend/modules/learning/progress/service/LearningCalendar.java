@@ -1,3 +1,6 @@
+/**
+ * Lịch học: xác định "hôm nay" theo múi giờ Việt Nam.
+ */
 package com.sep490.backend.modules.learning.progress.service;
 
 import com.sep490.backend.common.notification.NotificationProperties;
@@ -18,6 +21,7 @@ public class LearningCalendar {
     private final Clock clock;
     private final NotificationProperties properties;
 
+    /** Ngày hôm nay. */
     public LocalDate today() {
         return LocalDate.ofInstant(clock.instant(), zone());
     }

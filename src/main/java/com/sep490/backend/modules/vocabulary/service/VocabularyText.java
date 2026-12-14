@@ -5,6 +5,9 @@ import com.sep490.backend.modules.vocabulary.dto.response.VocabularyMeaningRespo
 import java.text.Normalizer;
 import java.util.Locale;
 
+/**
+ * Hàm chuẩn hóa văn bản từ vựng (khoảng trắng, chữ thường…).
+ */
 public final class VocabularyText {
     private VocabularyText() {}
 

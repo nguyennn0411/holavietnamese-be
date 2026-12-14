@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * API điểm đến cho học viên (danh sách, chi tiết theo id/slug).
+ */
 @RestController
 @RequestMapping("/api/destinations")
 @RequiredArgsConstructor

@@ -1,3 +1,6 @@
+/**
+ * Cổng tra số từ vựng đến hạn ôn (dùng cho thông báo nhắc ôn tập).
+ */
 package com.sep490.backend.common.notification;
 
 import java.util.Optional;

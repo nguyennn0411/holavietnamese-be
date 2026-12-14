@@ -1,3 +1,6 @@
+/**
+ * Tên các quyền (permission) dùng trong khu quản lý nội dung.
+ */
 package com.sep490.backend.common.security;
 
 /** Authorities used by the Vocabulary and Explore content-management APIs. */

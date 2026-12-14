@@ -6,6 +6,9 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Từ vựng vùng miền trả về FE.
+ */
 public record RegionalVocabularyResponse(
         Long id,
         Long vocabularyId,
@@ -23,6 +26,7 @@ public record RegionalVocabularyResponse(
         VocabularyStatus status,
         Instant createdAt,
         Instant updatedAt) {
+    /** So sánh từ chuẩn với các biến thể. */
     public record Comparison(
             Long vocabularyId, String word, List<RegionalVocabularyResponse> variants) {}
 }

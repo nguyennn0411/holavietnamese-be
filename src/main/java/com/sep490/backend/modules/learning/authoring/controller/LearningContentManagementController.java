@@ -16,6 +16,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API soạn nội dung học: khóa học, chương, bài học, hoạt động; gửi duyệt, duyệt, yêu cầu sửa.
+ */
 @RestController
 @RequestMapping({"/api/admin", "/api/content"})
 @RequiredArgsConstructor
@@ -25,11 +28,13 @@ public class LearningContentManagementController {
   private final ActivityService activities;
   private final CourseReviewService workflow;
 
+  /** Danh sách khóa học. */
   @GetMapping("/courses")
   public Object list(@RequestParam Map<String, String> p, @AuthenticationPrincipal LearnerPrincipal u) {
     return courses.listForEditor(p, u.id(), workflow.isAdmin(u));
   }
 
+  /** Tạo khóa học. */
   @PostMapping("/courses")
   @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Object create(
@@ -37,12 +42,14 @@ public class LearningContentManagementController {
     return courses.detail(courses.create(r, u.id()), null, true);
   }
 
+  /** Chi tiết khóa học. */
   @GetMapping("/courses/{id}")
   public Object detail(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
     workflow.assertCanView(id,u);
     return courses.detail(id, null, true);
   }
 
+  /** Kiểm tra khóa học đủ điều kiện gửi duyệt chưa. */
   @GetMapping("/courses/{id}/readiness")
   public Object readiness(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
     workflow.assertCanView(id,u);
@@ -50,6 +57,7 @@ public class LearningContentManagementController {
     return Map.of("ready", issues.isEmpty(), "issues", issues);
   }
 
+  /** Sửa khóa học. */
   @PutMapping("/courses/{id}")
   public Object edit(@PathVariable long id, @Valid @RequestBody ContentRequests.Course r,
       @AuthenticationPrincipal LearnerPrincipal u) {
@@ -58,6 +66,7 @@ public class LearningContentManagementController {
     return courses.detail(id,null,true);
   }
 
+  /** Đổi trạng thái khóa học. */
   @PatchMapping("/courses/{id}/status")
   @PreAuthorize("hasRole('ADMIN')")
   public Object status(@PathVariable long id, @Valid @RequestBody ContentRequests.Status r,
@@ -67,6 +76,7 @@ public class LearningContentManagementController {
     return courses.detail(id,null,true);
   }
 
+  /** Gửi duyệt. */
   @PostMapping("/courses/{id}/submit")
   @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Object submit(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal u) {
@@ -74,6 +84,7 @@ public class LearningContentManagementController {
     return courses.detail(id,null,true);
   }
 
+  /** Gắn bài kiểm tra cuối khóa. */
   @PatchMapping("/courses/{id}/final-assessment")
   public Object finalAssessment(@PathVariable long id,
       @Valid @RequestBody ContentRequests.FinalAssessment r,
@@ -83,6 +94,7 @@ public class LearningContentManagementController {
     return courses.detail(id,null,true);
   }
 
+  /** Duyệt khóa học. */
   @PostMapping("/courses/{id}/review")
   @PreAuthorize("hasRole('ADMIN')")
   public Object review(@PathVariable long id, @Valid @RequestBody ContentRequests.CourseReview r,
@@ -91,6 +103,7 @@ public class LearningContentManagementController {
     return courses.detail(id,null,true);
   }
 
+  /** Yêu cầu sửa khóa học đã xuất bản. */
   @PostMapping("/courses/{id}/edit-request")
   @PreAuthorize("hasRole('CONTENT_CREATOR')")
   public Object requestEdit(@PathVariable long id,
@@ -100,6 +113,7 @@ public class LearningContentManagementController {
     return courses.detail(id, null, true);
   }
 
+  /** Duyệt yêu cầu sửa. */
   @PostMapping("/courses/{id}/edit-request/review")
   @PreAuthorize("hasRole('ADMIN')")
   public Object reviewEditRequest(@PathVariable long id,
@@ -109,6 +123,7 @@ public class LearningContentManagementController {
     return courses.detail(id, null, true);
   }
 
+  /** --- Chương (module): thêm, sửa, xóa, sắp xếp --- */
   @PostMapping("/courses/{id}/modules")
   public Object module(@PathVariable long id, @Valid @RequestBody ContentRequests.Module r,
       @AuthenticationPrincipal LearnerPrincipal u) {
@@ -136,6 +151,7 @@ public class LearningContentManagementController {
     courses.reorderModules(id, r.ids());
   }
 
+  /** --- Bài học: danh sách, chi tiết, xem trước, thêm, sửa, đổi trạng thái, sắp xếp --- */
   @GetMapping("/lessons")
   public Object lessons(@RequestParam Map<String, String> p, @AuthenticationPrincipal LearnerPrincipal u) {
     return courses.lessonsForEditor(p,u.id(),workflow.isAdmin(u));
@@ -187,6 +203,7 @@ public class LearningContentManagementController {
     courses.reorderLessons(id, r.ids());
   }
 
+  /** --- Hoạt động: thêm, sửa, xóa, sắp xếp --- */
   @PostMapping("/lessons/{id}/activities")
   public Object addActivity(@PathVariable long id, @Valid @RequestBody ContentRequests.Activity r,
       @AuthenticationPrincipal LearnerPrincipal u) {

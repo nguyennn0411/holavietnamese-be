@@ -10,12 +10,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Tìm nội dung liên quan giữa bài học, điểm đến, văn hóa và từ vựng.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class LearnerLearningContextService {
     private final JdbcTemplate jdbc;
 
+    /** Ngữ cảnh của bài học. */
     public Map<String, Object> forLesson(long lessonId) {
         var result = new LinkedHashMap<String, Object>();
         result.put(
@@ -36,6 +40,7 @@ public class LearnerLearningContextService {
         return result;
     }
 
+    /** Bài học liên quan tới điểm đến. */
     public List<Map<String, Object>> lessonsForDestination(long destinationId) {
         return jdbc.queryForList(
                 "SELECT l.id lessonId,l.title lessonTitle,c.id courseId,c.title courseTitle,c.level FROM destination_lessons x JOIN lessons l ON l.id=x.lesson_id JOIN courses c ON c.id=l.course_id WHERE x.destination_id=? AND l.published=TRUE AND c.status='PUBLISHED' ORDER BY x.display_order,x.id",
@@ -61,6 +66,7 @@ public class LearnerLearningContextService {
         return jdbc.queryForList(sql, destinationId);
     }
 
+    /** Bài học liên quan tới bài văn hóa. */
     public List<Map<String, Object>> lessonsForCulture(String cultureId) {
         return jdbc.queryForList(
                 "SELECT l.id lessonId,l.title lessonTitle,c.id courseId,c.title courseTitle,c.level FROM lesson_culture_articles x JOIN lessons l ON l.id=x.lesson_id JOIN courses c ON c.id=l.course_id WHERE x.culture_article_id=? AND l.published=TRUE AND c.status='PUBLISHED' ORDER BY x.display_order,x.id",
@@ -75,12 +81,14 @@ public class LearnerLearningContextService {
                 "culture_articles", cultureId);
     }
 
+    /** Từ vựng của bài văn hóa. */
     public List<Map<String, Object>> vocabularyForCulture(String cultureId) {
         return jdbc.queryForList(
                 "SELECT DISTINCT v.id,v.word,v.pronunciation,v.part_of_speech partOfSpeech,v.cefr_level cefrLevel,v.topic,(SELECT COALESCE(m.definition_vi,m.translation_en,m.definition_en) FROM vocabulary_meanings m WHERE m.vocabulary_id=v.id ORDER BY m.display_order,m.id LIMIT 1) meaning FROM lesson_culture_articles lc JOIN lessons l ON l.id=lc.lesson_id JOIN courses c ON c.id=l.course_id JOIN lesson_vocabularies lv ON lv.lesson_id=l.id JOIN vocabularies v ON v.id=lv.vocabulary_id WHERE lc.culture_article_id=? AND l.published=TRUE AND c.status='PUBLISHED' AND v.status='PUBLISHED' ORDER BY v.word",
                 cultureId);
     }
 
+    /** Bài học chứa từ vựng. */
     public List<Map<String, Object>> lessonsForVocabulary(long vocabularyId) {
         return jdbc.queryForList(
                 "SELECT l.id lessonId,l.title lessonTitle,c.id courseId,c.title courseTitle,c.level FROM lesson_vocabularies x JOIN lessons l ON l.id=x.lesson_id JOIN courses c ON c.id=l.course_id WHERE x.vocabulary_id=? AND l.published=TRUE AND c.status='PUBLISHED' ORDER BY x.display_order,x.id",

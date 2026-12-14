@@ -8,6 +8,9 @@ import com.sep490.backend.modules.auth.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.Instant;
+/**
+ * Bảng đăng ký khóa học.
+ */
 @Entity @Table(name = "enrollments", uniqueConstraints = @UniqueConstraint(name = "uk_enrollment_user_course", columnNames = {"user_id", "course_id"}))
 @Getter @Setter @NoArgsConstructor
 public class EnrollmentJpaEntity {

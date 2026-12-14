@@ -18,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Nghiệp vụ quản trị kho từ vựng (vòng đời duyệt).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -358,6 +361,7 @@ public class VocabularyManagementService {
                 .map(VocabularyMapper::toResponse);
     }
 
+    /** Tìm kiếm có phân trang. */
     public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
             String keyword,
             VocabularyStatus status,

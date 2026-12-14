@@ -1,3 +1,6 @@
+/**
+ * Yêu cầu duyệt nội dung: đồng ý (APPROVE) hoặc từ chối (REJECT) kèm ghi chú.
+ */
 package com.sep490.backend.common.dto.request;
 
 import jakarta.validation.constraints.NotNull;

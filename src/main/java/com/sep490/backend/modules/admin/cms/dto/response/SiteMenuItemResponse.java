@@ -2,6 +2,9 @@ package com.sep490.backend.modules.admin.cms.dto.response;
 
 import com.sep490.backend.modules.admin.cms.entity.enums.SiteMenuPlacement;
 
+/**
+ * Mục menu trả về FE.
+ */
 public record SiteMenuItemResponse(
         Long id,
         String code,

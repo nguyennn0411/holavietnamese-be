@@ -26,6 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * API quản trị nội dung site: menu, banner, cờ tính năng (xem, tạo, sửa, bật/tắt, xóa).
+ */
 @RestController
 @RequestMapping("/api/admin/site-content")
 @PreAuthorize("hasRole('ADMIN')")
@@ -34,6 +37,7 @@ public class AdminSiteContentController {
 
     private final SiteContentService service;
 
+    /** --- Menu --- */
     @GetMapping("/menus")
     public ApiResponse<List<SiteMenuItemResponse>> getMenus() {
         return ApiResponse.success(service.getMenus());
@@ -72,6 +76,7 @@ public class AdminSiteContentController {
         return ApiResponse.success("Menu item deleted");
     }
 
+    /** --- Banner --- */
     @GetMapping("/banners")
     public ApiResponse<List<SiteBannerResponse>> getBanners() {
         return ApiResponse.success(service.getBanners());
@@ -110,6 +115,7 @@ public class AdminSiteContentController {
         return ApiResponse.success("Banner deleted");
     }
 
+    /** --- Cờ tính năng --- */
     @GetMapping("/features")
     public ApiResponse<List<SiteFeatureFlagResponse>> getFeatures() {
         return ApiResponse.success(service.getFeatures());

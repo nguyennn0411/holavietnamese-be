@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Truy vấn bài văn hóa.
+ */
 @Repository
 public interface CultureArticleRepository extends JpaRepository<CultureArticle, String>, JpaSpecificationExecutor<CultureArticle> {
 

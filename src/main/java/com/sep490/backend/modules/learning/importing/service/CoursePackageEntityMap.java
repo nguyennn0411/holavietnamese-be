@@ -1,3 +1,6 @@
+/**
+ * Lưu ánh xạ khóa trong gói khóa học ↔ id trong CSDL (để cập nhật đúng bản ghi).
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +16,7 @@ public class CoursePackageEntityMap {
   private final ContentStore db;
   private final ObjectMapper json;
 
+  /** Ghi ánh xạ cho khóa học mới nhập. */
   public void captureNew(String packageName,long courseId,byte[] bytes) throws Exception {
     var book=CoursePackageWorkbookRows.read(bytes,json);
     put(packageName,"COURSE",book.course().get("code"),courseId,null);
@@ -116,12 +120,14 @@ public class CoursePackageEntityMap {
     activities.forEach((k,v)->put(packageName,"ACTIVITY",k,v,null));
   }
 
+  /** Lấy ánh xạ theo loại. */
   public Map<String,Entity> entities(String packageName,String type) {
     Map<String,Entity> result=new HashMap<>();
     for(var row:db.rows("SELECT entity_key,entity_id,fingerprint FROM course_package_entities WHERE package_name=? AND entity_type=?",packageName,type))
       result.put((String)row.get("entityKey"),new Entity(id(row),(String)row.get("fingerprint")));
     return result;
   }
+  /** Thêm ánh xạ. */
   public void put(String packageName,String type,String key,long id,String fingerprint) {
     db.update("INSERT INTO course_package_entities(package_name,entity_type,entity_key,entity_id,fingerprint) VALUES(?,?,?,?,?)"
         +" ON DUPLICATE KEY UPDATE fingerprint=VALUES(fingerprint)",packageName,type,key,id,fingerprint);

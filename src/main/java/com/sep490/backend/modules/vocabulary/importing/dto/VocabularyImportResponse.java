@@ -3,6 +3,9 @@ package com.sep490.backend.modules.vocabulary.importing.dto;
 import java.time.Instant;
 import java.util.*;
 
+/**
+ * Kết quả một lần nhập (dòng, lỗi, tổng hợp).
+ */
 public record VocabularyImportResponse(
         String id,
         String module,
@@ -22,10 +25,13 @@ public record VocabularyImportResponse(
         List<Row> rows,
         List<Error> errors,
         Map<String, Object> summary) {
+    /** Một dòng. */
     public record Row(int rowNumber, Map<String, String> values) {}
 
+    /** Một lỗi. */
     public record Error(String sheet, int row, String column, String message) {}
 
+    /** Loại nội dung nhập. */
     public record Type(
             String id,
             String label,

@@ -5,6 +5,9 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 
 import jakarta.validation.constraints.*;
 
+/**
+ * Dữ liệu từ vựng vùng miền.
+ */
 public record RegionalVocabularyRequest(
         @NotNull @Positive Long vocabularyId,
         @NotNull VietnamRegion region,
@@ -18,6 +21,7 @@ public record RegionalVocabularyRequest(
         @Size(max = 2000) String usageNote,
         @Size(max = 2000) String usageNoteEn,
         VocabularyStatus status) {
+    /** Câu ví dụ có bản dịch hợp lệ không. */
     @AssertTrue(message = "Bản dịch ví dụ cần có câu ví dụ tiếng Việt.")
     public boolean isExampleTranslationValid() {
         return (exampleSentenceEn == null || exampleSentenceEn.isBlank())

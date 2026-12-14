@@ -11,6 +11,9 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * Dữ liệu cập nhật cài đặt AI.
+ */
 @Data
 @Builder
 @NoArgsConstructor

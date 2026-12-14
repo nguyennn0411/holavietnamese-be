@@ -13,6 +13,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 
+/**
+ * Bảng từ vựng vùng miền.
+ */
 @Entity
 @Table(
         name = "regional_vocabularies",

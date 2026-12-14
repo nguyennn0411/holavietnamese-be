@@ -6,6 +6,9 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Bảng tin nhắn trong phiên AI.
+ */
 @Entity
 @Table(name = "ai_messages")
 @Getter

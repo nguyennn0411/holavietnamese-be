@@ -30,6 +30,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ tiến độ người dùng: khảo sát ban đầu, cài đặt, XP, cấp độ, chuỗi ngày.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -44,6 +47,7 @@ public class UserProgressService {
     private final AchievementService achievementService;
     private final LearningCalendar calendar;
 
+    /** Lưu kết quả khảo sát ban đầu. */
     @Transactional
     public UserResponse completeOnboarding(OnboardingRequest request) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -80,6 +84,7 @@ public class UserProgressService {
         return mapToUserResponse(user);
     }
 
+    /** Cập nhật cài đặt. */
     @Transactional
     public UserResponse updateUserSettings(UserSettingsRequest request) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -108,6 +113,7 @@ public class UserProgressService {
         return mapToUserResponse(user);
     }
 
+    /** Tiến độ của tôi. */
     @Transactional(readOnly = true)
     public UserProgressResponse getUserProgress() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -117,6 +123,7 @@ public class UserProgressService {
         return buildUserProgressResponse(user);
     }
 
+    /** Dựng dữ liệu tiến độ. */
     public UserProgressResponse buildUserProgressResponse(User user) {
         List<XpTransaction> transactions = xpTransactionRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
         List<UserProgressResponse.XpHistoryItem> recentItems = transactions.stream()
@@ -300,6 +307,7 @@ public class UserProgressService {
         return rewardAmount;
     }
 
+    /** Dùng vật phẩm giữ chuỗi ngày. */
     @Transactional
     public UserProgressResponse equipStreakFreeze() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();

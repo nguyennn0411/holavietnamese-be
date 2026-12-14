@@ -14,6 +14,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Truy vấn thông báo (theo người dùng, chưa đọc, xóa thông báo cũ…).
+ */
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 

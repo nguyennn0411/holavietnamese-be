@@ -15,6 +15,9 @@ import org.springframework.stereotype.Component;
         name = "app.account.seed.enabled",
         havingValue = "true",
         matchIfMissing = true)
+/**
+ * Chạy tạo tài khoản mặc định khi ứng dụng khởi động.
+ */
 public class DefaultAccountSeedRunner implements CommandLineRunner {
 
     private final DefaultAccountSeed seed;

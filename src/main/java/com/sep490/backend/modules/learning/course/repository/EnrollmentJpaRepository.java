@@ -12,6 +12,9 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Truy vấn đăng ký.
+ */
 public interface EnrollmentJpaRepository extends JpaRepository<EnrollmentJpaEntity, Long> {
 
     List<EnrollmentJpaEntity> findByUserIdOrderByEnrolledAtDesc(Long userId);

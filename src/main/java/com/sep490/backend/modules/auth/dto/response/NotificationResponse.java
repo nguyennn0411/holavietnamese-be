@@ -4,6 +4,9 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Thông báo trả về FE.
+ */
 @Getter
 @Setter
 @Builder

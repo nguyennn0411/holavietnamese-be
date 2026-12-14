@@ -1,3 +1,6 @@
+/**
+ * Dữ liệu sửa dòng trong bản xem trước.
+ */
 package com.sep490.backend.modules.vocabulary.importing.dto;
 
 import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportResponse.Row;

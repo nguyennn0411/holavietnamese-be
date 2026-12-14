@@ -12,6 +12,9 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.List;
 
+/**
+ * Tính tổng kết mức ghi nhớ từ vựng của học viên.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -20,6 +23,7 @@ public class VocabularyMasterySummaryService {
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
+    /** Tổng kết. */
     public VocabularyMasterySummaryResponse summary(long userId) {
         Timestamp now = Timestamp.from(clock.instant());
         long total = count("SELECT COUNT(*) FROM vocabulary_entries WHERE user_id=?", userId);

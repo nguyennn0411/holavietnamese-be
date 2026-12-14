@@ -6,6 +6,9 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Email + mã OTP cần kiểm tra.
+ */
 @Getter
 @Setter
 public class VerifyOtpRequest {

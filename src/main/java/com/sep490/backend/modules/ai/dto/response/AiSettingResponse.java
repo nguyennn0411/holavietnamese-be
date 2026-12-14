@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Cài đặt AI trả về FE.
+ */
 @Data
 @Builder
 @NoArgsConstructor

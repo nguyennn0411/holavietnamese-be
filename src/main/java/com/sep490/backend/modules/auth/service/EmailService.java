@@ -17,6 +17,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+/**
+ * Gửi email (OTP đặt lại mật khẩu, OTP đăng ký, thông báo).
+ */
 @Service
 @Slf4j
 public class EmailService {
@@ -46,6 +49,7 @@ public class EmailService {
         this.mailPassword = mailPassword;
     }
 
+    /** Gửi OTP đặt lại mật khẩu. */
     public boolean sendPasswordResetOtp(String to, String otp) {
         return sendPasswordResetOtp(to, otp, DEFAULT_PASSWORD_RESET_OTP_EXPIRY_MINUTES);
     }
@@ -70,6 +74,7 @@ public class EmailService {
         }
     }
 
+    /** Gửi OTP xác minh đăng ký. */
     public boolean sendRegistrationVerificationOtp(String to, String otp, long expiryMinutes) {
         String recipient = sanitizeEmailAddress(to);
         if (recipient == null) {
@@ -171,6 +176,7 @@ public class EmailService {
         }
     }
 
+    /** Đã cấu hình gửi email chưa. */
     public boolean isConfigured() {
         return mailEnabled
                 && mailUsername != null
@@ -220,6 +226,7 @@ public class EmailService {
         return trimmed;
     }
 
+    /** Che bớt email khi ghi log. */
     public static String maskEmail(String email) {
         if (email == null || email.isBlank()) {
             return "[missing]";

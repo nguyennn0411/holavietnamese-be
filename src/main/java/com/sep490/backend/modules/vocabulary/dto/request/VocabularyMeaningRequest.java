@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+/**
+ * Một nghĩa của từ.
+ */
 public record VocabularyMeaningRequest(
         @Size(max = 500) String translationEn,
         String definitionEn,
@@ -24,6 +27,7 @@ public record VocabularyMeaningRequest(
         this(translationEn, definitionEn, usageNote, displayOrder, examples, null, List.of());
     }
 
+    /** Nghĩa có nội dung không. */
     @com.fasterxml.jackson.annotation.JsonIgnore
     @jakarta.validation.constraints.AssertTrue(
             message = "Cần định nghĩa tiếng Việt hoặc nghĩa tiếng Anh.")

@@ -35,6 +35,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ quản trị văn hóa: bài viết (vòng đời duyệt) và danh mục.
+ */
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -50,6 +53,7 @@ public class CultureManagementService {
     AuditLogPort auditLog;
     NotificationPort notifications;
 
+    /** Danh sách bài (lọc). */
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> getAllArticles(String search, String category, String status) {
         List<CultureArticle> list = articleRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
@@ -90,6 +94,7 @@ public class CultureManagementService {
                 .collect(Collectors.toList());
     }
 
+    /** Chi tiết bài. */
     @Transactional(readOnly = true)
     public CultureArticleResponse getArticle(String id) {
         CultureArticle article = articleRepository.findById(id)
@@ -104,6 +109,7 @@ public class CultureManagementService {
         return saveArticle(request, null);
     }
 
+    /** Lưu bài (kiểm tra quyền). */
     @Transactional
     public CultureArticleResponse saveArticle(CultureArticleRequest request, LearnerPrincipal principal) {
         String articleId = request.getId();
@@ -280,6 +286,7 @@ public class CultureManagementService {
         return submitReview(id, null);
     }
 
+    /** Gửi duyệt. */
     @Transactional
     public CultureArticleResponse submitReview(String id, LearnerPrincipal actor) {
         CultureArticle article = findArticle(id);
@@ -313,6 +320,7 @@ public class CultureManagementService {
         return response;
     }
 
+    /** Rút lại yêu cầu duyệt. */
     @Transactional
     public CultureArticleResponse withdrawReview(String id) {
         CultureArticle article = findArticle(id);
@@ -320,6 +328,7 @@ public class CultureManagementService {
         return changeStatus(article, "DRAFT", "WITHDRAW_CULTURE_REVIEW");
     }
 
+    /** Duyệt bài. */
     @Transactional
     public CultureArticleResponse review(String id, ContentReviewRequest.Decision decision) {
         return review(id, decision == null ? null : decision.name(), null, null);
@@ -477,6 +486,7 @@ public class CultureManagementService {
         return toManagementResponse(saved);
     }
 
+    /** Lưu trữ bài. */
     @Transactional
     public CultureArticleResponse archive(String id) {
         CultureArticle article = findArticle(id);
@@ -501,6 +511,7 @@ public class CultureManagementService {
 
     // --- CATEGORY MANAGEMENT ---
 
+    /** Danh sách danh mục. */
     @Transactional(readOnly = true)
     public List<CultureCategoryResponse> getAllCategories() {
         List<CultureCategory> categories = categoryRepository.findAllByOrderByDisplayOrderAsc();
@@ -514,6 +525,7 @@ public class CultureManagementService {
         }).collect(Collectors.toList());
     }
 
+    /** Lưu danh mục. */
     @Transactional
     public CultureCategoryResponse saveCategory(CultureCategoryRequest request) {
         String catId = request.getId();
@@ -546,6 +558,7 @@ public class CultureManagementService {
         return resp;
     }
 
+    /** Xóa danh mục. */
     @Transactional
     public void deleteCategory(String id) {
         if (!categoryRepository.existsById(id)) {

@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Dữ liệu tạo/sửa kịch bản AI.
+ */
 @Data
 @Builder
 @NoArgsConstructor

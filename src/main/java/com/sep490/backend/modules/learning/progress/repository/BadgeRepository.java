@@ -8,6 +8,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Truy vấn huy hiệu.
+ */
 @Repository
 public interface BadgeRepository extends JpaRepository<Badge, Long> {
     Optional<Badge> findByCode(String code);

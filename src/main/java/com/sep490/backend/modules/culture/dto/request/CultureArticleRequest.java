@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Dữ liệu tạo/sửa bài văn hóa.
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -64,6 +67,7 @@ public class CultureArticleRequest {
     private List<String> relatedArticleIds;
     private List<CulturalComparisonRequest> culturalComparisons;
 
+    /** Một mục so sánh văn hóa. */
     public record CulturalComparisonRequest(
             String comparedArticleId,
             String topicVi,

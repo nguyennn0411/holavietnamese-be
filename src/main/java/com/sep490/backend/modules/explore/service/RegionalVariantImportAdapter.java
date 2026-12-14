@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 
+/**
+ * Cho module nhập từ vựng ghi biến thể vùng miền.
+ */
 @Component
 @RequiredArgsConstructor
 public class RegionalVariantImportAdapter implements RegionalVariantImportPort {

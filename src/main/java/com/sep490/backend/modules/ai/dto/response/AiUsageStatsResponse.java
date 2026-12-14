@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Thống kê lượt dùng AI.
+ */
 @Data
 @Builder
 @NoArgsConstructor

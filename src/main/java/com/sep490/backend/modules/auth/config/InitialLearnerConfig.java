@@ -1,3 +1,6 @@
+/**
+ * Cấu hình tài khoản học viên khởi tạo ban đầu.
+ */
 package com.sep490.backend.modules.auth.config;
 
 import com.sep490.backend.modules.auth.entity.User;

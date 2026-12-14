@@ -1,3 +1,6 @@
+/**
+ * Tự xuất bản khóa học từ gói khi đủ điều kiện.
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -30,8 +33,10 @@ public class CoursePackagePublisher {
   private final QuestionBankService questions;
   private final ObjectMapper json;
 
+  /** Kết quả (đã xuất bản, lý do chặn). */
   public record Result(boolean published, List<String> blockers) {}
 
+  /** Xuất bản nếu đủ điều kiện. */
   public Result publishIfEligible(String packageName, long courseId, byte[] preparedWorkbook) throws Exception {
     List<String> blockers = findPublicationBlockers(courseId, preparedWorkbook);
     if (!blockers.isEmpty()) {
@@ -177,6 +182,7 @@ public class CoursePackagePublisher {
     return blockers;
   }
 
+  /** Tìm lý do chưa thể xuất bản. */
   public List<String> findPublicationBlockers(long courseId, byte[] preparedWorkbook) throws Exception {
     List<String> blockers = new ArrayList<>();
 

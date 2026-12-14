@@ -1,3 +1,6 @@
+/**
+ * API xóa nội dung học (bài kiểm tra, bài học, khóa học) — kiểm tra quyền và ràng buộc trước khi xóa.
+ */
 package com.sep490.backend.modules.learning.authoring.controller;
 import com.sep490.backend.modules.learning.authoring.service.CourseReviewService;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
@@ -26,6 +29,7 @@ public class ContentDeletionController {
             "This content has learning history or linked content. Archive it instead, or remove its links first.");
     }
 
+    /** Xóa bài kiểm tra. */
     @DeleteMapping("/quizzes/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','CONTENT_CREATOR')")
     public void quizEndpoint(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal actor) {
@@ -46,6 +50,7 @@ public class ContentDeletionController {
         db.update("DELETE FROM quizzes WHERE id=?", id);
     }
 
+    /** Xóa bài học. */
     @DeleteMapping("/lessons/{id}")
     public void lessonEndpoint(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal actor) {
         workflow.assertCanEdit(workflow.courseForLesson(id), actor);
@@ -72,6 +77,7 @@ public class ContentDeletionController {
         db.update("DELETE FROM lessons WHERE id=?", id);
     }
 
+    /** Xóa khóa học. */
     @DeleteMapping("/courses/{id}")
     @Transactional
     public void courseEndpoint(@PathVariable long id, @AuthenticationPrincipal LearnerPrincipal actor) {

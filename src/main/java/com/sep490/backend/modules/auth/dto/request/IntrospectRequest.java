@@ -3,6 +3,9 @@ package com.sep490.backend.modules.auth.dto.request;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Token cần kiểm tra.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

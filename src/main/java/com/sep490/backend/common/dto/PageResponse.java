@@ -6,6 +6,9 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * Dữ liệu phân trang chung (danh sách, trang hiện tại, tổng số…).
+ */
 @Getter
 @Setter
 @Builder

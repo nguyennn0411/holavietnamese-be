@@ -26,6 +26,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ văn hóa cho học viên: danh mục, điểm đến, bài viết, bài liên quan.
+ */
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -46,6 +49,7 @@ public class CultureService {
     // Last counted view per "articleId|viewer"; not a constructor dependency.
     Map<String, Long> recentViews = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Danh mục. */
     @Transactional(readOnly = true)
     public List<CultureCategoryResponse> getCategories() {
         List<CultureCategory> categories = categoryRepository.findAllByOrderByDisplayOrderAsc();
@@ -59,6 +63,7 @@ public class CultureService {
         }).collect(Collectors.toList());
     }
 
+    /** Điểm đến. */
     @Transactional(readOnly = true)
     public List<Map<String, String>> getDestinations() {
         List<Map<String, String>> destinations = new ArrayList<>();
@@ -81,6 +86,7 @@ public class CultureService {
         return listArticles(search, category, destination, null, null);
     }
 
+    /** Danh sách bài đã xuất bản (lọc). */
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> listArticles(
             String search, String category, String destination, String level, String topic) {
@@ -155,6 +161,7 @@ public class CultureService {
                 .toList();
     }
 
+    /** Bài nổi bật. */
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> getFeaturedArticles() {
         return articleRepository.findByStatusAndIsFeaturedTrueOrderByPublishedAtDesc("PUBLISHED").stream()
@@ -162,6 +169,7 @@ public class CultureService {
                 .collect(Collectors.toList());
     }
 
+    /** Chi tiết bài. */
     @Transactional
     public CultureArticleResponse getArticle(String id) {
         return getArticle(id, null);
@@ -229,6 +237,7 @@ public class CultureService {
         return counted[0];
     }
 
+    /** Các mục so sánh văn hóa. */
     @Transactional(readOnly = true)
     public List<CultureArticleResponse.CulturalComparison> getCulturalComparisons(
             String articleId, boolean publishedOnly) {
@@ -280,6 +289,7 @@ public class CultureService {
         return result;
     }
 
+    /** Bài liên quan. */
     @Transactional(readOnly = true)
     public List<CultureArticleResponse> getRelatedArticles(CultureArticle article) {
         List<String> relatedIds = parseStringList(article.getRelatedArticleIdsJson());
@@ -295,6 +305,7 @@ public class CultureService {
                 .collect(Collectors.toList());
     }
 
+    /** Bài có thuộc danh mục không. */
     public boolean matchesCategory(CultureArticle article, CultureCategory category) {
         if (article == null || category == null) return false;
         try {
@@ -317,6 +328,7 @@ public class CultureService {
         return false;
     }
 
+    /** Chuyển entity sang DTO. */
     public CultureCategoryResponse toCategoryResponse(CultureCategory category) {
         return CultureCategoryResponse.builder()
                 .id(category.getId())

@@ -54,6 +54,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ quản trị: thống kê, người dùng, cài đặt, quy tắc XP, huy hiệu, nhật ký.
+ */
 @Service
 @RequiredArgsConstructor
 public class AdminService {
@@ -75,6 +78,7 @@ public class AdminService {
     private final NotificationPort notifications;
     private final AuthenticationService authenticationService;
 
+    /** Tính số liệu tổng quan. */
     @Transactional(readOnly = true)
     public AdminDashboardStatsResponse getDashboardStats() {
         long totalUsers = userRepository.count();
@@ -153,6 +157,7 @@ public class AdminService {
                 .build();
     }
 
+    /** Danh sách người dùng. */
     @Transactional(readOnly = true)
     public List<AdminUserResponse> getAllUsers() {
         return userRepository.findAll().stream()
@@ -160,6 +165,7 @@ public class AdminService {
                 .collect(Collectors.toList());
     }
 
+    /** Tìm kiếm người dùng theo từ khóa, trạng thái, vai trò. */
     @Transactional(readOnly = true)
     public PageResponse<AdminUserResponse> searchUsers(String search, String status, String role, int page, int size) {
         int safePage = Math.max(page, 0);
@@ -192,11 +198,13 @@ public class AdminService {
                 .build();
     }
 
+    /** Chi tiết người dùng. */
     @Transactional(readOnly = true)
     public AdminUserResponse getUserById(Long id) {
         return mapToAdminUserResponse(findUser(id));
     }
 
+    /** Khóa / mở khóa tài khoản (vô hiệu phiên khi khóa). */
     @Transactional
     public AdminUserResponse toggleUserStatus(Long id, String status) {
         User user = findUser(id);
@@ -272,6 +280,7 @@ public class AdminService {
                 .toList();
     }
 
+    /** --- Cài đặt hệ thống --- */
     @Transactional(readOnly = true)
     public List<SystemSettingResponse> getSettings() {
         return systemSettingRepository.findAll().stream()
@@ -306,6 +315,7 @@ public class AdminService {
         logAdminAction("DELETE_SETTING", "Setting ID: " + id, "Deleted setting " + setting.getSettingKey());
     }
 
+    /** --- Quy tắc XP --- */
     @Transactional
     public List<XpRuleResponse> getXpRules() {
         if (xpRuleRepository.count() == 0) {
@@ -354,6 +364,7 @@ public class AdminService {
         logAdminAction("DELETE_XP_RULE", "XP Rule ID: " + id, "Deleted XP rule " + rule.getEventType());
     }
 
+    /** --- Huy hiệu --- */
     @Transactional
     public List<BadgeResponse> getAchievements() {
         if (badgeRepository.count() == 0) {
@@ -402,6 +413,7 @@ public class AdminService {
         logAdminAction("DELETE_BADGE", "Badge ID: " + id, "Deleted badge " + badge.getCode());
     }
 
+    /** Danh sách nhật ký. */
     @Transactional(readOnly = true)
     public List<AuditLogResponse> getAuditLogs() {
         return auditLogRepository.findTop100ByOrderByCreatedAtDesc().stream()
@@ -418,6 +430,7 @@ public class AdminService {
                 .collect(Collectors.toList());
     }
 
+    /** Ghi nhật ký thao tác của admin. */
     public void logAdminAction(String action, String target, String details) {
         auditLogPort.record(action, target, details, null);
     }

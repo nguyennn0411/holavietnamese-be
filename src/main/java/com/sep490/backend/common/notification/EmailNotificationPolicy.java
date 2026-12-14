@@ -1,3 +1,6 @@
+/**
+ * Quy tắc quyết định một thông báo có gửi kèm email không (theo loại và mức bắt buộc).
+ */
 package com.sep490.backend.common.notification;
 
 /**
@@ -13,6 +16,7 @@ public final class EmailNotificationPolicy {
             boolean mandatoryEmail,
             EmailCategory category) {}
 
+    /** Đánh giá một thông báo. */
     public static Decision evaluate(NotificationMessage message) {
         if (message == null) {
             return new Decision(false, false, EmailCategory.SYSTEM);

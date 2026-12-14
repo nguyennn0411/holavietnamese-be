@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+/**
+ * Dữ liệu thay liên kết nội dung học.
+ */
 public record LearningContentLinksRequest(
         @NotNull List<Long> lessonIds,
         @NotNull List<Long> vocabularyIds,
@@ -24,6 +27,7 @@ public record LearningContentLinksRequest(
         this(lessonIds, vocabularyIds, cultureArticleIds, vocabularyLinks, List.of());
     }
 
+    /** Liên kết một từ vựng. */
     public record VocabularyLink(
             Long vocabularyId, Integer displayOrder, String learningRole, Boolean required) {}
 }

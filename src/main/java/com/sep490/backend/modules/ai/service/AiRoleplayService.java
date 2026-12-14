@@ -38,6 +38,10 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ hội thoại nhập vai: tạo lời nhắc theo vai/xưng hô, gọi AI, tách câu trả lời
+ * (câu nói, bản dịch, giải thích), chấm kết quả.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -699,8 +703,10 @@ public class AiRoleplayService {
                 eventKey);
     }
 
+    /** Cách xưng hô của nhân vật và người học. */
     record PronounProfile(String selfPronoun, String learnerPronoun, boolean elderRole, boolean casualEveryday) {}
 
+    /** Một lượt trả lời đã tách. */
     record ParsedRoleplayTurn(String text, String translation, String explanation) {}
 
     PronounProfile resolvePronounProfile(AiScenario scenario, String userText) {
@@ -1268,6 +1274,7 @@ public class AiRoleplayService {
         usageLogRepository.save(usage);
     }
 
+    /** Chuyển entity kịch bản sang DTO. */
     public AiScenarioResponse toScenarioResponse(AiScenario scenario) {
         List<Object> objectives = parseJsonList(scenario.getObjectivesJson());
         List<Object> vocabHints = parseJsonList(scenario.getVocabularyHintsJson());
@@ -1329,6 +1336,7 @@ public class AiRoleplayService {
                 .build();
     }
 
+    /** Dịch một đoạn văn bản. */
     public Map<String, Object> translateRoleplayText(String text) {
         User currentUser = getCurrentUser();
         testGuard.assertNotInActiveTest(currentUser.getId());

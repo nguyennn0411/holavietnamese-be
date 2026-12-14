@@ -6,6 +6,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Thông tin huy hiệu trả về FE.
+ */
 @Getter
 @Setter
 @Builder

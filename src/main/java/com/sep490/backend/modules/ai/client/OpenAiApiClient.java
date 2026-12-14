@@ -25,6 +25,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Client gọi API tương thích OpenAI.
+ */
 @Service
 @Slf4j
 public class OpenAiApiClient {
@@ -50,6 +53,7 @@ public class OpenAiApiClient {
         this.objectMapper = objectMapper;
     }
 
+    /** Khóa API đang dùng. */
     public String getEffectiveApiKey() {
         if (runtimeApiKey != null && !runtimeApiKey.isBlank()) {
             return runtimeApiKey.trim();
@@ -68,6 +72,7 @@ public class OpenAiApiClient {
         return readDotEnvKey("OPENAI_API_KEY");
     }
 
+    /** Địa chỉ API theo khóa. */
     public String getEffectiveBaseUrl(String apiKey) {
         String key = (apiKey != null && !apiKey.isBlank()) ? apiKey : getEffectiveApiKey();
         if (key.startsWith("sk-or-")) {
@@ -121,6 +126,7 @@ public class OpenAiApiClient {
         runtimeApiKey = key != null && !key.isBlank() ? key.trim() : null;
     }
 
+    /** Thử khóa API. */
     public boolean testApiKey(String key, String model) {
         if (key == null || key.isBlank()) {
             return false;
@@ -138,6 +144,7 @@ public class OpenAiApiClient {
         }
     }
 
+    /** Gửi hội thoại nhiều lượt. */
     public GeminiApiClient.GeminiResponse generateMultiTurn(
             String systemInstruction,
             List<Map<String, Object>> contents,

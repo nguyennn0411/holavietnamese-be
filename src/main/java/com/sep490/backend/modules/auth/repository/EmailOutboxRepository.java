@@ -12,6 +12,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Truy vấn hàng đợi email (lấy email chờ gửi, dọn bản ghi cũ…).
+ */
 @Repository
 public interface EmailOutboxRepository extends JpaRepository<EmailOutbox, Long> {
 

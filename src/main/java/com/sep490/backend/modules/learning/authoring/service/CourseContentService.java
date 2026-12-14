@@ -16,16 +16,21 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ nội dung khóa học: khóa học, chương, bài học (đọc và soạn).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CourseContentService {
   private final ContentStore db;
 
+  /** Danh sách khóa học. */
   public PageResponse<Map<String, Object>> list(Map<String, String> p, boolean admin) {
     return listForEditor(p, null, admin);
   }
 
+  /** Danh sách cho người soạn. */
   public PageResponse<Map<String, Object>> listForEditor(
       Map<String, String> p, Long author, boolean admin) {
     boolean includeDraftContent = admin || author != null;
@@ -48,6 +53,7 @@ public class CourseContentService {
         p);
   }
 
+  /** Chi tiết khóa học (kèm tiến độ người học). */
   public Map<String, Object> detail(long courseId, Long user, boolean admin) {
     var c =
         db.one(
@@ -159,6 +165,7 @@ public class CourseContentService {
     return rows;
   }
 
+  /** Bài học có đang bị khóa với người học không. */
   public boolean locked(Long user, long lesson) {
     if (user == null) return true;
 
@@ -244,6 +251,7 @@ public class CourseContentService {
         + " AND status='SUBMITTED' AND passed=true", user, id(quiz.getFirst(), "id")) > 0;
   }
 
+  /** Tạo khóa học. */
   @Transactional
   public long create(ContentRequests.Course r, long author) {
     validate(r);
@@ -265,6 +273,7 @@ public class CourseContentService {
     return course;
   }
 
+  /** Sửa khóa học. */
   @Transactional
   public void edit(long id, ContentRequests.Course r) {
     lock(id);
@@ -295,10 +304,12 @@ public class CourseContentService {
     url(r.thumbnailUrl());
   }
 
+  /** Khóa dòng khóa học (tránh sửa đồng thời). */
   public void lock(long id) {
     db.one("SELECT id FROM courses WHERE id=? FOR UPDATE", id);
   }
 
+  /** Đổi trạng thái. */
   @Transactional
   public void status(long id, String status) {
     lock(id);
@@ -309,6 +320,7 @@ public class CourseContentService {
     db.update("UPDATE courses SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?", status, id);
   }
 
+  /** Gắn bài kiểm tra cuối khóa. */
   @Transactional
   public void setFinalAssessment(long courseId, long quizId) {
     lock(courseId);
@@ -319,6 +331,7 @@ public class CourseContentService {
     db.update("UPDATE courses SET final_assessment_quiz_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?", quizId, courseId);
   }
 
+  /** --- Chương --- */
   @Transactional
   public long addModule(long course, ContentRequests.Module r) {
     lock(course);
@@ -377,6 +390,7 @@ public class CourseContentService {
           ids.get(i));
   }
 
+  /** --- Bài học --- */
   public PageResponse<Map<String, Object>> lessons(Map<String, String> p) {
     return lessonsForEditor(p, null, true);
   }

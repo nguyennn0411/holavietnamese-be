@@ -4,6 +4,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+/**
+ * Định dạng phản hồi chung của mọi API: { code, message, result }.
+ * code = 1000 nghĩa là thành công.
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,6 +24,7 @@ public class ApiResponse<T> {
     public static final int SUCCESS_CODE = 1000;
     public static final int DEFAULT_ERROR_CODE = 9999;
 
+    /** Tạo phản hồi thành công (kèm thông báo và dữ liệu). */
     public static <T> ApiResponse<T> success(String message, T result) {
         return ApiResponse.<T>builder()
                 .code(SUCCESS_CODE)
@@ -39,6 +44,7 @@ public class ApiResponse<T> {
                 .build();
     }
 
+    /** Tạo phản hồi lỗi (mã lỗi, thông báo, chi tiết). */
     public static <T> ApiResponse<T> error(int code, String message) {
         return ApiResponse.<T>builder()
                 .code(code)
@@ -58,6 +64,7 @@ public class ApiResponse<T> {
         return error(DEFAULT_ERROR_CODE, message);
     }
 
+    /** Phản hồi có thành công không. */
     public boolean isSuccess() {
         return code == SUCCESS_CODE;
     }

@@ -18,6 +18,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ hoạt động của bài học: đọc, tạo, sửa, xóa, sắp xếp, ghi nhận tương tác.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -38,6 +41,7 @@ public class ActivityService {
           "TRANSLATION",
           "PRACTICE");
 
+  /** Thông tin bài học (kèm hoạt động). */
   public Map<String, Object> lesson(long id, Long user, boolean admin) {
     var l =
         admin ? db.one("SELECT * FROM lessons WHERE id=?", id) : progress.access(user, id, false);
@@ -77,6 +81,7 @@ public class ActivityService {
     return l;
   }
 
+  /** Danh sách hoạt động (kèm trạng thái của người học). */
   public List<Map<String, Object>> activities(long lesson, Long user, boolean admin) {
     if (!admin) progress.access(user, lesson, false);
     var list =
@@ -175,6 +180,7 @@ public class ActivityService {
     return safe;
   }
 
+  /** Tạo hoạt động. */
   @Transactional
   public long create(long lesson, ContentRequests.Activity r) {
     var l = db.one("SELECT * FROM lessons WHERE id=?", lesson);
@@ -204,6 +210,7 @@ public class ActivityService {
     return id;
   }
 
+  /** Sửa hoạt động. */
   @Transactional
   public void edit(long id, ContentRequests.Activity r) {
     var a = db.one("SELECT * FROM lesson_activities WHERE id=?", id);
@@ -292,6 +299,7 @@ public class ActivityService {
             i + 1);
   }
 
+  /** Xóa hoạt động. */
   @Transactional
   public void delete(long id) {
     var a = db.one("SELECT * FROM lesson_activities WHERE id=? FOR UPDATE", id);
@@ -303,6 +311,7 @@ public class ActivityService {
     db.update("DELETE FROM lesson_activities WHERE id=?", id);
   }
 
+  /** Sắp xếp hoạt động. */
   @Transactional
   public void reorder(long lesson, List<Long> ids) {
     var l = db.one("SELECT * FROM lessons WHERE id=?", lesson);
@@ -317,6 +326,7 @@ public class ActivityService {
       db.update("UPDATE lesson_activities SET order_index=? WHERE id=?", i + 1, ids.get(i));
   }
 
+  /** Ghi nhận người học trả lời/hoàn thành hoạt động. */
   @Transactional
   public Map<String, Object> interact(long user, long activity, JsonNode answer, boolean complete) {
     progress.lockUser(user);
@@ -377,6 +387,7 @@ public class ActivityService {
     return result;
   }
 
+  /** Xác định loại câu hỏi của hoạt động. */
   public static String questionType(String type, JsonNode content) {
     return switch (type) {
       case "LISTEN_AND_CHOOSE", "LISTEN_AND_TYPE" -> "LISTENING";

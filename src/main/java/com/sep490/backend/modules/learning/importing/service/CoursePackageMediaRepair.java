@@ -1,3 +1,6 @@
+/**
+ * Sửa các media còn thiếu/lỗi của khóa học đã nhập.
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -20,6 +23,7 @@ public class CoursePackageMediaRepair {
   private final QuestionBankService questions;
   private final ObjectMapper json;
 
+  /** Sửa media. */
   public int repair(String packageName,long courseId,byte[] preparedWorkbook) throws Exception {
     var book=CoursePackageWorkbookRows.read(preparedWorkbook,json);
     if(!book.course().get("code").equals(db.one("SELECT code FROM courses WHERE id=? FOR UPDATE",courseId).get("code")))

@@ -14,6 +14,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ ngân hàng câu hỏi.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -21,6 +24,7 @@ public class QuestionBankService {
   private final ContentStore db;
   private final QuestionScoring scoring;
 
+  /** Danh sách. */
   public PageResponse<Map<String, Object>> list(Map<String, String> p) {
     return listForEditor(p, null);
   }
@@ -45,6 +49,7 @@ public class QuestionBankService {
         p);
   }
 
+  /** Chi tiết. */
   public Map<String, Object> detail(long id) {
     var q = db.one("SELECT * FROM questions WHERE id=?", id);
     var versions =
@@ -63,6 +68,7 @@ public class QuestionBankService {
     return create(r, null);
   }
 
+  /** Tạo câu hỏi. */
   @Transactional
   public long create(ContentRequests.Question r, Long author) {
     validate(r);
@@ -84,6 +90,7 @@ public class QuestionBankService {
     return id;
   }
 
+  /** Kiểm tra quyền xem/sửa. */
   public void assertCanView(long id, long author) {
     db.one("SELECT id FROM questions WHERE id=? AND (status='PUBLISHED' OR created_by=?)", id, author);
   }
@@ -98,6 +105,7 @@ public class QuestionBankService {
         + " WHERE q.id=? AND u.role='CONTENT_CREATOR'", id) > 0;
   }
 
+  /** Không cho sửa câu hỏi thuộc khóa học đã duyệt. */
   public void assertNotInReviewedCourse(long id) {
     if (db.count("SELECT count(*) FROM quiz_questions qq JOIN quizzes q ON q.id=qq.quiz_id"
         + " JOIN courses c ON c.id=q.course_id JOIN users u ON u.id=c.created_by"
@@ -107,6 +115,7 @@ public class QuestionBankService {
           "Questions in submitted or published courses cannot be changed.");
   }
 
+  /** Sửa câu hỏi. */
   @Transactional
   public void edit(long id, ContentRequests.Question r) {
     var q = db.one("SELECT * FROM questions WHERE id=? FOR UPDATE", id);

@@ -1,3 +1,6 @@
+/**
+ * Danh sách id khóa học liên quan.
+ */
 package com.sep490.backend.modules.explore.dto.request;
 
 import jakarta.validation.constraints.NotNull;

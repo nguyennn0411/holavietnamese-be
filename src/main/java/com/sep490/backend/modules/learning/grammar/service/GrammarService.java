@@ -11,12 +11,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ điểm ngữ pháp.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GrammarService {
   private final ContentStore db;
 
+  /** Danh sách. */
   public PageResponse<Map<String, Object>> list(Map<String, String> p, boolean admin) {
     return ContentList.query(
         db,
@@ -30,6 +34,7 @@ public class GrammarService {
         p);
   }
 
+  /** Chi tiết. */
   public Map<String, Object> detail(long id, boolean admin) {
     var g =
         db.one(
@@ -52,6 +57,7 @@ public class GrammarService {
     return g;
   }
 
+  /** Tạo. */
   @Transactional
   public long create(ContentRequests.Grammar r) {
     ContentRules.member(r.level(), ContentRules.LEVELS);
@@ -71,6 +77,7 @@ public class GrammarService {
     return id;
   }
 
+  /** Sửa. */
   @Transactional
   public void edit(long id, ContentRequests.Grammar r) {
     db.one("SELECT id FROM grammar_topics WHERE id=? FOR UPDATE", id);
@@ -109,6 +116,7 @@ public class GrammarService {
     }
   }
 
+  /** Đổi trạng thái. */
   @Transactional
   public void status(long id, String status) {
     ContentRules.member(status, Set.of("DRAFT", "PUBLISHED", "ARCHIVED"));

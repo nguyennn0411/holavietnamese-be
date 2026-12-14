@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import lombok.RequiredArgsConstructor;
 import com.sep490.backend.common.security.LearnerPrincipal;
+/**
+ * API tiến độ khóa học.
+ */
 @RestController @RequiredArgsConstructor
 public class LearningProgressController {
     private final LearningProgressService progress;

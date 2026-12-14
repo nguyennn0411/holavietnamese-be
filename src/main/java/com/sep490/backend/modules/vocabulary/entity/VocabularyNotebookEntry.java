@@ -9,6 +9,9 @@ import lombok.*;
 
 import java.time.Instant;
 
+/**
+ * Bảng mục sổ tay của học viên.
+ */
 @Entity
 @Table(
         name = "vocabulary_entries",

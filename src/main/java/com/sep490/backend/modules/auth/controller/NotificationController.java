@@ -36,6 +36,9 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+/**
+ * API thông báo: danh sách, số chưa đọc, đánh dấu đã đọc, xóa, luồng SSE, gửi hàng loạt (admin).
+ */
 @RestController
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
@@ -138,6 +141,7 @@ public class NotificationController {
                 .build();
     }
 
+    /** Admin gửi thông báo tới nhiều người. */
     @PostMapping("/broadcast")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Integer> broadcast(
@@ -209,6 +213,7 @@ public class NotificationController {
                 .build();
     }
 
+    /** Trả lỗi dễ hiểu khi request thông báo không hợp lệ. */
     @ExceptionHandler({ConstraintViolationException.class, HandlerMethodValidationException.class})
     public ResponseEntity<ApiResponse<Void>> handleInvalidNotificationRequest(Exception exception) {
         ErrorCode errorCode = ErrorCode.INVALID_NOTIFICATION_REQUEST;

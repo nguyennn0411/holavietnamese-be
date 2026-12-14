@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+/**
+ * Dữ liệu lưu toàn bộ điểm đến (thông tin, nội dung liên kết, địa danh).
+ */
 public record DestinationManagementRequest(
         @Valid @NotNull DestinationRequest destination,
         @Valid @NotNull DestinationExploreContentRequest exploreContent,

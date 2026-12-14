@@ -1,3 +1,6 @@
+/**
+ * Lấy URL ảnh, tác giả, giấy phép từ trang Wikimedia (có giới hạn tốc độ).
+ */
 package com.sep490.backend.modules.learning.importing.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -42,13 +45,16 @@ public class WikimediaPhotoResolver {
     this.json=json;this.http=http;this.publicHost=publicHost;
   }
 
+  /** Kết quả tra ảnh. */
   public record Resolution(String status,String resolvedUrl,String sourcePage,String author,
       String licenseName,String licenseUrl,String error) {
+    /** Kết quả chờ xử lý. */
     public static Resolution pending(String page,String reason) {
       return new Resolution("PENDING_VERIFICATION",null,page,null,null,null,reason);
     }
   }
 
+  /** Tra ảnh. */
   public Resolution resolve(String sourceUrl,String sourcePage) {
     try {
       if(System.currentTimeMillis()<rateLimitedUntil.get())

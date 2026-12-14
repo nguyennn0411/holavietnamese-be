@@ -40,6 +40,9 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Nghiệp vụ sổ tay từ vựng: thêm, sửa, xóa, luyện tập, cộng XP.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

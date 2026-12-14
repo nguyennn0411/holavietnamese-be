@@ -17,6 +17,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ tiến độ học: khóa tuần tự, bắt đầu/hoàn thành bài, tính tiến độ bài và khóa.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -26,10 +29,12 @@ public class ActivityProgressService {
   private final Clock clock;
   private final LearningEventService learningEvents;
 
+  /** Khóa dòng người dùng (tránh cập nhật đồng thời). */
   public void lockUser(long user) {
     db.one("SELECT id FROM users WHERE id=? FOR UPDATE", user);
   }
 
+  /** Bắt buộc khóa học đã mở với người học. */
   public void requireUnlockedCourse(long user, long course) {
     if (courses.blockingPathCourse(user, course).isPresent()) {
       throw ContentException.forbidden(
@@ -58,11 +63,13 @@ public class ActivityProgressService {
         > 0;
   }
 
+  /** Lỗi hoạt động đang bị khóa. */
   public ContentException activityLockedError() {
     return ContentException.conflict(
         "ACTIVITY_LOCKED", "Complete the previous activities in this lesson first.");
   }
 
+  /** Có được ghi tiến độ cho bài không. */
   public boolean canApplyProgress(long user, long lesson) {
     try {
       access(user, lesson, false);
@@ -72,6 +79,7 @@ public class ActivityProgressService {
     }
   }
 
+  /** Quyền truy cập bài học. */
   public Map<String, Object> access(long user, long lesson, boolean lock) {
     if (lock) lockUser(user);
     var l =
@@ -99,6 +107,7 @@ public class ActivityProgressService {
     return l;
   }
 
+  /** Bắt đầu bài. */
   @Transactional
   public void startLesson(long user, long lesson) {
     var l = access(user, lesson, true);
@@ -132,11 +141,13 @@ public class ActivityProgressService {
         enrollment);
   }
 
+  /** Tiến độ bài. */
   public Map<String, Object> lessonProgress(long user, long lesson) {
     var l = access(user, lesson, false);
     return summary(user, lesson, id(l, "courseId"), false, false);
   }
 
+  /** Đánh giá bài đã hoàn thành chưa (cập nhật tiến độ, cộng XP). */
   @Transactional
   public Map<String, Object> evaluate(long user, long lesson) {
     var l = access(user, lesson, true);
@@ -312,6 +323,7 @@ public class ActivityProgressService {
     return result;
   }
 
+  /** Tiến độ khóa. */
   public Map<String, Object> courseProgress(long user, long course) {
     var e =
         db.one(
@@ -332,6 +344,7 @@ public class ActivityProgressService {
     return e;
   }
 
+  /** Khóa học của tôi. */
   public PageResponse<Map<String, Object>> myCourses(long user, Map<String, String> p) {
     var page =
         ContentList.query(
@@ -355,6 +368,7 @@ public class ActivityProgressService {
     return page;
   }
 
+  /** Ghi sự kiện học tập. */
   public void event(long user, long entity, String type) {
     learningEvents.record(user, entity, type);
   }

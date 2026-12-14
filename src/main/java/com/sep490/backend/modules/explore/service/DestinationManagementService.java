@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Locale;
 
+/**
+ * Nghiệp vụ quản trị điểm đến (vòng đời duyệt).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import org.springframework.data.domain.Page;
 
+/**
+ * API từ vựng vùng miền cho học viên.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/regional-vietnamese")
@@ -26,6 +29,7 @@ public class RegionalVocabularyController {
         return ApiResponse.success(service.comparisons(keyword, region));
     }
 
+    /** Danh sách so sánh (phân trang). */
     @GetMapping("/search")
     public ApiResponse<Page<RegionalVocabularyResponse.Comparison>> page(
             @RequestParam(required = false) String keyword,
