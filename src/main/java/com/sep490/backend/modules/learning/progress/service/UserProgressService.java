@@ -54,6 +54,12 @@ public class UserProgressService {
         User user = userRepository.findActiveByUsernameWithRoles(username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
+        // A retried onboarding request must not downgrade a level subsequently confirmed
+        // by placement or learning-path advancement, or award onboarding XP twice.
+        if (Boolean.TRUE.equals(user.getOnboardingCompleted())) {
+            return mapToUserResponse(user);
+        }
+
         user.setNativeLanguage(request.getNativeLanguage());
         user.setLearningGoal(request.getLearningGoal());
         user.setTargetLevel(request.getTargetLevel());

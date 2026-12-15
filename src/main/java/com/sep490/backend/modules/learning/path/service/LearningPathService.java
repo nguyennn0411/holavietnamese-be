@@ -82,7 +82,15 @@ public class LearningPathService {
     result.put("roadmapCourse", roadmapCourse);
     result.put("roadmapPreview", active == null && roadmapCourse != null);
     result.put("continueLearning", continueLearning(user));
-    var roadmap = roadmapCourse == null ? List.<Map<String,Object>>of() : roadmap(user, id(roadmapCourse,"id"));
+    if (roadmapCourse != null) {
+      long selectedId = id(roadmapCourse, "id");
+      roadmapCourse.put("isEnrolled", db.count("SELECT COUNT(*) FROM enrollments WHERE user_id=? AND course_id=?"
+          + " AND status NOT IN ('CANCELLED','DROPPED')", user, selectedId) > 0);
+      roadmapCourse.put("inActivePath", db.count("SELECT COUNT(*) FROM learning_path_courses WHERE user_id=? AND course_id=?",
+          user, selectedId) > 0);
+    }
+    var roadmap = roadmapCourse == null ? List.<Map<String,Object>>of()
+        : roadmap(user, id(roadmapCourse,"id"), bool(roadmapCourse.get("pathLocked")));
     // A path course that is not open yet can be previewed, but all its lessons and assessments stay locked.
     if (roadmapCourse != null && bool(roadmapCourse.get("pathLocked"))) {
       roadmap.forEach(module -> {
@@ -523,7 +531,7 @@ public class LearningPathService {
     return rows;
   }
 
-  private List<Map<String,Object>> roadmap(long user,long courseId) {
+  private List<Map<String,Object>> roadmap(long user,long courseId,boolean pathLocked) {
     var enrollment = db.rows("SELECT id FROM enrollments WHERE user_id=? AND course_id=?"
         + " AND status NOT IN ('CANCELLED','DROPPED')", user, courseId);
     Long enrollmentId = enrollment.isEmpty() ? null : id(enrollment.getFirst(),"id");
@@ -545,8 +553,15 @@ public class LearningPathService {
         else if (progress != null) state="IN_PROGRESS";
         else if (unmetPrerequisites == 0) state="AVAILABLE";
         else state="LOCKED";
+        String lockReason = enrollmentId == null ? "ENROLLMENT_REQUIRED"
+            : pathLocked ? "PATH_COURSE_LOCKED"
+            : unmetPrerequisites > 0 ? "LESSON_LOCKED" : null;
+        if (lockReason != null && !"COMPLETED".equals(state)) state="LOCKED";
         lesson.put("state",state);
         lesson.put("unmetPrerequisites", unmetPrerequisites);
+        lesson.put("isEnrolled", enrollmentId != null);
+        lesson.put("canAccess", lockReason == null);
+        lesson.put("lockReason", lockReason);
       }
       module.put("lessons",lessons);
       boolean completed = !lessons.isEmpty() && lessons.stream().allMatch(l -> "COMPLETED".equals(l.get("state")));
@@ -558,10 +573,30 @@ public class LearningPathService {
       var assessment = courseQuiz.getFirst();
       boolean passed = db.count("SELECT count(*) FROM quiz_attempts WHERE user_id=? AND quiz_id=? AND status='SUBMITTED' AND passed=true",
           user, assessment.get("id")) > 0;
-      boolean stageCompleted = ((List<?>) modules.getLast().get("lessons")).stream()
-          .allMatch(item -> "COMPLETED".equals(((Map<?,?>) item).get("state")));
-      String state = passed ? "COMPLETED" : stageCompleted ? "AVAILABLE" : "LOCKED";
+      // A course final may itself be the last required activity of the last lesson.
+      // Requiring that lesson to be COMPLETED would keep this card locked forever.
+      boolean precedingLessonsDone = db.count("SELECT COUNT(*) FROM lessons l WHERE l.course_id=? AND l.published=true"
+          + " AND NOT EXISTS(SELECT 1 FROM lesson_progress p WHERE p.lesson_id=l.id AND p.enrollment_id=?"
+          + " AND p.status='COMPLETED')"
+          + " AND NOT EXISTS(SELECT 1 FROM lesson_activities a WHERE a.lesson_id=l.id AND a.quiz_id=?"
+          + " AND a.status='PUBLISHED')", courseId, enrollmentId, assessment.get("id")) == 0;
+      boolean precedingActivitiesDone = db.count("SELECT COUNT(*) FROM lesson_activities target"
+          + " JOIN lesson_activities previous ON previous.lesson_id=target.lesson_id"
+          + " AND previous.order_index<target.order_index WHERE target.quiz_id=? AND target.status='PUBLISHED'"
+          + " AND previous.status='PUBLISHED' AND previous.is_required=true"
+          + " AND previous.activity_type NOT IN ('AI_CONVERSATION','AI_ROLEPLAY','PRONUNCIATION')"
+          + " AND NOT EXISTS(SELECT 1 FROM activity_progress p WHERE p.user_id=? AND p.activity_id=previous.id"
+          + " AND p.status='COMPLETED')", assessment.get("id"), user) == 0;
+      boolean assessmentReady = precedingLessonsDone && precedingActivitiesDone;
+      String state = passed ? "COMPLETED" : assessmentReady ? "AVAILABLE" : "LOCKED";
+      String lockReason = enrollmentId == null ? "ENROLLMENT_REQUIRED"
+          : pathLocked ? "PATH_COURSE_LOCKED"
+          : !assessmentReady ? "FINAL_ASSESSMENT_LOCKED" : null;
+      if (lockReason != null && !passed) state = "LOCKED";
       assessment.put("state", state);
+      assessment.put("isEnrolled", enrollmentId != null);
+      assessment.put("canAccess", lockReason == null);
+      assessment.put("lockReason", lockReason);
       modules.getLast().put("assessment",assessment);
       modules.getLast().put("milestone", Map.of("type","COURSE_ASSESSMENT","state",state));
     }
