@@ -75,9 +75,18 @@ public class LearningPathAssessmentService {
     summary.put("revision", context.revision());
     summary.put("passingScore", PASS_PERCENT);
     summary.put("canAdvanceWithoutAssessment", canAdvanceDirectly);
-    if (assessment.get("scorePercent") != null) {
+    if (!"IN_PROGRESS".equals(status) && assessment.get("scorePercent") != null) {
       summary.put("score", assessment.get("scorePercent"));
+      summary.put("attemptNumber", assessment.get("attemptNumber"));
       summary.put("review", db.json(assessment.get("reviewJson")));
+      JsonNode detailedResult = db.json(assessment.get("resultJson"));
+      if (detailedResult != null && detailedResult.isObject()) {
+        summary.put("totalQuestions", detailedResult.path("totalQuestions").asInt(0));
+        summary.put("correctCount", detailedResult.path("correctCount").asInt(0));
+        summary.put("incorrectCount", detailedResult.path("incorrectCount").asInt(0));
+        summary.put("unansweredCount", detailedResult.path("unansweredCount").asInt(0));
+        summary.put("questions", detailedResult.path("questions"));
+      }
     }
     if ("COMPLETED".equals(status) || canAdvanceDirectly) {
       if (assessment.get("completedAt") != null) {
@@ -171,24 +180,42 @@ public class LearningPathAssessmentService {
 
     var questions = db.json(assessment.get("questionsJson"));
     var review = new ArrayList<Map<String, Object>>();
+    var detailedQuestions = new ArrayList<Map<String, Object>>();
     int correct = 0;
+    int unanswered = 0;
     for (var question : questions) {
+      JsonNode submittedAnswer = request.answers().get(question.path("questionId").asLong());
+      if (isAnswerEmpty(submittedAnswer)) {
+        unanswered++;
+      }
       boolean matched = scoring.correct(question.path("questionType").asText(),
           question.path("options"), question.path("correctAnswer"),
-          request.answers().get(question.path("questionId").asLong()));
+          submittedAnswer);
       if (matched) {
         correct++;
       } else {
         review.add(reviewItem(question));
       }
+      detailedQuestions.add(detailedQuestionResult(question, submittedAnswer, matched));
     }
-    int percent = 100 * correct / questions.size();
+    int totalQuestions = questions.size();
+    int incorrect = Math.max(0, totalQuestions - correct - unanswered);
+    int percent = 100 * correct / totalQuestions;
     boolean passed = percent >= PASS_PERCENT;
+    var resultPayload = new LinkedHashMap<String, Object>();
+    resultPayload.put("revision", context.revision());
+    resultPayload.put("attemptNumber", assessment.get("attemptNumber"));
+    resultPayload.put("totalQuestions", totalQuestions);
+    resultPayload.put("correctCount", correct);
+    resultPayload.put("incorrectCount", incorrect);
+    resultPayload.put("unansweredCount", unanswered);
+    resultPayload.put("questions", detailedQuestions);
     db.update("""
-        UPDATE learning_path_assessments SET status=?,score_percent=?,review_json=?,
+        UPDATE learning_path_assessments SET status=?,score_percent=?,review_json=?,result_json=?,
           completed_at=CASE WHEN ? THEN CURRENT_TIMESTAMP(6) ELSE NULL END
         WHERE user_id=? AND path_revision=?
-        """, passed ? "COMPLETED" : "NEEDS_REVIEW", percent, db.encode(review), passed, user, context.revision());
+        """, passed ? "COMPLETED" : "NEEDS_REVIEW", percent, db.encode(review), db.encode(resultPayload),
+        passed, user, context.revision());
     if (passed) {
       notifications.sendOnce(user, NotificationMessage.standard(
           "Chúc mừng bạn đã hoàn thành lộ trình!",
@@ -218,7 +245,7 @@ public class LearningPathAssessmentService {
         for (var question : questions) review.add(reviewItem(question));
       }
       db.update("""
-          UPDATE learning_path_assessments SET status='NEEDS_REVIEW',score_percent=0,review_json=?,completed_at=NULL
+          UPDATE learning_path_assessments SET status='NEEDS_REVIEW',score_percent=0,review_json=?,result_json=NULL,completed_at=NULL
           WHERE user_id=? AND path_revision=? AND status='IN_PROGRESS'
           """, db.encode(review), user, open.get("pathRevision"));
     }
@@ -584,7 +611,7 @@ public class LearningPathAssessmentService {
   private Map<String, Object> snapshot(QuestionReference reference) {
     var question = db.one("""
         SELECT v.id AS question_id,v.question_type,v.prompt,v.prompt_vi,v.image_url,v.audio_url,
-          v.options_snapshot_json,v.correct_answer_json,b.topic
+          v.options_snapshot_json,v.correct_answer_json,v.explanation,v.explanation_vi,b.topic
         FROM question_versions v JOIN questions b ON b.id=v.question_id WHERE v.id=?
         """, reference.questionId());
     question.put("courseId", reference.courseId());
@@ -592,6 +619,31 @@ public class LearningPathAssessmentService {
     question.put("options", db.json(question.remove("optionsSnapshotJson")));
     question.put("correctAnswer", db.json(question.remove("correctAnswerJson")));
     return question;
+  }
+
+  private Map<String, Object> detailedQuestionResult(JsonNode question, JsonNode submittedAnswer, boolean isCorrect) {
+    var item = reviewItem(question);
+    item.put("questionType", question.path("questionType").asText(""));
+    item.put("imageUrl", question.hasNonNull("imageUrl") ? question.get("imageUrl") : null);
+    item.put("audioUrl", question.hasNonNull("audioUrl") ? question.get("audioUrl") : null);
+    item.put("options", question.path("options"));
+    item.put("answer", submittedAnswer == null || submittedAnswer.isNull() || submittedAnswer.isMissingNode()
+        ? null : submittedAnswer);
+    item.put("correctAnswer", question.path("correctAnswer"));
+    item.put("isCorrect", isCorrect);
+    item.put("explanation", question.hasNonNull("explanation") ? question.get("explanation") : null);
+    item.put("explanationVi", question.hasNonNull("explanationVi") ? question.get("explanationVi") : null);
+    return item;
+  }
+
+  private static boolean isAnswerEmpty(JsonNode answer) {
+    if (answer == null || answer.isNull() || answer.isMissingNode()) return true;
+    if (answer.isTextual()) return answer.asText("").isBlank();
+    if (!answer.isObject()) return false;
+    if (answer.has("optionIds")) return answer.path("optionIds").isEmpty();
+    if (answer.has("sequence")) return answer.path("sequence").isEmpty();
+    if (answer.has("pairs")) return answer.path("pairs").isEmpty();
+    return answer.path("text").asText("").isBlank();
   }
 
   private Map<String, Object> reviewItem(JsonNode question) {
