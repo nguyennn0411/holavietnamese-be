@@ -24,6 +24,6 @@ public class LearnerAccess {
             .orElseThrow(() -> LearningException.notFound("Available course"));
         return (lock ? enrollments.findForUpdate(userId, course.id()) : enrollments.find(userId, course.id()))
             .filter(e -> e.status() != EnrollmentStatus.CANCELLED && e.status() != EnrollmentStatus.DROPPED)
-            .orElseThrow(() -> new LearningException(FORBIDDEN, "Enroll in this course to access its lessons."));
+            .orElseThrow(() -> new LearningException(FORBIDDEN, "ENROLLMENT_REQUIRED", "Enroll in this course to access its lessons."));
     }
 }

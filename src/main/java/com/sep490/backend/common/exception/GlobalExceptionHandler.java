@@ -32,13 +32,17 @@ public class GlobalExceptionHandler {
 
     /** Lỗi học tập (LearningException) → 404/409/403/400 kèm thông báo. */
     @ExceptionHandler(LearningException.class)
-    public ResponseEntity<ApiResponse<Void>> handleLearningException(LearningException e) {
+    public ResponseEntity<?> handleLearningException(LearningException e) {
         HttpStatus status = switch (e.kind()) {
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case INVALID -> HttpStatus.BAD_REQUEST;
         };
+        if (e.code() != null) {
+            return ResponseEntity.status(status)
+                    .body(new ContentError(e.code(), e.getMessage(), status.value()));
+        }
         return ResponseEntity.status(status)
                 .body(ApiResponse.error(status.value(), e.getMessage()));
     }
