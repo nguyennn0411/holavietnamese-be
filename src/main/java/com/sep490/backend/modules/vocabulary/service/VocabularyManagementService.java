@@ -56,7 +56,7 @@ public class VocabularyManagementService {
                         null,
                         VocabularyText.normalize(request.word()),
                         trimToNull(request.pronunciation()),
-                        request.partOfSpeech().trim(),
+                        VocabularyPartOfSpeech.requireValid(request.partOfSpeech()),
                         normalizeLevel(request.cefrLevel()),
                         trimToNull(request.topic()),
                         trimToNull(request.audioUrl()),
@@ -104,12 +104,19 @@ public class VocabularyManagementService {
             archivedAt = Instant.now();
         }
 
+        String resolvedPartOfSpeech =
+                !VocabularyPartOfSpeech.isKnown(current.partOfSpeech())
+                                && VocabularyPartOfSpeech.areEquivalent(
+                                        current.partOfSpeech(), request.partOfSpeech())
+                        ? current.partOfSpeech()
+                        : VocabularyPartOfSpeech.requireValid(request.partOfSpeech());
+
         VocabularyResponse updated =
                 new VocabularyResponse(
                         current.id(),
                         VocabularyText.normalize(request.word()),
                         trimToNull(request.pronunciation()),
-                        request.partOfSpeech().trim(),
+                        resolvedPartOfSpeech,
                         normalizeLevel(request.cefrLevel()),
                         trimToNull(request.topic()),
                         trimToNull(request.audioUrl()),
@@ -306,17 +313,23 @@ public class VocabularyManagementService {
                 String.class);
 
         String normalizedWord = VocabularyText.normalize(request.word());
-        // Kiem tra dau tieng Viet sau khi database loc theo collation.
+        // Kiem tra dau tieng Viet sau khi database loc theo collation va cac tu loai tuong duong.
         boolean duplicate =
-                repository
-                        .findByWordIgnoreCaseAndPartOfSpeechIgnoreCase(
-                                normalizedWord, request.partOfSpeech().strip())
-                        .stream()
+                VocabularyPartOfSpeech.equivalentValues(request.partOfSpeech()).stream()
+                        .flatMap(
+                                variant ->
+                                        repository
+                                                .findByWordIgnoreCaseAndPartOfSpeechIgnoreCase(
+                                                        normalizedWord, variant)
+                                                .stream())
                         .anyMatch(
                                 word ->
                                         !word.getId().equals(id)
                                                 && VocabularyText.normalize(word.getWord())
-                                                        .equalsIgnoreCase(normalizedWord));
+                                                        .equalsIgnoreCase(normalizedWord)
+                                                && VocabularyPartOfSpeech.areEquivalent(
+                                                        word.getPartOfSpeech(),
+                                                        request.partOfSpeech()));
         if (duplicate) {
             throw new LearningException(
                     LearningException.Kind.CONFLICT,
