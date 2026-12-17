@@ -16,6 +16,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử quyền học viên truy cập khóa đã ghi danh.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm khóa bản ghi khi cần, khóa lưu trữ và trạng thái không được phép.
+ */
 class LearnerAccessTests {
   private CourseRepository courses;
   private EnrollmentRepository enrollments;
@@ -28,6 +33,8 @@ class LearnerAccessTests {
     access = new LearnerAccess(courses, enrollments);
   }
 
+  // Trường hợp: Học viên truy cập khóa PUBLISHED với tùy chọn khóa enrollment để cập nhật.
+  // Mong đợi: Trả enrollment IN_PROGRESS và chỉ dùng findForUpdate.
   @Test
   void returnsActiveEnrollmentAndUsesLockingReadWhenRequested() {
     when(courses.findById(9L)).thenReturn(Optional.of(course(CourseStatus.PUBLISHED)));
@@ -39,6 +46,8 @@ class LearnerAccessTests {
     verify(enrollments, never()).find(3L, 9L);
   }
 
+  // Trường hợp: Khóa đã ARCHIVED nhưng học viên có enrollment COMPLETED từ trước.
+  // Mong đợi: Vẫn truy cập được bản ghi hoàn thành cũ.
   @Test
   void archivedCourseRemainsAvailableToExistingLearner() {
     when(courses.findById(9L)).thenReturn(Optional.of(course(CourseStatus.ARCHIVED)));
@@ -48,6 +57,8 @@ class LearnerAccessTests {
         .isEqualTo(EnrollmentStatus.COMPLETED);
   }
 
+  // Trường hợp: Truy cập khóa DRAFT hoặc enrollment đã CANCELLED.
+  // Mong đợi: Báo NOT_FOUND cho khóa nháp, FORBIDDEN cho ghi danh đã hủy.
   @Test
   void rejectsDraftCourseAndCancelledEnrollment() {
     when(courses.findById(9L)).thenReturn(Optional.of(course(CourseStatus.DRAFT)));

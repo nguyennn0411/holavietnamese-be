@@ -12,8 +12,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Guards learner-facing learning-context queries against unpublished linked content. */
+/**
+ * Kiểm thử truy vấn ngữ cảnh học tập hiển thị cho học viên.
+ * Loại kiểm thử: Unit Test với JDBC giả lập. Bao gồm lọc nội dung đã xuất bản,
+ * nguồn liên kết trực tiếp và gộp khóa học trùng ID.
+ */
 class LearnerLearningContextServiceTests {
+    // Trường hợp: Tra từ vựng gắn với bài văn hóa khi các liên kết có thể chưa xuất bản.
+    // Mong đợi: SQL chỉ chọn bài học, khóa học, từ đã xuất bản và loại trùng kết quả.
     @Test
     void cultureVocabularyRequiresPublishedCourseLessonAndVocabulary() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -31,6 +37,9 @@ class LearnerLearningContextServiceTests {
                 .contains("SELECT DISTINCT");
     }
 
+    // Trường hợp: Tra khóa học của điểm đến ID 5.
+    // Mong đợi: SQL dùng liên kết course_destinations, lọc trạng thái xuất bản
+    // của điểm đến và khóa học, không suy luận từ destination_lessons.
     @Test
     void coursesForDestinationUsesDirectCourseDestinationsOnlyAndExcludesDestinationLessons() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -49,6 +58,8 @@ class LearnerLearningContextServiceTests {
                 .doesNotContain("destination_lessons");
     }
 
+    // Trường hợp: Tra khóa học của bài văn hóa và từ vựng từ cả liên kết trực tiếp/lớp bài học.
+    // Mong đợi: SQL của mỗi loại gộp theo course_id và chỉ chọn khóa đã xuất bản.
     @Test
     void coursesForCultureAndVocabularyMergeDirectAndLessonLinksDeduplicatedByCourseId() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);

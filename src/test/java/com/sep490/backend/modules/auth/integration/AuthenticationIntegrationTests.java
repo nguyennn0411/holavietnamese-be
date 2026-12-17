@@ -13,6 +13,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Kiểm thử luồng đăng ký, xác minh OTP và dùng token trên các API học viên.
+ * Loại kiểm thử: Integration Test qua HTTP và database.
+ * Bao gồm quyền sau xác minh, tài khoản cũ và tách dữ liệu tiến độ giữa học viên.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -23,6 +28,10 @@ class AuthenticationIntegrationTests {
     @Autowired PasswordEncoder passwords;
     @Autowired jakarta.persistence.EntityManager entities;
 
+    // Trường hợp: Đăng ký tài khoản mới, thử đăng nhập trước/sau OTP, cập nhật mục tiêu,
+    // ghi danh khóa, xem tiến độ rồi đăng xuất.
+    // Mong đợi: Trước OTP nhận 403 mã 1012; sau đó API hồ sơ/học tập đúng ID,
+    // học viên không vào admin và token hết hiệu lực sau đăng xuất.
     @Test void registrationOtpConnectsProfileCourseAndOverviewAfterVerification() throws Exception {
         String username = "learner" + UUID.randomUUID().toString().replace("-", "");
         String email = username + "@test.local";
@@ -69,6 +78,8 @@ class AuthenticationIntegrationTests {
         mvc.perform(get("/api/me/courses").header("Authorization",bearer)).andExpect(status().isUnauthorized());
     }
 
+    // Trường hợp: Tài khoản ADMIN kiểu cũ đăng nhập, dùng API admin rồi bị vô hiệu hóa.
+    // Mong đợi: Giữ nguyên ID/quyền admin trước khi khóa; token bị từ chối sau khi khóa.
     @Test void legacyAccountLoginKeepsOriginalIdAndAdminRights() throws Exception {
         String email=UUID.randomUUID()+"@test.local";
         long id=db.insert("INSERT INTO users(email,password_hash,enabled,role) VALUES(?,?,true,'ADMIN')",email,passwords.encode("Test-pass123"));
@@ -83,6 +94,8 @@ class AuthenticationIntegrationTests {
         mvc.perform(get("/api/me/courses").header("Authorization",bearer)).andExpect(status().isUnauthorized());
     }
 
+    // Trường hợp: Học viên mới chưa ghi danh xem tiến độ, khách không đăng nhập cũng gọi API.
+    // Mong đợi: Học viên thấy danh sách rỗng và 0 bài hoàn thành; khách nhận 401.
     @Test void overviewDoesNotExposeOtherLearnersRecords() throws Exception {
         String email=UUID.randomUUID()+"@test.local";
         db.insert("INSERT INTO users(email,password_hash,enabled) VALUES(?,?,true)",email,passwords.encode("Test-pass123"));

@@ -15,7 +15,13 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 
+/**
+ * Kiểm thử thống kê mức độ thuộc từ của học viên với dữ liệu truy vấn được mock.
+ * Loại kiểm thử: Unit Test. Bao gồm số từ theo trạng thái, từ đến hạn, tỷ lệ thuộc và chủ đề yếu.
+ */
 class VocabularyMasterySummaryServiceTests {
+    // Trường hợp: Tổng 10 từ gồm 2 mới, 2 đang học, 2 đang ôn, 4 đã thuộc; 1 từ yếu và 3 từ đến hạn.
+    // Mong đợi: Trả đúng từng số lượng, tỷ lệ thuộc 40% và hai chủ đề yếu TRAVEL, FOOD.
     @Test
     void calculatesStableSummaryWithoutChangingLearnerLevel() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);

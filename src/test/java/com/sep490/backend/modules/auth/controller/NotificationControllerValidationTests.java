@@ -25,6 +25,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 
+/**
+ * Kiểm thử xác thực đầu vào và audit của controller thông báo.
+ * Loại kiểm thử: Unit Test qua MockMvc độc lập với dịch vụ giả lập.
+ * Bao gồm tiêu đề rỗng, nội dung quá dài, ID sai và phát thông báo hàng loạt.
+ */
 class NotificationControllerValidationTests {
 
     private NotificationService notificationService;
@@ -58,6 +63,8 @@ class NotificationControllerValidationTests {
                 .build();
     }
 
+    // Trường hợp: Gửi thông báo thử với tiêu đề chỉ có khoảng trắng.
+    // Mong đợi: HTTP 400 mã 5004, không gọi dịch vụ thông báo.
     @Test
     void blankTestTitleReturnsStableInvalidRequestError() throws Exception {
         mvc.perform(post("/api/notifications/test")
@@ -69,6 +76,8 @@ class NotificationControllerValidationTests {
         verifyNoInteractions(notificationService);
     }
 
+    // Trường hợp: Gửi thông báo thử với nội dung dài 5.001 ký tự.
+    // Mong đợi: HTTP 400 mã 5004, không gọi dịch vụ thông báo.
     @Test
     void oversizedTestMessageReturnsStableInvalidRequestError() throws Exception {
         mvc.perform(post("/api/notifications/test")
@@ -80,6 +89,8 @@ class NotificationControllerValidationTests {
         verifyNoInteractions(notificationService);
     }
 
+    // Trường hợp: Xóa thông báo với ID bằng 0.
+    // Mong đợi: HTTP 400 mã 5004, không gọi dịch vụ.
     @Test
     void nonPositiveNotificationIdReturnsStableInvalidRequestError() throws Exception {
         mvc.perform(delete("/api/notifications/0"))
@@ -90,6 +101,8 @@ class NotificationControllerValidationTests {
     }
 
     /** STC-AUD-001: a broadcast must leave an audit record. */
+    // Trường hợp: Phát thông báo hàng loạt hợp lệ cho ba người nhận.
+    // Mong đợi: HTTP 200 và audit ghi sự kiện BROADCAST_NOTIFICATION cùng số người nhận.
     @Test
     void broadcastIsRecordedInAuditLog() throws Exception {
         when(notificationService.broadcast(any())).thenReturn(3);
@@ -103,6 +116,8 @@ class NotificationControllerValidationTests {
                 contains("Recipients: 3"), any());
     }
 
+    // Trường hợp: Phát thông báo hàng loạt nhưng nội dung rỗng.
+    // Mong đợi: HTTP 400 và không ghi audit.
     @Test
     void rejectedBroadcastIsNotAudited() throws Exception {
         mvc.perform(post("/api/notifications/broadcast")

@@ -35,6 +35,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+/**
+ * Kiểm thử thông báo khi học viên hoàn thành phiên AI Roleplay.
+ * Loại kiểm thử: Unit Test với repository và cổng thông báo giả lập.
+ * Bao gồm điểm số, liên kết kết quả và khóa chống gửi trùng.
+ */
 @ExtendWith(MockitoExtension.class)
 class AiRoleplayNotificationTests {
 
@@ -58,6 +63,9 @@ class AiRoleplayNotificationTests {
         SecurityContextHolder.clearContext();
     }
 
+    // Trường hợp: Học viên ID 7 hoàn thành phiên gọi món có một mục tiêu đã đạt.
+    // Mong đợi: Gửi một thông báo SYSTEM qua sendOnce với tên tình huống,
+    // điểm /100, deep link phiên và event key theo ID học viên/phiên.
     @Test
     void finishingRoleplaySendsOneIdempotentSummaryWithScoreAndDeepLink() {
         User user = new User();

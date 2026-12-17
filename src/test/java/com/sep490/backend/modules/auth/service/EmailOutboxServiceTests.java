@@ -51,6 +51,11 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.transaction.support.TransactionOperations;
 
+/**
+ * Kiểm thử hàng đợi email và cơ chế xử lý gửi lại.
+ * Loại kiểm thử: Unit Test với repository, đồng hồ và SMTP giả lập.
+ * Bao gồm chống trùng, phân loại lỗi, giới hạn thử lại, hủy tin cũ và dọn log.
+ */
 @ExtendWith(MockitoExtension.class)
 class EmailOutboxServiceTests {
 
@@ -79,6 +84,8 @@ class EmailOutboxServiceTests {
                 "worker-test");
     }
 
+    // Trường hợp: Enqueue hai lần báo cáo tuần với cùng idempotency key.
+    // Mong đợi: Chỉ lưu một hàng PENDING, đúng loại sự kiện, metadata và tối đa 4 lần gửi.
     @Test
     void enqueueStoresPayloadAndDeduplicatesByIdempotencyKey() {
         when(outboxRepository.existsByIdempotencyKey("WEEKLY_LEARNING_REPORT:9:2026-11-30"))
@@ -112,6 +119,8 @@ class EmailOutboxServiceTests {
         assertThat(row.getMetadataJson()).contains("studyMinutes").contains("120");
     }
 
+    // Trường hợp: SMTP lỗi tạm thời liên tiếp bốn lần.
+    // Mong đợi: Lùi lịch 1, 5, 15 phút; lần thứ tư chuyển FAILED_PERMANENT.
     @Test
     void transientFailuresApplyExponentialBackoffAndStopAtMaxAttempts() {
         EmailOutbox row = baseOutboxRow(101L, 7L, NotificationEventCode.LEARNING_COURSE_ENROLLED, "LEARNING");
@@ -164,6 +173,8 @@ class EmailOutboxServiceTests {
         assertThat(row.getLastError()).contains("SMTP_TRANSIENT_ERROR");
     }
 
+    // Trường hợp: SMTP trả lỗi vĩnh viễn 550 5.1.1 ngay lần đầu.
+    // Mong đợi: Không gửi thành công, ghi một lần thử rồi chuyển FAILED_PERMANENT.
     @Test
     void permanentFailureDeadLettersImmediatelyWithoutRetries() {
         EmailOutbox row = baseOutboxRow(102L, 8L, NotificationEventCode.LEARNING_COURSE_ENROLLED, "LEARNING");
@@ -185,6 +196,8 @@ class EmailOutboxServiceTests {
         assertThat(row.getLastError()).contains("550 5.1.1");
     }
 
+    // Trường hợp: Một worker khác đã nhận email ID 103 trước.
+    // Mong đợi: Worker hiện tại không gửi email.
     @Test
     void skipsEntryWhenAlreadyClaimedByAnotherWorker() {
         when(emailService.isConfigured()).thenReturn(true);
@@ -197,6 +210,8 @@ class EmailOutboxServiceTests {
         verify(emailService, never()).deliverNotification(any(), any(), any());
     }
 
+    // Trường hợp: Người dùng tắt email nhắc học sau khi email vào hàng đợi.
+    // Mong đợi: Hủy hàng đợi và không gọi dịch vụ gửi.
     @Test
     void cancelsQueuedOptionalEmailWhenUserOptedOutBeforeDelivery() {
         EmailOutbox row = baseOutboxRow(104L, 10L, NotificationEventCode.LEARNING_REMINDER, "LEARNING_REMINDER");
@@ -217,6 +232,9 @@ class EmailOutboxServiceTests {
         verify(emailService, never()).deliverNotification(any(), any(), any());
     }
 
+    // Trường hợp: Một học viên đã ôn hết từ đến hạn; học viên khác còn 2 từ
+    // dù hàng đợi cũ ghi 9 từ.
+    // Mong đợi: Hủy email đầu, gửi email thứ hai với số liệu 2/21/8 được cập nhật.
     @Test
     void cancelsVocabularyReminderIfAllDueWordsWereReviewedBeforeSendAndRefreshesStaleCountsOtherwise() {
         EmailOutbox rowCancelled = baseOutboxRow(
@@ -263,6 +281,8 @@ class EmailOutboxServiceTests {
         assertThat(sentMessage.getValue().messageEn()).contains("2 words ready");
     }
 
+    // Trường hợp: SMTP chưa được cấu hình khi chạy xử lý hàng đợi.
+    // Mong đợi: Không gửi hoặc truy cập repository, không tiêu hao lượt thử.
     @Test
     void doesNotBurnAttemptsWhenMailTransportIsNotConfigured() {
         when(emailService.isConfigured()).thenReturn(false);
@@ -273,6 +293,8 @@ class EmailOutboxServiceTests {
         verifyNoInteractions(outboxRepository);
     }
 
+    // Trường hợp: Xóa log trạng thái cuối cũ hơn 30 ngày theo lô 500 rồi 120.
+    // Mong đợi: Trả tổng 620 và dùng đúng thời điểm cắt cho cả hai lô.
     @Test
     void cleanupDeletesExpiredTerminalLogsAcrossBatches() {
         properties.setEmailOutboxRetentionDays(30);
@@ -289,6 +311,8 @@ class EmailOutboxServiceTests {
                 .isEqualTo(fixedClock.instant().minus(Duration.ofDays(30)));
     }
 
+    // Trường hợp: Địa chỉ sai, SMTP lỗi 550 và SMTP lỗi tạm 421.
+    // Mong đợi: Phân loại hai lỗi đầu là vĩnh viễn, lỗi 421 là tạm thời.
     @Test
     void emailServiceClassifiesPermanentVsTransientSmtpFailures() throws Exception {
         JavaMailSender sender = mock(JavaMailSender.class);

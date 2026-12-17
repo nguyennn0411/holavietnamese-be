@@ -4,8 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử chọn ngôn ngữ hiển thị cho thông báo.
+ * Loại kiểm thử: Unit Test; bao gồm bản dịch tiếng Anh và cơ chế dùng tiếng Việt mặc định.
+ */
 class NotificationMessageTests {
 
+    // Trường hợp: Thông báo chuẩn có cả nội dung tiếng Việt và tiếng Anh.
+    // Mong đợi: Chọn đúng ngôn ngữ, giữ đường dẫn và trạng thái không bắt buộc.
     @Test
     void englishTextIsUsedForEnglishAndVietnameseStaysTheDefault() {
         NotificationMessage message = NotificationMessage.standard(
@@ -20,6 +26,8 @@ class NotificationMessageTests {
         assertThat(message.linkUrl()).isEqualTo("/learn/1");
     }
 
+    // Trường hợp: Thông báo bắt buộc không có bản dịch tiếng Anh.
+    // Mong đợi: Yêu cầu tiếng Anh vẫn nhận tiêu đề và nội dung tiếng Việt.
     @Test
     void messagesWithoutEnglishFallBackToVietnamese() {
         NotificationMessage message = NotificationMessage.mandatory(

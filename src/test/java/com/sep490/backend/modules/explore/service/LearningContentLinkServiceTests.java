@@ -23,7 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
-/** Validation tests for lesson-vocabulary links before any existing links are replaced. */
+/**
+ * Kiểm thử dịch vụ liên kết bài học, khóa học và nội dung Explore.
+ * Loại kiểm thử: Unit Test với JDBC giả lập. Bao gồm xác thực trước khi thay thế,
+ * thứ tự liên kết, quyền chỉnh sửa và phân biệt liên kết trực tiếp.
+ */
 class LearningContentLinkServiceTests {
     private JdbcTemplate jdbc;
     private LearningContentLinkService service;
@@ -36,6 +40,8 @@ class LearningContentLinkServiceTests {
                 .thenReturn(1L);
     }
 
+    // Trường hợp: Một từ vựng xuất hiện hai lần trong yêu cầu liên kết bài học.
+    // Mong đợi: Báo CONFLICT trước khi xóa các liên kết cũ.
     @Test
     void rejectsDuplicateVocabularyBeforeDeletingExistingLinks() {
         when(jdbc.queryForObject(anyString(), eq(String.class), any(Object[].class)))
@@ -49,6 +55,8 @@ class LearningContentLinkServiceTests {
                 .update(eq("DELETE FROM lesson_vocabularies WHERE lesson_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Liên kết từ vựng có vai trò học tập WRONG_ROLE.
+    // Mong đợi: Báo INVALID và giữ nguyên liên kết cũ.
     @Test
     void rejectsUnknownLearningRoleBeforeDeletingExistingLinks() {
         when(jdbc.queryForObject(anyString(), eq(String.class), any(Object[].class)))
@@ -61,6 +69,8 @@ class LearningContentLinkServiceTests {
                 .update(eq("DELETE FROM lesson_vocabularies WHERE lesson_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Thay liên kết cho bài học đã ARCHIVED.
+    // Mong đợi: Báo CONFLICT và không xóa liên kết cũ.
     @Test
     void rejectsArchivedLessonBeforeValidatingOrReplacingReferences() {
         when(jdbc.queryForObject(anyString(), eq(String.class), any(Object[].class)))
@@ -71,6 +81,8 @@ class LearningContentLinkServiceTests {
                 .update(eq("DELETE FROM lesson_vocabularies WHERE lesson_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Thay danh sách điểm đến của bài học ID 7 bằng ID 21 và 22.
+    // Mong đợi: Xóa liên kết cũ, thêm hai liên kết MAIN_CONTEXT đúng thứ tự 0 và 1.
     @Test
     void replacesOrderedLessonDestinationsInsideTheSameOperation() {
         when(jdbc.queryForObject(anyString(), eq(String.class), any(Object[].class)))
@@ -96,6 +108,8 @@ class LearningContentLinkServiceTests {
         assertThat(result.destinationIds()).containsExactly(21L, 22L);
     }
 
+    // Trường hợp: Yêu cầu liên kết điểm đến ID 999 không tồn tại.
+    // Mong đợi: Báo NOT_FOUND trước khi xóa các liên kết điểm đến cũ.
     @Test
     void rejectsUnknownDestinationBeforeDeletingExistingLinks() {
         when(jdbc.queryForObject(anyString(), eq(Long.class), any(Object[].class)))
@@ -110,6 +124,8 @@ class LearningContentLinkServiceTests {
                 .update(eq("DELETE FROM destination_lessons WHERE lesson_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Khóa học nháp liên kết từ vựng ID 3 hai lần.
+    // Mong đợi: Báo CONFLICT và chưa xóa liên kết từ vựng hiện có.
     @Test
     void replaceCourseLinksRejectsDuplicatesBeforeMutatingDirectCourseTables() {
         when(jdbc.queryForList(eq("SELECT status,created_by FROM courses WHERE id=?"), eq(10L)))
@@ -125,6 +141,9 @@ class LearningContentLinkServiceTests {
         verify(jdbc, never()).update(eq("DELETE FROM course_vocabularies WHERE course_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Chủ sở hữu thay liên kết trực tiếp của khóa học bằng hai từ,
+    // một điểm đến và một bài văn hóa.
+    // Mong đợi: JDBC xóa liên kết từ cũ và chèn các mục mới theo đúng thứ tự.
     @Test
     void replaceCourseLinksReplacesDirectVocabDestinationsAndCultureInOrder() {
         var creator = new LearnerPrincipal(1L, "creator@test", "hash", true, "CONTENT_CREATOR");
@@ -144,6 +163,9 @@ class LearningContentLinkServiceTests {
         verify(jdbc).update("INSERT INTO course_culture_articles(course_id,culture_article_id,display_order) VALUES (?,?,?)", 10L, "culture-a", 0);
     }
 
+    // Trường hợp: Sửa liên kết bài văn hóa đang IN_REVIEW hoặc tài khoản admin/người khác
+    // sửa bài DRAFT không thuộc sở hữu.
+    // Mong đợi: Đều ném ContentException và không xóa liên kết khóa học cũ.
     @Test
     void replaceCultureCoursesEnforcesDraftOrRejectedAndBlocksAdminAndNonOwner() {
         when(jdbc.queryForList(eq("SELECT status,created_by FROM culture_articles WHERE id=?"), eq("culture-1")))
@@ -165,6 +187,8 @@ class LearningContentLinkServiceTests {
         verify(jdbc, never()).update(eq("DELETE FROM course_culture_articles WHERE culture_article_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Sửa liên kết khóa học của từ vựng và điểm đến đang PUBLISHED.
+    // Mong đợi: Cả hai thao tác đều báo CONFLICT vì chỉ bản nháp được sửa.
     @Test
     void replaceVocabularyAndDestinationCoursesRequireDraftStatus() {
         var creator = new LearnerPrincipal(1L, "creator@test", "hash", true, "CONTENT_CREATOR");
@@ -178,6 +202,8 @@ class LearningContentLinkServiceTests {
                 LearningException.Kind.CONFLICT);
     }
 
+    // Trường hợp: Đọc liên kết khóa học của điểm đến ID 8 có một liên kết trực tiếp.
+    // Mong đợi: Trả ID 10 ở danh sách trực tiếp, không suy luận khóa học từ bài học.
     @Test
     void destinationCourseLinksReturnDirectLinksOnlyAndNeverInferFromLessons() {
         var creator = new LearnerPrincipal(1L, "creator@test", "hash", true, "CONTENT_CREATOR");

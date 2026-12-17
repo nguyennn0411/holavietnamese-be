@@ -27,6 +27,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Kiểm thử OTP xác minh email và giới hạn trả OTP qua API.
+ * Loại kiểm thử: Unit Test với repository, mã hóa và email giả lập.
+ * Bao gồm tạo/xác minh mã, hết hạn, chặn đăng nhập và bảo vệ môi trường production.
+ */
 @ExtendWith(MockitoExtension.class)
 class AuthenticationServiceOtpTests {
 
@@ -45,6 +50,8 @@ class AuthenticationServiceOtpTests {
                 userRepository, roleRepository, passwordEncoder, emailService, notifications, maintenance);
     }
 
+    // Trường hợp: Gửi OTP xác minh khi email chưa được cấu hình.
+    // Mong đợi: Tạo mã sáu chữ số, lưu mã/hạn dùng và trả mã cho môi trường phù hợp.
     @Test
     void registrationCreatesSixDigitOtpAndReturnsItOnlyWhenMailIsDisabled() {
         User user = pendingUser();
@@ -60,6 +67,8 @@ class AuthenticationServiceOtpTests {
         verify(userRepository).save(user);
     }
 
+    // Trường hợp: Xác minh bằng mã còn hạn với email viết hoa và có khoảng trắng.
+    // Mong đợi: Đánh dấu email đã xác minh, xóa mã và hạn dùng rồi lưu User.
     @Test
     void validOtpVerifiesEmailAndClearsOtp() {
         User user = pendingUser();
@@ -75,6 +84,8 @@ class AuthenticationServiceOtpTests {
         verify(userRepository).save(user);
     }
 
+    // Trường hợp: Xác minh bằng OTP đã quá hạn một giây.
+    // Mong đợi: Báo mã lỗi INVALID_OTP.
     @Test
     void expiredOtpIsRejected() {
         User user = pendingUser();
@@ -88,6 +99,8 @@ class AuthenticationServiceOtpTests {
                 .isEqualTo(ErrorCode.INVALID_OTP);
     }
 
+    // Trường hợp: Đăng nhập đúng mật khẩu nhưng email đăng ký chưa xác minh.
+    // Mong đợi: Báo EMAIL_NOT_VERIFIED.
     @Test
     void loginIsBlockedUntilRegistrationEmailIsVerified() {
         User user = pendingUser();
@@ -106,6 +119,10 @@ class AuthenticationServiceOtpTests {
                 .isEqualTo(ErrorCode.EMAIL_NOT_VERIFIED);
     }
 
+    // Trường hợp: SMTP tắt/lỗi trong các cấu hình origin production, cờ dev tắt,
+    // profile prod, APP_FRONTEND_URL HTTPS hoặc cookie secure.
+    // Mong đợi: Không trả OTP qua response; khi SMTP đã cấu hình nhưng gửi lỗi,
+    // báo MAIL_DELIVERY_FAILED thay vì lộ mã.
     @Test
     void productionFrontendOriginAndDisabledFallbackFlagNeverExposeOtpInResponses() {
         User user = pendingUser();

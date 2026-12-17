@@ -31,6 +31,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Kiểm thử nhập workbook khóa học qua service, API và database kiểm thử riêng.
+ * Loại kiểm thử: Integration Test; bao gồm xác thực, cập nhật an toàn, rollback và phân quyền.
+ */
 @SpringBootTest @AutoConfigureMockMvc
 class CourseImportIntegrationTests {
     @Autowired CourseImportService validator;
@@ -58,12 +62,16 @@ class CourseImportIntegrationTests {
     private MockMultipartFile file(byte[] bytes) {
         return new MockMultipartFile("file", "course.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);
     }
+    // Trường hợp: Xem trước workbook hợp lệ.
+    // Mong đợi: Thống kê đúng và chưa ghi khóa học hoặc bài học vào database.
     @Test void previewValidWorkbookDoesNotWrite() throws Exception {
         var result = preview(workbook(w -> {}));
         assertThat(result.errors()).isEmpty(); assertThat(result.success()).isTrue();
         assertThat(result.statistics()).containsEntry("courses",1).containsEntry("options",2).containsEntry("vocabulary",1);
         assertThat(count("courses")).isZero(); assertThat(count("lessons")).isZero();
     }
+    // Trường hợp: Nhập workbook mẫu có đủ các sheet nghiệp vụ.
+    // Mong đợi: Tạo đủ bản ghi, giữ tiếng Việt và quy đổi 150 phút thời lượng.
     @Test void importsEverySheetAndPreservesVietnamese() throws Exception {
         assertThat(create(workbook(w -> {})).success()).isTrue();
         for (String table : List.of("courses","course_units","lessons","lesson_blocks","course_vocabulary","dialogues","dialogue_lines","sentence_drills","exercises"))
@@ -75,6 +83,8 @@ class CourseImportIntegrationTests {
         assertThat(jdbc.queryForObject("select word from course_vocabulary",String.class)).isEqualTo("chào");
         assertThat(jdbc.queryForObject("select estimated_duration from courses",Integer.class)).isEqualTo(150);
     }
+    // Trường hợp: Thiếu sheet hội thoại và sai tên cột level.
+    // Mong đợi: Lỗi chỉ rõ sheet, hàng, cột; có cảnh báo và không ghi khóa học.
     @Test void missingSheetAndColumnHaveStructuredErrors() throws Exception {
         var result = preview(workbook(w -> {
             w.removeSheetAt(w.getSheetIndex("07_DIALOGUE_LINES"));
@@ -85,6 +95,8 @@ class CourseImportIntegrationTests {
         assertThat(result.warnings()).isNotEmpty();
         assertThat(count("courses")).isZero();
     }
+    // Trường hợp: Bài học tham chiếu module A1-U99 không tồn tại.
+    // Mong đợi: Lỗi đúng vị trí ô, nhập bị từ chối và database không có khóa học.
     @Test void invalidReferenceHasExactLocationAndImportDoesNotWrite() throws Exception {
         byte[] bytes = workbook(w -> set(w, LESSONS, 2, "unit_code", "A1-U99"));
         assertThat(preview(bytes).errors()).anySatisfy(e -> {
@@ -94,15 +106,21 @@ class CourseImportIntegrationTests {
         assertThatThrownBy(() -> create(bytes)).isInstanceOf(CourseImportRejected.class);
         assertThat(count("courses")).isZero();
     }
+    // Trường hợp: Hai bài học cùng mã A1-L1.
+    // Mong đợi: Báo lỗi lesson_code tại hàng 3.
     @Test void duplicateLessonCodeRejected() throws Exception {
         var result = preview(workbook(w -> add(w, LESSONS,"A1-U1,A1-L1,Second,Hai,Desc,Mô tả,20,2,DRAFT")));
         assertThat(result.errors()).anySatisfy(e -> { assertThat(e.column()).isEqualTo("lesson_code"); assertThat(e.row()).isEqualTo(3); });
     }
+    // Trường hợp: sort_order âm, thập phân, NaN, vượt 1 triệu hoặc dạng số mũ.
+    // Mong đợi: Mỗi giá trị đều bị báo lỗi tại cột sort_order.
     @ParameterizedTest @ValueSource(strings={"-1","1.5","NaN","1000001","1e1"})
     void invalidIntegerOrSortOrderRejected(String value) throws Exception {
         assertThat(preview(workbook(w -> set(w, LESSONS, 2,"sort_order",value))).errors())
             .anySatisfy(e -> assertThat(e.column()).isEqualTo("sort_order"));
     }
+    // Trường hợp: Giá trị enum sai, thiếu tiêu đề bắt buộc và trùng mã phương án.
+    // Mong đợi: Lỗi bao phủ đủ sáu cột bị sửa.
     @Test void invalidEnumsRequiredFieldsAndOptionDuplicatesRejected() throws Exception {
         var result = preview(workbook(w -> {
             set(w, COURSE,2,"level","A9"); set(w, LESSONS,2,"status","ACTIVE");
@@ -111,6 +129,8 @@ class CourseImportIntegrationTests {
         }));
         assertThat(result.errors()).extracting(CourseImportError::column).contains("level","status","type","difficulty","title_vi","option_code");
     }
+    // Trường hợp: Bài tập lựa chọn thiếu phương án và thiếu đáp án đúng.
+    // Mong đợi: Báo lỗi exercise_code và correct_answer.
     @Test void choiceRequiresOptionsAndObjectiveRequiresAnswer() throws Exception {
         var result = preview(workbook(w -> {
             var sheet = w.getSheet(OPTIONS.sheetName); sheet.removeRow(sheet.getRow(2)); sheet.removeRow(sheet.getRow(1));
@@ -118,11 +138,15 @@ class CourseImportIntegrationTests {
         }));
         assertThat(result.errors()).extracting(CourseImportError::column).contains("exercise_code","correct_answer");
     }
+    // Trường hợp: Nội dung không phải Excel, đuôi .xls và ô chứa công thức.
+    // Mong đợi: Cả ba lần xem trước đều thất bại.
     @Test void formulaAndMalformedFilesAreRejected() throws Exception {
         assertThat(preview("not excel".getBytes()).success()).isFalse();
         assertThat(validator.validate(workbook(w -> {}),"bad.xls",ImportMode.CREATE_ONLY).success()).isFalse();
         assertThat(preview(workbook(w -> w.getSheet(COURSE.sheetName).getRow(1).getCell(6).setCellFormula("1+1"))).success()).isFalse();
     }
+    // Trường hợp: Xem trước hợp lệ rồi khóa học được tạo trước lần nhập thứ hai.
+    // Mong đợi: CREATE_ONLY xác thực lại, từ chối trùng và chỉ giữ một khóa học.
     @Test void createOnlyRejectsExistingCourseAndImportRevalidatesAfterPreview() throws Exception {
         var bytes = workbook(w -> {});
         assertThat(preview(bytes).success()).isTrue();
@@ -131,6 +155,8 @@ class CourseImportIntegrationTests {
         assertThatThrownBy(() -> create(bytes)).isInstanceOf(CourseImportRejected.class);
         assertThat(count("courses")).isEqualTo(1);
     }
+    // Trường hợp: Cập nhật khóa học đã có người học hoàn thành bài, thêm bài và đổi thứ tự.
+    // Mong đợi: Không trùng thực thể, giữ ID bài cũ và trạng thái COMPLETED của học viên.
     @Test void updateUpsertsWithoutDuplicatesDeletionOrLosingProgress() throws Exception {
         create(workbook(w -> {}));
         long course = jdbc.queryForObject("select id from courses",Long.class);
@@ -155,6 +181,8 @@ class CourseImportIntegrationTests {
         assertThat(jdbc.queryForObject("select status from lesson_progress",String.class)).isEqualTo("COMPLETED");
         assertThat(jdbc.queryForList("select code from lessons order by lesson_order",String.class)).containsExactly("A1-L2","A1-L1");
     }
+    // Trường hợp: Cập nhật chiếm mã khóa học khác hoặc làm sai phương án được giữ lại.
+    // Mong đợi: Cả hai workbook bị từ chối ở bước xác thực.
     @Test void updateRejectsCodeHijackingAndInvalidRetainedOptions() throws Exception {
         create(workbook(w -> {}));
         var hijack = workbook(w -> { set(w, COURSE,2,"code","VI-B1"); set(w, UNITS,2,"course_code","VI-B1"); });
@@ -167,6 +195,8 @@ class CourseImportIntegrationTests {
         assertThat(validator.validate(badOptions,"course.xlsx",ImportMode.UPDATE_EXISTING).errors())
             .anySatisfy(e -> assertThat(e.message()).contains("Retained options"));
     }
+    // Trường hợp: Lỗi lưu phát sinh sau khi tạo và sau khi cập nhật dữ liệu.
+    // Mong đợi: Giao dịch rollback toàn bộ, không để dữ liệu tạo dở hoặc tiêu đề mới.
     @Test void fatalPersistenceFailureRollsBackEntireCreateAndUpdate() throws Exception {
         doAnswer(invocation -> { invocation.callRealMethod(); throw new DataIntegrityViolationException("Injected failure after all inserts"); })
             .when(persistence).save(any());
@@ -181,6 +211,8 @@ class CourseImportIntegrationTests {
         assertThat(jdbc.queryForObject("select title_vi from courses",String.class)).isEqualTo("Tiếng Việt A1");
         assertThat(count("exercise_options")).isEqualTo(2);
     }
+    // Trường hợp: Bài học cập nhật có thứ tự trùng bài cũ bị lược khỏi workbook.
+    // Mong đợi: Báo lỗi sort_order, từ chối nhập và giữ thứ tự cũ trong database.
     @Test void updateRejectsSortCollisionWithOmittedLesson() throws Exception {
         create(workbook(w -> add(w, LESSONS,"A1-U1,A1-L2,Second,Hai,Description,Mô tả,20,2,PUBLISHED")));
         var changed = workbook(w -> set(w, LESSONS,2,"sort_order","2"));
@@ -189,6 +221,8 @@ class CourseImportIntegrationTests {
         assertThatThrownBy(() -> importer.importCourse(changed,"course.xlsx",ImportMode.UPDATE_EXISTING)).isInstanceOf(CourseImportRejected.class);
         assertThat(jdbc.queryForObject("select unit_sort_order from lessons where code='A1-L1'",Integer.class)).isEqualTo(1);
     }
+    // Trường hợp: Hai luồng cùng tạo một khóa học.
+    // Mong đợi: Chỉ một luồng thành công và database có một bộ dữ liệu đầy đủ.
     @Test void concurrentCreateCannotLeaveTwoOrPartialCourses() throws Exception {
         byte[] bytes = workbook(w -> {});
         var start = new CountDownLatch(1);
@@ -204,6 +238,8 @@ class CourseImportIntegrationTests {
         assertThat(count("courses")).isEqualTo(1); assertThat(count("lessons")).isEqualTo(1);
         assertThat(count("exercise_options")).isEqualTo(2);
     }
+    // Trường hợp: Gọi hai API nhập và xem trước khi chưa đăng nhập, sai vai trò hoặc thiếu CSRF.
+    // Mong đợi: Trả 401/403; admin hợp lệ được 200, nhập trùng trả 400.
     @Test void adminOnlyBothEndpointsAndCsrfStillRequired() throws Exception {
         byte[] bytes = workbook(w -> {});
         for (String url : List.of("/api/admin/courses/import/validate","/api/admin/courses/import")) {
@@ -219,6 +255,8 @@ class CourseImportIntegrationTests {
         mvc.perform(multipart("/api/admin/courses/import").file(file(bytes)).param("importMode","CREATE_ONLY").with(csrf()).with(user("admin").roles("ADMIN")))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].column").value("code"));
     }
+    // Trường hợp: Admin thật đăng nhập bằng tài khoản lưu trong database rồi gọi API xem trước.
+    // Mong đợi: Đăng nhập trả 204 và API xác nhận quyền admin trả 200.
     @Test void actualLoginLoadsPersistedAdminRole() throws Exception {
         var admin = new User(); admin.setUsername("admin@test.local"); admin.setEmail("admin@test.local"); admin.setPasswordHash(passwords.encode("Test-password-123")); admin.setRoles(Set.of(roles.findByName("ADMIN").orElseThrow())); users.saveAndFlush(admin);
         var login = mvc.perform(post("/api/login").param("username",admin.getEmail()).param("password","Test-password-123").with(csrf()))
@@ -226,6 +264,8 @@ class CourseImportIntegrationTests {
         mvc.perform(multipart("/api/admin/courses/import/validate").file(file(workbook(w -> {})))
             .session((MockHttpSession) login.getRequest().getSession(false)).with(csrf())).andExpect(status().isOk());
     }
+    // Trường hợp: API nhập thiếu file hoặc thiếu importMode.
+    // Mong đợi: Cả hai yêu cầu đều trả HTTP 400.
     @Test void missingFileOrModeIsBadRequest() throws Exception {
         mvc.perform(multipart("/api/admin/courses/import").with(csrf()).with(user("admin").roles("ADMIN"))).andExpect(status().isBadRequest());
         mvc.perform(multipart("/api/admin/courses/import").file(file(workbook(w -> {}))).with(csrf()).with(user("admin").roles("ADMIN")))

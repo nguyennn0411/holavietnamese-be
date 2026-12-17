@@ -26,6 +26,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Kiểm thử tùy chọn nhận thông báo và email theo từng nhóm sự kiện.
+ * Loại kiểm thử: Unit Test với dịch vụ gửi và repository giả lập.
+ * Bao gồm giá trị mặc định, tắt tin trong ứng dụng và bật/tắt email riêng.
+ */
 @ExtendWith(MockitoExtension.class)
 class NotificationPreferencesTests {
 
@@ -49,6 +54,9 @@ class NotificationPreferencesTests {
                 emailService);
     }
 
+    // Trường hợp: Tạo User mới chưa thay đổi tùy chọn thông báo.
+    // Mong đợi: Tin trong app và các nhóm email cũ bật; nhắc từ vựng,
+    // báo cáo tuần và email hệ thống mặc định tắt.
     @Test
     void newUserDefaultsMatchBackwardCompatibleAndOptInPolicy() {
         User user = new User();
@@ -65,6 +73,10 @@ class NotificationPreferencesTests {
         assertThat(user.allowsEmail(EmailCategory.SYSTEM)).isFalse();
     }
 
+    // Trường hợp: Tắt tin trong app và email học tập nhưng bật email nhắc từ;
+    // sau đó gửi nhắc từ, hoàn thành khóa và cảnh báo bảo mật.
+    // Mong đợi: Nhắc từ vẫn gửi email, hoàn thành khóa bị chặn,
+    // cảnh báo bảo mật vẫn được lưu và gửi.
     @Test
     void mutingInAppDoesNotBlockEnabledVocabEmailWhileOptingOutLearningKeepsSecurityActive() {
         User user = activeUser(21L);
@@ -102,6 +114,8 @@ class NotificationPreferencesTests {
         verify(notificationRepository).save(any(Notification.class));
     }
 
+    // Trường hợp: Bật tin trong app nhưng tắt email nhắc từ vựng.
+    // Mong đợi: Nhắc từ được lưu và đẩy qua luồng, không gửi email.
     @Test
     void togglingOffEmailStillKeepsInAppNotificationDelivered() {
         User user = activeUser(22L);

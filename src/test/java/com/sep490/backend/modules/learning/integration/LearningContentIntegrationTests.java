@@ -28,6 +28,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Kiểm thử toàn bộ luồng nội dung học tập bằng service, API và database kiểm thử.
+ * Loại kiểm thử: Integration Test; bao gồm mở bài, activity, quiz, tiến độ và quyền truy cập.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -184,6 +188,8 @@ class LearningContentIntegrationTests {
     return db.json("{\"optionIds\":[\"" + option + "\"]}");
   }
 
+  // Trường hợp: Ghi danh lại khóa học mới có trạng thái NOT_STARTED.
+  // Mong đợi: Chỉ một enrollment cho học viên và khóa học.
   @Test
   void enrollIsUniqueAndNewEnrollmentIsNotStarted() {
     assertThat(progress.courseProgress(user, course).get("status")).isEqualTo("NOT_STARTED");
@@ -194,6 +200,8 @@ class LearningContentIntegrationTests {
         .isEqualTo(1);
   }
 
+  // Trường hợp: Chuyển khóa học thành DRAFT rồi truy vấn danh mục và chi tiết công khai.
+  // Mong đợi: Danh mục rỗng và chi tiết trả HTTP 404.
   @Test
   void catalogHidesDraftsAndUsesPagination() throws Exception {
     courses.status(course, "DRAFT");
@@ -203,6 +211,8 @@ class LearningContentIntegrationTests {
     mvc.perform(get("/api/courses/" + course)).andExpect(status().isNotFound());
   }
 
+  // Trường hợp: Bài kế tiếp có điều kiện hoàn thành bài trước gồm đọc và quiz.
+  // Mong đợi: Ban đầu bị khóa 403; sau khi đạt yêu cầu thì mở, học xong và hoàn thành khóa.
   @Test
   void lessonsRequireAllPreviousLessonsToBeCompleted() throws Exception {
     mvc.perform(get("/api/courses/" + course).with(user(principal)))
@@ -236,6 +246,8 @@ class LearningContentIntegrationTests {
     assertThat(progress.courseProgress(user, course).get("status")).isEqualTo("COMPLETED");
   }
 
+  // Trường hợp: Người chưa ghi danh mở bài và người đã ghi danh mở bài DRAFT.
+  // Mong đợi: Trả lần lượt HTTP 403 ENROLLMENT_REQUIRED và HTTP 404.
   @Test
   void openLessonsStillRequireEnrollmentAndPublication() throws Exception {
     var unenrolled = new LearnerPrincipal(other, "other@test", "", true);
@@ -247,6 +259,8 @@ class LearningContentIntegrationTests {
         .andExpect(status().isNotFound());
   }
 
+  // Trường hợp: Sửa bài đầu để phụ thuộc bài sau vốn đã phụ thuộc bài đầu.
+  // Mong đợi: Từ chối vì quan hệ điều kiện tiên quyết tạo vòng lặp.
   @Test
   void prerequisitesRejectCyclesAndDuplicates() {
     assertThatThrownBy(
@@ -258,6 +272,8 @@ class LearningContentIntegrationTests {
         .hasMessageContaining("Circular");
   }
 
+  // Trường hợp: Hoàn thành bài đọc hai lần rồi cố hoàn thành bài học và quiz activity.
+  // Mong đợi: Chỉ một attempt đọc; bài chưa hoàn thành nếu quiz bắt buộc chưa đạt.
   @Test
   void textCompletionIsIdempotentAndCannotBypassRequiredQuiz() {
     activities.interact(user, text, null, true);
@@ -274,6 +290,8 @@ class LearningContentIntegrationTests {
         .isEqualTo(false);
   }
 
+  // Trường hợp: Học viên xem danh sách khóa đã ghi danh.
+  // Mong đợi: API trả thời lượng 10 phút, hai bài và chưa bài nào hoàn thành.
   @Test
   void enrolledCatalogIncludesDurationAndRealProgress() throws Exception {
     mvc.perform(get("/api/users/me/courses").with(user(principal)))
@@ -283,6 +301,8 @@ class LearningContentIntegrationTests {
         .andExpect(jsonPath("$.content[0].progress.completedLessons").value(0));
   }
 
+  // Trường hợp: Bài có activity đọc tùy chọn, còn các activity bắt buộc đã hoàn thành.
+  // Mong đợi: Bài đánh dấu hoàn thành nhưng tiến độ lưu là 66% và kết quả quiz có ngưỡng đạt.
   @Test
   void percentageIncludesOptionalActivitiesAndPersistsAfterRequiredCompletion() {
     activities.create(lesson, new ContentRequests.Activity("TEXT", "Optional reading", "",
@@ -298,6 +318,8 @@ class LearningContentIntegrationTests {
     assertThat(quizzes.result(user, attempt).get("passingScore")).isNotNull();
   }
 
+  // Trường hợp: Xóa khóa đã có lịch sử học và quiz chưa dùng nhưng cùng tham chiếu câu hỏi.
+  // Mong đợi: Không xóa khóa; xóa quiz chưa dùng và giữ câu hỏi.
   @Test
   void deletionPreservesLearnerHistoryAndRemovesUnusedDrafts() {
     assertThatThrownBy(() -> deletion.course(course)).hasMessageContaining("learning history");
@@ -309,6 +331,8 @@ class LearningContentIntegrationTests {
     assertThat(db.count("SELECT COUNT(*) FROM questions WHERE id=?", question)).isEqualTo(1);
   }
 
+  // Trường hợp: Lưu mục tiêu bài học và metadata chủ điểm ngữ pháp.
+  // Mong đợi: Đọc lại đúng learningObjective, description và notes.
   @Test
   void lessonObjectiveAndGrammarMetadataRoundTrip() {
     courses.editLesson(lesson, new ContentRequests.Lesson("metadata", "metadata", "Title", "Description",
@@ -335,6 +359,8 @@ class LearningContentIntegrationTests {
         db.json("{\"body\":\"Read\"}"), required, BigDecimal.ZERO, "PUBLISHED", null, List.of()));
   }
 
+  // Trường hợp: Cố hoàn thành activity cuối và mở quiz trước các activity trước đó.
+  // Mong đợi: Ban đầu trả 409 ACTIVITY_LOCKED, không ghi tiến độ; sau khi đi đúng thứ tự thì hoàn thành.
   @Test
   void activitiesOpenInOrder() throws Exception {
     long last = reading(true);
@@ -353,6 +379,8 @@ class LearningContentIntegrationTests {
     assertThat(progress.lessonProgress(user, lesson).get("completed")).isEqualTo(true);
   }
 
+  // Trường hợp: Activity tùy chọn nằm trước activity bắt buộc cuối.
+  // Mong đợi: Bỏ qua activity tùy chọn vẫn hoàn thành được activity sau.
   @Test
   void optionalActivitiesDoNotHoldBackLaterOnes() {
     activities.interact(user, text, null, true);
@@ -362,6 +390,8 @@ class LearningContentIntegrationTests {
     assertThat(activities.interact(user, last, null, true)).containsEntry("activityCompleted", true);
   }
 
+  // Trường hợp: Database có activity cuối được đánh dấu hoàn thành trước thứ tự.
+  // Mong đợi: Tương tác activity đó được công nhận nhưng quiz trước nó vẫn bị khóa.
   @Test
   void activityCompletedOutOfOrderEarlierStaysOpen() {
     long last = reading(true);
@@ -371,6 +401,8 @@ class LearningContentIntegrationTests {
     assertActivityLocked(() -> quizzes.start(user, quiz));
   }
 
+  // Trường hợp: Bài điền khuyết được nộp sai rồi nộp đúng với chữ hoa và khoảng trắng.
+  // Mong đợi: Backend chỉ công nhận lần trả lời đúng sau chuẩn hóa.
   @Test
   void practiceIsScoredByBackend() {
     passQuiz();
@@ -401,6 +433,8 @@ class LearningContentIntegrationTests {
         .isEqualTo(true);
   }
 
+  // Trường hợp: Mở lại quiz attempt đang làm và lưu đáp án.
+  // Mong đợi: Giữ cùng ID, có đáp án đã chọn và chưa lộ đáp án đúng.
   @Test
   void startResumesAndAnswerPersists() {
     long id = start();
@@ -411,6 +445,8 @@ class LearningContentIntegrationTests {
         .doesNotContain("correctAnswer", "isCorrect", "A bowl");
   }
 
+  // Trường hợp: Học viên xem attempt và kết quả trước khi nộp.
+  // Mong đợi: Không lộ trường chấm điểm; API kết quả trả HTTP 409.
   @Test
   void learnerPayloadDoesNotLeakScoringBeforeSubmit() throws Exception {
     long id = start();
@@ -432,6 +468,8 @@ class LearningContentIntegrationTests {
         .andExpect(status().isConflict());
   }
 
+  // Trường hợp: Người khác xem, ghi đáp án hoặc nộp attempt không thuộc mình.
+  // Mong đợi: API đọc/ghi trả 404 và service nộp bài ném ContentException.
   @Test
   void otherLearnerCannotReadWriteOrSubmitAttempt() throws Exception {
     long id = start();
@@ -448,6 +486,8 @@ class LearningContentIntegrationTests {
     assertThatThrownBy(() -> quizzes.submit(other, id)).isInstanceOf(ContentException.class);
   }
 
+  // Trường hợp: Sửa câu hỏi và quiz sau khi bắt đầu attempt, rồi sửa tiếp trước lần làm lại.
+  // Mong đợi: Lần đầu chấm theo snapshot cũ và giữ version 1; lần sau chấm theo bản mới.
   @Test
   void snapshotSurvivesEditsBeforeAndAfterSubmission() {
     long id = start();
@@ -468,6 +508,8 @@ class LearningContentIntegrationTests {
     assertThat(quizzes.submit(user, retry).get("passed")).isEqualTo(false);
   }
 
+  // Trường hợp: Nộp lại attempt cũ và làm thêm 11 attempt không đạt.
+  // Mong đợi: Từ chối nộp trùng, cho phép 12 attempt, giữ thành tích đạt và thưởng một lần.
   @Test
   void doubleSubmitRejectedButQuizCanBeRetakenWithoutLimit() {
     assertThat(db.one("SELECT max_attempts FROM quizzes WHERE id=?", quiz).get("maxAttempts")).isNull();
@@ -486,6 +528,8 @@ class LearningContentIntegrationTests {
     assertThat(((Number)db.one("SELECT best_score FROM lesson_progress WHERE lesson_id=? AND enrollment_id=(SELECT id FROM enrollments WHERE user_id=? AND course_id=?)", lesson, user, course).get("bestScore")).intValue()).isEqualTo(100);
   }
 
+  // Trường hợp: Attempt đã quá thời hạn.
+  // Mong đợi: Không hiển thị activeAttempt, từ chối lưu đáp án và nộp với kết quả không đạt.
   @Test
   void expiredAttemptCannotAcceptNewAnswers() {
     long id = start();
@@ -499,6 +543,8 @@ class LearningContentIntegrationTests {
     assertThat(quizzes.submit(user, id).get("passed")).isEqualTo(false);
   }
 
+  // Trường hợp: Học viên hoàn thành quiz bài đầu và activity bài sau.
+  // Mong đợi: Mở bài kế tiếp, hoàn thành khóa và chỉ ghi hai sự kiện bài, một sự kiện khóa.
   @Test
   void completeLessonsAndCourseRewardsAreOnce() {
     activities.interact(user, text, null, true);
@@ -525,6 +571,8 @@ class LearningContentIntegrationTests {
         .isEqualTo(1);
   }
 
+  // Trường hợp: Khóa có final riêng; học viên xong hai bài rồi đạt final.
+  // Mong đợi: Chưa hoàn thành trước final; sau final có COMPLETED và một sự kiện khóa.
   @Test
   void passingFinalAssessmentAfterAllLessonsCompletesCourseAndRecordsEvent() {
     long finalQuiz =
@@ -574,6 +622,8 @@ class LearningContentIntegrationTests {
         .isEqualTo(1);
   }
 
+  // Trường hợp: Admin xem trước bài và quiz, học viên thường truy cập danh sách câu hỏi admin.
+  // Mong đợi: Preview trả 200 không ghi tiến độ; học viên thường bị 403.
   @Test
   void adminPreviewDoesNotMutateProgress() throws Exception {
     var admin = new LearnerPrincipal(user, "admin@test", "", true, "ADMIN");
@@ -588,6 +638,8 @@ class LearningContentIntegrationTests {
         .andExpect(status().isForbidden());
   }
 
+  // Trường hợp: Sắp xếp activity với ID lạ rồi sắp xếp lại bằng các ID hợp lệ.
+  // Mong đợi: Lần đầu bị từ chối và giữ thứ tự; lần sau đổi order_index thành 2.
   @Test
   void reorderRejectsForeignIdsWithoutPartialWrites() {
     assertThatThrownBy(() -> activities.reorder(lesson, List.of(text, 9999999L)))
@@ -597,6 +649,8 @@ class LearningContentIntegrationTests {
     assertThat(db.count("SELECT order_index FROM lesson_activities WHERE id=?", text)).isEqualTo(2);
   }
 
+  // Trường hợp: Khóa chuyển DRAFT sau khi học viên đã mở quiz attempt.
+  // Mong đợi: Attempt vẫn được chấm đạt và lưu SUBMITTED, không tự ghi tiến độ activity.
   @Test
   void publishingChangesCannotRollbackHistoricalScoring() {
     long id = start();
@@ -612,6 +666,8 @@ class LearningContentIntegrationTests {
         .isZero();
   }
 
+  // Trường hợp: Có một attempt đã nộp trong 120 giây và một lần làm lại chưa nộp.
+  // Mong đợi: Thống kê chỉ tính một attempt, điểm trung bình 100 và thời gian 120 giây.
   @Test
   void analyticsUsesSubmittedAttemptsAndTheirElapsedTime() {
     long id = start();

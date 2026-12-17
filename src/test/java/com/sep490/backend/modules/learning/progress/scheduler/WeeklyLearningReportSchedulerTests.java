@@ -29,8 +29,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
 
+/**
+ * Kiểm thử lập và gửi báo cáo học tập hằng tuần bằng mock JDBC và hộp thư.
+ * Loại kiểm thử: Unit Test; bao gồm điều kiện bật tính năng, thống kê và xử lý lỗi từng người dùng.
+ */
 class WeeklyLearningReportSchedulerTests {
 
+    // Trường hợp: Tính năng báo cáo tuần giữ cấu hình tắt mặc định.
+    // Mong đợi: Không truy vấn dữ liệu hoặc gửi thông báo.
     @Test
     void doesNothingByDefaultWhenWeeklyReportFeatureIsDisabled() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -45,6 +51,8 @@ class WeeklyLearningReportSchedulerTests {
         verifyNoInteractions(jdbc, outbox);
     }
 
+    // Trường hợp: Khoảng báo cáo đi qua ranh giới tháng và năm.
+    // Mong đợi: Nhãn ngày thể hiện đúng tháng và năm tương ứng.
     @Test
     void formatsMonthAndYearBoundariesAccurately() {
         assertThat(WeeklyLearningReportScheduler.formatDateRange(
@@ -55,6 +63,8 @@ class WeeklyLearningReportSchedulerTests {
                 .isEqualTo("Feb 23 - Mar 1, 2026");
     }
 
+    // Trường hợp: Duyệt từng lô qua đầu năm, có người học hoạt động và người không hoạt động.
+    // Mong đợi: Chỉ gửi một báo cáo với thống kê, đường dẫn và khóa chống gửi trùng chính xác.
     @Test
     void enqueuesActiveUsersAcrossYearBoundaryAndSkipsZeroActivityWeeks() throws Exception {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -152,6 +162,8 @@ class WeeklyLearningReportSchedulerTests {
                 .containsEntry("streakDays", 4L);
     }
 
+    // Trường hợp: Một người dùng gặp lỗi trùng khóa thông báo trong cùng lô.
+    // Mong đợi: Vẫn gửi báo cáo cho người dùng tiếp theo.
     @Test
     void continuesBatchWhenSingleUserHitsDuplicateConstraintRace() throws Exception {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -195,6 +207,8 @@ class WeeklyLearningReportSchedulerTests {
                 any(NotificationMessage.class), eq("WEEKLY_LEARNING_REPORT:2:2026-11-30"));
     }
 
+    // Trường hợp: Kiểm tra truy vấn chọn người nhận báo cáo tuần.
+    // Mong đợi: Chỉ xét tài khoản hoạt động, đã xác minh email, bật nhận báo cáo và sắp theo ID.
     @Test
     void eligibleUsersQueryRequiresOptInVerifiedActiveAccount() {
         assertThat(WeeklyLearningReportScheduler.ELIGIBLE_USERS_BATCH_SQL)

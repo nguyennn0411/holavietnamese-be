@@ -29,6 +29,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+/**
+ * Kiểm thử quy trình tạo, duyệt và sửa kịch bản AI Roleplay.
+ * Loại kiểm thử: Unit Test với repository và thông báo giả lập.
+ * Bao gồm quyền người tạo/admin, từ chối có lý do, mở sửa và xuất bản lại.
+ */
 class AiManagementScenarioWorkflowTests {
 
     private AiScenarioRepository scenarioRepository;
@@ -81,6 +86,10 @@ class AiManagementScenarioWorkflowTests {
         when(scenarioRepository.findById(any())).thenAnswer(inv -> Optional.ofNullable(store.get(inv.getArgument(0))));
     }
 
+    // Trường hợp: Người tạo nội dung tạo kịch bản, gửi duyệt, nhận từ chối,
+    // sửa/gửi lại rồi được duyệt; admin lưu trữ và khôi phục.
+    // Mong đợi: Không bỏ qua DRAFT/REVIEW, từ chối cần ghi chú,
+    // chỉ admin phê duyệt và trạng thái cuối trở ACTIVE.
     @Test
     void contentCreatorAuthorsSubmitsRevisesAndAdminReviewsScenarioLikeCourseWorkflow() {
         AiScenarioRequest req = AiScenarioRequest.builder()
@@ -150,6 +159,10 @@ class AiManagementScenarioWorkflowTests {
                 .isEqualTo("ACTIVE");
     }
 
+    // Trường hợp: Kịch bản ACTIVE xin sửa, yêu cầu lặp bị chặn, admin từ chối
+    // rồi phê duyệt yêu cầu mới, người tạo sửa và gửi duyệt lại.
+    // Mong đợi: Giữ ACTIVE khi chờ/từ chối, mở DRAFT sau phê duyệt,
+    // xóa trạng thái yêu cầu sửa khi gửi lại và xuất bản ACTIVE.
     @Test
     void publishedScenarioEditRequestUnlocksToDraftAndResubmitsForReview() {
         AiScenario seededActive = AiScenario.builder()

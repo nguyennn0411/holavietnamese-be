@@ -39,6 +39,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+/**
+ * Kiểm thử hội thoại AI Roleplay theo vai tài xế và lễ tân.
+ * Loại kiểm thử: Unit Test với provider AI giả lập.
+ * Bao gồm lịch sử nhiều lượt, cách xưng hô, phản hồi dự phòng và sửa lời thoại lệch vai.
+ */
 @ExtendWith(MockitoExtension.class)
 class AiRoleplayConversationTests {
 
@@ -105,6 +110,9 @@ class AiRoleplayConversationTests {
         SecurityContextHolder.clearContext();
     }
 
+    // Trường hợp: Tài xế trả lời lượt tiếp theo bằng “Dạ” và xưng “mình” sai vai.
+    // Mong đợi: Prompt giữ bối cảnh chú/cháu, gửi đúng ba lượt hội thoại;
+    // phản hồi sửa xưng hô nhưng giữ cụm “nhà mình” hợp ngữ cảnh.
     @Test
     void rideHailingScenarioUsesMultiTurnHistoryLocksChuChauPronounsAndFixesDaVangAndMinhDrift() {
         AiScenario driverScenario = AiScenario.builder()
@@ -188,6 +196,8 @@ class AiRoleplayConversationTests {
                 .contains("nhà mình");
     }
 
+    // Trường hợp: Tài xế và lễ tân cùng nhận câu trả lời mở đầu “Dạ vâng”.
+    // Mong đợi: Tài xế đổi thành “Oke” tự nhiên; lễ tân giữ “Dạ vâng ạ”.
     @Test
     void elderFirstTurnReplacesStiffDaVangWithNaturalOkeWhileReceptionistKeepsPoliteDa() {
         AiScenario driverScenario = AiScenario.builder()
@@ -249,6 +259,8 @@ class AiRoleplayConversationTests {
         assertThat(hotelReply.getText()).startsWith("Dạ vâng ạ, em đã tìm thấy");
     }
 
+    // Trường hợp: Provider không trả lời phiên tài xế Bác Hùng.
+    // Mong đợi: Phản hồi dự phòng vẫn xưng chú/cháu, không dùng câu chung chung.
     @Test
     void offlineFallbackForRideHailingStaysInCharacterAsUncleHung() {
         AiScenario driverScenario = AiScenario.builder()
@@ -281,6 +293,9 @@ class AiRoleplayConversationTests {
                 .doesNotContain("Tôi hiểu ý bạn rồi");
     }
 
+    // Trường hợp: Model đảo vai khi trả lời về lên xe và quét QR thanh toán.
+    // Mong đợi: Prompt không chèn gợi ý của học viên như lời AI;
+    // phản hồi đổi thành “lên xe đi cháu” và “chú nhận được tiền rồi”.
     @Test
     void driverScenarioPreventsRoleInversionOnTrafficAndQrPayment() {
         AiScenario driverScenario = AiScenario.builder()
@@ -340,6 +355,9 @@ class AiRoleplayConversationTests {
                 .contains("chú nhận được tiền rồi");
     }
 
+    // Trường hợp: Model nhại lời học viên về thời tiết rồi đưa biển số xe vào câu trả QR.
+    // Mong đợi: Lượt đầu mở bằng “Ừ”, không gọi “chú ơi”;
+    // lượt sau bỏ biển số, dùng số tài khoản che dạng xxxxxxxxx1234.
     @Test
     void driverScenarioUsesCasualUhAcknowledgementAndMaskedNumericBankAccountInsteadOfLicensePlate() {
         AiScenario driverScenario = AiScenario.builder()

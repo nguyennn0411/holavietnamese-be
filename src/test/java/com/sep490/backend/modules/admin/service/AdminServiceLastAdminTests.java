@@ -22,7 +22,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** UTC-ADM-003: the last active ADMIN cannot be deactivated. */
+/**
+ * UTC-ADM-003: Kiểm thử bảo vệ quản trị viên cuối cùng còn hoạt động.
+ * Loại kiểm thử: Unit Test với repository và audit giả lập.
+ * Bao gồm khóa admin cuối, khóa admin khi còn người khác và khóa học viên.
+ */
 @ExtendWith(MockitoExtension.class)
 class AdminServiceLastAdminTests {
 
@@ -31,6 +35,8 @@ class AdminServiceLastAdminTests {
     @Mock NotificationPort notifications;
     @InjectMocks AdminService adminService;
 
+    // Trường hợp: Vô hiệu hóa tài khoản ADMIN duy nhất còn ACTIVE.
+    // Mong đợi: Báo LAST_ACTIVE_ADMIN, giữ ACTIVE, không lưu hoặc ghi audit.
     @Test
     void lastActiveAdminCannotBeDeactivated() {
         User admin = user(1L, "ADMIN");
@@ -47,6 +53,8 @@ class AdminServiceLastAdminTests {
         verify(auditLogPort, never()).record(any(), any(), any(), any());
     }
 
+    // Trường hợp: Vô hiệu hóa admin ID 1 khi admin ID 2 vẫn ACTIVE.
+    // Mong đợi: ID 1 chuyển INACTIVE và được lưu.
     @Test
     void adminCanBeDeactivatedWhileAnotherAdminStaysActive() {
         User admin = user(1L, "ADMIN");
@@ -59,6 +67,8 @@ class AdminServiceLastAdminTests {
         verify(userRepository).save(admin);
     }
 
+    // Trường hợp: Vô hiệu hóa tài khoản LEARNER ID 5.
+    // Mong đợi: Chuyển INACTIVE mà không kiểm tra danh sách admin.
     @Test
     void learnerDeactivationDoesNotCheckAdmins() {
         User learner = user(5L, "LEARNER");

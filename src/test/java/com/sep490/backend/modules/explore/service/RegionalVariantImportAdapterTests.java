@@ -17,7 +17,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Verifies the boundary between vocabulary import and Explore regional content. */
+/**
+ * Kiểm thử adapter nối nhập từ vựng với nội dung vùng miền của Explore.
+ * Loại kiểm thử: Unit Test với repository và dịch vụ giả lập.
+ * Bao gồm nhận diện biến thể đã có và ánh xạ dữ liệu nhập thành bản nháp.
+ */
 class RegionalVariantImportAdapterTests {
     private RegionalVocabularyRepository repository;
     private RegionalVocabularyManagementService regionalService;
@@ -30,6 +34,8 @@ class RegionalVariantImportAdapterTests {
         adapter = new RegionalVariantImportAdapter(repository, regionalService);
     }
 
+    // Trường hợp: Kiểm tra biến thể “Thơm” với tên có khoảng trắng và region viết thường.
+    // Mong đợi: Nhận ra mục đã có ở miền Nam qua truy vấn đúng từ gốc ID 10.
     @Test
     void existsNormalizesRegionCaseWhitespaceAndVietnameseUnicode() {
         var existing = new RegionalVocabulary();
@@ -43,6 +49,9 @@ class RegionalVariantImportAdapterTests {
         verify(repository).findByVocabularyIdAndRegion(10L, VietnamRegion.SOUTH);
     }
 
+    // Trường hợp: Nhập biến thể miền Trung với nghĩa, ví dụ, âm thanh và ghi chú.
+    // Mong đợi: Gửi yêu cầu tạo nháp với ID từ gốc 22, region CENTRAL,
+    // nghĩa/ví dụ tiếng Anh tương ứng và trạng thái DRAFT.
     @Test
     void createDraftMapsEveryImportedFieldAndForcesDraftStatus() {
         var variant =

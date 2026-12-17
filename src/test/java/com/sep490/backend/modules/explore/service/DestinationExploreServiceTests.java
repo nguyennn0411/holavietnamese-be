@@ -36,7 +36,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
-/** Unit tests for Explore visibility and reference validation before link replacement. */
+/**
+ * Kiểm thử dịch vụ nội dung gắn với điểm đến trong Explore.
+ * Loại kiểm thử: Unit Test với repository/JDBC giả lập.
+ * Bao gồm lọc công khai, xác thực liên kết, khóa học trực tiếp và biến thể vùng miền.
+ */
 class DestinationExploreServiceTests {
     private DestinationRepository destinations;
     private DestinationVocabularyRepository links;
@@ -68,6 +72,8 @@ class DestinationExploreServiceTests {
                 .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
     }
 
+    // Trường hợp: Đọc nội dung của điểm đến DRAFT ở chế độ công khai và quản trị.
+    // Mong đợi: Công khai báo NOT_FOUND; quản trị vẫn đọc được danh sách từ rỗng.
     @Test
     void publicContentHidesDraftDestinationWhileManagementCanReadIt() {
         var draft = destination(1L, DestinationStatus.DRAFT);
@@ -77,6 +83,9 @@ class DestinationExploreServiceTests {
         assertThat(service.content(1L, true).vocabulary()).isEmpty();
     }
 
+    // Trường hợp: Điểm đến đã xuất bản gắn từ nháp, kịch bản AI chưa active và mục hợp lệ.
+    // Mong đợi: Công khai chỉ trả từ ID 10, kịch bản active, bài văn hóa xuất bản;
+    // dịch vụ vùng miền chỉ nhận từ được phép hiển thị.
     @Test
     void publicContentFiltersDraftWordsAndInactiveScenariosButPreservesOrder() {
         var publishedDestination = destination(1L, DestinationStatus.PUBLISHED);
@@ -106,6 +115,9 @@ class DestinationExploreServiceTests {
         verify(regional).forDestinationPage(List.of(10L), VietnamRegion.NORTH, 0);
     }
 
+    // Trường hợp: Liên kết văn hóa có mục xuất bản, nháp và ID đã mất.
+    // Mong đợi: Công khai giữ thứ tự hai mục xuất bản; quản trị thấy thêm mục nháp,
+    // nhưng cả hai không trả ID không tồn tại.
     @Test
     void publicContentOnlyReturnsExistingPublishedCulturesInSavedOrder() {
         var publishedDestination = destination(1L, DestinationStatus.PUBLISHED);
@@ -125,6 +137,8 @@ class DestinationExploreServiceTests {
                 .containsExactly("published-b", "draft", "published-a");
     }
 
+    // Trường hợp: Lưu liên kết khi điểm đến thiếu hoặc có từ vựng ID lặp.
+    // Mong đợi: Báo NOT_FOUND/INVALID trước khi xóa liên kết cũ.
     @Test
     void saveRejectsMissingDestinationAndDuplicateReferencesBeforeMutation() {
         var request = new DestinationExploreContentRequest(List.of(10L, 10L), List.of(), List.of());
@@ -137,6 +151,8 @@ class DestinationExploreServiceTests {
         verify(links, never()).deleteAll(any());
     }
 
+    // Trường hợp: Liên kết đến từ vựng/kịch bản không tồn tại hoặc bài văn hóa DRAFT.
+    // Mong đợi: Mỗi yêu cầu báo NOT_FOUND.
     @Test
     void saveRejectsMissingWordScenarioAndUnpublishedCulture() {
         when(em.find(Destination.class, 1L, LockModeType.PESSIMISTIC_WRITE))
@@ -162,6 +178,9 @@ class DestinationExploreServiceTests {
         assertKind(() -> service.save(1L, unpublishedCulture), LearningException.Kind.NOT_FOUND);
     }
 
+    // Trường hợp: Gắn khóa ARCHIVED rồi gắn hai khóa PUBLISHED/DRAFT vào điểm đến.
+    // Mong đợi: Khóa lưu trữ báo CONFLICT trước khi xóa; yêu cầu hợp lệ ghi
+    // liên kết khóa theo thứ tự mà không xóa liên kết bài học của điểm đến.
     @Test
     void saveUpdatesCourseDestinationsWithoutWipingLessonLinksAndRejectsArchivedCourse() {
         var draft = destination(1L, DestinationStatus.DRAFT);
@@ -191,6 +210,9 @@ class DestinationExploreServiceTests {
         verify(jdbc, never()).update(eq("DELETE FROM destination_lessons WHERE destination_id=?"), any(Object[].class));
     }
 
+    // Trường hợp: Điểm đến có hai liên kết bài học và một liên kết khóa học trực tiếp.
+    // Mong đợi: Trả hai ID bài học và khóa ID 41; inferredCourses rỗng,
+    // không truy vấn khóa học suy ra từ destination_lessons.
     @Test
     void contentReturnsOnlyDirectCourseDestinationsAndEmptyInferredCourses() {
         var draft = destination(1L, DestinationStatus.DRAFT);
@@ -220,6 +242,10 @@ class DestinationExploreServiceTests {
                 eq(1L));
     }
 
+    // Trường hợp: Tìm “heo” miền Nam có hai biến thể cùng từ gốc và một biến thể miền Bắc;
+    // sau đó tìm mọi từ gốc với chuỗi tìm kiếm rỗng.
+    // Mong đợi: Chế độ chỉ vùng miền gộp hai biến thể Nam vào ID 10;
+    // chế độ mọi từ trả từ chung ID 30 không có biến thể.
     @Test
     void vocabularyCandidatesGroupVariantsPerMasterWithoutCrossRegionLeak() {
         var southPig =
@@ -267,6 +293,8 @@ class DestinationExploreServiceTests {
         });
     }
 
+    // Trường hợp: Danh sách từ gốc trùng ID và biến thể thuộc miền Trung/miền Bắc.
+    // Mong đợi: Chỉ trả biến thể miền Trung một lần; vùng miền null trả rỗng.
     @Test
     void vocabularyVariantsFiltersStrictlyByDestinationRegion() {
         var centralVariant =

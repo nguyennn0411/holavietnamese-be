@@ -28,7 +28,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-/** Database-free Learning Progress cases of Report 5.1; display names start with the case ID. */
+/**
+ * Kiểm thử XP và chuỗi ngày học theo các mã ca của Report 5.1.
+ * Loại kiểm thử: Unit Test không dùng database.
+ * Bao gồm giới hạn tiến độ, XP bằng 0/âm, ngày liên tiếp và múi giờ học viên.
+ */
 class XpAndStreakCaseTests {
   private static final ZoneId LEARNING_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
   private UserRepository users;
@@ -52,12 +56,16 @@ class XpAndStreakCaseTests {
     learner.setStreakFreezeCount(0);
   }
 
+  // Trường hợp: Tiến độ có 4 bài hoàn thành trên tổng 5 bài.
+  // Mong đợi: Tỷ lệ tính được không vượt 100%.
   @Test
   @DisplayName("UTC-LRN-051 progress never exceeds 100 percent")
   void progressNeverExceedsOneHundred() {
     assertThat(new LearningProgress(4, 5).percentage()).isLessThanOrEqualTo(100);
   }
 
+  // Trường hợp: Thưởng 0 XP cho học viên đang có 30 XP.
+  // Mong đợi: Tổng XP giữ 30 và không lưu giao dịch.
   @Test
   @DisplayName("UTC-LRN-055 zero reward changes nothing")
   void zeroRewardChangesNothing() {
@@ -66,6 +74,8 @@ class XpAndStreakCaseTests {
     verify(transactions, never()).save(any());
   }
 
+  // Trường hợp: Thưởng -10 XP cho học viên đang có 30 XP.
+  // Mong đợi: Không trừ XP hoặc lưu giao dịch.
   @Test
   @DisplayName("UTC-LRN-056 negative reward does not deduct XP")
   void negativeRewardDoesNotDeduct() {
@@ -74,6 +84,8 @@ class XpAndStreakCaseTests {
     verify(transactions, never()).save(any());
   }
 
+  // Trường hợp: Học viên chưa có chuỗi ngày học nhận XP học tập đầu tiên.
+  // Mong đợi: Chuỗi bắt đầu ở 1 và ngày hoạt động là hôm nay theo múi giờ học.
   @Test
   @DisplayName("UTC-LRN-059 first study day starts the streak")
   void firstStudyDayStartsStreak() {
@@ -81,6 +93,8 @@ class XpAndStreakCaseTests {
     assertStreak(1);
   }
 
+  // Trường hợp: Chuỗi đang là 3, lần học trước cách một ngày.
+  // Mong đợi: Học hôm nay tăng chuỗi lên 4.
   @Test
   @DisplayName("UTC-LRN-060 consecutive day extends the streak")
   void consecutiveDayExtendsStreak() {
@@ -89,6 +103,8 @@ class XpAndStreakCaseTests {
     assertStreak(4);
   }
 
+  // Trường hợp: Chuỗi đang là 3 và đã học một lần hôm nay.
+  // Mong đợi: Sự kiện thứ hai trong ngày giữ chuỗi 3.
   @Test
   @DisplayName("UTC-LRN-061 second event of the day keeps the streak")
   void secondEventKeepsStreak() {
@@ -97,6 +113,8 @@ class XpAndStreakCaseTests {
     assertStreak(3);
   }
 
+  // Trường hợp: Chuỗi đang là 3, bỏ lỡ một ngày và không có lượt đóng băng.
+  // Mong đợi: Học lại hôm nay đặt chuỗi về 1.
   @Test
   @DisplayName("UTC-LRN-062 missed day without a freeze resets the streak")
   void missedDayResetsStreak() {
@@ -105,6 +123,8 @@ class XpAndStreakCaseTests {
     assertStreak(1);
   }
 
+  // Trường hợp: Múi giờ server có ngày khác Asia/Bangkok của học viên.
+  // Mong đợi: lastActivityDate dùng ngày của học viên, không dùng ngày server.
   @Test
   @DisplayName("UTC-LRN-063 study date uses the learner time zone")
   void studyDateUsesLearnerZone() {
@@ -123,6 +143,8 @@ class XpAndStreakCaseTests {
     }
   }
 
+  // Trường hợp: Đổi cài đặt khi chuỗi 3 ngày và lần học trước là hôm qua.
+  // Mong đợi: Chuỗi/ngày học không đổi và không phát sinh giao dịch XP.
   @Test
   @DisplayName("UTC-LRN-066 changing settings does not advance the streak")
   void settingsDoNotAdvanceStreak() {

@@ -30,6 +30,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Kiểm thử liên kết so sánh giữa các bài viết văn hóa.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm chặn tự so sánh, bài so sánh trùng và lọc bài chưa xuất bản.
+ */
 class CultureComparisonTests {
 
     private CultureArticleRepository articleRepository;
@@ -67,6 +72,8 @@ class CultureComparisonTests {
                 .thenAnswer(inv -> inv.getArgument(0));
     }
 
+    // Trường hợp: Bài Tết Hà Nội tự chọn chính nó làm bài so sánh.
+    // Mong đợi: Ném ContentException và không lưu liên kết.
     @Test
     void saveArticleRejectsSelfComparison() {
         CultureArticleRequest request =
@@ -85,6 +92,8 @@ class CultureComparisonTests {
         verify(comparisonRepository, never()).saveAllAndFlush(anyList());
     }
 
+    // Trường hợp: Cùng bài Tết Sài Gòn xuất hiện hai lần trong danh sách so sánh.
+    // Mong đợi: Báo nội dung trùng và không ghi các liên kết.
     @Test
     void saveArticleRejectsDuplicateComparedArticles() {
         when(articleRepository.existsById("tet-sai-gon")).thenReturn(true);
@@ -106,6 +115,9 @@ class CultureComparisonTests {
         verify(comparisonRepository, never()).saveAllAndFlush(anyList());
     }
 
+    // Trường hợp: Một bài so sánh đã xuất bản và một bài DRAFT cùng liên kết.
+    // Mong đợi: Danh sách công khai chỉ có bài đã xuất bản;
+    // danh sách quản trị giữ cả hai liên kết.
     @Test
     void publicComparisonsOnlyReturnPublishedArticles() {
         var row1 =

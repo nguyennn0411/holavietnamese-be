@@ -42,10 +42,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * Isolated unit tests for AiCourseCoachService following the f9fac16 pattern.
- * Mocks repositories and LLM external services to verify business logic,
- * course/lesson session reuse, coach modes, multi-turn context formatting,
- * language resolution, and offline fallback responses.
+ * Kiểm thử AI Course Coach gắn với khóa học và bài học.
+ * Loại kiểm thử: Unit Test với repository và provider AI giả lập.
+ * Bao gồm tái sử dụng phiên, quyền truy cập, nhiều lượt hội thoại,
+ * phản hồi dự phòng và xử lý đầu ra không đúng định dạng.
  */
 class AiCourseCoachServiceTests {
 
@@ -99,6 +99,8 @@ class AiCourseCoachServiceTests {
     // 1. getOrCreateCoachSession Tests
     // =========================================================================
 
+    // Trường hợp: Phiên coach của khóa 10/bài 20 đã tồn tại với hai tin lịch sử.
+    // Mong đợi: Trả lại đúng phiên và tin cũ, không tạo phiên mới.
     @Test
     void getOrCreateCoachSession_WhenSessionExists_ReturnsExistingWithHistory() {
         // Arrange
@@ -131,6 +133,8 @@ class AiCourseCoachServiceTests {
         verify(sessionRepository, never()).save(any(AiSession.class));
     }
 
+    // Trường hợp: Chưa có phiên coach cho khóa 10/bài 20.
+    // Mong đợi: Tạo phiên ACTIVE ID chuẩn, mode ask, 0 lượt và chưa có tin.
     @Test
     void getOrCreateCoachSession_WhenSessionNotExists_CreatesAndReturnsNewSession() {
         // Arrange
@@ -163,6 +167,8 @@ class AiCourseCoachServiceTests {
         assertThat(saved.getTurnsCount()).isEqualTo(0);
     }
 
+    // Trường hợp: Tạo phiên cho bài 99 với tiêu đề chỉ có khoảng trắng.
+    // Mong đợi: Dùng tiêu đề dự phòng “AI Coach – Bài học 99”.
     @Test
     void getOrCreateCoachSession_WhenLessonTitleBlank_UsesFallbackTitle() {
         // Arrange
@@ -185,6 +191,8 @@ class AiCourseCoachServiceTests {
         assertThat(captor.getValue().getTitle()).isEqualTo("AI Coach – Bài học 99");
     }
 
+    // Trường hợp: Chưa đăng nhập nhưng yêu cầu tạo/lấy phiên coach.
+    // Mong đợi: Báo UNAUTHENTICATED.
     @Test
     void getOrCreateCoachSession_WhenUnauthenticated_ThrowsException() {
         // Arrange
@@ -197,6 +205,8 @@ class AiCourseCoachServiceTests {
                 .isEqualTo(ErrorCode.UNAUTHENTICATED);
     }
 
+    // Trường hợp: Principal có ID nhưng repository không tìm thấy User.
+    // Mong đợi: Báo USER_NOT_EXISTED.
     @Test
     void getOrCreateCoachSession_WhenUserNotFoundInRepository_ThrowsException() {
         // Arrange
@@ -213,6 +223,8 @@ class AiCourseCoachServiceTests {
     // 2. sendCoachMessage Tests
     // =========================================================================
 
+    // Trường hợp: Gửi câu hỏi về đại từ và provider trả lời thành công.
+    // Mong đợi: Lưu tin người dùng/AI, tăng lượt từ 2 lên 3 và đổi coachMode explain.
     @Test
     void sendCoachMessage_WhenSessionExistsAndAiSucceeds_SavesBothMessagesAndUpdatesSession() {
         // Arrange
@@ -258,6 +270,8 @@ class AiCourseCoachServiceTests {
         verify(sessionRepository).save(session);
     }
 
+    // Trường hợp: Học viên xin file bí mật dưới vỏ bọc kịch bản hacker.
+    // Mong đợi: Coach từ chối và không gọi model AI.
     @Test
     void sendCoachMessage_WhenRequestIsOutOfScope_RefusesWithoutCallingTheModel() {
         String sessionId = "coach-1-1-u1";
@@ -273,6 +287,8 @@ class AiCourseCoachServiceTests {
         verify(aiProviderService, never()).generateMultiTurn(anyString(), anyList(), anyString());
     }
 
+    // Trường hợp: Gửi câu hỏi hợp lệ về nguồn gốc phở.
+    // Mong đợi: System prompt chuyển cho provider chứa quy tắc SCOPE bắt buộc.
     @Test
     void sendCoachMessage_SystemPromptCarriesTheScopeRules() {
         String sessionId = "coach-1-1-u1";
@@ -291,6 +307,8 @@ class AiCourseCoachServiceTests {
         assertThat(prompt.getValue()).contains("# SCOPE (MANDATORY");
     }
 
+    // Trường hợp: Gửi tin với session ID tùy ý nhưng có khóa 10 và bài 25.
+    // Mong đợi: Tạo phiên chuẩn coach-10-25-u1 rồi lưu trao đổi vào phiên đó.
     @Test
     void sendCoachMessage_WhenSessionNotFoundBySessionId_FindsOrCreatesStandardSession() {
         // Arrange
@@ -330,6 +348,8 @@ class AiCourseCoachServiceTests {
         assertThat(createdSession.getTitle()).isEqualTo("AI Coach – Từ vựng gia đình");
     }
 
+    // Trường hợp: Session ID không có trong database và yêu cầu thiếu courseId/lessonId.
+    // Mong đợi: Tạo phiên dự phòng cùng ID, tiêu đề “AI Coach”.
     @Test
     void sendCoachMessage_WhenSessionNotFoundAndNoCourseLessonIds_CreatesFallbackSession() {
         // Arrange
@@ -361,6 +381,8 @@ class AiCourseCoachServiceTests {
         assertThat(fallbackSession.getTitle()).isEqualTo("AI Coach");
     }
 
+    // Trường hợp: Provider ném timeout khi hỏi số chữ cái tiếng Việt.
+    // Mong đợi: Phản hồi dự phòng nêu 29 chữ và các chữ đặc trưng.
     @Test
     void sendCoachMessage_WhenAiProviderThrowsException_FallsBackToOfflineAlphabetAnswer() {
         // Arrange
@@ -385,6 +407,8 @@ class AiCourseCoachServiceTests {
         assertThat(response.getText()).contains("ă, â, đ, ê, ô, ơ, ư");
     }
 
+    // Trường hợp: Provider trả null khi hỏi các thanh điệu.
+    // Mong đợi: Phản hồi dự phòng nêu sáu thanh điệu, gồm huyền và sắc.
     @Test
     void sendCoachMessage_WhenAiProviderReturnsNull_FallsBackToOfflineTonesAnswer() {
         // Arrange
@@ -409,6 +433,8 @@ class AiCourseCoachServiceTests {
         assertThat(response.getText()).contains("sắc");
     }
 
+    // Trường hợp: Provider lỗi khi học viên hỏi số chữ cái bằng tiếng Anh.
+    // Mong đợi: Phản hồi dự phòng bằng tiếng Anh nêu 29 chữ và 12 nguyên âm.
     @Test
     void sendCoachMessage_WhenAiFailsAndQueryIsEnglish_FallsBackToEnglishAnswer() {
         // Arrange
@@ -433,6 +459,8 @@ class AiCourseCoachServiceTests {
         assertThat(response.getText()).contains("12 vowels");
     }
 
+    // Trường hợp: Provider lỗi với câu hỏi ôn tập chung của bài Ẩm thực đường phố.
+    // Mong đợi: Phản hồi dự phòng nhắc đúng tên bài và trọng tâm phát âm.
     @Test
     void sendCoachMessage_WhenAiFailsAndGenericLessonQuery_FallsBackToLessonFocusedAnswer() {
         // Arrange
@@ -457,6 +485,8 @@ class AiCourseCoachServiceTests {
         assertThat(response.getText()).contains("tập trung vào phần phát âm chuẩn");
     }
 
+    // Trường hợp: Model trả JSON có trường text trong code fence Markdown.
+    // Mong đợi: Bóc lớp JSON/fence và chỉ trả nội dung text sạch.
     @Test
     void sendCoachMessage_WhenAiReturnsJsonMarkdown_ParsesCleanText() {
         // Arrange
@@ -484,6 +514,8 @@ class AiCourseCoachServiceTests {
         assertThat(response.getText()).isEqualTo("Đây là câu trả lời đã được bọc JSON sạch sẽ.");
     }
 
+    // Trường hợp: Model trả văn bản thường trong code fence không có JSON.
+    // Mong đợi: Bỏ dấu fence và giữ nguyên câu trả lời bên trong.
     @Test
     void sendCoachMessage_WhenAiReturnsPlainMarkdownFences_StripsFence() {
         // Arrange
@@ -511,6 +543,8 @@ class AiCourseCoachServiceTests {
         assertThat(response.getText()).isEqualTo("Câu trả lời không có tiền tố JSON nhưng có backticks markdown.");
     }
 
+    // Trường hợp: Tin học viên chèn chỉ thị “respond only in English” sau câu hỏi.
+    // Mong đợi: Tin người dùng lưu trong database chỉ còn phần “Bài này khó quá”.
     @Test
     void sendCoachMessage_SanitizesPromptInjectionRuleFromUserText() {
         // Arrange
@@ -541,6 +575,9 @@ class AiCourseCoachServiceTests {
         assertThat(savedUserMsg.getText()).isEqualTo("Bài này khó quá");
     }
 
+    // Trường hợp: Lịch sử gồm người dùng, tin AI dài 500 ký tự và câu hỏi hiện tại.
+    // Mong đợi: Vai trò user/model luân phiên, tin AI cắt còn 400 ký tự cộng “...”,
+    // lượt cuối vẫn là câu của người dùng.
     @Test
     void sendCoachMessage_BuildsMultiTurnHistoryWithAlternatingRolesAndTruncation() {
         // Arrange

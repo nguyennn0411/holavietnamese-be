@@ -22,6 +22,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử danh mục khóa học và ghi danh của học viên.
+ * Loại kiểm thử: Unit Test với repository và sự kiện giả lập.
+ * Bao gồm khóa xuất bản, tiến độ ban đầu, ghi danh lặp và khôi phục ghi danh.
+ */
 class CourseServiceTests {
   private CourseRepository courses;
   private EnrollmentRepository enrollments;
@@ -40,6 +45,8 @@ class CourseServiceTests {
         courses, enrollments, Clock.fixed(now, ZoneOffset.UTC), db, events);
   }
 
+  // Trường hợp: Danh mục có hai khóa đã xuất bản với 4 và 7 bài học.
+  // Mong đợi: Trả đúng ID và số bài đã xuất bản cho từng khóa.
   @Test
   void availableCoursesMapsPublishedLessonCounts() {
     when(courses.findAvailable()).thenReturn(List.of(course(1L), course(2L)));
@@ -52,6 +59,8 @@ class CourseServiceTests {
     assertThat(result).extracting("totalLessons").containsExactly(4, 7);
   }
 
+  // Trường hợp: Xem khóa ID 9 chưa PUBLISHED.
+  // Mong đợi: Ném LearningException trước khi đọc repository khóa học.
   @Test
   void courseRejectsContentThatIsNotPublished() {
     when(db.count("SELECT count(*) FROM courses WHERE id=? AND status='PUBLISHED'", 9L))
@@ -63,6 +72,8 @@ class CourseServiceTests {
     verify(courses, never()).findById(9L);
   }
 
+  // Trường hợp: Học viên ID 3 ghi danh lần đầu vào khóa ID 9 có năm bài.
+  // Mong đợi: Tạo enrollment NOT_STARTED, tiến độ 0% và ghi sự kiện COURSE_ENROLLED.
   @Test
   void enrollingNewLearnerCreatesNotStartedEnrollmentAndLearningEvent() {
     stubAvailable(9L);
@@ -87,6 +98,8 @@ class CourseServiceTests {
     verify(events).record(3L, 9L, "COURSE_ENROLLED");
   }
 
+  // Trường hợp: Học viên ghi danh lại khi enrollment IN_PROGRESS đã xong 2/4 bài.
+  // Mong đợi: Trả tiến độ 50%, không lưu trùng hoặc ghi sự kiện mới.
   @Test
   void repeatedEnrollmentReturnsExistingActiveEnrollmentWithoutDuplicateWrite() {
     stubAvailable(9L);
@@ -103,6 +116,8 @@ class CourseServiceTests {
     verifyNoInteractions(events);
   }
 
+  // Trường hợp: Ghi danh lại từ trạng thái CANCELLED nhưng đã xong đủ 3/3 bài.
+  // Mong đợi: Enrollment trở COMPLETED và ghi sự kiện ghi danh.
   @Test
   void cancelledCompletedEnrollmentResumesAsCompleted() {
     stubAvailable(9L);

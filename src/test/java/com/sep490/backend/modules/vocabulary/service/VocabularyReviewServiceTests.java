@@ -26,6 +26,11 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 
+/**
+ * Kiểm thử lịch ôn tập từ vựng bằng repository mock và đồng hồ cố định.
+ * Loại kiểm thử: Unit Test. Bao gồm bốn mức đánh giá, tiếp tục phiên,
+ * bảo vệ quyền sở hữu, thời điểm đến hạn và các giới hạn của lịch lặp lại.
+ */
 class VocabularyReviewServiceTests {
     private final VocabularyNotebookRepository entries = mock(VocabularyNotebookRepository.class);
     private final VocabularyReviewStateRepository states =
@@ -41,6 +46,8 @@ class VocabularyReviewServiceTests {
                     notebook,
                     Clock.fixed(now, ZoneOffset.UTC));
 
+    // Trường hợp: Chấm một từ mới lần lượt theo bốn mức AGAIN, HARD, GOOD, EASY.
+    // Mong đợi: Lần ôn tiếp theo cách hiện tại 10, 60, 1.440, 5.760 phút tương ứng.
     @Test
     void schedulesAllFourRatingsForNewEntries() {
         long[] minutes = {10, 60, 1440, 5760};
@@ -60,6 +67,8 @@ class VocabularyReviewServiceTests {
         }
     }
 
+    // Trường hợp: Gửi lại cùng đánh giá GOOD trong cùng phiên hoặc đổi sang EASY.
+    // Mong đợi: Lần gửi lại trả kết quả cũ; đổi mức báo LearningException và không ghi log/trạng thái mới.
     @Test
     void retryReturnsPreviousResultAndConflictingRatingIsRejected() {
         UUID session = UUID.randomUUID();
@@ -91,6 +100,8 @@ class VocabularyReviewServiceTests {
         verify(states, never()).saveAndFlush(any());
     }
 
+    // Trường hợp: Người dùng 8 đánh giá từ không được repository xác nhận thuộc sở hữu.
+    // Mong đợi: Báo LearningException và không lưu log hay trạng thái ôn tập.
     @Test
     void rejectsEntriesOwnedByAnotherUser() {
         assertThatThrownBy(
@@ -105,6 +116,8 @@ class VocabularyReviewServiceTests {
         verify(states, never()).saveAndFlush(any());
     }
 
+    // Trường hợp: Tiếp tục phiên có ID cũ, từ đến hạn và kết quả đã đánh giá; bắt đầu phiên bằng ID null.
+    // Mong đợi: Giữ ID cũ, số từ 3, lịch đến hạn sau 600 giây, trả thẻ/kết quả GOOD; phiên mới có ID hợp lệ.
     @Test
     void sessionCreatesOrKeepsIdAndReturnsDueWordsWithPreviousResults() {
         VocabularyNotebookEntry entry = new VocabularyNotebookEntry();
@@ -147,6 +160,8 @@ class VocabularyReviewServiceTests {
         assertThat(service.session(7L, null).sessionId()).isNotNull();
     }
 
+    // Trường hợp: Đánh giá từ trước thời điểm đến hạn 60 giây.
+    // Mong đợi: Báo LearningException loại CONFLICT và không ghi trạng thái hoặc log.
     @Test
     void rejectsReviewBeforeItsDueTimeWithoutWritingStateOrLog() {
         VocabularyNotebookEntry entry = new VocabularyNotebookEntry();
@@ -168,6 +183,8 @@ class VocabularyReviewServiceTests {
         verify(logs, never()).saveAndFlush(any());
     }
 
+    // Trường hợp: Chấm AGAIN ở hệ số 1,30 và EASY ở hệ số 3,00 với khoảng ôn rất dài.
+    // Mong đợi: AGAIN đặt lượt lặp về 0, tăng số lần quên lên 3; EASY tăng lượt lặp lên 6, chặn khoảng ở 525.600 phút.
     @Test
     void scheduleUpdatesCountersEaseBoundsAndOneYearIntervalCap() {
         VocabularyNotebookEntry againEntry = new VocabularyNotebookEntry();
@@ -196,6 +213,8 @@ class VocabularyReviewServiceTests {
         assertThat(easy.getUpdatedAt()).isEqualTo(now);
     }
 
+    // Trường hợp: Chấm HARD và GOOD từ cùng trạng thái 2 lần lặp, khoảng 1.000 phút.
+    // Mong đợi: HARD giữ 2 lần lặp và tăng khoảng lên 1.200; GOOD tăng lên 3 lần và 2.500 phút.
     @Test
     void hardKeepsRepetitionWhileGoodIncrementsIt() {
         VocabularyNotebookEntry hardEntry = new VocabularyNotebookEntry();

@@ -24,6 +24,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Kiểm thử quy trình tạo, gửi duyệt và xuất bản khóa học qua API/database.
+ * Loại kiểm thử: Integration Test. Bao gồm quyền chủ sở hữu/admin,
+ * điều kiện nội dung, xin sửa bản đã xuất bản và audit thao tác.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -48,6 +53,10 @@ class CourseReviewWorkflowIntegrationTests {
     learner=new LearnerPrincipal(user("learner","LEARNER"),"learner@test","",true,"LEARNER");
   }
 
+  // Trường hợp: Người tạo lập khóa nháp, thêm module/bài, hoàn thiện quiz rồi gửi duyệt;
+  // người khác, học viên và admin thử các thao tác ngoài quyền.
+  // Mong đợi: Bản thiếu nội dung không gửi được; chỉ chủ khóa gửi REVIEW,
+  // chỉ admin phê duyệt và khóa chỉ công khai sau khi PUBLISHED.
   @Test
   void managerOwnsDraftAndAdminAloneCanApproveIt() throws Exception {
     long course=createCourse(manager,"review-flow");
@@ -116,6 +125,8 @@ class CourseReviewWorkflowIntegrationTests {
     mvc.perform(get("/api/courses/"+course)).andExpect(status().isOk());
   }
 
+  // Trường hợp: Admin thử tạo khóa/sửa câu hỏi, người tạo nội dung tạo và sửa câu hỏi.
+  // Mong đợi: Admin nhận 403 ở API biên tập; người tạo nhận 200.
   @Test
   void contentManagerAuthorsCourseContentWhileAdminRemainsReviewOnly() throws Exception {
     mvc.perform(post("/api/admin/courses").with(actor(admin)).with(csrf())
@@ -139,6 +150,8 @@ class CourseReviewWorkflowIntegrationTests {
         .andExpect(status().isOk());
   }
 
+  // Trường hợp: Người tạo xem catalog có nháp của mình và khóa xuất bản của admin.
+  // Mong đợi: Đọc được cả hai nhưng sửa khóa của admin nhận 403.
   @Test
   void managerCanSeePublishedCatalogCoursesWithoutEditingThem() throws Exception {
     long ownDraft=courses.create(request("own-draft"),managerId);
@@ -156,6 +169,8 @@ class CourseReviewWorkflowIntegrationTests {
         .andExpect(status().isForbidden());
   }
 
+  // Trường hợp: Admin từ chối khóa sau khi gửi duyệt; chủ khóa sửa rồi xóa khóa.
+  // Mong đợi: Khóa REJECTED ẩn với công khai, vẫn sửa được và xóa chuyển ARCHIVED.
   @Test
   void rejectionReturnsCourseForEditingAndDeleteArchivesIt() throws Exception {
     long course=courses.create(request("rejected-flow"),managerId);
@@ -176,6 +191,10 @@ class CourseReviewWorkflowIntegrationTests {
     assertThat(db.one("SELECT status FROM courses WHERE id=?",course)).containsEntry("status","ARCHIVED");
   }
 
+  // Trường hợp: Chủ khóa PUBLISHED xin sửa, người khác xin sửa và chủ gửi yêu cầu lặp;
+  // admin phê duyệt yêu cầu hợp lệ.
+  // Mong đợi: Chặn sửa trực tiếp/người khác/yêu cầu lặp; khóa giữ công khai khi chờ,
+  // sau phê duyệt về DRAFT và chủ khóa mới sửa được.
   @Test
   void publishedCourseRequiresAdminApprovalBeforeManagerCanEditAgain() throws Exception {
     long course=courses.create(request("published-edit-flow"),managerId);
@@ -216,6 +235,9 @@ class CourseReviewWorkflowIntegrationTests {
         .andExpect(status().isOk());
   }
 
+  // Trường hợp: Người tạo tạo rồi cập nhật khóa học thành công.
+  // Mong đợi: Database và API audit ghi đúng actor, CREATE_COURSE/UPDATE_COURSE,
+  // đường dẫn, thời điểm và trạng thái SUCCESS.
   @Test
   void successfulCourseChangesRecordActorActionAndTime() throws Exception {
     long course = createCourse(manager, "audited-course");

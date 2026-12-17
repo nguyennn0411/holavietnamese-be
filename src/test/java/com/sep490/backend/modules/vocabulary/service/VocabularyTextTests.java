@@ -6,9 +6,14 @@ import com.sep490.backend.modules.vocabulary.dto.response.VocabularyMeaningRespo
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Unit tests for the text rules shared by search, import and the learner notebook. */
+/**
+ * Kiểm thử quy tắc xử lý văn bản dùng chung cho tìm kiếm, nhập từ và sổ tay từ vựng.
+ * Loại kiểm thử: Unit Test. Bao gồm chuẩn hóa Unicode, khóa tìm kiếm và nghĩa hiển thị.
+ */
 class VocabularyTextTests {
 
+    // Trường hợp: Chuẩn hóa null và chuỗi có dấu tổ hợp, khoảng trắng, tab liên tiếp.
+    // Mong đợi: Null được giữ nguyên; chuỗi còn "á xin chào" ở dạng Unicode NFC.
     @Test
     void normalizeHandlesNullUnicodeAndRepeatedWhitespace() {
         // Null is deliberately preserved so callers can distinguish a missing value.
@@ -20,6 +25,8 @@ class VocabularyTextTests {
                 .isEqualTo("á xin chào");
     }
 
+    // Trường hợp: Tạo khóa tìm kiếm từ chữ hoa, chữ có dấu và chữ đ; đầu vào null.
+    // Mong đợi: Khóa là "dien bien"; null tạo khóa rỗng.
     @Test
     void searchKeyFoldsVietnameseAccentsAndLetterD() {
         // Search is case-insensitive and accent-insensitive, including the special letter đ.
@@ -27,6 +34,8 @@ class VocabularyTextTests {
         assertThat(VocabularyText.searchKey(null)).isEmpty();
     }
 
+    // Trường hợp: Chọn nghĩa từ bản dịch Anh, định nghĩa Việt, định nghĩa Anh hoặc dữ liệu trống.
+    // Mong đợi: Đúng thứ tự ưu tiên, bỏ khoảng trắng và cắt nghĩa dài 1.005 ký tự còn 1.000 ký tự.
     @Test
     void notebookMeaningUsesFallbackOrderAndLengthLimit() {
         // translationEn has the highest priority.

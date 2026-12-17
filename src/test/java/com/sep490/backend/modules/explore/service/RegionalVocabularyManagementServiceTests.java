@@ -28,7 +28,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
-/** Unit tests for regional vocabulary validation and the complete review state machine. */
+/**
+ * Kiểm thử quản lý biến thể từ vựng vùng miền với repository giả lập.
+ * Loại kiểm thử: Unit Test. Bao gồm phân trang, chuẩn hóa dữ liệu,
+ * chống trùng và các bước chuyển trạng thái duyệt nội dung.
+ */
 class RegionalVocabularyManagementServiceTests {
     private RegionalVocabularyRepository repository;
     private VocabularyManagementService masterWords;
@@ -48,6 +52,8 @@ class RegionalVocabularyManagementServiceTests {
                         });
     }
 
+    // Trường hợp: Tìm biến thể với trang -3 và kích thước 500.
+    // Mong đợi: Chuẩn hóa về trang 0, 100 mục và sắp xếp theo từ gốc.
     @Test
     void searchPageClampsNegativePageAndOversizedPageSize() {
         when(repository.findAll(any(Specification.class), any(Pageable.class)))
@@ -62,6 +68,8 @@ class RegionalVocabularyManagementServiceTests {
         assertThat(pageable.getValue().getSort().getOrderFor("vocabulary.word")).isNotNull();
     }
 
+    // Trường hợp: Tạo biến thể khi từ gốc ID 99 thiếu hoặc tên đã tồn tại sau chuẩn hóa.
+    // Mong đợi: Báo NOT_FOUND hoặc CONFLICT và không lưu bản ghi mới.
     @Test
     void createRejectsMissingMasterAndNormalizedDuplicate() {
         when(masterWords.findExistingWord(99L)).thenReturn(Optional.empty());
@@ -80,6 +88,8 @@ class RegionalVocabularyManagementServiceTests {
         verify(repository, never()).saveAndFlush(any(RegionalVocabulary.class));
     }
 
+    // Trường hợp: Tạo biến thể có khoảng trắng dư và trường tùy chọn rỗng.
+    // Mong đợi: Trim tên/nghĩa, đổi trường rỗng thành null và lưu trạng thái DRAFT.
     @Test
     void createTrimsRequiredFieldsAndTurnsBlankOptionalFieldsIntoNull() {
         var master = master(1L, "quả dứa");
@@ -99,6 +109,9 @@ class RegionalVocabularyManagementServiceTests {
         assertThat(saved.getValue().getStatus()).isEqualTo(VocabularyStatus.DRAFT);
     }
 
+    // Trường hợp: Tạo nháp với trạng thái PUBLISHED, sửa mục đã xuất bản,
+    // hoặc sửa bản nháp bằng yêu cầu đặt PUBLISHED.
+    // Mong đợi: Từ chối bằng INVALID hoặc CONFLICT theo từng trường hợp.
     @Test
     void draftEndpointsRejectDirectStatusChanges() {
         assertKind(
@@ -119,6 +132,9 @@ class RegionalVocabularyManagementServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Gửi duyệt, phê duyệt, từ chối, lưu trữ, khôi phục và sửa bản đã xuất bản.
+    // Mong đợi: Trạng thái lần lượt là PENDING_REVIEW, PUBLISHED, DRAFT,
+    // ARCHIVED, DRAFT và DRAFT.
     @Test
     void submitApproveRejectArchiveRestoreAndReviseFollowStateRules() {
         var master = master(1L, "quả dứa");
@@ -149,6 +165,8 @@ class RegionalVocabularyManagementServiceTests {
         assertThat(service.revise(6L).status()).isEqualTo(VocabularyStatus.DRAFT);
     }
 
+    // Trường hợp: Gọi các bước duyệt/lưu trữ/khôi phục/sửa từ trạng thái không hợp lệ.
+    // Mong đợi: Tất cả chuyển trạng thái sai đều báo CONFLICT.
     @Test
     void invalidTransitionsAreRejectedWithoutSaving() {
         var master = master(1L, "quả dứa");
@@ -166,6 +184,8 @@ class RegionalVocabularyManagementServiceTests {
                 LearningException.Kind.CONFLICT);
     }
 
+    // Trường hợp: Phê duyệt hàng loạt biến thể đang PENDING_REVIEW.
+    // Mong đợi: Repository nhận đúng cặp trạng thái và trả số lượng 4.
     @Test
     void approveAllDelegatesOnlyPendingToPublishedBulkUpdate() {
         when(repository.approveAllPending(
@@ -181,6 +201,8 @@ class RegionalVocabularyManagementServiceTests {
                 any(Instant.class));
     }
 
+    // Trường hợp: Gửi duyệt hàng loạt biến thể đang DRAFT.
+    // Mong đợi: Repository nhận đúng cặp trạng thái và trả số lượng 6.
     @Test
     void submitAllDelegatesOnlyDraftToPendingBulkUpdate() {
         when(repository.submitAllDrafts(

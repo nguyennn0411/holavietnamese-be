@@ -19,6 +19,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * Kiểm thử mẫu Excel và nhập nháp kịch bản AI.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm workbook mẫu, quyền sở hữu bản nháp và xác thực file/ô bắt buộc.
+ */
 class AiScenarioWorkbookServiceTests {
 
     private AiScenarioRepository scenarioRepository;
@@ -31,6 +36,8 @@ class AiScenarioWorkbookServiceTests {
         service = new AiScenarioWorkbookService(scenarioRepository, new ObjectMapper());
     }
 
+    // Trường hợp: Xuất workbook mẫu chứa sheet hướng dẫn và hai kịch bản.
+    // Mong đợi: File XLSX đọc được, validate hợp lệ và summary đếm hai kịch bản.
     @Test
     void templateGeneratesValidWorkbookWithSampleScenarios() throws Exception {
         byte[] bytes = service.template();
@@ -50,6 +57,8 @@ class AiScenarioWorkbookServiceTests {
         assertThat(summary).containsEntry("scenarios", 2);
     }
 
+    // Trường hợp: Nhập workbook mẫu cho người tạo ID 42.
+    // Mong đợi: Lưu hai kịch bản DRAFT thuộc ID 42 với tên/vai trò/chủ đề mẫu.
     @Test
     void importDraftCreatesDraftScenariosOwnedByActor() {
         byte[] bytes = service.template();
@@ -70,6 +79,8 @@ class AiScenarioWorkbookServiceTests {
         assertThat(saved.get(1).getTopic()).isEqualTo("shopping");
     }
 
+    // Trường hợp: File CSV sai định dạng hoặc XLSX thiếu aiRoleName.
+    // Mong đợi: Validate trả false và nhập file thiếu trường ném ContentException.
     @Test
     void validateRejectsInvalidExtensionAndMissingRequiredFields() throws Exception {
         Map<String, Object> badExt = service.validate(new byte[]{1, 2, 3}, "bad.csv");

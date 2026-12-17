@@ -8,7 +8,14 @@ import com.sep490.backend.support.ContentApiTestSupport;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử API từ điển công khai và quyền truy cập sổ tay/quản trị.
+ * Loại kiểm thử: Integration Test qua HTTP và database kiểm thử.
+ * Bao gồm trạng thái xuất bản, tìm kiếm có dấu/không dấu và bộ lọc phân trang.
+ */
 class VocabularyApiTests extends ContentApiTestSupport {
+    // Trường hợp: Tìm từ khi database có một từ PUBLISHED và một từ DRAFT.
+    // Mong đợi: Cả API danh sách và tìm kiếm chỉ hiển thị từ đã xuất bản.
     @Test
     void dictionaryShowsPublishedWordsAndPreservesPagination() throws Exception {
         jdbc.update(
@@ -34,6 +41,8 @@ class VocabularyApiTests extends ContentApiTestSupport {
                 .andExpect(jsonPath("$.result.totalElements").value(1));
     }
 
+    // Trường hợp: Học viên xem mục sổ tay không tồn tại và gọi danh mục quản trị.
+    // Mong đợi: Hai API trả lần lượt 404 và 403.
     @Test
     void learnerCannotReadAnotherNotebookEntryOrAdminCatalog() throws Exception {
         mvc.perform(get("/api/me/vocabulary/999999").with(user(LEARNER)))
@@ -42,6 +51,8 @@ class VocabularyApiTests extends ContentApiTestSupport {
                 .andExpect(status().isForbidden());
     }
 
+    // Trường hợp: Tìm từ có dấu/không dấu và nghĩa tiếng Anh ở chế độ thường/exact.
+    // Mong đợi: Khớp từ không dấu và nghĩa đầy đủ; exact không khớp một phần nghĩa.
     @Test
     void dictionarySearchSupportsAccentFoldingEnglishMeaningsAndExactMode() throws Exception {
         jdbc.update(
@@ -99,6 +110,9 @@ class VocabularyApiTests extends ContentApiTestSupport {
                 .andExpect(jsonPath("$.result.totalElements").value(0));
     }
 
+    // Trường hợp: Lọc từ loại riêng hoặc kết hợp A1, FOOD, noun rồi phân trang kích thước 1.
+    // Mong đợi: Tổng kết quả tính sau lọc, điều kiện kết hợp chỉ còn một từ;
+    // từ loại rỗng được bỏ qua và trả hai từ A1/FOOD.
     @Test
     void dictionarySearchFiltersIndependentlyAndCombinedByPartOfSpeechBeforePagination()
             throws Exception {

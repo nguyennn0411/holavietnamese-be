@@ -17,6 +17,11 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử dịch vụ bài viết văn hóa phục vụ học viên.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm lọc trạng thái, giới hạn lấy theo ID, lọc chủ đề/trình độ và lượt xem.
+ */
 class CultureServiceTests {
     private final CultureArticleRepository articles = mock(CultureArticleRepository.class);
     private final CultureArticleComparisonRepository comparisons =
@@ -30,6 +35,8 @@ class CultureServiceTests {
                     mock(com.sep490.backend.modules.ai.repository.AiScenarioRepository.class),
                     mock(org.springframework.jdbc.core.JdbcTemplate.class));
 
+    // Trường hợp: Lấy theo ID với thứ tự second, draft, first nhưng repository trả khác thứ tự.
+    // Mong đợi: Chỉ trả bài PUBLISHED theo đúng thứ tự ID được yêu cầu.
     @Test
     void batchKeepsRequestedOrderAndOnlyReturnsPublishedArticles() {
         var first = article("first", "PUBLISHED");
@@ -43,6 +50,8 @@ class CultureServiceTests {
                 .containsExactly("second", "first");
     }
 
+    // Trường hợp: Yêu cầu ID trùng hoặc danh sách 101 bài viết.
+    // Mong đợi: Cả hai bị từ chối bằng LearningException.
     @Test
     void batchRejectsDuplicatesAndOversizedRequests() {
         assertThatThrownBy(() -> service.listPublishedByIds(List.of("same", "same")))
@@ -56,6 +65,8 @@ class CultureServiceTests {
                 .isInstanceOf(LearningException.class);
     }
 
+    // Trường hợp: Danh mục có bài A2/CULTURE, B1/CULTURE và A2/FOOD.
+    // Mong đợi: Lọc trình độ A2, chủ đề CULTURE chỉ trả bài hanoi-a2.
     @Test
     void learnerCatalogFiltersPublishedCultureByLevelAndTopic() {
         var matching = article("hanoi-a2", "PUBLISHED");
@@ -75,6 +86,8 @@ class CultureServiceTests {
                 .containsExactly("hanoi-a2");
     }
 
+    // Trường hợp: Một học viên mở bài hai lần liên tiếp rồi một khách khác mở bài.
+    // Mong đợi: Lượt xem của cùng học viên chỉ tăng một lần; khách khác tăng thành 2.
     @Test
     void getArticleCountsOneRealViewPerViewerAndDeduplicatesReloads() {
         var published = article("van-hoa-ca-phe-viet-nam", "PUBLISHED");

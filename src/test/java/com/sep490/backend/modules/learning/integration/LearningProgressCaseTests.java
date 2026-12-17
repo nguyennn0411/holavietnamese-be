@@ -1,4 +1,4 @@
-package com.sep490.backend;
+package com.sep490.backend.modules.learning.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,7 +50,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Learning Progress cases of Report 5.1; each display name starts with the documented case ID. */
+/**
+ * Kiểm thử tiến độ học tập theo các mã test case của Report 5.1.
+ * Loại kiểm thử: Integration Test; bao gồm bài học, activity, quiz, XP, huy hiệu và mở khóa.
+ * Learning Progress cases of Report 5.1; each display name starts with the documented case ID.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -97,6 +101,8 @@ class LearningProgressCaseTests {
 
   // ---- Lesson access ----
 
+  // Trường hợp: Xem metadata bài học đầu tiên của module.
+  // Mong đợi: Trả đúng ID bài, module và khóa học.
   @Test
   @DisplayName("UTC-LRN-001 lesson metadata references its module")
   void lessonReferencesModule() {
@@ -104,18 +110,24 @@ class LearningProgressCaseTests {
         .containsEntry("id", l1).containsEntry("moduleId", m1).containsEntry("courseId", course);
   }
 
+  // Trường hợp: Xem bài học với ID không tồn tại.
+  // Mong đợi: Trả ContentException HTTP 404.
   @Test
   @DisplayName("UTC-LRN-002 missing lesson returns no content")
   void missingLessonIsReported() {
     assertStatus(() -> activities.lesson(missingId("lessons"), u02, false), 404);
   }
 
+  // Trường hợp: Xem bài thứ hai khi chưa hoàn thành bài trước.
+  // Mong đợi: Báo LESSON_LOCKED, không lộ nội dung.
   @Test
   @DisplayName("UTC-LRN-003 locked lesson content is not exposed")
   void lockedLessonIsNotExposed() {
     assertCode(() -> activities.lesson(l2, u02, false), "LESSON_LOCKED");
   }
 
+  // Trường hợp: Xem bài đầu đã mở có activity đọc.
+  // Mong đợi: Trả activity và nội dung tiếng Việt Xin chào.
   @Test
   @DisplayName("UTC-LRN-004 unlocked lesson returns its content")
   void unlockedLessonReturnsContent() {
@@ -126,12 +138,16 @@ class LearningProgressCaseTests {
         .isEqualTo("Xin chào");
   }
 
+  // Trường hợp: Xem bài học chưa có activity.
+  // Mong đợi: Danh sách activity không null và rỗng.
   @Test
   @DisplayName("UTC-LRN-005 lesson without activities returns an empty list")
   void emptyLessonReturnsEmptyActivities() {
     assertThat(list(activities.lesson(l1, u02, false), "activities")).isNotNull().isEmpty();
   }
 
+  // Trường hợp: Sửa bài học lần lượt sang VOCABULARY, CONVERSATION, GRAMMAR và CULTURE.
+  // Mong đợi: Đọc lại đúng từng loại bài vừa lưu.
   @Test
   @DisplayName("UTC-LRN-006 supported lesson types are preserved")
   void lessonTypesArePreserved() {
@@ -141,12 +157,16 @@ class LearningProgressCaseTests {
     }
   }
 
+  // Trường hợp: Thêm bài học với loại UNSUPPORTED.
+  // Mong đợi: Báo VALIDATION_ERROR.
   @Test
   @DisplayName("UTC-LRN-007 unsupported lesson type is rejected")
   void unsupportedLessonTypeIsRejected() {
     assertCode(() -> content.addLesson(m1, lessonRequest("UNSUPPORTED", List.of())), "VALIDATION_ERROR");
   }
 
+  // Trường hợp: Học viên U01 chưa ghi danh xem bài học.
+  // Mong đợi: Báo ENROLLMENT_REQUIRED.
   @Test
   @DisplayName("UTC-LRN-008 unenrolled learner is denied")
   void unenrolledLearnerIsDenied() {
@@ -155,6 +175,8 @@ class LearningProgressCaseTests {
 
   // ---- Activities ----
 
+  // Trường hợp: Tạo hai activity và đảo thứ tự bằng API service.
+  // Mong đợi: Danh sách activity phản ánh thứ tự trước và sau khi đảo.
   @Test
   @DisplayName("UTC-LRN-009 activities follow their configured order")
   void activitiesFollowOrder() {
@@ -165,6 +187,8 @@ class LearningProgressCaseTests {
     assertThat(activities.activities(l1, u02, false)).extracting("id").containsExactly(a2, a1);
   }
 
+  // Trường hợp: U02 hoàn thành một activity đọc.
+  // Mong đợi: Kết quả báo hoàn thành và database có một bản ghi COMPLETED.
   @Test
   @DisplayName("UTC-LRN-010 completing an activity persists it")
   void activityCompletionIsPersisted() {
@@ -173,6 +197,8 @@ class LearningProgressCaseTests {
     assertThat(completedActivity(u02, a1)).isEqualTo(1);
   }
 
+  // Trường hợp: U02 hoàn thành cùng activity hai lần.
+  // Mong đợi: Một bản ghi COMPLETED và số lần thực hiện vẫn là 1.
   @Test
   @DisplayName("UTC-LRN-011 completing an activity twice keeps one record")
   void activityCompletionIsIdempotent() {
@@ -184,6 +210,8 @@ class LearningProgressCaseTests {
         .isEqualTo(1);
   }
 
+  // Trường hợp: Làm activity của bài thứ hai đang khóa.
+  // Mong đợi: Báo LESSON_LOCKED và không ghi tiến độ activity.
   @Test
   @DisplayName("UTC-LRN-012 activity of a locked lesson is not recorded")
   void lockedActivityIsNotRecorded() {
@@ -192,6 +220,8 @@ class LearningProgressCaseTests {
     assertThat(activityRows(u02)).isZero();
   }
 
+  // Trường hợp: Tương tác với ID activity không tồn tại.
+  // Mong đợi: HTTP 404 và không ghi tiến độ.
   @Test
   @DisplayName("UTC-LRN-013 missing activity is not recorded")
   void missingActivityIsNotRecorded() {
@@ -199,6 +229,8 @@ class LearningProgressCaseTests {
     assertThat(activityRows(u02)).isZero();
   }
 
+  // Trường hợp: U02 hoàn thành activity, sau đó U01 tương tác cùng activity.
+  // Mong đợi: Tiến độ U02 giữ nguyên, U01 không có bản ghi hoàn thành.
   @Test
   @DisplayName("UTC-LRN-014 another learner cannot change an owner's activity")
   void otherLearnerCannotChangeCompletion() {
@@ -210,6 +242,8 @@ class LearningProgressCaseTests {
     assertThat(completedActivity(u01, a1)).isZero();
   }
 
+  // Trường hợp: Bài có hai activity bắt buộc nhưng chỉ hoàn thành một.
+  // Mong đợi: Báo LESSON_INCOMPLETE và không ghi hoàn thành bài.
   @Test
   @DisplayName("UTC-LRN-015 lesson needs every required activity")
   void lessonNeedsEveryRequiredActivity() {
@@ -222,6 +256,8 @@ class LearningProgressCaseTests {
 
   // ---- Quiz content and grading ----
 
+  // Trường hợp: Xem quiz có ba câu và bắt đầu làm.
+  // Mong đợi: Trả hướng dẫn, số câu 3 và đúng danh sách ID câu hỏi.
   @Test
   @DisplayName("UTC-LRN-016 quiz returns instructions and its questions")
   void quizReturnsInstructionsAndQuestions() {
@@ -232,6 +268,8 @@ class LearningProgressCaseTests {
         .isEqualTo(q.questions());
   }
 
+  // Trường hợp: Xem chi tiết quiz và câu hỏi khi mới bắt đầu.
+  // Mong đợi: Không lộ correctAnswer hoặc isCorrect.
   @Test
   @DisplayName("UTC-LRN-017 answer key is hidden before submission")
   void answerKeyIsHidden() {
@@ -241,12 +279,16 @@ class LearningProgressCaseTests {
         .doesNotContain("correctAnswer", "isCorrect");
   }
 
+  // Trường hợp: Xem quiz với ID không tồn tại.
+  // Mong đợi: Trả HTTP 404.
   @Test
   @DisplayName("UTC-LRN-018 missing quiz is reported")
   void missingQuizIsReported() {
     assertStatus(() -> quizzes.detail(missingId("quizzes"), false, u02), 404);
   }
 
+  // Trường hợp: Làm đúng quiz chỉ có một câu.
+  // Mong đợi: Đếm một câu và chấm 100%.
   @Test
   @DisplayName("UTC-LRN-019 one-question quiz is graded")
   void oneQuestionQuizIsGraded() {
@@ -255,6 +297,8 @@ class LearningProgressCaseTests {
     assertThat(percentage(take(q, 1))).isEqualTo("100.00");
   }
 
+  // Trường hợp: Bắt đầu quiz không có câu hỏi.
+  // Mong đợi: Báo VALIDATION_ERROR và không tạo attempt.
   @Test
   @DisplayName("UTC-LRN-020 empty quiz is rejected before grading")
   void emptyQuizIsRejected() {
@@ -263,6 +307,8 @@ class LearningProgressCaseTests {
     assertThat(attempts(u02)).isZero();
   }
 
+  // Trường hợp: Trả lời đúng 10/10 câu.
+  // Mong đợi: Tỷ lệ 100.00 và correctCount bằng 10.
   @Test
   @DisplayName("UTC-LRN-021 ten correct answers score 100 percent")
   void tenCorrectAnswers() {
@@ -271,6 +317,8 @@ class LearningProgressCaseTests {
     assertThat(result).containsEntry("correctCount", 10);
   }
 
+  // Trường hợp: Trả lời đúng 7/10 câu.
+  // Mong đợi: Tỷ lệ 70.00 và correctCount bằng 7.
   @Test
   @DisplayName("UTC-LRN-022 seven correct answers score 70 percent")
   void sevenCorrectAnswers() {
@@ -279,6 +327,8 @@ class LearningProgressCaseTests {
     assertThat(result).containsEntry("correctCount", 7);
   }
 
+  // Trường hợp: Lưu đáp án cho câu hỏi không thuộc attempt.
+  // Mong đợi: Báo QUESTION_VERSION_NOT_FOUND.
   @Test
   @DisplayName("UTC-LRN-023 foreign question is rejected")
   void foreignQuestionIsRejected() {
@@ -289,6 +339,8 @@ class LearningProgressCaseTests {
 
   // ---- Quiz attempts ----
 
+  // Trường hợp: U02 bắt đầu quiz của bài đã mở.
+  // Mong đợi: Tạo đúng một attempt thuộc U02 ở trạng thái IN_PROGRESS.
   @Test
   @DisplayName("UTC-LRN-024 starting creates an owned in-progress attempt")
   void startCreatesOwnedAttempt() {
@@ -297,6 +349,8 @@ class LearningProgressCaseTests {
     assertThat(attempts(u02)).isEqualTo(1);
   }
 
+  // Trường hợp: Bắt đầu quiz thuộc bài thứ hai đang khóa.
+  // Mong đợi: Báo LESSON_LOCKED và không tạo attempt.
   @Test
   @DisplayName("UTC-LRN-025 quiz of a locked lesson cannot start")
   void lockedQuizCannotStart() {
@@ -305,6 +359,8 @@ class LearningProgressCaseTests {
     assertThat(attempts(u02)).isZero();
   }
 
+  // Trường hợp: Nộp quiz đạt 7/10 câu.
+  // Mong đợi: Database lưu SUBMITTED và tỷ lệ 70.00.
   @Test
   @DisplayName("UTC-LRN-026 submission stores status and score")
   void submissionStoresResult() {
@@ -314,6 +370,8 @@ class LearningProgressCaseTests {
     assertThat(percentage(stored)).isEqualTo("70.00");
   }
 
+  // Trường hợp: Nộp lại attempt đã nộp đạt.
+  // Mong đợi: Báo ATTEMPT_ALREADY_SUBMITTED, XP không đổi và chỉ một sự kiện đạt quiz.
   @Test
   @DisplayName("UTC-LRN-027 resubmission neither regrades nor rewards")
   void resubmissionIsRejected() {
@@ -324,6 +382,8 @@ class LearningProgressCaseTests {
     assertThat(events(u02, "QUIZ_PASSED")).isEqualTo(1);
   }
 
+  // Trường hợp: U01 nộp attempt thuộc U02.
+  // Mong đợi: Báo ATTEMPT_NOT_FOUND và attempt vẫn IN_PROGRESS.
   @Test
   @DisplayName("UTC-LRN-028 another learner cannot submit an attempt")
   void otherLearnerCannotSubmit() {
@@ -333,6 +393,8 @@ class LearningProgressCaseTests {
         .containsEntry("status", "IN_PROGRESS");
   }
 
+  // Trường hợp: Nộp ID attempt không tồn tại.
+  // Mong đợi: Báo ATTEMPT_NOT_FOUND và không tạo attempt.
   @Test
   @DisplayName("UTC-LRN-029 missing attempt stores no grade")
   void missingAttemptStoresNothing() {
@@ -340,6 +402,8 @@ class LearningProgressCaseTests {
     assertThat(attempts(u02)).isZero();
   }
 
+  // Trường hợp: Trả lời 9/10 câu và để trống một câu.
+  // Mong đợi: Chấm 90%, correctCount 9 và unansweredCount 1.
   @Test
   @DisplayName("UTC-LRN-030 unanswered question counts as incorrect")
   void unansweredQuestionIsIncorrect() {
@@ -351,6 +415,8 @@ class LearningProgressCaseTests {
     assertThat(result).containsEntry("unansweredCount", 1).containsEntry("correctCount", 9);
   }
 
+  // Trường hợp: Ghi trùng đáp án câu đầu và thử ghi câu không thuộc quiz.
+  // Mong đợi: Từ chối câu lạ, chỉ 10 kết quả và điểm tối đa 100%.
   @Test
   @DisplayName("UTC-LRN-031 extra and duplicated answers add no score")
   void extraAnswersAddNoScore() {
@@ -366,6 +432,8 @@ class LearningProgressCaseTests {
     assertThat(percentage(result)).isEqualTo("100.00");
   }
 
+  // Trường hợp: Đạt đúng 70 điểm với ngưỡng 70.
+  // Mong đợi: Tỷ lệ 70.00 và passed=true.
   @Test
   @DisplayName("UTC-LRN-032 score 70 passes at the threshold")
   void score70Passes() {
@@ -374,6 +442,8 @@ class LearningProgressCaseTests {
     assertThat(result).containsEntry("passed", true);
   }
 
+  // Trường hợp: Đạt 69 điểm, thấp hơn ngưỡng 70.
+  // Mong đợi: Tỷ lệ 69.00 và passed=false.
   @Test
   @DisplayName("UTC-LRN-033 score 69 fails")
   void score69Fails() {

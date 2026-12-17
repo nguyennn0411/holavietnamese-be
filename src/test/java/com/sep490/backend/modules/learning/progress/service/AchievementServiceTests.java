@@ -18,6 +18,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+/**
+ * Kiểm thử cấp huy hiệu và XP thành tích cho học viên.
+ * Loại kiểm thử: Unit Test với repository/cổng thông báo giả lập.
+ * Bao gồm đầu vào không hợp lệ, alias điều kiện cũ và chống cấp trùng.
+ */
 class AchievementServiceTests {
   private BadgeRepository badges;
   private UserBadgeRepository userBadges;
@@ -36,6 +41,8 @@ class AchievementServiceTests {
         mock(VocabularyProgressReader.class), mock(AiProgressReader.class), mock(JdbcTemplate.class));
   }
 
+  // Trường hợp: Yêu cầu kiểm tra huy hiệu có User null hoặc loại sự kiện rỗng.
+  // Mong đợi: Trả rỗng và không truy cập các dependency.
   @Test
   void invalidAwardRequestDoesNothing() {
     assertThat(service.checkAndAwardBadges(null, "LESSON_COMPLETED", 1)).isEmpty();
@@ -43,6 +50,8 @@ class AchievementServiceTests {
     verifyNoInteractions(badges, userBadges, users, notifications);
   }
 
+  // Trường hợp: Sự kiện LESSON_COUNT khớp alias điều kiện LESSON_COMPLETED của huy hiệu.
+  // Mong đợi: Cấp FIRST_LESSON, cộng 50 XP (từ 10 lên 60), lưu và thông báo một lần.
   @Test
   void legacyConditionAliasAwardsBadgeXpAndNotification() {
     Badge badge = badge(10L, "FIRST_LESSON", "LESSON_COMPLETED", 1, 50, "ACTIVE");
@@ -59,6 +68,8 @@ class AchievementServiceTests {
     verify(notifications).sendOnce(eq(3L), any(), eq("BADGE_UNLOCKED:3:FIRST_LESSON"));
   }
 
+  // Trường hợp: Huy hiệu ACTIVE đã mở và huy hiệu khác đang INACTIVE.
+  // Mong đợi: Không cấp lại hoặc gửi thông báo.
   @Test
   void alreadyUnlockedOrInactiveBadgeIsNotAwardedAgain() {
     Badge active = badge(10L, "FIRST", "LESSON_COMPLETED", 1, 50, "ACTIVE");

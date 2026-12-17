@@ -27,6 +27,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử liệt kê, mở và hoàn thành bài học.
+ * Loại kiểm thử: Unit Test với repository/dịch vụ tiến độ giả lập.
+ * Bao gồm điều hướng, khóa bài, bài chưa xuất bản và điều kiện hoàn thành.
+ */
 class LessonServiceTests {
   private LessonRepository lessons;
   private LessonProgressRepository progress;
@@ -55,6 +60,8 @@ class LessonServiceTests {
         Clock.fixed(now, ZoneOffset.UTC), db, activityProgress, contentCourses, events);
   }
 
+  // Trường hợp: Khóa có hai bài, bài đầu đã hoàn thành.
+  // Mong đợi: Trả trạng thái/ID điều hướng đúng mà không lộ content trong danh sách.
   @Test
   void lessonListMapsProgressAndNavigationWithoutLeakingContent() {
     when(access.requireEnrollment(3L, 9L, false)).thenReturn(enrollment(EnrollmentStatus.IN_PROGRESS));
@@ -71,6 +78,8 @@ class LessonServiceTests {
     assertThat(result.get(1).previousLessonId()).isEqualTo(21L);
   }
 
+  // Trường hợp: Mở bài bị khóa hoặc bài DRAFT không công khai.
+  // Mong đợi: Bài khóa báo LESSON_LOCKED; bài chưa xuất bản ném LearningException.
   @Test
   void lockedOrUnpublishedLessonCannotBeOpened() {
     when(contentCourses.locked(3L, 21L)).thenReturn(true);
@@ -85,6 +94,8 @@ class LessonServiceTests {
         .isInstanceOf(LearningException.class);
   }
 
+  // Trường hợp: Hoàn thành bài kiểu cũ không có hoạt động, là bài duy nhất của khóa.
+  // Mong đợi: Ghi tiến độ COMPLETED cùng sự kiện hoàn thành bài và khóa.
   @Test
   void completingLegacyLessonCreatesProgressAndCourseCompletionEvents() {
     Lesson lesson = lesson(21L, 1);
@@ -111,6 +122,8 @@ class LessonServiceTests {
     verify(events).record(3L, 9L, "COURSE_COMPLETED");
   }
 
+  // Trường hợp: Bài có hai hoạt động nhưng chưa xong phần bắt buộc.
+  // Mong đợi: Báo LESSON_INCOMPLETE và ghi nhận bắt đầu bài học.
   @Test
   void activityBasedLessonCannotBeForceCompletedUntilRequiredWorkIsDone() {
     when(contentCourses.locked(3L, 21L)).thenReturn(false);

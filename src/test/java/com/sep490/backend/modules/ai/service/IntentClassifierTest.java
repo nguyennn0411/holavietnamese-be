@@ -12,6 +12,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * Kiểm thử phân loại ý định câu hỏi gửi cho trợ lý AI.
+ * Loại kiểm thử: Unit Test. Bao gồm phát âm, từ vựng, dịch,
+ * sửa ngữ pháp, luyện tập, trò chuyện và câu hỏi nối tiếp theo ngữ cảnh.
+ */
 class IntentClassifierTest {
 
     private IntentClassifier classifier;
@@ -21,6 +26,8 @@ class IntentClassifierTest {
         classifier = new IntentClassifier();
     }
 
+    // Trường hợp: Hỏi cách phát âm bằng tiếng Việt hoặc tiếng Anh.
+    // Mong đợi: Cả ba câu được phân loại PRONUNCIATION.
     @Test
     @DisplayName("Classifies pronunciation requests correctly")
     void testPronunciationIntent() {
@@ -29,6 +36,8 @@ class IntentClassifierTest {
         assertEquals(ConversationIntent.PRONUNCIATION, classifier.classify("How to pronounce bánh mì?", Collections.emptyList()));
     }
 
+    // Trường hợp: Hỏi nghĩa từ bằng tiếng Việt hoặc tiếng Anh.
+    // Mong đợi: Cả ba câu được phân loại VOCABULARY.
     @Test
     @DisplayName("Classifies vocabulary requests correctly")
     void testVocabularyIntent() {
@@ -37,6 +46,8 @@ class IntentClassifierTest {
         assertEquals(ConversationIntent.VOCABULARY, classifier.classify("What does ngon mean?", Collections.emptyList()));
     }
 
+    // Trường hợp: Yêu cầu dịch câu sang tiếng Anh hoặc tiếng Việt.
+    // Mong đợi: Hai câu được phân loại TRANSLATION.
     @Test
     @DisplayName("Classifies translation requests correctly")
     void testTranslationIntent() {
@@ -44,6 +55,8 @@ class IntentClassifierTest {
         assertEquals(ConversationIntent.TRANSLATION, classifier.classify("Translate hello into Vietnamese", Collections.emptyList()));
     }
 
+    // Trường hợp: Hỏi câu sai ngữ pháp ở đâu hoặc nhờ kiểm tra câu.
+    // Mong đợi: Cả ba câu được phân loại GRAMMAR_CORRECTION.
     @Test
     @DisplayName("Classifies grammar correction requests correctly")
     void testGrammarCorrectionIntent() {
@@ -52,6 +65,8 @@ class IntentClassifierTest {
         assertEquals(ConversationIntent.GRAMMAR_CORRECTION, classifier.classify("Check my sentence please", Collections.emptyList()));
     }
 
+    // Trường hợp: Xin bài tập luyện tiếng Việt hoặc kiểm tra từ vựng.
+    // Mong đợi: Hai câu được phân loại PRACTICE.
     @Test
     @DisplayName("Classifies practice exercise requests correctly")
     void testPracticeIntent() {
@@ -59,6 +74,8 @@ class IntentClassifierTest {
         assertEquals(ConversationIntent.PRACTICE, classifier.classify("Kiểm tra tôi về từ vựng", Collections.emptyList()));
     }
 
+    // Trường hợp: Kể chuyện đi ăn, thời tiết và lời chào không yêu cầu tác vụ học cụ thể.
+    // Mong đợi: Cả ba câu được phân loại CASUAL_CHAT.
     @Test
     @DisplayName("Classifies casual chat naturally")
     void testCasualChatIntent() {
@@ -67,6 +84,8 @@ class IntentClassifierTest {
         assertEquals(ConversationIntent.CASUAL_CHAT, classifier.classify("Chào bạn nhé", Collections.emptyList()));
     }
 
+    // Trường hợp: Hỏi “Còn từ đó thì sao?” sau lịch sử hỏi phát âm hoặc nghĩa từ.
+    // Mong đợi: Giữ ý định PRONUNCIATION hoặc VOCABULARY theo câu trước.
     @Test
     @DisplayName("Resolves contextual follow-ups using conversation history")
     void testContextualFollowUp() {

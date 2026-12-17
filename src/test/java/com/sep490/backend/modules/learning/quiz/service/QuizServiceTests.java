@@ -17,6 +17,11 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử quản lý quiz và lượt làm của học viên.
+ * Loại kiểm thử: Unit Test với ContentStore giả lập.
+ * Bao gồm gắn bài/khóa, điều kiện xuất bản, phiên bản và bỏ dở lượt làm.
+ */
 class QuizServiceTests {
   private ContentStore db;
   private QuestionScoring scoring;
@@ -32,6 +37,8 @@ class QuizServiceTests {
         Clock.fixed(Instant.parse("2026-01-02T03:04:05Z"), ZoneOffset.UTC));
   }
 
+  // Trường hợp: Tạo quiz LESSON cho bài ID 21 thuộc khóa ID 9.
+  // Mong đợi: Lưu quiz ID 41 với ngưỡng 70%, thời gian 10 phút và nội dung tiếng Việt.
   @Test
   void createsLessonQuizForMatchingCourse() {
     when(db.one("SELECT course_id FROM lessons WHERE id=?", 21L)).thenReturn(Map.of("courseId", 9L));
@@ -46,6 +53,8 @@ class QuizServiceTests {
     verify(db).update(anyString(), eq("Bài kiểm tra"), eq("Mô tả"), eq(41L));
   }
 
+  // Trường hợp: Quiz LESSON không có bài hoặc bài thuộc khóa ID 10 khác ID 9.
+  // Mong đợi: Cả hai bị từ chối bằng VALIDATION_ERROR.
   @Test
   void rejectsLessonQuizWithoutLessonOrFromDifferentCourse() {
     assertValidation(() -> service.create(quiz("LESSON", 9L, null)), "requires a lesson");
@@ -53,6 +62,8 @@ class QuizServiceTests {
     assertValidation(() -> service.create(quiz("LESSON", 9L, 21L)), "lesson's course");
   }
 
+  // Trường hợp: Xuất bản quiz không có câu hoặc chứa câu DRAFT.
+  // Mong đợi: Báo thiếu câu hoặc yêu cầu xuất bản câu đã chọn trước.
   @Test
   void publishingQuizRequiresAtLeastOnePublishedValidQuestion() {
     when(db.one("SELECT id FROM quizzes WHERE id=? FOR UPDATE", 41L)).thenReturn(Map.of("id", 41L));
@@ -67,6 +78,8 @@ class QuizServiceTests {
     assertValidation(() -> service.status(42L, "PUBLISHED"), "Publish every selected question");
   }
 
+  // Trường hợp: Thêm lại câu ID 70 đã có trong quiz ID 41 với 10 điểm.
+  // Mong đợi: Cập nhật điểm, không tạo liên kết trùng và tăng version quiz.
   @Test
   void addingExistingQuestionUpdatesPointsAndBumpsQuizVersion() {
     when(db.one("SELECT id FROM quizzes WHERE id=? FOR UPDATE", 41L)).thenReturn(Map.of("id", 41L));
@@ -81,6 +94,8 @@ class QuizServiceTests {
     verify(db).update("UPDATE quizzes SET version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=?", 41L);
   }
 
+  // Trường hợp: Xóa câu cuối cùng khỏi quiz PUBLISHED.
+  // Mong đợi: Báo lỗi giữ ít nhất một câu và không DELETE liên kết câu.
   @Test
   void publishedQuizCannotLoseItsLastQuestion() {
     when(db.one("SELECT id FROM quizzes WHERE id=? FOR UPDATE", 41L)).thenReturn(Map.of("id", 41L));
@@ -91,6 +106,8 @@ class QuizServiceTests {
     verify(db, never()).update("DELETE FROM quiz_questions WHERE quiz_id=? AND question_id=?", 41L, 70L);
   }
 
+  // Trường hợp: Học viên bắt đầu quiz ID 41 còn DRAFT.
+  // Mong đợi: Báo QUIZ_NOT_PUBLISHED sau khi khóa tài khoản học viên.
   @Test
   void learnerCannotStartUnpublishedQuiz() {
     when(db.one("SELECT * FROM quizzes WHERE id=? FOR UPDATE", 41L))
@@ -102,6 +119,8 @@ class QuizServiceTests {
     verify(progress).lockUser(3L);
   }
 
+  // Trường hợp: Sửa quiz cũ có ba lượt làm và cấu hình giới hạn lượt cũ.
+  // Mong đợi: Giữ quiz gắn bài/khóa hiện tại, cập nhật max_attempts thành null.
   @Test
   void editingLegacyQuizClearsAttemptLimitWithoutMovingIt() {
     when(db.one("SELECT * FROM quizzes WHERE id=? FOR UPDATE", 41L))
@@ -121,6 +140,8 @@ class QuizServiceTests {
         BigDecimal.valueOf(70), 10, 2, false, "Bài kiểm tra", "Mô tả");
   }
 
+  // Trường hợp: Học viên ID 3 bỏ dở hai lượt quiz IN_PROGRESS.
+  // Mong đợi: Khóa học viên, đánh sai/0 điểm mọi đáp án và nộp hai lượt với 0%.
   @Test
   void leavingOpenAttemptsClosesThemAsZeroPercentAttempts() {
     when(db.rows("SELECT id FROM quiz_attempts WHERE user_id=? AND status='IN_PROGRESS' FOR UPDATE", 3L))

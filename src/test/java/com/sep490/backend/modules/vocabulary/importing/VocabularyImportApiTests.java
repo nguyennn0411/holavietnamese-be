@@ -19,6 +19,11 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Kiểm thử API nhập từ vựng qua HTTP và database kiểm thử.
+ * Loại kiểm thử: Integration Test. Bao gồm xem trước, quyền xác nhận,
+ * sửa preview, nhập không trùng và hợp đồng quyền/cột của mẫu Excel.
+ */
 class VocabularyImportApiTests extends ContentApiTestSupport {
     @Autowired ObjectMapper json;
 
@@ -67,6 +72,9 @@ class VocabularyImportApiTests extends ContentApiTestSupport {
         return json.readTree(result.getResponse().getContentAsString()).path("result");
     }
 
+    // Trường hợp: Chủ sở hữu xem trước rồi xác nhận hai lần; người khác cũng thử xác nhận.
+    // Mong đợi: Preview chưa ghi từ, người khác nhận 403, chủ sở hữu nhập một từ
+    // cùng một ví dụ và xác nhận lại không tạo bản ghi trùng.
     @Test
     void previewIsReadOnlyAndConfirmIsOwnedPersistentAndIdempotent() throws Exception {
         var owner = contentUser();
@@ -108,6 +116,8 @@ class VocabularyImportApiTests extends ContentApiTestSupport {
                 .isEqualTo(1);
     }
 
+    // Trường hợp: Sửa từ trong preview rồi database xuất hiện chính từ đó trước khi xác nhận.
+    // Mong đợi: Xác nhận bỏ qua từ trùng, không tạo từ gốc hoặc bản sao của từ đã sửa.
     @Test
     void editedPreviewAndNewDatabaseDuplicatesAreRecheckedAtConfirmation() throws Exception {
         var owner = contentUser();
@@ -145,6 +155,9 @@ class VocabularyImportApiTests extends ContentApiTestSupport {
                 .isEqualTo(1);
     }
 
+    // Trường hợp: Học viên và người tạo nội dung gọi API loại nhập;
+    // người tạo nội dung tải mẫu Excel từ vựng.
+    // Mong đợi: Học viên nhận 403; người tạo thấy VOCABULARY và mẫu có cột đầu/cuối đúng.
     @Test
     void templateAndImportRoutesKeepTheirPermissionAndColumnContracts() throws Exception {
         mvc.perform(get("/api/content/imports/types").with(user(LEARNER)))

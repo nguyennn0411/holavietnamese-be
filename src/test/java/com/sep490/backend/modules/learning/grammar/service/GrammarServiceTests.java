@@ -13,6 +13,11 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử tạo, đọc và đổi trạng thái chủ đề ngữ pháp.
+ * Loại kiểm thử: Unit Test với ContentStore giả lập.
+ * Bao gồm level hợp lệ, thứ tự ví dụ và quan hệ công khai.
+ */
 class GrammarServiceTests {
   private ContentStore db;
   private GrammarService service;
@@ -23,6 +28,8 @@ class GrammarServiceTests {
     service = new GrammarService(db);
   }
 
+  // Trường hợp: Tạo chủ đề A1 có hai ví dụ lời chào.
+  // Mong đợi: Lưu chủ đề ID 41 và hai ví dụ theo thứ tự 1, 2.
   @Test
   void createsDraftGrammarAndOrderedExamples() {
     when(db.insert(anyString(), any(Object[].class))).thenReturn(41L, 101L, 102L);
@@ -38,6 +45,8 @@ class GrammarServiceTests {
         eq("Polite"), eq(2));
   }
 
+  // Trường hợp: Tạo ngữ pháp với level STARTER không hỗ trợ.
+  // Mong đợi: Ném ContentException trước khi insert.
   @Test
   void rejectsUnsupportedGrammarLevelBeforeWriting() {
     assertThatThrownBy(() -> service.create(grammar("STARTER")))
@@ -46,6 +55,8 @@ class GrammarServiceTests {
     verify(db, never()).insert(anyString(), any(Object[].class));
   }
 
+  // Trường hợp: Xem công khai chủ đề PUBLISHED có một ví dụ và một bài liên quan.
+  // Mong đợi: Kết quả chứa một mục trong mỗi danh sách.
   @Test
   void publicDetailLoadsOnlyPublishedRelationsAndExamples() {
     Map<String, Object> topic = new java.util.LinkedHashMap<>(Map.of("id", 41L, "status", "PUBLISHED"));
@@ -61,6 +72,8 @@ class GrammarServiceTests {
     assertThat((List<?>) result.get("relatedLessons")).hasSize(1);
   }
 
+  // Trường hợp: Đặt trạng thái REVIEW không hợp lệ rồi đặt PUBLISHED.
+  // Mong đợi: Lần đầu bị từ chối; lần sau cập nhật PUBLISHED cho ID 41.
   @Test
   void statusAcceptsOnlySupportedLifecycleValues() {
     assertThatThrownBy(() -> service.status(41L, "REVIEW"))

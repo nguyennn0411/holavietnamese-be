@@ -54,9 +54,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * Isolated unit tests for AiTutorService following the f9fac16 pattern.
- * Mocks repositories and LLM external services to verify business logic,
- * quota enforcement, provider routing, offline fallback, and security boundaries.
+ * Kiểm thử dịch vụ AI Tutor với repository và nhà cung cấp AI giả lập.
+ * Loại kiểm thử: Unit Test. Bao gồm phiên học, hạn mức, tin nhắn,
+ * phản hồi dự phòng, quyền truy cập, đánh giá và cấu hình provider.
  */
 class AiTutorServiceTests {
 
@@ -119,6 +119,8 @@ class AiTutorServiceTests {
         SecurityContextHolder.clearContext();
     }
 
+    // Trường hợp: Học viên đã tạo 3 phiên trong ngày khi hạn mức là 3.
+    // Mong đợi: Báo AI_QUOTA_EXCEEDED và không lưu phiên mới.
     @Test
     void createSessionEnforcesDailyQuotaAndThrowsWhenLimitReached() {
         testSettings.setDailySessionsPerUser(3);
@@ -134,6 +136,8 @@ class AiTutorServiceTests {
         verify(sessionRepository, never()).save(any(AiSession.class));
     }
 
+    // Trường hợp: Tạo phiên grammar mới dưới hạn mức.
+    // Mong đợi: Phiên ACTIVE, 0 lượt và tin chào ban đầu của AI được lưu.
     @Test
     void createSessionSavesActiveSessionAndInitialGreeting() {
         when(sessionRepository.countByUserIdAndCreatedAtAfter(eq(1L), any(LocalDateTime.class)))
@@ -159,6 +163,8 @@ class AiTutorServiceTests {
         assertThat(messageCaptor.getValue().getExplanation()).contains("Ngữ pháp");
     }
 
+    // Trường hợp: Tạo phiên với ID đã thuộc học viên và có một tin cũ.
+    // Mong đợi: Trả phiên/tin hiện có, không lưu thêm phiên.
     @Test
     void createSessionReturnsExistingSessionIfAlreadyPresent() {
         when(sessionRepository.countByUserIdAndCreatedAtAfter(eq(1L), any(LocalDateTime.class)))
@@ -178,6 +184,8 @@ class AiTutorServiceTests {
         verify(sessionRepository, never()).save(any(AiSession.class));
     }
 
+    // Trường hợp: Liệt kê phiên theo grammar hoặc không lọc mode.
+    // Mong đợi: Lọc grammar chỉ có một phiên; mặc định loại roleplay khỏi danh sách.
     @Test
     void getLearnerSessionsFiltersByModeAndExcludesRoleplayByDefault() {
         var tutorSession = buildSession("s-1", testUser, "tutor", "ACTIVE", 1);
@@ -200,6 +208,8 @@ class AiTutorServiceTests {
                 .containsExactly("tutor", "grammar");
     }
 
+    // Trường hợp: Sửa tiêu đề/mode phiên của mình rồi thử sửa phiên không thuộc mình.
+    // Mong đợi: Phiên của mình được lưu; phiên khác báo UNAUTHORIZED.
     @Test
     void updateSessionUpdatesTitleAndModeAndRejectsUnauthorizedUser() {
         var session = buildSession("s-10", testUser, "tutor", "ACTIVE", 0);
@@ -217,6 +227,8 @@ class AiTutorServiceTests {
                         assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.UNAUTHORIZED));
     }
 
+    // Trường hợp: Xóa phiên sở hữu và yêu cầu xóa ID không tìm thấy.
+    // Mong đợi: Chỉ xóa phiên sở hữu; ID thiếu được bỏ qua.
     @Test
     void deleteSessionRemovesOnlyUserOwnedSession() {
         var session = buildSession("s-del", testUser, "tutor", "ACTIVE", 0);
@@ -231,6 +243,8 @@ class AiTutorServiceTests {
         verify(sessionRepository, never()).delete(null);
     }
 
+    // Trường hợp: Gửi tin vào phiên COMPLETED hoặc phiên ACTIVE đã đạt 10/10 lượt.
+    // Mong đợi: Cả hai báo IllegalStateException với lý do tương ứng.
     @Test
     void sendMessageRejectsInactiveOrExceededTurnSessions() {
         var completedSession = buildSession("s-comp", testUser, "tutor", "COMPLETED", 5);
@@ -250,6 +264,8 @@ class AiTutorServiceTests {
                 .hasMessageContaining("đạt giới hạn tối đa");
     }
 
+    // Trường hợp: Gửi tin chỉ có khoảng trắng hoặc dài 2.001 ký tự.
+    // Mong đợi: Cả hai bị từ chối bằng IllegalArgumentException.
     @Test
     void sendMessageValidatesLengthAndHandlesEmptyBlankOrTooLong() {
         var activeSession = buildSession("s-val", testUser, "tutor", "ACTIVE", 0);
@@ -264,6 +280,8 @@ class AiTutorServiceTests {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    // Trường hợp: Gửi câu hỏi về phở và provider AI trả lời thành công.
+    // Mong đợi: Lưu tin người dùng và AI, tăng lượt từ 2 lên 3, ghi usage log.
     @Test
     void sendMessageInvokesAiProviderAndSavesReplyWithUsageStats() {
         var activeSession = buildSession("s-chat", testUser, "tutor", "ACTIVE", 2);
@@ -292,6 +310,8 @@ class AiTutorServiceTests {
         verify(usageLogRepository).save(any(AiUsageLog.class));
     }
 
+    // Trường hợp: Provider trả null cho câu hỏi phát âm.
+    // Mong đợi: Dịch vụ trả lời dự phòng không rỗng, tăng lượt và lưu hai tin cùng usage log.
     @Test
     void sendMessageFallsBackToOfflineResponseWhenProviderReturnsNullOrFails() {
         var activeSession = buildSession("s-fallback", testUser, "tutor", "ACTIVE", 1);
@@ -320,6 +340,8 @@ class AiTutorServiceTests {
         verify(usageLogRepository).save(any(AiUsageLog.class));
     }
 
+    // Trường hợp: Provider trả lời lẫn chuỗi suy luận nội bộ.
+    // Mong đợi: Phản hồi không chứa nội dung suy luận và vẫn có câu trả lời tiếng Việt.
     @Test
     void sendMessageRejectsLeakedThinkingProcessAndReturnsCleanVietnameseReply() {
         var activeSession = buildSession("s-think", testUser, "tutor", "ACTIVE", 1);
@@ -348,6 +370,8 @@ class AiTutorServiceTests {
         assertThat(response.getText()).contains("Việt Nam");
     }
 
+    // Trường hợp: Kết thúc phiên ACTIVE có bốn lượt trao đổi.
+    // Mong đợi: Lưu COMPLETED, thời điểm kết thúc và tóm tắt ghi bốn lượt.
     @Test
     void endSessionMarksSessionCompletedAndGeneratesSummary() {
         var activeSession = buildSession("s-end", testUser, "tutor", "ACTIVE", 4);
@@ -362,6 +386,8 @@ class AiTutorServiceTests {
         verify(sessionRepository).save(activeSession);
     }
 
+    // Trường hợp: Gửi đánh giá 5 sao cho phiên đã hoàn thành.
+    // Mong đợi: Trả rating 5 và lưu AiReview.
     @Test
     void submitReviewPersistsReviewAndScoresSession() {
         var completedSession = buildSession("s-rev", testUser, "tutor", "COMPLETED", 3);
@@ -381,6 +407,9 @@ class AiTutorServiceTests {
         verify(reviewRepository).save(any(AiReview.class));
     }
 
+    // Trường hợp: Làm giàu từ vựng khi thiếu API key rồi khi provider trả JSON hợp lệ.
+    // Mong đợi: Lần đầu báo AI_UNAVAILABLE; lần sau trả đúng từ, nghĩa,
+    // phát âm và ví dụ đã parse từ JSON.
     @Test
     void enrichVocabularyThrowsWhenApiKeyUnavailableAndSucceedsWithValidJson() {
         var req = new AiVocabularyEnrichmentRequest("cảm ơn", "Bài học chào hỏi", "Chào bạn, cảm ơn bạn");
@@ -412,6 +441,8 @@ class AiTutorServiceTests {
         assertThat(enrichment.exampleSentence()).contains("Cảm ơn bạn");
     }
 
+    // Trường hợp: Cấu hình khóa Google AI Studio dạng AQ khi chưa chỉ định model.
+    // Mong đợi: Dùng gemini-3.5-flash, xác nhận khóa hợp lệ và cập nhật runtime key.
     @Test
     void configureApiKeyInfersGeminiFlashForNewGoogleAiStudioAqKeys() {
         testSettings.setActiveModel("openrouter/free");

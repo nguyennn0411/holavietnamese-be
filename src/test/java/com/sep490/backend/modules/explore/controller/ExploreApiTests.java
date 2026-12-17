@@ -8,7 +8,14 @@ import com.sep490.backend.support.ContentApiTestSupport;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử API Explore qua HTTP và database kiểm thử.
+ * Loại kiểm thử: Integration Test. Bao gồm quyền truy cập, lọc điểm đến,
+ * so sánh từ vùng miền và phân trang nội dung địa phương.
+ */
 class ExploreApiTests extends ContentApiTestSupport {
+    // Trường hợp: Xem biến thể đã xuất bản rồi chuyển từ gốc sang DRAFT.
+    // Mong đợi: Ban đầu trả 200 cùng biến thể; sau đó API trả 404.
     @Test
     void regionalComparisonRequiresPublishedMasterAndVariant() throws Exception {
         jdbc.update(
@@ -31,6 +38,8 @@ class ExploreApiTests extends ContentApiTestSupport {
                 .andExpect(status().isNotFound());
     }
 
+    // Trường hợp: Danh sách có một điểm đến PUBLISHED và một DRAFT.
+    // Mong đợi: Danh sách chỉ có một mục; nội dung của điểm đến nháp trả 404.
     @Test
     void destinationListFiltersDraftsAndPreservesContentRoute() throws Exception {
         jdbc.update(
@@ -59,6 +68,8 @@ class ExploreApiTests extends ContentApiTestSupport {
                 .andExpect(status().isNotFound());
     }
 
+    // Trường hợp: Học viên truy cập hai API quản trị điểm đến và từ vùng miền.
+    // Mong đợi: Cả hai trả HTTP 403.
     @Test
     void learnerCannotManageRegionalVocabularyOrDestinations() throws Exception {
         mvc.perform(get("/api/admin/destinations").with(user(LEARNER)))
@@ -67,6 +78,9 @@ class ExploreApiTests extends ContentApiTestSupport {
                 .andExpect(status().isForbidden());
     }
 
+    // Trường hợp: Lọc từ theo nghĩa “south match” và miền Nam;
+    // từ gốc có biến thể Bắc/Nam đã xuất bản và một biến thể Nam DRAFT.
+    // Mong đợi: Một nhóm từ gốc với cả hai biến thể đã xuất bản, không có bản nháp.
     @Test
     void regionalListFiltersByKeywordAndRegionButReturnsAllPublishedVariantsInGroup()
             throws Exception {
@@ -100,6 +114,8 @@ class ExploreApiTests extends ContentApiTestSupport {
                 .andExpect(jsonPath("$.result[0].variants.length()").value(2));
     }
 
+    // Trường hợp: Tìm “Region” với bộ lọc miền Nam khi có điểm đến Bắc và Nam.
+    // Mong đợi: HTTP 200 và chỉ trả slug region-south.
     @Test
     void destinationListAppliesRegionFilter() throws Exception {
         jdbc.update(
@@ -120,6 +136,9 @@ class ExploreApiTests extends ContentApiTestSupport {
                 .andExpect(jsonPath("$.result[0].slug").value("region-south"));
     }
 
+    // Trường hợp: Điểm đến có 11 từ gốc, mỗi từ một biến thể miền Nam;
+    // lấy trang 0 rồi trang 1 với kích thước 1.
+    // Mong đợi: Mỗi trang có một từ và biến thể, tổng 11 mục/11 trang.
     @Test
     void destinationRegionalVocabularyPaginatesDistinctMasterGroups() throws Exception {
         String suffix = Long.toUnsignedString(System.nanoTime());

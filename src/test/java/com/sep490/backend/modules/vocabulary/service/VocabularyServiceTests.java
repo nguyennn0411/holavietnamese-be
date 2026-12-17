@@ -17,7 +17,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 
-/** Isolated tests for the learner-facing dictionary service. */
+/**
+ * Kiểm thử tra cứu từ điển dành cho học viên qua repository mock.
+ * Loại kiểm thử: Unit Test. Bao gồm tìm kiếm từ công khai, phân trang và liên kết từ liên quan.
+ */
 class VocabularyServiceTests {
     private VocabularyRepository repository;
     private VocabularyService service;
@@ -28,6 +31,8 @@ class VocabularyServiceTests {
         service = new VocabularyService(repository);
     }
 
+    // Trường hợp: Tìm kiếm và xem chi tiết từ PUBLISHED, rồi truy cập từ DRAFT.
+    // Mong đợi: Chỉ trả từ đã xuất bản; bản nháp báo NOT_FOUND.
     @Test
     void searchAndDetailNeverExposeUnpublishedWords() {
         var published = word(1L, "xin chào", "phrase", VocabularyStatus.PUBLISHED);
@@ -47,6 +52,8 @@ class VocabularyServiceTests {
                         error -> assertThat(error.kind()).isEqualTo(LearningException.Kind.NOT_FOUND));
     }
 
+    // Trường hợp: Từ khóa 201 ký tự, tìm trang từ công khai và lọc từ A1/FOOD/noun.
+    // Mong đợi: Từ khóa dài báo INVALID; repository nhận đúng bộ lọc PUBLISHED và kết quả trả đúng ID.
     @Test
     void searchPageRejectsOversizedKeywordAndDelegatesPublishedFilter() {
         assertThatThrownBy(() -> service.searchPage("x".repeat(201), 0, 20, false))
@@ -71,6 +78,8 @@ class VocabularyServiceTests {
                 "", VocabularyStatus.PUBLISHED, "noun", "A1", "FOOD", 0, 20, false, false);
     }
 
+    // Trường hợp: Từ "chào" có loại từ khác, liên kết "xin chào" có ID và "vắng" không có bản ghi.
+    // Mong đợi: Trả ID 2 cho loại từ khác, danh sách liên quan có ID 3 và null đúng thứ tự.
     @Test
     @SuppressWarnings("unchecked")
     void linksReturnsOtherPartsOfSpeechAndResolvesRelatedWordIds() {
@@ -106,6 +115,8 @@ class VocabularyServiceTests {
         assertThat(related).extracting(row -> row.get("id")).containsExactly(3L, null);
     }
 
+    // Trường hợp: Lấy liên kết của từ DRAFT.
+    // Mong đợi: Dịch vụ báo LearningException loại NOT_FOUND.
     @Test
     void linksRejectsDraftWord() {
         when(repository.findById(9L))
