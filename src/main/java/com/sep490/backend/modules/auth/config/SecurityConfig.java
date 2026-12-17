@@ -1,4 +1,6 @@
 package com.sep490.backend.modules.auth.config;
+import com.sep490.backend.common.exception.ErrorCode;
+import com.sep490.backend.common.logging.RequestCorrelationFilter;
 import com.sep490.backend.common.security.ContentPermissions;
 import com.sep490.backend.common.security.JwtAuthenticationEntryPoint;
 import com.sep490.backend.modules.auth.security.CustomJwtDecoder;
@@ -77,21 +79,32 @@ public class SecurityConfig {
                         res.setStatus(204);
                     }
                 })
-                .failureHandler((req,res,ex) -> error(res,401,"Invalid email or password.")))
+                .failureHandler((req,res,ex) -> error(res,401,ErrorCode.INVALID_CREDENTIALS.getCode(),"INVALID_CREDENTIALS",ErrorCode.INVALID_CREDENTIALS.getMessage())))
             .logout(l -> l.logoutUrl("/api/logout").logoutSuccessHandler((req,res,auth) -> res.setStatus(204)))
             .exceptionHandling(e -> e
-                .authenticationEntryPoint((req,res,ex) -> error(res,401,"Please sign in to continue."))
-                .accessDeniedHandler((req,res,ex) -> error(res,403,"Access denied or session expired.")))
+                .authenticationEntryPoint(new JwtAuthenticationEntryPoint())
+                .accessDeniedHandler((req,res,ex) -> error(res,403,ErrorCode.ACCESS_DENIED.getCode(),"ACCESS_DENIED",ErrorCode.ACCESS_DENIED.getMessage())))
             .addFilterAfter(maintenanceFilter, BearerTokenAuthenticationFilter.class)
             .build();
     }
-    private static void error(jakarta.servlet.http.HttpServletResponse response,int status,String message) throws java.io.IOException {
-        response.setStatus(status); response.setContentType("application/json");
-        response.getWriter().write("{\"status\":"+status+",\"message\":\""+message+"\"}");
-    }
     private static void error(jakarta.servlet.http.HttpServletResponse response,int status,int code,String message) throws java.io.IOException {
-        response.setStatus(status); response.setContentType("application/json");
-        response.getWriter().write("{\"code\":"+code+",\"status\":"+status+",\"message\":\""+message+"\"}");
+        error(response, status, code, null, message);
+    }
+    private static void error(jakarta.servlet.http.HttpServletResponse response,int status,int code,String errorCode,String message) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        String reqId = RequestCorrelationFilter.currentRequestId();
+        StringBuilder json = new StringBuilder("{\"code\":").append(code)
+                .append(",\"status\":").append(status);
+        if (errorCode != null) {
+            json.append(",\"errorCode\":\"").append(errorCode).append('"');
+        }
+        if (reqId != null) {
+            json.append(",\"requestId\":\"").append(reqId).append('"');
+        }
+        json.append(",\"message\":\"").append(message.replace("\"", "\\\"")).append("\"}");
+        response.getWriter().write(json.toString());
     }
     @Bean CorsConfigurationSource corsConfigurationSource(@Value("${app.frontend-origin:http://localhost:5173}") String origin) {
         CorsConfiguration c=new CorsConfiguration();

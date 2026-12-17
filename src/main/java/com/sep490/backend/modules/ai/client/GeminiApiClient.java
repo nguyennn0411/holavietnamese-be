@@ -282,12 +282,18 @@ public class GeminiApiClient {
             return new Attempt(null, false);
         } catch (HttpStatusCodeException e) {
             int status = e.getStatusCode().value();
-            log.error("Gemini API rejected model={} with status={} body={}",
-                    model, e.getStatusCode(), e.getResponseBodyAsString());
+            String reason = status == 401 || status == 403 ? "unauthorized"
+                    : status == 429 ? "rate_limit"
+                    : status >= 500 ? "service_unavailable"
+                    : "client_error";
+            String body = e.getResponseBodyAsString();
+            String snippet = body != null && body.length() > 200 ? body.substring(0, 200) + "..." : body;
+            log.warn("Gemini API rejected model={} reason={} status={} body={}",
+                    model, reason, status, snippet);
             // 404: model retired or unknown; 429: rate limited; 5xx: overloaded ("high demand").
             return new Attempt(null, status == 404 || status == 429 || status >= 500);
         } catch (ResourceAccessException e) {
-            log.error("Gemini model={} did not answer in {} ms: {}", model, readTimeoutMs, e.getMessage());
+            log.warn("Gemini model={} timeout/network error after {} ms: {}", model, readTimeoutMs, e.getMessage());
             return new Attempt(null, true);
         } catch (Exception e) {
             log.error("Failed to invoke Google Gemini Multi-Turn API with model={}: {}", model, e.getMessage());

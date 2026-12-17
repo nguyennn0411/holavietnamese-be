@@ -201,12 +201,23 @@ public class OpenAiApiClient {
                     text, promptTokens, completionTokens, System.currentTimeMillis() - start, true
             );
         } catch (org.springframework.web.client.HttpStatusCodeException e) {
-            log.error("OpenAI-compatible API rejected model={} at baseUrl={} with status={} body={}",
-                    model, baseUrl, e.getStatusCode(), e.getResponseBodyAsString());
+            int status = e.getStatusCode().value();
+            String reason = status == 401 || status == 403 ? "unauthorized"
+                    : status == 429 ? "rate_limit"
+                    : status == 402 ? "quota_exceeded"
+                    : status >= 500 ? "service_unavailable"
+                    : "client_error";
+            String body = e.getResponseBodyAsString();
+            String snippet = body != null && body.length() > 200 ? body.substring(0, 200) + "..." : body;
+            log.warn("OpenAI-compatible API rejected model={} reason={} status={} body={}",
+                    model, reason, status, snippet);
+            return null;
+        } catch (org.springframework.web.client.ResourceAccessException e) {
+            log.warn("OpenAI-compatible API timeout/network error for model={}: {}", model, e.getMessage());
             return null;
         } catch (Exception e) {
-            log.error("Failed to invoke OpenAI-compatible API with model={} at baseUrl={}: {}",
-                    model, baseUrl, e.getMessage());
+            log.error("Failed to invoke OpenAI-compatible API with model={}: {}",
+                    model, e.getMessage());
             return null;
         }
     }

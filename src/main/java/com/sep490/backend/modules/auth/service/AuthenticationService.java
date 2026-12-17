@@ -131,7 +131,7 @@ public class AuthenticationService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         boolean authenticated = passwordEncoder.matches(request.getPassword(), user.getPasswordHash());
-        if (!authenticated) throw new AppException(ErrorCode.UNAUTHENTICATED);
+        if (!authenticated) throw new AppException(ErrorCode.INVALID_CREDENTIALS);
         if (!user.isEnabled() || !"ACTIVE".equals(user.getStatus())) throw new AppException(ErrorCode.USER_DEACTIVATED);
         if (!Boolean.TRUE.equals(user.getEmailVerified()) && user.getEmailVerificationToken() != null) {
             throw new AppException(ErrorCode.EMAIL_NOT_VERIFIED);
@@ -413,7 +413,7 @@ public class AuthenticationService {
     @Transactional
     public void resetPasswordWithOtp(ResetPasswordRequest request) {
         if (!verifyForgotPasswordOtp(request.getEmail(), request.getOtp())) {
-            throw new RuntimeException("Mã OTP không hợp lệ hoặc đã hết hạn");
+            throw new AppException(ErrorCode.INVALID_OTP);
         }
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -446,34 +446,52 @@ public class AuthenticationService {
         return IntrospectResponse.builder().valid(isValid).build();
     }
 
+    /** Kiểm tra token truy cập, phân biệt hết hạn và không hợp lệ. */
+    public void verifyAccessToken(String token) throws JOSEException, ParseException {
+        verifyToken(cleanToken(token), false);
+    }
+
     /** Làm mới token. */
-    public AuthenticationResponse refreshToken(RefreshRequest request) throws ParseException, JOSEException {
+    public AuthenticationResponse refreshToken(RefreshRequest request) {
         String rawToken = cleanToken(request.getToken());
-        var signedJWT = verifyToken(rawToken, true);
+        final SignedJWT signedJWT;
+        try {
+            signedJWT = verifyToken(rawToken, true);
+        } catch (AppException e) {
+            throw e;
+        } catch (ParseException | JOSEException e) {
+            log.warn("Không thể giải mã token khi làm mới: {}", e.getMessage());
+            throw new AppException(ErrorCode.TOKEN_REFRESH_FAILED);
+        }
 
-        var jit = signedJWT.getJWTClaimsSet().getJWTID();
-        var username = signedJWT.getJWTClaimsSet().getSubject();
-        var user = userRepository.findActiveByUsernameWithRoles(username)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        try {
+            var jit = signedJWT.getJWTClaimsSet().getJWTID();
+            var username = signedJWT.getJWTClaimsSet().getSubject();
+            var user = userRepository.findActiveByUsernameWithRoles(username)
+                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        // Check before invalidating the existing token so a learner session is preserved.
-        maintenance.requireAllowedRole(user.getRole());
+            // Check before invalidating the existing token so a learner session is preserved.
+            maintenance.requireAllowedRole(user.getRole());
 
-        invalidatedTokens.add(jit);
-        var token = generateToken(user);
-        log.info("Làm mới token thành công cho user [{}]", username);
+            invalidatedTokens.add(jit);
+            var token = generateToken(user);
+            log.info("Làm mới token thành công cho user [{}]", username);
 
-        String singleRole = normalizeSingleRole(user);
+            String singleRole = normalizeSingleRole(user);
 
-        return AuthenticationResponse.builder()
-                .token(token)
-                .authenticated(true)
-                .userId(user.getId())
-                .username(user.getUsername())
-                .fullName(user.getFullName())
-                .role(singleRole)
-                .permissions(extractPermissions(user))
-                .build();
+            return AuthenticationResponse.builder()
+                    .token(token)
+                    .authenticated(true)
+                    .userId(user.getId())
+                    .username(user.getUsername())
+                    .fullName(user.getFullName())
+                    .role(singleRole)
+                    .permissions(extractPermissions(user))
+                    .build();
+        } catch (ParseException e) {
+            log.warn("Lỗi đọc claims khi làm mới token: {}", e.getMessage());
+            throw new AppException(ErrorCode.TOKEN_REFRESH_FAILED);
+        }
     }
 
     /** Đăng xuất: đưa token vào danh sách vô hiệu. */
@@ -546,44 +564,47 @@ public class AuthenticationService {
             return jwsObject.serialize();
         } catch (JOSEException e) {
             log.error("Không thể tạo token JWT", e);
-            throw new RuntimeException(e);
+            throw new AppException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
 
     private SignedJWT verifyToken(String token, boolean isRefresh) throws JOSEException, ParseException {
         if (token == null || token.isBlank()) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
+            throw new AppException(ErrorCode.JWT_INVALID);
         }
 
         JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes());
         SignedJWT signedJWT = SignedJWT.parse(token);
 
+        Date issueTime = signedJWT.getJWTClaimsSet().getIssueTime();
         Date expiryTime = isRefresh
-                ? new Date(signedJWT.getJWTClaimsSet().getIssueTime()
+                ? (issueTime == null ? null : new Date(issueTime
                         .toInstant()
                         .plus(REFRESHABLE_DURATION, ChronoUnit.MILLIS)
-                        .toEpochMilli())
+                        .toEpochMilli()))
                 : signedJWT.getJWTClaimsSet().getExpirationTime();
 
         boolean verified = signedJWT.verify(verifier);
-        if (!verified || expiryTime.before(new Date())) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        if (!verified) {
+            throw new AppException(ErrorCode.JWT_INVALID);
+        }
+        if (expiryTime == null || expiryTime.before(new Date())) {
+            throw new AppException(isRefresh ? ErrorCode.REFRESH_TOKEN_EXPIRED : ErrorCode.JWT_EXPIRED);
         }
 
         String jit = signedJWT.getJWTClaimsSet().getJWTID();
-        if (invalidatedTokens.contains(jit)) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        if (jit != null && invalidatedTokens.contains(jit)) {
+            throw new AppException(ErrorCode.JWT_INVALID);
         }
 
         String subject = signedJWT.getJWTClaimsSet().getSubject();
-        Date issueTime = signedJWT.getJWTClaimsSet().getIssueTime();
         if (subject != null && issueTime != null) {
             Instant changedAt = userRoleChangedAt.get(subject.trim().toLowerCase(Locale.ROOT));
             if (changedAt != null) {
                 Object iatMsClaim = signedJWT.getJWTClaimsSet().getClaim("iat_ms");
                 long tokenIatMs = iatMsClaim instanceof Number num ? num.longValue() : issueTime.getTime();
                 if (tokenIatMs < changedAt.toEpochMilli()) {
-                    throw new AppException(ErrorCode.UNAUTHENTICATED);
+                    throw new AppException(ErrorCode.JWT_INVALID);
                 }
             }
         }

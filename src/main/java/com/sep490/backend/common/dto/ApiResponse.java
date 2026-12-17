@@ -20,6 +20,9 @@ public class ApiResponse<T> {
     private String message;
     private T result;
     private String error;
+    private String errorCode;
+    private String requestId;
+    private java.util.Map<String, String> fieldErrors;
 
     public static final int SUCCESS_CODE = 1000;
     public static final int DEFAULT_ERROR_CODE = 9999;
