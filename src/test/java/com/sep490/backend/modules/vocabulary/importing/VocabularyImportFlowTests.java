@@ -12,9 +12,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Kiểm thử nhập từ vựng và biến thể vùng miền trên database kiểm thử.
+ * Loại kiểm thử: Integration Test. Bao gồm tạo bản nháp và nhập lại không trùng.
+ */
 class VocabularyImportFlowTests extends ContentApiTestSupport {
     @Autowired VocabularyImportHandler handler;
 
+    // Trường hợp: Nhập một từ cùng biến thể miền Nam hai lần.
+    // Mong đợi: Lần đầu báo 2 mục, lần sau 0; database chỉ có một bản nháp mỗi loại.
     @Test
     void importsDraftWordAndRegionalVariantAndSkipsDuplicatesOnRetry() {
         var rows =

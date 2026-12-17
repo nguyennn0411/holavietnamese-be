@@ -10,6 +10,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
+/**
+ * Kiểm thử quản lý kết nối thông báo thời gian thực.
+ * Loại kiểm thử: Unit Test. Bao gồm tính năng bị tắt,
+ * giới hạn kết nối mỗi người dùng và mã lỗi ổn định.
+ */
 class NotificationStreamHubTests {
 
     private NotificationProperties properties;
@@ -24,6 +29,8 @@ class NotificationStreamHubTests {
         streamHub = new NotificationStreamHub(properties);
     }
 
+    // Trường hợp: Tắt thông báo thời gian thực rồi đăng ký luồng.
+    // Mong đợi: Lỗi mã 5002 và HTTP 503 SERVICE_UNAVAILABLE.
     @Test
     void disabledRealtimeUsesStableNotificationError() {
         properties.setRealtimeEnabled(false);
@@ -38,6 +45,8 @@ class NotificationStreamHubTests {
                 });
     }
 
+    // Trường hợp: Người dùng ID 9 đăng ký luồng thứ hai khi giới hạn là một.
+    // Mong đợi: Lỗi mã 5003, HTTP 429 và luồng hiện tại vẫn được giữ.
     @Test
     void connectionLimitUsesStableNotificationErrorAndKeepsExistingStream() {
         streamHub.subscribe(9L);
@@ -53,6 +62,8 @@ class NotificationStreamHubTests {
         assertThat(streamHub.connectionCount(9L)).isEqualTo(1);
     }
 
+    // Trường hợp: Kiểm tra mã lỗi thông báo không tồn tại và yêu cầu sai.
+    // Mong đợi: Giữ mã 5001/HTTP 404 và 5004/HTTP 400.
     @Test
     void reservedNotificationErrorsRemainStable() {
         assertThat(ErrorCode.NOTIFICATION_NOT_FOUND.getCode()).isEqualTo(5001);

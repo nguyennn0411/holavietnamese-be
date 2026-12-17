@@ -19,7 +19,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** UTC-NOT-008 / ITC-NOT-010: logout must close the user's open SSE notification streams. */
+/**
+ * UTC-NOT-008 / ITC-NOT-010: Kiểm thử đóng luồng SSE thông báo khi đăng xuất.
+ * Loại kiểm thử: Unit Test với repository và hub giả lập.
+ * Bao gồm token hợp lệ và token không hợp lệ.
+ */
 @ExtendWith(MockitoExtension.class)
 class AuthenticationLogoutStreamTests {
 
@@ -43,6 +47,8 @@ class AuthenticationLogoutStreamTests {
         ReflectionTestUtils.setField(service, "notificationStreamHub", streamHub);
     }
 
+    // Trường hợp: Học viên ID 42 đăng xuất bằng Bearer token hợp lệ.
+    // Mong đợi: Hub ngắt toàn bộ luồng thông báo của ID 42.
     @Test
     void logoutClosesTheUsersNotificationStreams() {
         User user = learner();
@@ -54,6 +60,8 @@ class AuthenticationLogoutStreamTests {
         verify(streamHub).disconnect(42L);
     }
 
+    // Trường hợp: Đăng xuất bằng chuỗi không phải JWT hợp lệ.
+    // Mong đợi: Không tác động đến hub luồng thông báo.
     @Test
     void invalidTokenDoesNotTouchStreams() {
         service.logout("not-a-jwt");

@@ -39,7 +39,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 
-/** Unit tests for import ownership, state checks, paging bounds and preview sanitization. */
+/**
+ * Kiểm thử dịch vụ xem trước và xác nhận nhập từ vựng từ Excel.
+ * Loại kiểm thử: Unit Test với repository và transaction giả lập.
+ * Bao gồm quyền sở hữu, trạng thái job, giới hạn dữ liệu, kiểm tra lỗi và kết quả nhập.
+ */
 class VocabularyImportServiceTests {
     private VocabularyImportHandler handler;
     private VocabularyImportJobRepository jobs;
@@ -82,6 +86,8 @@ class VocabularyImportServiceTests {
                         Clock.fixed(Instant.parse("2026-11-10T00:00:00Z"), ZoneOffset.UTC));
     }
 
+    // Trường hợp: Liệt kê loại nhập liệu và yêu cầu loại COURSE không được hỗ trợ.
+    // Mong đợi: Chỉ có VOCABULARY; loại không hỗ trợ báo INVALID.
     @Test
     void typesAndTypeRejectUnsupportedModules() {
         assertThat(service.types()).containsExactly(type);
@@ -89,6 +95,8 @@ class VocabularyImportServiceTests {
         assertKind(() -> service.type("COURSE"), LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Xem trước file khi không có người thực hiện đã xác thực.
+    // Mong đợi: Báo FORBIDDEN trước khi đọc dữ liệu đầu vào.
     @Test
     void previewRequiresAuthenticatedActorBeforeReadingInput() {
         assertKind(
@@ -96,6 +104,8 @@ class VocabularyImportServiceTests {
                 LearningException.Kind.FORBIDDEN);
     }
 
+    // Trường hợp: Principal còn tồn tại nhưng tài khoản chủ sở hữu đã bị xóa.
+    // Mong đợi: Xem trước báo NOT_FOUND, không tạo job mồ côi.
     @Test
     void previewRejectsAnActorThatNoLongerExists() {
         when(reader.read(any(byte[].class), any(), any()))
@@ -110,6 +120,9 @@ class VocabularyImportServiceTests {
                 LearningException.Kind.NOT_FOUND);
     }
 
+    // Trường hợp: Xem trước một dòng hợp lệ với tên file chứa đường dẫn Windows
+    // và tài khoản có tên hiển thị chỉ gồm khoảng trắng.
+    // Mong đợi: Job READY, tên file được rút gọn và tên người tạo dùng username.
     @Test
     void previewStoresReadyJobWithSanitizedFilenameAndActorFallback() {
         var parsedRows = List.of(row(2));
@@ -133,6 +146,9 @@ class VocabularyImportServiceTests {
         assertThat(response.summary()).containsEntry("newWords", 1);
     }
 
+    // Trường hợp: File vừa có lỗi cấu trúc vừa có lỗi ở dòng; luồng đọc khác ném IOException.
+    // Mong đợi: Gộp hai lỗi, trạng thái VALIDATION_FAILED, mọi dòng bị tính lỗi;
+    // lỗi đọc luồng được báo INVALID.
     @Test
     void previewCombinesReaderAndDomainErrorsAndHandlesReadFailure() throws Exception {
         var parsedRows = List.of(row(2));
@@ -160,6 +176,8 @@ class VocabularyImportServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Lấy lịch sử với trang -2 và kích thước 500.
+    // Mong đợi: Giới hạn về trang 0, 100 mục và ẩn chi tiết dòng/lỗi của job.
     @Test
     void historyClampsPageAndSizeAndOmitsStoredRowDetails() {
         var job = job("job-1", 7L, "READY");
@@ -178,6 +196,8 @@ class VocabularyImportServiceTests {
                 });
     }
 
+    // Trường hợp: Xem chi tiết job đã lưu và ID không tồn tại.
+    // Mong đợi: Trả đúng job; ID thiếu báo NOT_FOUND.
     @Test
     void detailReturnsStoredDataOrNotFound() {
         var job = job("job-1", 7L, "READY");
@@ -188,6 +208,9 @@ class VocabularyImportServiceTests {
         assertKind(() -> service.detail("missing"), LearningException.Kind.NOT_FOUND);
     }
 
+    // Trường hợp: Sửa preview của người khác, job đã nhập, dòng số 1,
+    // dòng trùng số và danh sách dòng null.
+    // Mong đợi: Lần lượt báo FORBIDDEN, CONFLICT hoặc INVALID theo điều kiện.
     @Test
     void updatePreviewEnforcesOwnerEditableStatusAndValidRowNumbers() {
         var foreign = job("foreign", 8L, "READY");
@@ -215,6 +238,9 @@ class VocabularyImportServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Sửa job không tồn tại hoặc gửi dòng null, số dòng 20002,
+    // ô văn bản dài 10001 ký tự.
+    // Mong đợi: Job thiếu báo NOT_FOUND; các dữ liệu vượt giới hạn báo INVALID.
     @Test
     void updatePreviewRejectsMissingJobNullRowsOutOfRangeRowsAndOversizedCells() {
         when(jobs.lockById("missing")).thenReturn(Optional.empty());
@@ -236,6 +262,8 @@ class VocabularyImportServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Sửa job lỗi kiểm tra bằng một dòng hợp lệ có khoảng trắng dư.
+    // Mong đợi: Giá trị được trim, bổ sung cột trống, job trở lại READY và chưa hoàn tất.
     @Test
     void updatePreviewSanitizesValuesAndRecomputesStatus() {
         var editable = job("editable", 7L, "VALIDATION_FAILED");
@@ -255,6 +283,8 @@ class VocabularyImportServiceTests {
         assertThat(editable.getCompletedAt()).isNull();
     }
 
+    // Trường hợp: Xác nhận job của người khác, job VALIDATION_FAILED và job đã IMPORTED.
+    // Mong đợi: Báo FORBIDDEN, CONFLICT; job đã xong trả lại IMPORTED không nhập lại.
     @Test
     void confirmRejectsForeignAndInvalidStateButReturnsCompletedJobIdempotently() {
         var foreign = job("foreign", 8L, "READY");
@@ -274,6 +304,8 @@ class VocabularyImportServiceTests {
         assertThat(service.confirm("completed", owner).status()).isEqualTo("IMPORTED");
     }
 
+    // Trường hợp: Job thiếu ngay từ đầu hoặc biến mất sau bước lấy khóa.
+    // Mong đợi: Cả hai lần xác nhận đều báo NOT_FOUND.
     @Test
     void confirmRejectsMissingJobBothBeforeAndAfterLocking() {
         when(jobs.findById("missing-before-lock")).thenReturn(Optional.empty());
@@ -289,6 +321,8 @@ class VocabularyImportServiceTests {
                 LearningException.Kind.NOT_FOUND);
     }
 
+    // Trường hợp: Dữ liệu READY phát sinh lỗi xác thực ở lần kiểm tra cuối.
+    // Mong đợi: Không ghi dữ liệu, chuyển VALIDATION_FAILED và trả lỗi cột word.
     @Test
     void confirmStopsAndStoresFreshValidationErrorsBeforeWriting() {
         var ready = job("invalid-after-preview", 7L, "READY");
@@ -308,6 +342,8 @@ class VocabularyImportServiceTests {
                 .satisfies(error -> assertThat(error.column()).isEqualTo("word"));
     }
 
+    // Trường hợp: Đọc hai job IMPORTED cũ có mục trùng từ hoặc biến thể vùng miền.
+    // Mong đợi: Hiển thị IMPORTED_WITH_SKIPS khi đã nhập một dòng, SKIPPED khi bỏ qua hết.
     @Test
     void detailResolvesLegacyImportedStatusFromDuplicateSummary() {
         var partiallyImported = job("legacy-partial", 7L, "IMPORTED");
@@ -328,6 +364,8 @@ class VocabularyImportServiceTests {
         assertThat(service.detail("legacy-skipped").status()).isEqualTo("SKIPPED");
     }
 
+    // Trường hợp: Xác nhận job hợp lệ, handler nhập một dòng và bỏ qua từ trùng.
+    // Mong đợi: Trả IMPORTED_WITH_SKIPS, một dòng đã nhập và flush EntityManager.
     @Test
     void confirmRevalidatesThenImportsAndResolvesSkippedDuplicates() {
         var ready = job("ready", 7L, "READY");
@@ -348,6 +386,8 @@ class VocabularyImportServiceTests {
         verify(entityManager).flush();
     }
 
+    // Trường hợp: Ghi dữ liệu thất bại do ngoại lệ từ handler.
+    // Mong đợi: Job được ghi nhận FAILED, không có dòng nhập và lỗi thuộc cột database.
     @Test
     void confirmRollsBackWriteAndPersistsFailedStatus() {
         var ready = job("failed", 7L, "READY");

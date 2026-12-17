@@ -8,10 +8,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/**
+ * Kiểm thử chấm đáp án cho các loại câu hỏi quiz.
+ * Loại kiểm thử: Unit Test và Parameterized Test.
+ * Bao gồm lựa chọn chính xác, chuẩn hóa văn bản và ghép/sắp xếp đầy đủ.
+ */
 class QuestionScoringTests {
   private final ObjectMapper json = new ObjectMapper();
   private final QuestionScoring scoring = new QuestionScoring();
 
+  // Trường hợp: Năm loại câu hỏi chọn đáp án nhận đúng a, chọn thêm b hoặc lặp a.
+  // Mong đợi: Chỉ tập lựa chọn đúng và không trùng được chấm đúng.
   @ParameterizedTest
   @ValueSource(
       strings = {
@@ -32,6 +39,8 @@ class QuestionScoringTests {
         .isFalse();
   }
 
+  // Trường hợp: Câu điền/dịch/nghe nhận “CẢM   ƠN” với khoảng trắng dư hoặc “Cam on”.
+  // Mong đợi: Không phân biệt hoa/thường/khoảng trắng nhưng vẫn yêu cầu đúng dấu tiếng Việt.
   @ParameterizedTest
   @ValueSource(strings = {"FILL_BLANK", "TRANSLATION", "LISTENING"})
   void textNormalizesUnicodeAndWhitespaceButPreservesAccents(String type) throws Exception {
@@ -44,6 +53,9 @@ class QuestionScoringTests {
         .isFalse();
   }
 
+  // Trường hợp: Ghép cặp hoặc sắp từ đúng, thiếu cặp hay đảo thứ tự.
+  // Mong đợi: Chỉ đáp án đủ cặp và đúng trình tự được chấm đúng cho MATCHING,
+  // REORDER và REORDER_SENTENCE.
   @Test
   void matchingAndReorderingRequireCompleteAnswers() throws Exception {
     var options = json.readTree("[{\"id\":\"a\"},{\"id\":\"b\"}]");

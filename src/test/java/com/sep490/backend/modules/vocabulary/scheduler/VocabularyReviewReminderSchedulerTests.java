@@ -26,8 +26,15 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
+/**
+ * Kiểm thử bộ lập lịch nhắc ôn tập từ vựng bằng JDBC và cổng thông báo giả lập.
+ * Loại kiểm thử: Unit Test. Bao gồm điều kiện bật tính năng, phân lô,
+ * múi giờ, nội dung thông báo và điều kiện lọc người học trong truy vấn.
+ */
 class VocabularyReviewReminderSchedulerTests {
 
+    // Trường hợp: Tắt riêng nhắc từ vựng hoặc tắt toàn bộ thông báo.
+    // Mong đợi: Không truy vấn database và không gửi thông báo trong cả hai trường hợp.
     @Test
     void skipsExecutionWhenFeatureOrGlobalNotificationsDisabled() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -49,6 +56,9 @@ class VocabularyReviewReminderSchedulerTests {
         verifyNoInteractions(jdbc, notifications);
     }
 
+    // Trường hợp: Ba học viên cần nhắc được đọc theo lô 2 người tại thời điểm sát nửa đêm UTC.
+    // Mong đợi: Phân trang theo ID, khóa sự kiện dùng ngày 09/12 tại Việt Nam và nội dung
+    // phân biệt một/nhiều từ, kèm đúng số từ cần ôn, tổng số từ và số từ đã thuộc.
     @Test
     void paginatesByKeysetAcrossBatchesAndRespectsZoneAndPluralization() throws Exception {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -119,6 +129,8 @@ class VocabularyReviewReminderSchedulerTests {
                 .containsEntry("masteredWords", 4L);
     }
 
+    // Trường hợp: Truy vấn không tìm thấy học viên có từ vựng đến hạn.
+    // Mong đợi: Không gửi thông báo nào.
     @Test
     void doesNotDispatchWhenNoUsersHaveDueVocabulary() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -134,6 +146,9 @@ class VocabularyReviewReminderSchedulerTests {
         verifyNoInteractions(notifications);
     }
 
+    // Trường hợp: Kiểm tra cấu trúc SQL chọn học viên cần nhắc ôn.
+    // Mong đợi: SQL xét trạng thái ôn, quyền nhận thông báo và tài khoản hợp lệ,
+    // sắp theo ID, không yêu cầu học viên đã ghi danh khóa học.
     @Test
     void batchQueryMatchesMasteryDueLogicWithoutRequiringEnrollments() {
         String sql = VocabularyReviewReminderScheduler.DUE_VOCABULARY_BATCH_SQL;

@@ -4,9 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/** Kiem tra anh xa audit log cho cac API lien ket cap khoa hoc. */
+/**
+ * Kiểm thử ánh xạ thao tác audit cho API liên kết nội dung khóa học.
+ * Loại kiểm thử: Unit Test; bao gồm các đường dẫn cập nhật và phương thức chỉ đọc.
+ */
 class CourseAuditInterceptorTests {
 
+    // Trường hợp: PUT các liên kết khóa học, địa điểm, văn hóa, từ vựng và GET liên kết.
+    // Mong đợi: PUT được gán đúng hành động audit; GET không tạo hành động.
     @Test
     void actionForRecognizesAllCourseLevelLearningContentLinkUpdates() {
         assertThat(CourseAuditInterceptor.actionFor("PUT", "/api/content/learning-content-links/courses/12"))

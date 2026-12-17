@@ -15,6 +15,11 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử chọn và sắp xếp Learning Path cho học viên.
+ * Loại kiểm thử: Unit Test với ContentStore/dịch vụ ghi danh giả lập.
+ * Bao gồm mức CEFR, khóa còn thiếu, thứ tự tự nhiên và bảo vệ tiến độ đang học.
+ */
 class LearningPathServiceTests {
   private ContentStore db;
   private CourseService enrollments;
@@ -29,6 +34,8 @@ class LearningPathServiceTests {
     service = new LearningPathService(db, enrollments, notifications);
   }
 
+  // Trường hợp: Cập nhật level mà thiếu source hoặc có source mà thiếu level.
+  // Mong đợi: Cả hai yêu cầu bị từ chối để lưu hai giá trị cùng nhau.
   @Test
   void levelAndSourceMustBeUpdatedTogether() {
     var missingSource = new LearningPathRequests.Preferences("A1", null, List.of("travel"), 15, null);
@@ -41,6 +48,8 @@ class LearningPathServiceTests {
         .isInstanceOf(LearningException.class);
   }
 
+  // Trường hợp: Áp dụng lộ trình rỗng hoặc chỉ chứa khóa ID 99 chưa xuất bản.
+  // Mong đợi: Báo thiếu khóa hoặc COURSE_NOT_PUBLISHED, không ghi danh.
   @Test
   void applyRequiresAtLeastOnePublishedCourse() {
     assertThatThrownBy(() -> service.apply(3L, List.of()))
@@ -54,6 +63,8 @@ class LearningPathServiceTests {
     verifyNoInteractions(enrollments);
   }
 
+  // Trường hợp: Học viên chưa có mức CEFR trong hồ sơ hoặc preference.
+  // Mong đợi: Yêu cầu Placement Test, không đoán khóa đề xuất.
   @Test
   void recommendationWithoutResolvedLevelRequestsPlacementInsteadOfGuessing() {
     when(db.one("SELECT target_level,learning_goal,daily_learning_goal_minutes FROM users WHERE id=?", 3L))
@@ -68,6 +79,8 @@ class LearningPathServiceTests {
     assertThat((List<?>) result.get("courses")).isEmpty();
   }
 
+  // Trường hợp: Tìm level tiếp theo từ A1 tới C2, kể cả b1 viết thường và giá trị sai.
+  // Mong đợi: Theo thứ tự A2/B1/B2/C2; C2, null và INVALID không có level sau.
   @Test
   void resolvesNextCefrLevelAcrossA1ToC2AndStopsAtC2() {
     assertThat(service.nextLevelAfter("A1")).isEqualTo("A2");
@@ -79,6 +92,8 @@ class LearningPathServiceTests {
     assertThat(service.nextLevelAfter("INVALID")).isNull();
   }
 
+  // Trường hợp: Một khóa A2 đã xong; khóa khác xong bài nhưng chưa đậu quiz cuối.
+  // Mong đợi: Chỉ khóa thứ hai còn yêu cầu, 0 bài thiếu và quizPending=true.
   @Test
   void remainingRequirementsTracksIncompleteLessonsAndPendingCourseQuiz() {
     var doneCourse = Map.<String, Object>of(
@@ -99,6 +114,8 @@ class LearningPathServiceTests {
       assertThat(item.get("finalQuizId")).isEqualTo(77L);
     });
   }
+  // Trường hợp: Danh sách khóa A1/A2 bị đảo thứ tự và có nhãn số 1, 2, 3, 10.
+  // Mong đợi: Sắp BV-A1-00 trước BV-A1-01, rồi A2.1, A2.2, A2.3, A2.10.
   @Test
   void recommendedCoursesAreListedInCourseOrder() {
     var path = service.inCourseOrder(List.of(
@@ -112,12 +129,16 @@ class LearningPathServiceTests {
     assertThat(path).extracting(c -> c.get("id")).containsExactly(8L, 7L, 2L, 1L, 4L, 9L);
   }
 
+  // Trường hợp: So A2.9/A2.10, chữ hoa/thường và A2/A2.1.
+  // Mong đợi: So phần số theo giá trị, không phân biệt hoa/thường.
   @Test
   void naturalCompareReadsNumbersAsNumbers() {
     assertThat(LearningPathService.naturalCompare("A2.9", "A2.10")).isNegative();
     assertThat(LearningPathService.naturalCompare("a2.1 x", "A2.1 X")).isZero();
     assertThat(LearningPathService.naturalCompare("A2", "A2.1")).isNegative();
   }
+  // Trường hợp: Khóa đầu đã xong, khóa thứ hai đang học, khóa thứ ba chưa mở.
+  // Mong đợi: Hai khóa đầu không khóa, khóa thứ ba chờ khóa thứ hai.
   @Test
   void pathCoursesOpenOneByOne() {
     var first = new java.util.HashMap<String,Object>(Map.of("id", 1L, "title", "A2.1 Everyday life", "courseCompleted", true, "totalLessons", 5L));
@@ -132,6 +153,10 @@ class LearningPathServiceTests {
         .containsEntry("unlockAfterTitle", "A2.2 Food");
   }
 
+  // Trường hợp: Thay lộ trình khi khóa A2.2 đã có tiến độ hoạt động;
+  // sau đó hoàn thành 4/4 bài và thử bỏ khóa cùng level.
+  // Mong đợi: Khi học dở hoặc đã hoàn thành cùng level đều không cho bỏ khóa,
+  // không tạo ghi danh mới.
   @Test
   void applyRejectsDroppingInProgressOrSameLevelCompletedCourse() {
     when(db.rows(contains("FROM courses WHERE id=?"), eq(1L)))

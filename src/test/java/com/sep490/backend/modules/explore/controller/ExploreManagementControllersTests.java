@@ -18,8 +18,14 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 
-/** Exercises all thin admin Explore endpoint adapters and both review decision branches. */
+/**
+ * Kiểm thử controller quản trị điểm đến và từ vựng vùng miền.
+ * Loại kiểm thử: Unit Test với dịch vụ giả lập.
+ * Bao gồm chuyển lệnh CRUD, quy trình duyệt và thông điệp thao tác hàng loạt.
+ */
 class ExploreManagementControllersTests {
+    // Trường hợp: Quản trị tìm, xem, tạo, sửa và chuyển trạng thái điểm đến ID 5.
+    // Mong đợi: Controller chuyển đúng tham số đến từng phương thức dịch vụ.
     @Test
     void destinationAdminControllerDelegatesCrudManagementAndWorkflow() {
         var service = mock(DestinationManagementService.class);
@@ -49,6 +55,8 @@ class ExploreManagementControllersTests {
         verify(service).revise(5L);
     }
 
+    // Trường hợp: Phê duyệt điểm đến ID 1 và từ chối ID 2.
+    // Mong đợi: Thông điệp khác nhau và dịch vụ nhận đúng quyết định.
     @Test
     void destinationReviewUsesDecisionSpecificMessages() {
         var service = mock(DestinationManagementService.class);
@@ -65,6 +73,8 @@ class ExploreManagementControllersTests {
         verify(service).review(2L, ContentReviewRequest.Decision.REJECT);
     }
 
+    // Trường hợp: Quản trị tra cứu, CRUD và duyệt biến thể vùng miền ID 6.
+    // Mong đợi: Mọi thao tác chuyển đúng dữ liệu, ID và quyết định APPROVE cho dịch vụ.
     @Test
     void regionalAdminControllerDelegatesEveryOperation() {
         var service = mock(RegionalVocabularyManagementService.class);
@@ -94,6 +104,8 @@ class ExploreManagementControllersTests {
         verify(service).review(6L, ContentReviewRequest.Decision.APPROVE);
     }
 
+    // Trường hợp: Phê duyệt hàng loạt khi có 0 rồi 3 biến thể.
+    // Mong đợi: Thông điệp nêu không có mục hoặc số lượng 3 tương ứng.
     @Test
     void regionalBulkApprovalReportsZeroAndPositiveCounts() {
         var service = mock(RegionalVocabularyManagementService.class);
@@ -104,6 +116,8 @@ class ExploreManagementControllersTests {
         assertThat(controller.approveAllPending().getMessage()).contains("3 regional");
     }
 
+    // Trường hợp: Gửi duyệt hàng loạt khi có 0 rồi 5 bản nháp vùng miền.
+    // Mong đợi: Thông điệp nêu không có mục hoặc số lượng 5 tương ứng.
     @Test
     void regionalBulkSubmissionReportsZeroAndPositiveCounts() {
         var service = mock(RegionalVocabularyManagementService.class);

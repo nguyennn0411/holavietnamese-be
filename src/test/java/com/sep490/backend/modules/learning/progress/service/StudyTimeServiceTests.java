@@ -20,12 +20,19 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử ghi và tổng hợp thời gian học tập.
+ * Loại kiểm thử: Unit Test với ContentStore giả lập.
+ * Bao gồm chuẩn hóa nguồn, giới hạn thời lượng mỗi lần ghi và báo cáo theo tuần.
+ */
 class StudyTimeServiceTests {
 
   private final ContentStore db = mock(ContentStore.class);
   private final StudyTimeService service = new StudyTimeService(db,
       new LearningCalendar(java.time.Clock.systemUTC(), new com.sep490.backend.common.notification.NotificationProperties()));
 
+  // Trường hợp: Nguồn “ Lesson ”, chuỗi không hợp lệ và null.
+  // Mong đợi: Chuẩn hóa thành lesson hoặc other, không dùng chuỗi lạ trực tiếp.
   @Test
   void unknownSourcesAreStoredAsOther() {
     assertThat(StudyTimeService.source(" Lesson ")).isEqualTo("lesson");
@@ -33,6 +40,9 @@ class StudyTimeServiceTests {
     assertThat(StudyTimeService.source(null)).isEqualTo("other");
   }
 
+  // Trường hợp: Client báo 5.000 giây học quiz trong một lần.
+  // Mong đợi: SQL giới hạn theo thời gian thực trôi qua và mức tối đa mỗi báo cáo;
+  // kết quả hôm nay không quá 2 phút.
   @Test
   void oneReportAddsAtMostTwoMinutesAndNeverMoreThanTheTimeThatPassed() {
     when(db.one(anyString(), any(), any())).thenReturn(Map.of("total", new BigDecimal("150")));
@@ -45,6 +55,8 @@ class StudyTimeServiceTests {
     assertThat(result).containsEntry("todayMinutes", 2);
   }
 
+  // Trường hợp: Báo cáo thời gian học âm (-30 giây).
+  // Mong đợi: Không ghi cập nhật database.
   @Test
   void zeroOrNegativeReportsWriteNothing() {
     when(db.one(anyString(), any(), any())).thenReturn(Map.of("total", 0L));
@@ -54,6 +66,9 @@ class StudyTimeServiceTests {
     verify(db, never()).update(anyString(), any(Object[].class));
   }
 
+  // Trường hợp: Tổng 3.725 giây, hôm nay 610 giây trong tuần hiện tại.
+  // Mong đợi: Tổng 62 phút, hôm nay 10 phút, bảy ngày bắt đầu thứ Hai
+  // và chỉ ngày hôm nay có 10 phút.
   @Test
   void summaryReturnsRealMinutesForTheWholeWeekAndToday() {
     LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));

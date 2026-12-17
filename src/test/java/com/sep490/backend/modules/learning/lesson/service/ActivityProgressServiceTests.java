@@ -18,6 +18,11 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử quyền vào bài và ghi tiến độ hoạt động/bài học.
+ * Loại kiểm thử: Unit Test với ContentStore giả lập.
+ * Bao gồm điều kiện mở bài, tạo tiến độ và phần trăm khóa học.
+ */
 class ActivityProgressServiceTests {
   private ContentStore db;
   private CourseContentService courses;
@@ -33,6 +38,8 @@ class ActivityProgressServiceTests {
         Clock.fixed(Instant.parse("2026-01-02T03:04:05Z"), ZoneOffset.UTC), events);
   }
 
+  // Trường hợp: Bài chưa xuất bản, học viên chưa ghi danh hoặc bài bị khóa.
+  // Mong đợi: Báo lần lượt LESSON_NOT_PUBLISHED, ENROLLMENT_REQUIRED và LESSON_LOCKED.
   @Test
   void accessRejectsUnpublishedLessonMissingEnrollmentAndLockedLesson() {
     when(db.one(anyString(), eq(21L))).thenReturn(lesson(false));
@@ -49,6 +56,8 @@ class ActivityProgressServiceTests {
     assertCode(() -> service.access(3L, 23L, false), "LESSON_LOCKED");
   }
 
+  // Trường hợp: Học viên ID 3 có enrollment ID 7 và bài ID 21 đã mở.
+  // Mong đợi: Dữ liệu quyền truy cập có enrollmentId bằng 7.
   @Test
   void successfulAccessAddsEnrollmentIdentity() {
     Map<String, Object> lesson = lesson(true);
@@ -60,6 +69,8 @@ class ActivityProgressServiceTests {
     assertThat(service.access(3L, 21L, false)).containsEntry("enrollmentId", 7L);
   }
 
+  // Trường hợp: Bắt đầu bài đã mở nhưng chưa có lesson_progress.
+  // Mong đợi: Insert tiến độ một lần và cập nhật trạng thái enrollment/bài hiện tại.
   @Test
   void startLessonCreatesProgressOnceAndUpdatesEnrollment() {
     Map<String, Object> lesson = lesson(true);
@@ -78,6 +89,8 @@ class ActivityProgressServiceTests {
         any(), any(), eq(21L), eq(7L));
   }
 
+  // Trường hợp: Enrollment có 3/4 bài đã hoàn thành.
+  // Mong đợi: Trả tổng 4, hoàn thành 3 và tiến độ 75%.
   @Test
   void courseProgressCalculatesPercentage() {
     Map<String, Object> enrollment = new LinkedHashMap<>(Map.of("id", 7L, "status", "IN_PROGRESS"));

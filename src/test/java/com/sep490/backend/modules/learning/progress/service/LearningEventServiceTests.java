@@ -14,6 +14,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
+/**
+ * Kiểm thử ghi sự kiện học tập và phát sự kiện nội bộ.
+ * Loại kiểm thử: Unit Test với ContentStore/publisher giả lập.
+ * Bao gồm chuẩn hóa khóa, chống trùng và loại sự kiện rỗng.
+ */
 class LearningEventServiceTests {
   private ContentStore db;
   private ApplicationEventPublisher publisher;
@@ -27,6 +32,8 @@ class LearningEventServiceTests {
     service = new LearningEventService(db, Clock.fixed(now, ZoneOffset.UTC), publisher);
   }
 
+  // Trường hợp: Ghi lesson_completed có chữ thường/khoảng trắng cho học viên 3, bài 21.
+  // Mong đợi: Lưu khóa chuẩn LESSON_COMPLETED:3:21 với thời điểm cố định và publish sự kiện.
   @Test
   void recordsNormalizedIdempotentEventAndPublishesIt() {
     when(db.count("SELECT count(*) FROM learning_events WHERE event_key=?",
@@ -38,6 +45,8 @@ class LearningEventServiceTests {
     verify(publisher).publishEvent(new LearningEventCreated("LESSON_COMPLETED:3:21"));
   }
 
+  // Trường hợp: Sự kiện COURSE_ENROLLED:3:9 đã có.
+  // Mong đợi: Trả false, không insert hoặc phát sự kiện lại.
   @Test
   void duplicateEventIsIgnored() {
     when(db.count(anyString(), eq("COURSE_ENROLLED:3:9"))).thenReturn(1L);
@@ -46,6 +55,8 @@ class LearningEventServiceTests {
     verifyNoInteractions(publisher);
   }
 
+  // Trường hợp: Ghi sự kiện với eventType chỉ gồm khoảng trắng.
+  // Mong đợi: Ném IllegalArgumentException có nhắc eventType.
   @Test
   void blankEventTypeIsRejected() {
     assertThatThrownBy(() -> service.record(3L, 9L, "  "))

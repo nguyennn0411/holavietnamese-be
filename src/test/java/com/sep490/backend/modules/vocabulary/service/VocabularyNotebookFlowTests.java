@@ -16,11 +16,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.UUID;
 
+/**
+ * Kiểm thử luồng sổ tay và ôn tập từ vựng với database kiểm thử.
+ * Loại kiểm thử: Integration Test. Bao gồm quyền sở hữu, đánh giá lặp lại và xóa log khi xóa từ.
+ */
 class VocabularyNotebookFlowTests extends ContentApiTestSupport {
     @Autowired EntityManager em;
     @Autowired VocabularyNotebookService notebook;
     @Autowired VocabularyReviewService review;
 
+    // Trường hợp: Lưu từ vào sổ tay, người khác đọc từ, đánh giá GOOD hai lần cùng phiên rồi xóa từ.
+    // Mong đợi: Ghi chú được lưu, người khác bị từ chối, khoảng ôn 1.440 phút, chỉ một log và log bị xóa theo từ.
     @Test
     void savesReviewsAndDeletesEntryWithoutExposingItToAnotherOwner() {
         User owner = new User();

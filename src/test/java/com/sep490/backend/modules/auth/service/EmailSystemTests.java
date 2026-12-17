@@ -38,11 +38,19 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mock.env.MockEnvironment;
 
+/**
+ * Kiểm thử tạo và gửi email giao dịch của HolaVietnamese.
+ * Loại kiểm thử: Unit Test với mail sender giả lập hoặc chặn gửi mạng.
+ * Bao gồm OTP, mẫu thông báo, URL an toàn, MIME UTF-8 và thống kê học tập.
+ */
 class EmailSystemTests {
 
     private static final Clock FIXED_CLOCK =
             Clock.fixed(Instant.parse("2026-12-08T10:00:00Z"), ZoneOffset.UTC);
 
+    // Trường hợp: Gửi OTP xác minh 482913 có hạn 10 phút.
+    // Mong đợi: MIME HTML/plain text có mã và thời hạn, tiêu đề/preheader không lộ OTP,
+    // logo và địa chỉ hỗ trợ đúng, HTML không chứa script.
     @Test
     void registrationVerificationEmailRendersExactSubjectOtpExpiryAndNoSecretInSubjectOrPreheader() throws Exception {
         JavaMailSender sender = mockMailSender();
@@ -78,6 +86,8 @@ class EmailSystemTests {
         assertThat(rawMime).contains("multipart/alternative");
     }
 
+    // Trường hợp: Hiển thị OTP với thời hạn 1 phút và 7 phút.
+    // Mong đợi: Mẫu email đổi đúng số phút và số ít/nhiều.
     @Test
     void verificationRespectsPassedExpiryMinutesDynamically() {
         EmailLinkResolver resolver = new EmailLinkResolver("https://holavietnamese.online");
@@ -90,6 +100,9 @@ class EmailSystemTests {
         assertThat(sevenMinutes.htmlBody()).contains("Valid for 7 minutes");
     }
 
+    // Trường hợp: Gửi mã đặt lại mật khẩu khi mail bị tắt rồi khi bật.
+    // Mong đợi: Khi tắt không gửi/không ghi OTP vào log; khi bật có OTP trong thân email,
+    // hạn 15 phút, không lộ trong preheader và không đặt Reply-To.
     @Test
     void passwordResetEmailUses15MinExpiryAndDoesNotLogOtpWhenMailDisabled() throws Exception {
         JavaMailSender sender = mock(JavaMailSender.class);
@@ -129,6 +142,9 @@ class EmailSystemTests {
                 .contains("mailto:support@holavietnamese.online");
     }
 
+    // Trường hợp: Render email chào mừng, huy hiệu và nhắc học với tên/đường dẫn khác nhau.
+    // Mong đợi: CTA trỏ đúng trang thực, tên trống có lời chào dự phòng,
+    // emoji không xuất hiện trong tiêu đề huy hiệu.
     @Test
     void welcomeLearningAchievementStreakAndReminderEmailsBuildContextualCtasAndRealUrls() throws Exception {
         EmailLinkResolver prodResolver = new EmailLinkResolver("https://holavietnamese.online");
@@ -181,6 +197,8 @@ class EmailSystemTests {
                 .contains("Continue Course");
     }
 
+    // Trường hợp: Render cảnh báo bảo mật và phản hồi duyệt nội dung cho admin/người tạo.
+    // Mong đợi: Tiêu đề, email hỗ trợ và CTA đúng trang tài khoản hoặc khu vực quản trị/biên tập.
     @Test
     void securityAndContentReviewTemplatesRespectRoleLinksAndNeutralSecurityCopy() {
         EmailLinkResolver resolver = new EmailLinkResolver("https://holavietnamese.online");
@@ -230,6 +248,8 @@ class EmailSystemTests {
                 .contains("Open Content Workspace");
     }
 
+    // Trường hợp: Tên/ngữ cảnh email chứa HTML, cú pháp mẫu, CRLF và URL javascript.
+    // Mong đợi: Escape nội dung, loại xuống dòng khỏi subject và bỏ CTA của URL nguy hiểm.
     @Test
     void escapesHtmlTagsTemplateSyntaxLongTextAndInjectedSubjectsAndUrls() throws Exception {
         JavaMailSender sender = mockMailSender();
@@ -260,6 +280,9 @@ class EmailSystemTests {
                 .doesNotContain("View Details");
     }
 
+    // Trường hợp: Giải URL nội bộ, URL ngoài, URL có userinfo và origin localhost/prod.
+    // Mong đợi: Chỉ chấp nhận đường dẫn cùng origin hợp lệ; môi trường local được nhận diện,
+    // logo vẫn dùng URL HTTPS công khai.
     @Test
     void linkResolverRejectsUntrustedExternalHostsAndAcceptsLocalDevAndProdOrigin() {
         EmailLinkResolver prod = new EmailLinkResolver("https://holavietnamese.online/");
@@ -279,6 +302,9 @@ class EmailSystemTests {
         assertThat(local.isLocalDevelopmentOrigin()).isTrue();
     }
 
+    // Trường hợp: SMTP lỗi khi gửi tin hệ thống không có link; render tin hệ thống và Roleplay.
+    // Mong đợi: Gửi thất bại trả false, tin không link không có CTA;
+    // Roleplay có CTA và URL kết quả phiên.
     @Test
     void systemNotificationWithoutLinkUrlAndAiRoleplayRenderWithoutBrokenCtaAndSmtpFailureDoesNotThrow() {
         JavaMailSender failingSender = mockMailSender();
@@ -307,6 +333,9 @@ class EmailSystemTests {
                 .contains("https://holavietnamese.online/ai/roleplay/sessions/abc");
     }
 
+    // Trường hợp: Cấu hình origin production/local, kể cả localhost bị cấu hình nhầm ở prod.
+    // Mong đợi: Link production không rò localhost, trường hợp local giữ localhost;
+    // logo luôn trỏ URL HTTPS công khai.
     @Test
     void productionAndLocalEnvironmentResolutionPreventLocalhostLeaksInProduction() {
         EmailProperties props = new EmailProperties();
@@ -352,6 +381,8 @@ class EmailSystemTests {
         assertThat(localDev.isLocalDevelopmentOrigin()).isTrue();
     }
 
+    // Trường hợp: Dùng JavaMailSender thật nhưng chặn gửi mạng để tạo email production và OTP local.
+    // Mong đợi: Hai MIME hợp lệ UTF-8, From/Reply-To/subject và link/logo đúng từng môi trường.
     @Test
     void localAndProductionEmailsSerializeValidUtf8MimeThroughRealJavaMailSender() throws Exception {
         List<MimeMessage> sentMessages = new ArrayList<>();
@@ -452,6 +483,8 @@ class EmailSystemTests {
                 .doesNotContain("http://localhost:5173/design/");
     }
 
+    // Trường hợp: Cấu hình email hỗ trợ helpdesk riêng cho cảnh báo đổi mật khẩu.
+    // Mong đợi: Footer, Reply-To và bản text dùng helpdesk; From vẫn là tài khoản SMTP.
     @Test
     void centralSupportEmailPropertyOverridesFooterSecurityNoticeAndReplyToWithoutTouchingFrom() throws Exception {
         JavaMailSender sender = mockMailSender();
@@ -488,6 +521,9 @@ class EmailSystemTests {
         assertThat(parts.plainText()).contains("helpdesk@holavietnamese.online");
     }
 
+    // Trường hợp: Render các nhóm email OTP, học tập, bảo mật, hệ thống và báo cáo;
+    // tùy chọn previewDir có thể xuất bản xem trước ra thư mục chỉ định.
+    // Mong đợi: Mọi mẫu có subject, HTML và plain text chứa thương hiệu.
     @Test
     void rendersAllEmailGroupsAndExportsBrowserPreviewsWhenRequested() throws Exception {
         EmailProperties previewProps = new EmailProperties();
@@ -670,6 +706,8 @@ class EmailSystemTests {
         }
     }
 
+    // Trường hợp: Gửi email nhắc ôn một từ trên tổng 15 từ, 6 từ đã thuộc.
+    // Mong đợi: MIME có tiêu đề, Reply-To, CTA, số liệu và dạng số ít đúng ở HTML/text.
     @Test
     void vocabularyReminderEmailTemplateRendersCountsPluralizationCtaAndSupportFooter() throws Exception {
         JavaMailSender sender = mockMailSender();
@@ -708,6 +746,8 @@ class EmailSystemTests {
                 .contains("https://holavietnamese.online/vocabulary/review");
     }
 
+    // Trường hợp: Gửi báo cáo tuần với 4 bài, 75 phút, 11 từ đã ôn và 320 XP.
+    // Mong đợi: HTML/text hiển thị đúng 1h 15m, khoảng ngày, điểm và CTA tiến độ.
     @Test
     void weeklyLearningReportTemplateRendersVerifiedStatsAndProgressCta() throws Exception {
         JavaMailSender sender = mockMailSender();

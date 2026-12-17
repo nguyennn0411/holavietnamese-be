@@ -27,6 +27,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Kiểm thử quy trình biên tập và duyệt bài viết văn hóa.
+ * Loại kiểm thử: Unit Test với repository, audit và thông báo giả lập.
+ * Bao gồm tạo nháp, từ chối, sửa bài và xin sửa bài đã xuất bản.
+ */
 @ExtendWith(MockitoExtension.class)
 class CultureManagementWorkflowTests {
     @Mock CultureArticleRepository articles;
@@ -49,6 +54,8 @@ class CultureManagementWorkflowTests {
                 .thenReturn(new CultureArticleResponse());
     }
 
+    // Trường hợp: Tác giả tạo bài mới rồi thử đặt PUBLISHED ngay trong form.
+    // Mong đợi: Chỉ lưu DRAFT và ghi audit; yêu cầu xuất bản trực tiếp bị từ chối.
     @Test
     void authorCreatesDraftAndCannotPublishThroughForm() {
         CultureArticleRequest request = validRequest();
@@ -64,6 +71,9 @@ class CultureManagementWorkflowTests {
                 .hasMessageContaining("gửi duyệt");
     }
 
+    // Trường hợp: Bản DRAFT được gửi duyệt, phê duyệt rồi thử từ chối tiếp.
+    // Mong đợi: Chuyển IN_REVIEW rồi PUBLISHED có thời điểm đăng;
+    // từ chối khi không còn IN_REVIEW ném ContentException.
     @Test
     void submitApproveAndRejectFollowReviewStateMachine() {
         CultureArticle draft = article("DRAFT");
@@ -81,6 +91,8 @@ class CultureManagementWorkflowTests {
                 .hasMessageContaining("IN_REVIEW");
     }
 
+    // Trường hợp: Tác giả sửa hoặc lưu trữ bài đang IN_REVIEW.
+    // Mong đợi: Cả hai thao tác bị từ chối bằng ContentException.
     @Test
     void pendingArticleCannotBeEditedOrArchived() {
         CultureArticle pending = article("IN_REVIEW");
@@ -96,6 +108,10 @@ class CultureManagementWorkflowTests {
                 .hasMessageContaining("chờ duyệt");
     }
 
+    // Trường hợp: Admin từ chối bài với/không có nhận xét; chủ bài sửa rồi gửi lại,
+    // người tạo khác cũng thử sửa.
+    // Mong đợi: Bắt buộc có nhận xét, chỉ chủ bài được sửa/gửi lại;
+    // trạng thái trở IN_REVIEW và xóa ghi chú từ chối cũ.
     @Test
     void adminRejectNeedsNoteAndCreatorCanFixAndResubmit() {
         CultureArticle pending = article("IN_REVIEW");
@@ -124,6 +140,10 @@ class CultureManagementWorkflowTests {
         assertThat(pending.getReviewNote()).isNull();
     }
 
+    // Trường hợp: Chủ bài PUBLISHED thử sửa trực tiếp, gửi yêu cầu sửa hai lần;
+    // admin thử từ chối thiếu lý do rồi phê duyệt.
+    // Mong đợi: Chặn sửa và yêu cầu lặp, giữ bài PUBLISHED khi chờ;
+    // từ chối thiếu lý do bị chặn, phê duyệt mở lại bài DRAFT.
     @Test
     void publishedArticleEditRequestReopensAsDraftOnlyWhenApproved() {
         CultureArticle published = article("PUBLISHED");

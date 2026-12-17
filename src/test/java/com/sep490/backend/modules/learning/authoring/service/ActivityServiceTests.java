@@ -23,6 +23,11 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử tạo và xóa hoạt động trong bài học.
+ * Loại kiểm thử: Unit Test với ContentStore giả lập.
+ * Bao gồm vị trí, URL media, ràng buộc quiz/ngữ pháp và lưu lịch sử tiến độ.
+ */
 class ActivityServiceTests {
   private ContentStore db;
   private CourseContentService courses;
@@ -39,6 +44,8 @@ class ActivityServiceTests {
         .thenReturn(Map.of("id", 21L, "courseId", 41L));
   }
 
+  // Trường hợp: Tạo hoạt động TEXT bắt buộc đã xuất bản sau hai mục hiện có.
+  // Mong đợi: Khóa course ID 41 và insert hoạt động tại vị trí 3, ID 51.
   @Test
   void createsPublishedTextActivityInNextPosition() throws Exception {
     JsonNode content = json.readTree("{\"body\":\"Xin chào\"}");
@@ -66,6 +73,8 @@ class ActivityServiceTests {
         eq(null));
   }
 
+  // Trường hợp: IMAGE chứa file:/// hoặc TEXT có contentJson dạng mảng.
+  // Mong đợi: Báo VALIDATION_ERROR cho URL không an toàn hoặc JSON không phải object.
   @Test
   void rejectsUnsafeMediaUrlAndNonObjectContent() throws Exception {
     JsonNode unsafe = json.readTree("{\"imageUrl\":\"file:///secret.png\"}");
@@ -80,6 +89,8 @@ class ActivityServiceTests {
         "JSON object");
   }
 
+  // Trường hợp: Xuất bản AI_ROLEPLAY bắt buộc khi tích hợp ngoài chưa xác minh.
+  // Mong đợi: Báo lỗi external integration.
   @Test
   void requiredExternalAiActivityCannotBePublishedBeforeIntegrationIsVerified() throws Exception {
     JsonNode content = json.readTree("{}");
@@ -91,6 +102,8 @@ class ActivityServiceTests {
         "external integration");
   }
 
+  // Trường hợp: Hoạt động QUIZ thiếu quiz, gắn quiz bài khác hoặc xuất bản khi quiz còn DRAFT.
+  // Mong đợi: Lần lượt báo chọn quiz, sai bài học và cần xuất bản quiz trước.
   @Test
   void quizActivityRequiresQuizFromSameLessonAndPublishedStatus() throws Exception {
     JsonNode content = json.readTree("{}");
@@ -112,6 +125,8 @@ class ActivityServiceTests {
         "Publish the quiz first");
   }
 
+  // Trường hợp: Hoạt động GRAMMAR không có chủ đề hoặc lặp ID chủ đề 5.
+  // Mong đợi: Cả hai báo VALIDATION_ERROR tương ứng.
   @Test
   void grammarActivityRequiresTopicsWithoutDuplicates() throws Exception {
     JsonNode content = json.readTree("{}");
@@ -124,6 +139,8 @@ class ActivityServiceTests {
         "Duplicate grammar topics");
   }
 
+  // Trường hợp: Xóa hoạt động ID 51 đã có hai bản ghi tiến độ.
+  // Mong đợi: Chuyển ARCHIVED để giữ lịch sử, không DELETE vật lý.
   @Test
   void deletingActivityWithProgressArchivesItInsteadOfRemovingHistory() {
     when(db.one("SELECT * FROM lesson_activities WHERE id=? FOR UPDATE", 51L))
@@ -137,6 +154,8 @@ class ActivityServiceTests {
     verify(db, never()).update("DELETE FROM lesson_activities WHERE id=?", 51L);
   }
 
+  // Trường hợp: Xác định loại câu hỏi cho LISTEN_AND_CHOOSE, PRACTICE/MATCHING và FILL_BLANK.
+  // Mong đợi: Chuẩn hóa thành LISTENING, MATCHING và FILL_BLANK tương ứng.
   @Test
   void questionTypeNormalizesListeningAndGenericPractice() throws Exception {
     assertThat(ActivityService.questionType("LISTEN_AND_CHOOSE", json.readTree("{}")))

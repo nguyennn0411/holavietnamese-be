@@ -4,8 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử chính sách phát email theo loại sự kiện thông báo.
+ * Loại kiểm thử: Unit Test; phân biệt thông báo trong ứng dụng, học tập, bảo mật và từ vựng.
+ */
 class EmailNotificationPolicyTests {
 
+    // Trường hợp: Các sự kiện onboarding, học tập, XP, streak và roleplay chỉ dùng trong ứng dụng.
+    // Mong đợi: Không sự kiện nào đủ điều kiện phát email.
     @Test
     void inAppOnlyEventsDoNotEmitEmails() {
         NotificationEventCode[] inAppOnly = {
@@ -32,6 +38,8 @@ class EmailNotificationPolicyTests {
         }
     }
 
+    // Trường hợp: Các sự kiện có cùng loại hiển thị nhưng khác mã sự kiện và phân loại email.
+    // Mong đợi: Lộ trình không gửi email; ghi danh, bảo mật và nhắc từ vựng có đúng chính sách.
     @Test
     void policyUsesEventCodeInsteadOfLocalizedTitleAndSeparatesCourseAndAchievementSubtypes() {
         NotificationMessage coursePathSaved = NotificationMessage.standard(

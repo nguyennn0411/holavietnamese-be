@@ -14,7 +14,11 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Kiem tra cac rang buoc request truoc khi du lieu Explore di vao service. */
+/**
+ * Kiểm thử ràng buộc dữ liệu đầu vào của Explore trước khi vào dịch vụ.
+ * Loại kiểm thử: Unit Test với Bean Validation.
+ * Bao gồm cặp ví dụ/dịch, kiểm tra lồng nhau và yêu cầu hợp lệ.
+ */
 class ExploreRequestValidationTests {
     private static Validator validator;
 
@@ -23,6 +27,9 @@ class ExploreRequestValidationTests {
         validator = Validation.buildDefaultValidatorFactory().getValidator();
     }
 
+    // Trường hợp: Có bản dịch ví dụ nhưng thiếu câu tiếng Việt; có đủ cặp;
+    // hoặc bản dịch chỉ là khoảng trắng.
+    // Mong đợi: Chỉ trường hợp thiếu câu gốc bị lỗi exampleTranslationValid.
     @Test
     void regionalTranslationRequiresTheVietnameseExampleItTranslates() {
         var missingVietnamese = regional(null, "A southern greeting");
@@ -39,6 +46,9 @@ class ExploreRequestValidationTests {
         assertThat(validator.validate(noTranslation)).isEmpty();
     }
 
+    // Trường hợp: Yêu cầu quản trị chứa tên điểm đến rỗng, ID từ bằng 0,
+    // ID văn hóa chứa khoảng trắng và ID kịch bản rỗng.
+    // Mong đợi: Validator báo lỗi ở cả object con và từng phần tử danh sách.
     @Test
     void managementRequestCascadesValidationIntoDestinationAndExploreContent() {
         var invalidDestination =
@@ -63,6 +73,8 @@ class ExploreRequestValidationTests {
                 "exploreContent.scenarioIds[0].<list element>");
     }
 
+    // Trường hợp: Điểm đến và liên kết từ/văn hóa/kịch bản đều hợp lệ.
+    // Mong đợi: Bean Validation không trả vi phạm nào.
     @Test
     void validManagementRequestPassesAllNestedConstraints() {
         var destination =

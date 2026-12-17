@@ -28,6 +28,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Kiểm thử xử lý sự kiện học tập thành thông báo cho học viên.
+ * Loại kiểm thử: Unit Test với ContentStore/cổng thông báo giả lập.
+ * Bao gồm hoàn thành khóa/bài, loại sự kiện lạ và quiz đạt/tuyệt đối.
+ */
 @ExtendWith(MockitoExtension.class)
 class LearningNotificationProcessorTests {
 
@@ -58,6 +63,8 @@ class LearningNotificationProcessorTests {
                 userRepository);
     }
 
+    // Trường hợp: Xử lý sự kiện học viên ID 7 hoàn thành khóa ID 3.
+    // Mong đợi: Gửi sendOnce với link khóa và đánh dấu sự kiện đã giao.
     @Test
     void courseCompletionCreatesOneIdempotentAchievementNotification() {
         String eventKey = "COURSE_COMPLETED:7:3";
@@ -75,6 +82,8 @@ class LearningNotificationProcessorTests {
         verify(db).update(contains("UPDATE learning_events SET delivered_at=?"), any(Timestamp.class), eq(eventKey));
     }
 
+    // Trường hợp: Sự kiện học tập có loại UNKNOWN.
+    // Mong đợi: Không gửi thông báo hoặc ghi thời điểm delivered_at.
     @Test
     void unsupportedEventIsIgnoredWithoutDeliveredTimestamp() {
         String eventKey = "UNKNOWN:1:1";
@@ -87,6 +96,8 @@ class LearningNotificationProcessorTests {
         verify(db, never()).update(contains("UPDATE learning_events SET delivered_at=?"), any(), any());
     }
 
+    // Trường hợp: Xử lý hoàn thành bài sau khi khóa chứa bài đã hoàn tất.
+    // Mong đợi: Bỏ thông báo bài riêng nhưng vẫn đánh dấu sự kiện đã xử lý.
     @Test
     void lessonCompletionSkippedIfCourseAlreadyCompleted() {
         String eventKey = "LESSON_COMPLETED:4:12";
@@ -104,6 +115,9 @@ class LearningNotificationProcessorTests {
         verify(db).update(contains("UPDATE learning_events SET delivered_at=?"), any(Timestamp.class), eq(eventKey));
     }
 
+    // Trường hợp: Lần đậu quiz đầu tiên cũng đạt điểm tuyệt đối.
+    // Mong đợi: Hai lần gọi gửi cùng khóa PERFECT_SCORE để chống tin trùng,
+    // nội dung thông báo là thành tích tuyệt đối.
     @Test
     void firstPassingAttemptWithPerfectScoreSharesOneNotificationKey() {
         String passedKey = "QUIZ_PASSED:5:21";
@@ -144,6 +158,8 @@ class LearningNotificationProcessorTests {
                 });
     }
 
+    // Trường hợp: Đã đậu quiz rồi lần làm lại mới đạt điểm tuyệt đối.
+    // Mong đợi: Gửi hai sự kiện với hai khóa PASSED và PERFECT_SCORE riêng.
     @Test
     void perfectScoreOnRetryUsesASecondNotificationKey() {
         String passedKey = "QUIZ_PASSED:6:22";

@@ -39,7 +39,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
-/** Unit tests for notebook ownership, master links, lesson access and badge isolation. */
+/**
+ * Kiểm thử nghiệp vụ sổ tay từ vựng bằng các repository và dịch vụ mock.
+ * Loại kiểm thử: Unit Test. Bao gồm tìm kiếm, liên kết từ gốc, quyền sở hữu,
+ * huy hiệu/XP, gắn bài học và trạng thái ôn tập.
+ */
 class VocabularyNotebookServiceTests {
     private VocabularyNotebookRepository entries;
     private EntityManager em;
@@ -80,6 +84,8 @@ class VocabularyNotebookServiceTests {
                         });
     }
 
+    // Trường hợp: Tìm bằng từ khóa dài 201 ký tự và từ khóa có khoảng trắng thừa khi chưa có lịch ôn.
+    // Mong đợi: Từ khóa dài báo INVALID; repository nhận "xin" và kết quả có trạng thái NEW.
     @Test
     void searchValidatesLengthTrimsKeywordAndMapsNewReviewState() {
         assertKind(
@@ -97,6 +103,8 @@ class VocabularyNotebookServiceTests {
                 .satisfies(response -> assertThat(response.review().memoryStatus()).isEqualTo("NEW"));
     }
 
+    // Trường hợp: Phân trang hai từ có trạng thái ôn tập và yêu cầu luyện tập 51 thẻ.
+    // Mong đợi: Tải trạng thái theo một lô hai ID; trang có hai từ và giới hạn 51 báo INVALID.
     @Test
     void pageLoadsReviewStatesInOneBatchAndPracticeUsesBoundedPage() {
         var first = entry(1L, 7L, null, null);
@@ -117,6 +125,8 @@ class VocabularyNotebookServiceTests {
         assertKind(() -> service.practice(7L, 51), LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Tìm từ đã lưu theo từ gốc ID 10 cho chủ sở hữu và người dùng khác.
+    // Mong đợi: Chủ sở hữu nhận liên kết ID 10; người khác nhận NOT_FOUND.
     @Test
     void findsSavedEntryDirectlyByMasterVocabulary() {
         var saved = entry(1L, 7L, master(10L, "xin", "hello", VocabularyStatus.PUBLISHED), null);
@@ -131,6 +141,8 @@ class VocabularyNotebookServiceTests {
                 LearningException.Kind.NOT_FOUND);
     }
 
+    // Trường hợp: Lưu từ thủ công có khoảng trắng thừa, rồi thêm lại cùng từ khác chữ hoa.
+    // Mong đợi: Chuẩn hóa nội dung, tạo lúc đồng hồ cố định, gọi cấp huy hiệu/5 XP; lần thêm trùng báo CONFLICT.
     @Test
     void addManualEntryTrimsFieldsAndAwardsBadgeAfterSaving() {
         var user = user(7L);
@@ -153,6 +165,8 @@ class VocabularyNotebookServiceTests {
                 LearningException.Kind.CONFLICT);
     }
 
+    // Trường hợp: Thêm từ gốc không tồn tại, chưa xuất bản, sai từ/nghĩa hoặc đã nằm trong sổ tay.
+    // Mong đợi: Hai trường hợp đầu báo NOT_FOUND, hai trường hợp sai dữ liệu báo INVALID, trùng liên kết báo CONFLICT.
     @Test
     void addMasterEntryRequiresPublishedMatchingAndUniqueMaster() {
         when(catalog.findById(10L)).thenReturn(Optional.empty());
@@ -182,6 +196,8 @@ class VocabularyNotebookServiceTests {
                 LearningException.Kind.CONFLICT);
     }
 
+    // Trường hợp: Gắn nghĩa chuẩn "bean curd" vào "đậu phụ" và thử từ/nghĩa biến thể vùng miền.
+    // Mong đợi: Nghĩa chuẩn được lưu với ID từ gốc 10; hai biến thể báo INVALID.
     @Test
     void masterNotebookAcceptsAnotherCanonicalMeaningButRejectsRegionalWordAndMeaning() {
         var published = master(10L, "đậu phụ", "tofu", VocabularyStatus.PUBLISHED);
@@ -205,6 +221,8 @@ class VocabularyNotebookServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Sửa từ đã liên kết với từ gốc để đổi ID liên kết, cách viết hoặc nghĩa.
+    // Mong đợi: Cả ba thay đổi đều báo INVALID.
     @Test
     void updateCannotChangeMasterLinkWordOrMeaning() {
         var master = master(10L, "xin chào", "hello", VocabularyStatus.PUBLISHED);
@@ -222,6 +240,8 @@ class VocabularyNotebookServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Gắn từ vào bài học không tồn tại, chưa xuất bản và bài học công khai của khóa 5.
+    // Mong đợi: Hai trường hợp đầu báo NOT_FOUND; trường hợp cuối yêu cầu xác minh ghi danh.
     @Test
     void assigningLessonRequiresPublishedLessonAndEnrollment() {
         when(em.getReference(User.class, 7L)).thenReturn(user(7L));
@@ -247,6 +267,8 @@ class VocabularyNotebookServiceTests {
         verify(access).requireEnrollment(7L, 5L, false);
     }
 
+    // Trường hợp: Ghi từ thành công nhưng bước đếm từ để cấp huy hiệu phát sinh lỗi.
+    // Mong đợi: Từ vẫn được lưu với ID 100 và repository nhận lời gọi saveAndFlush.
     @Test
     void badgeFailureDoesNotRollbackSavedNotebookEntry() {
         var user = user(7L);
@@ -258,6 +280,8 @@ class VocabularyNotebookServiceTests {
         verify(entries).saveAndFlush(any(VocabularyNotebookEntry.class));
     }
 
+    // Trường hợp: Người dùng 8 đọc, sửa và xóa từ ID 1 không thuộc sở hữu.
+    // Mong đợi: Cả ba thao tác đều báo NOT_FOUND.
     @Test
     void ownershipProtectsGetUpdateAndDelete() {
         when(entries.findByIdAndUserId(1L, 8L)).thenReturn(Optional.empty());
@@ -268,6 +292,8 @@ class VocabularyNotebookServiceTests {
         assertKind(() -> service.delete(8L, 1L), LearningException.Kind.NOT_FOUND);
     }
 
+    // Trường hợp: Hiển thị trạng thái ôn của từ có 0, 1 và 3 lần lặp tại các thời điểm đến hạn khác nhau.
+    // Mong đợi: LEARNING chưa đến hạn, REVIEW đến hạn và MASTERED đến hạn.
     @Test
     void responseMapsLearningReviewAndMasteredStatesAtTheirBoundaries() {
         var learning = entry(1L, 7L, null, null);
@@ -287,6 +313,8 @@ class VocabularyNotebookServiceTests {
     }
 
     /** DEF-ST-04: the response reports the XP really granted, so the UI never claims XP it did not give. */
+    // Trường hợp: Lưu hai từ khi dịch vụ cấp 5 XP rồi 0 XP do đạt giới hạn.
+    // Mong đợi: Phản hồi báo đúng 5 XP và 0 XP thực nhận.
     @Test
     void addReportsActualXpGrantedIncludingZeroWhenCapped() {
         var user = user(7L);
@@ -298,6 +326,8 @@ class VocabularyNotebookServiceTests {
         assertThat(service.add(7L, request(null, "tạm biệt", "goodbye", null)).xpAwarded()).isZero();
     }
 
+    // Trường hợp: Từ sổ tay liên kết bài học/khóa học và audio của từ gốc đã xuất bản; sau đó từ gốc về DRAFT.
+    // Mong đợi: Trả đúng thông tin bài/khóa và URL audio lúc công khai; bản nháp không để lộ URL.
     @Test
     void responseEnrichesLessonCourseAndOnlyExposesPublishedMasterAudio() {
         var lessonEntity = new LessonJpaEntity();

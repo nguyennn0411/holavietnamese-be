@@ -19,6 +19,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Kiểm thử phân quyền API biên tập và duyệt bài văn hóa trong Spring context.
+ * Loại kiểm thử: Integration Test qua MockMvc.
+ * Bao gồm vai trò người tạo nội dung, admin và học viên trong quy trình xuất bản.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -26,6 +31,10 @@ class CultureManagementAuthorizationIntegrationTests {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
 
+    // Trường hợp: Admin thử tạo/gửi duyệt, học viên vào API nội dung;
+    // người tạo bài tạo nháp, gửi duyệt rồi thử tự phê duyệt, admin phê duyệt.
+    // Mong đợi: Các hành động trái quyền trả 403; bài chuyển DRAFT,
+    // IN_REVIEW rồi PUBLISHED qua đúng vai trò.
     @Test
     void creatorAuthorsAndSubmitsWhileAdminAloneReviews() throws Exception {
         LearnerPrincipal creator = principal(101L, "creator@test", "CONTENT_CREATOR");

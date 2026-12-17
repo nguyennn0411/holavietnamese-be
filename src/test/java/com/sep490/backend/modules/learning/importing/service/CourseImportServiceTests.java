@@ -18,6 +18,10 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử điều phối xác thực và lưu workbook khóa học.
+ * Loại kiểm thử: Unit Test; bao gồm lỗi workbook, trùng database và nhập thành công.
+ */
 class CourseImportServiceTests {
   private ExcelCourseParser parser;
   private CourseImportValidator validator;
@@ -37,6 +41,8 @@ class CourseImportServiceTests {
     command = new CourseImportCommand(sheets, List.of(), List.of());
   }
 
+  // Trường hợp: Quy tắc workbook trả về lỗi thiếu level.
+  // Mong đợi: Preview thất bại và không gọi repository để xác thực database.
   @Test
   void validateStopsBeforeRepositoryWhenWorkbookRulesFail() {
     when(parser.parse(any(), eq("course.xlsx"))).thenReturn(command);
@@ -50,6 +56,8 @@ class CourseImportServiceTests {
     verify(repository, never()).validate(any(), any());
   }
 
+  // Trường hợp: Workbook hợp lệ nhưng mã khóa học đã tồn tại trong database.
+  // Mong đợi: Preview thất bại và vẫn trả về mã VI-A1.
   @Test
   void validateIncludesDatabaseCollisionChecksAfterWorkbookIsValid() {
     when(parser.parse(any(), eq("course.xlsx"))).thenReturn(command);
@@ -63,6 +71,8 @@ class CourseImportServiceTests {
     assertThat(preview.courseCode()).isEqualTo("VI-A1");
   }
 
+  // Trường hợp: Nhập chế độ UPDATE_EXISTING với dữ liệu hợp lệ.
+  // Mong đợi: Khóa khóa học và lưu command vào repository.
   @Test
   void successfulImportLocksCourseValidatesAndPersists() {
     when(parser.parse(any(), eq("course.xlsx"))).thenReturn(command);
@@ -76,6 +86,8 @@ class CourseImportServiceTests {
     verify(repository).save(command);
   }
 
+  // Trường hợp: Nhập CREATE_ONLY khi validator báo mã khóa học không hợp lệ.
+  // Mong đợi: Ném CourseImportRejected và không lưu dữ liệu một phần.
   @Test
   void rejectedImportNeverPersistsPartialData() {
     when(parser.parse(any(), eq("course.xlsx"))).thenReturn(command);

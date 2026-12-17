@@ -31,6 +31,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Kiểm thử dịch vụ lưu và phát thông báo cho tài khoản.
+ * Loại kiểm thử: Unit Test với repository, luồng và email giả lập.
+ * Bao gồm tùy chọn nhận tin, thông báo bắt buộc, chống trùng và quyền sở hữu.
+ */
 @ExtendWith(MockitoExtension.class)
 class NotificationServiceTests {
 
@@ -59,6 +64,8 @@ class NotificationServiceTests {
         SecurityContextHolder.clearContext();
     }
 
+    // Trường hợp: Người dùng tắt thông báo học tập và nhận thông báo bài học thường.
+    // Mong đợi: Không lưu, đẩy luồng hay gửi email.
     @Test
     void normalLearningMessageHonorsUserOptOut() {
         User user = user(7L);
@@ -74,6 +81,8 @@ class NotificationServiceTests {
         verify(emailService, never()).sendNotification(any(), any(), any());
     }
 
+    // Trường hợp: Tài khoản bị vô hiệu hóa/tắt thông báo nhận tin bảo mật bắt buộc.
+    // Mong đợi: Vẫn lưu SECURITY tại thời điểm cố định, đẩy luồng và gửi email.
     @Test
     void mandatorySecurityMessageBypassesPreferenceAndAccountStatus() {
         User user = user(8L);
@@ -100,6 +109,8 @@ class NotificationServiceTests {
         verify(emailService).sendNotification(eq("user8@example.com"), eq("Learner 8"), any(NotificationMessage.class));
     }
 
+    // Trường hợp: Sự kiện hoàn thành khóa học đã có cùng event key.
+    // Mong đợi: sendOnce trả false, không lưu hay gửi email lần hai.
     @Test
     void duplicateOutboxEventIsNotStoredAgain() {
         User user = user(9L);
@@ -117,6 +128,8 @@ class NotificationServiceTests {
         verify(emailService, never()).sendNotification(any(), any(), any());
     }
 
+    // Trường hợp: Cấu hình tắt email nhưng còn thông báo trong ứng dụng.
+    // Mong đợi: Lưu và đẩy thông báo; không gọi EmailService.
     @Test
     void disabledEmailPropertyStoresInAppNotificationWithoutCallingEmailService() {
         properties.setEmailEnabled(false);
@@ -137,6 +150,8 @@ class NotificationServiceTests {
         verify(emailService, never()).sendNotification(any(), any(), any());
     }
 
+    // Trường hợp: Nội dung thông báo dài 5.001 ký tự, vượt giới hạn 5.000.
+    // Mong đợi: Ném IllegalArgumentException trước khi lưu.
     @Test
     void messageLongerThanStorageContractIsRejectedBeforeSave() {
         User user = user(11L);
@@ -151,6 +166,8 @@ class NotificationServiceTests {
         verify(notificationRepository, never()).save(any());
     }
 
+    // Trường hợp: Người dùng xóa thông báo ID 123 không thuộc tài khoản mình.
+    // Mong đợi: API dịch vụ báo HTTP 404.
     @Test
     void deletingAnotherUsersNotificationReturnsNotFound() {
         authenticate("learner");
@@ -164,6 +181,8 @@ class NotificationServiceTests {
                         .isEqualTo(404));
     }
 
+    // Trường hợp: Lưu sự kiện hoàn thành bài học và AI Roleplay chỉ trong ứng dụng.
+    // Mong đợi: Lưu hai thông báo, không gửi email.
     @Test
     void inAppOnlyEventsStoreNotificationWithoutSendingEmail() {
         User user = user(14L);
@@ -189,6 +208,8 @@ class NotificationServiceTests {
         verify(emailService, never()).sendNotification(any(), any(), any());
     }
 
+    // Trường hợp: Bật outbox, người dùng chỉ nhận email nhắc ôn và gửi cùng key hai lần.
+    // Mong đợi: Chỉ enqueue một email, không lưu thông báo trong app hoặc gửi SMTP trực tiếp.
     @Test
     void whenOutboxEnabledNotificationServiceEnqueuesWithoutDirectSmtpAndDeduplicatesEmailOnlyEvents() {
         com.sep490.backend.common.notification.EmailOutboxPort outboxPort =

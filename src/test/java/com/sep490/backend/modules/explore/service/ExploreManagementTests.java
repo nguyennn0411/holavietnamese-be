@@ -17,10 +17,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Kiểm thử quy trình quản lý điểm đến và từ vựng vùng miền trên database.
+ * Loại kiểm thử: Integration Test. Bao gồm rollback khi nội dung sai,
+ * chống trùng và chuyển trạng thái duyệt/xuất bản.
+ */
 class ExploreManagementTests extends ContentApiTestSupport {
     @Autowired DestinationManagementService destinations;
     @Autowired RegionalVocabularyManagementService regional;
 
+    // Trường hợp: Sửa tên điểm đến cùng liên kết nội dung chứa ID không tồn tại.
+    // Mong đợi: Ném LearningException và giao dịch giữ lại tên cũ của điểm đến.
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void invalidContentRollsBackDestinationChanges() {
@@ -67,6 +74,9 @@ class ExploreManagementTests extends ContentApiTestSupport {
         }
     }
 
+    // Trường hợp: Tạo trùng biến thể vùng miền, duyệt trực tiếp bản nháp,
+    // rồi gửi duyệt, phê duyệt, lưu trữ và khôi phục.
+    // Mong đợi: Hai thao tác đầu bị từ chối; chuỗi duyệt đạt PUBLISHED rồi trở về DRAFT.
     @Test
     void regionalWorkflowRejectsDuplicatesAndRequiresReview() {
         jdbc.update(
