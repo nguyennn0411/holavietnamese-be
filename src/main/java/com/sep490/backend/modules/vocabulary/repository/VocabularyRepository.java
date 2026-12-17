@@ -3,6 +3,7 @@ package com.sep490.backend.modules.vocabulary.repository;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyMeaning;
 import com.sep490.backend.modules.vocabulary.entity.VocabularyWord;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
+import com.sep490.backend.modules.vocabulary.service.VocabularyPartOfSpeech;
 import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
 import jakarta.persistence.criteria.Predicate;
@@ -140,11 +141,15 @@ public interface VocabularyRepository
         return (root, query, cb) -> {
             var predicates = new ArrayList<Predicate>();
             if (status != null) predicates.add(cb.equal(root.get("status"), status));
-            if (part != null && !part.isBlank())
-                predicates.add(
-                        cb.equal(
-                                cb.lower(root.get("partOfSpeech")),
-                                part.strip().toLowerCase(Locale.ROOT)));
+            List<String> equivalentParts = VocabularyPartOfSpeech.equivalentValues(part);
+            if (!equivalentParts.isEmpty()) {
+                var normalizedPart = cb.lower(cb.trim(root.get("partOfSpeech")));
+                if (equivalentParts.size() == 1) {
+                    predicates.add(cb.equal(normalizedPart, equivalentParts.get(0)));
+                } else {
+                    predicates.add(normalizedPart.in(equivalentParts));
+                }
+            }
             if (level != null && !level.isBlank())
                 predicates.add(cb.equal(root.get("cefrLevel"), level.strip().toUpperCase(Locale.ROOT)));
             if (topic != null && !topic.isBlank())

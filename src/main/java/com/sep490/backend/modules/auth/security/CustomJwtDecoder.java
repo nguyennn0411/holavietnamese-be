@@ -1,7 +1,8 @@
 package com.sep490.backend.modules.auth.security;
 
 import com.nimbusds.jose.JOSEException;
-import com.sep490.backend.modules.auth.dto.request.IntrospectRequest;
+import com.sep490.backend.common.exception.AppException;
+import com.sep490.backend.common.exception.ErrorCode;
 import com.sep490.backend.modules.auth.service.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,13 +38,14 @@ public class CustomJwtDecoder implements JwtDecoder {
     @Override
     public Jwt decode(String token) throws JwtException {
         try {
-            var response = authenticationService.introspect(
-                    IntrospectRequest.builder().token(token).build());
-            if (!response.isValid()) {
-                throw new BadJwtException("Token không hợp lệ hoặc đã hết hạn");
+            authenticationService.verifyAccessToken(token);
+        } catch (AppException e) {
+            if (e.getErrorCode() == ErrorCode.JWT_EXPIRED) {
+                throw new BadJwtException("JWT_EXPIRED");
             }
+            throw new BadJwtException("JWT_INVALID");
         } catch (JOSEException | ParseException e) {
-            throw new BadJwtException(e.getMessage());
+            throw new BadJwtException("JWT_INVALID");
         }
 
         if (Objects.isNull(nimbusJwtDecoder)) {

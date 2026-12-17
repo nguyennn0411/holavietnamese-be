@@ -12,6 +12,7 @@ import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportRespo
 import com.sep490.backend.modules.vocabulary.importing.dto.VocabularyImportResponse.Error;
 import com.sep490.backend.modules.vocabulary.repository.VocabularyRepository;
 import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
+import com.sep490.backend.modules.vocabulary.service.VocabularyPartOfSpeech;
 import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
 import jakarta.validation.Validator;
@@ -118,6 +119,13 @@ public class VocabularyImportHandler {
                                 entry.first,
                                 violation.getPropertyPath().toString(),
                                 violation.getMessage()));
+            if (findExistingCandidates(entry).size() > 1) {
+                errors.add(
+                        error(
+                                entry.first,
+                                "part_of_speech",
+                                "Kho từ vựng đang có nhiều mục từ tương đương từ loại cho từ này; không thể tự động chọn mục từ gốc."));
+            }
         }
         return errors;
     }
@@ -130,7 +138,7 @@ public class VocabularyImportHandler {
         var newVariants = new ArrayList<Map<String, Object>>();
         var duplicateVariants = new ArrayList<Map<String, Object>>();
         for (var entry : entries.values()) {
-            var existing = findExisting(entry);
+            var existing = resolveSingleExisting(entry);
             (existing.isPresent() ? duplicateWords : newWords).add(wordItem(entry));
             for (var variant : entry.variants.values()) {
                 boolean duplicate =
@@ -154,13 +162,27 @@ public class VocabularyImportHandler {
     public WriteResult write(List<Row> rows) {
         var errors = new ArrayList<Error>();
         var entries = assemble(rows, errors);
+        var resolvedExisting = new LinkedHashMap<Entry, Optional<VocabularyWord>>();
+        for (var entry : entries.values()) {
+            var candidates = findExistingCandidates(entry);
+            if (candidates.size() > 1) {
+                errors.add(
+                        error(
+                                entry.first,
+                                "part_of_speech",
+                                "Kho từ vựng đang có nhiều mục từ tương đương từ loại cho từ này; không thể tự động chọn mục từ gốc."));
+            } else {
+                resolvedExisting.put(
+                        entry, candidates.isEmpty() ? Optional.empty() : Optional.of(candidates.get(0)));
+            }
+        }
         if (!errors.isEmpty()) throw new IllegalArgumentException("Invalid vocabulary workbook");
         var createdWords = new ArrayList<Map<String, Object>>();
         var duplicateWords = new ArrayList<Map<String, Object>>();
         var createdVariants = new ArrayList<Map<String, Object>>();
         var duplicateVariants = new ArrayList<Map<String, Object>>();
         for (var entry : entries.values()) {
-            var existing = findExisting(entry);
+            var existing = resolvedExisting.getOrDefault(entry, Optional.empty());
             long vocabularyId;
             if (existing.isPresent()) {
                 vocabularyId = existing.get().getId();
@@ -201,7 +223,17 @@ public class VocabularyImportHandler {
                 continue;
             }
             String word = VocabularyText.normalize(value(row, "word")),
-                    part = value(row, "part_of_speech");
+                    rawPart = value(row, "part_of_speech");
+            String resolvedPart = rawPart;
+            if (!rawPart.isBlank()) {
+                var canonical = VocabularyPartOfSpeech.resolveCanonical(rawPart);
+                if (canonical.isPresent()) {
+                    resolvedPart = canonical.get();
+                } else {
+                    errors.add(error(row, "part_of_speech", "Từ loại không thuộc danh mục được hỗ trợ."));
+                }
+            }
+            final String part = resolvedPart;
             String key = word.toLowerCase(Locale.ROOT) + "\u0000" + part.toLowerCase(Locale.ROOT);
             var entry = entries.computeIfAbsent(key, ignored -> new Entry(row, word, part));
             merge(
@@ -386,15 +418,30 @@ public class VocabularyImportHandler {
         return text == null || text.isBlank() ? null : text;
     }
 
-    /** Tim tu chuan da ton tai de tranh nhap trung. */
-    private Optional<VocabularyWord> findExisting(Entry entry) {
+    /** Tim tat ca ban ghi tuong duong (bao gom alias) de phat hien trung lap hoac mo ho. */
+    private List<VocabularyWord> findExistingCandidates(Entry entry) {
         String normalized = VocabularyText.normalize(entry.word);
-        return words.findByWordIgnoreCaseAndPartOfSpeechIgnoreCase(entry.word, entry.part).stream()
-                .filter(
-                        candidate ->
-                                VocabularyText.normalize(candidate.getWord())
-                                        .equalsIgnoreCase(normalized))
-                .findFirst();
+        var byId = new LinkedHashMap<Long, VocabularyWord>();
+        for (String variant : VocabularyPartOfSpeech.equivalentValues(entry.part)) {
+            for (var candidate : words.findByWordIgnoreCaseAndPartOfSpeechIgnoreCase(entry.word, variant)) {
+                if (VocabularyText.normalize(candidate.getWord()).equalsIgnoreCase(normalized)
+                        && VocabularyPartOfSpeech.areEquivalent(candidate.getPartOfSpeech(), entry.part)) {
+                    byId.putIfAbsent(candidate.getId(), candidate);
+                }
+            }
+        }
+        return List.copyOf(byId.values());
+    }
+
+    private Optional<VocabularyWord> resolveSingleExisting(Entry entry) {
+        var candidates = findExistingCandidates(entry);
+        if (candidates.size() > 1) {
+            throw new IllegalArgumentException(
+                    "Kho từ vựng đang có nhiều mục từ tương đương từ loại cho từ \""
+                            + entry.word
+                            + "\".");
+        }
+        return candidates.isEmpty() ? Optional.empty() : Optional.of(candidates.get(0));
     }
 
     /** Chuyen thong tin tu chuan sang muc ket qua import. */
