@@ -25,7 +25,7 @@ public class CoursePackageIdentityMigration {
 
   /** Thực hiện chuyển đổi. */
   public void apply(String packageName, long courseId, byte[] workbook) throws Exception {
-    relinkCorrectedPronunciations(packageName, CoursePackageWorkbookRows.read(workbook, json));
+    relinkCorrectedWording(packageName, CoursePackageWorkbookRows.read(workbook, json));
     Path media = root.resolve(packageName).resolve("media");
     Path activities = media.resolve("activity_identity_migration.csv");
     Path questions = media.resolve("question_identity_migration.csv");
@@ -38,10 +38,10 @@ public class CoursePackageIdentityMigration {
   }
 
   /**
-   * Activity keys hash the whole content, so correcting a transcription would otherwise archive the
+   * Activity keys hash the whole content, so correcting a transcription or an option label would otherwise archive the
    * activity and drop its learner progress. Pairs are relinked only when the match is unique.
    */
-  private void relinkCorrectedPronunciations(String packageName, CoursePackageWorkbookRows book) {
+  private void relinkCorrectedWording(String packageName, CoursePackageWorkbookRows book) {
     var existing = identities.entities(packageName, "ACTIVITY");
     Map<String,List<Map<String,String>>> incoming = new HashMap<>();
     Set<String> wantedKeys = new HashSet<>();
@@ -49,7 +49,7 @@ public class CoursePackageIdentityMigration {
       String key = book.activityKey(row);
       wantedKeys.add(key);
       if (!existing.containsKey(key))
-        incoming.computeIfAbsent(book.activityKeyIgnoringPronunciation(row), ignored -> new ArrayList<>()).add(row);
+        incoming.computeIfAbsent(book.activityKeyIgnoringWording(row), ignored -> new ArrayList<>()).add(row);
     }
     if (incoming.isEmpty()) return;
     Map<Long,String> lessons = keysById(packageName, "LESSON"), quizzes = keysById(packageName, "QUIZ");
@@ -63,7 +63,7 @@ public class CoursePackageIdentityMigration {
       String lesson = lessons.get(((Number) row.get("lessonId")).longValue());
       String quiz = row.get("quizId") == null ? "" : quizzes.get(((Number) row.get("quizId")).longValue());
       if (lesson == null || quiz == null) continue;
-      previous.computeIfAbsent(book.activityKeyIgnoringPronunciation(Map.of("lessonKey", lesson, "quizKey", quiz,
+      previous.computeIfAbsent(book.activityKeyIgnoringWording(Map.of("lessonKey", lesson, "quizKey", quiz,
           "activityType", row.get("activityType").toString(), "contentJson", row.get("contentJson").toString())),
           ignored -> new ArrayList<>()).add(entry.getKey());
     }

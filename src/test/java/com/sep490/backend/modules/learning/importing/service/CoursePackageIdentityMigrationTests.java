@@ -110,6 +110,55 @@ class CoursePackageIdentityMigrationTests {
         any(), any(), eq(OTHER), eq("old-key"));
   }
 
+  private static final String FOUNDATION = "Nen_tang_Bac_1_A1_Am_va_chu_tieng_Viet";
+
+  /** Syncs the foundation course when its stored "bánh mì" matching activity differs from the workbook. */
+  private ContentStore syncMatchingAfterEdit(java.util.function.UnaryOperator<String> storedContent) throws Exception {
+    var json = new ObjectMapper();
+    var db = mock(ContentStore.class);
+    var identities = mock(CoursePackageEntityMap.class);
+    var migration = new CoursePackageIdentityMigration(db, identities, json);
+    ReflectionTestUtils.setField(migration, "root", ROOT);
+    var workbook = Files.readAllBytes(ROOT.resolve(FOUNDATION).resolve(FOUNDATION + ".xlsx"));
+    var book = CoursePackageWorkbookRows.read(workbook, json);
+    Map<String,CoursePackageEntityMap.Entity> activities = new HashMap<>();
+    int edited = 0;
+    long id = 0;
+    for (var row : book.rows("ACTIVITIES")) {
+      id++;
+      String current = row.get("contentJson");
+      if ("MATCHING".equals(row.get("activityType")) && current.contains("\"banh mi\"")) {
+        edited++;
+        String stored = storedContent.apply(current);
+        assertNotEquals(current, stored);
+        activities.put("old-key", new CoursePackageEntityMap.Entity(id, null));
+        when(identities.entities(FOUNDATION, "LESSON"))
+            .thenReturn(Map.of(row.get("lessonKey"), new CoursePackageEntityMap.Entity(7L, null)));
+        when(db.rows(contains("FROM lesson_activities WHERE id=?"), eq(id))).thenReturn(List.of(Map.of(
+            "lessonId", 7L, "activityType", row.get("activityType"), "contentJson", stored)));
+      } else activities.put(book.activityKey(row), new CoursePackageEntityMap.Entity(id, null));
+    }
+    assertEquals(1, edited);
+    when(identities.entities(FOUNDATION, "ACTIVITY")).thenReturn(activities);
+    migration.apply(FOUNDATION, 42L, workbook);
+    return db;
+  }
+
+  // Trường hợp: Bản cũ ghi đáp án "bread or sandwich", file mới ghi "banh mi".
+  // Mong đợi: Dùng lại activity cũ để học viên không mất tiến độ.
+  @Test void correctedOptionLabelKeepsTheExistingActivity() throws Exception {
+    var db = syncMatchingAfterEdit(c -> c.replace("banh mi", "bread or sandwich"));
+    verify(db, times(1)).update(startsWith("UPDATE course_package_entities SET entity_key="),
+        any(), any(), eq(FOUNDATION), eq("old-key"));
+  }
+
+  // Trường hợp: Cặp đáp án đúng thay đổi, không chỉ chữ hiển thị.
+  // Mong đợi: Không ánh xạ lại vì đây là bài tập khác.
+  @Test void changedCorrectAnswerIsNotRelinked() throws Exception {
+    var db = syncMatchingAfterEdit(c -> c.replace("\"l1\":\"r1\"", "\"l1\":\"r2\""));
+    verify(db, never()).update(anyString(), any(), any(), any(), any());
+  }
+
   // Trường hợp: Nội dung cũ khác từ tiếng Việt thay vì chỉ khác pronunciation.
   // Mong đợi: Không ánh xạ lại activity có nội dung không tương ứng.
   @Test void otherContentChangesAreNotRelinked() throws Exception {
