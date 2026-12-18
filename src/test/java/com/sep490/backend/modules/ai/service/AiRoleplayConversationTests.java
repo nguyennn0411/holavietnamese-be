@@ -422,4 +422,32 @@ class AiRoleplayConversationTests {
                 .doesNotContain("29-B1")
                 .contains("xxxxxxxxx1234");
     }
+
+    @Test
+    void leakedPlanningNotesAreNeverShownAndTheModelIsAskedOnceMore() {
+        AiScenario scenario = AiScenario.builder()
+                .id("goi-mon-pho-ha-noi").title("Gọi món phở").aiRoleName("Cô Mai (Chủ quán Phở)")
+                .aiRoleTone("luôn xưng \"cô\" – gọi \"cháu\"")
+                .build();
+        AiSession session = AiSession.builder().id("s-leak").user(learner).mode("roleplay").scenario(scenario).status("ACTIVE").build();
+        when(sessionRepository.findByIdAndUserId("s-leak", 9L)).thenReturn(Optional.of(session));
+        when(messageRepository.findBySessionIdOrderByCreatedAtAsc("s-leak")).thenReturn(List.of());
+        when(aiTutorService.isEnglishMessage(anyString())).thenReturn(false);
+        String leaked = """
+                Xác nhận: Khách gọi 1 phở bò tái ít hành, thêm đĩa quẩy giòn và cốc sữa đậu.
+                Vai: Cô Mai (chủ quán phở).
+                Yêu cầu:
+                - Xưng hô: cô - cháu.
+                - Nhắc khách đợi một lát.Sữa đậu mát lạnh với đĩa quẩy giòn đây cháu nhé!""";
+        when(aiProviderService.generateMultiTurn(anyString(), anyList(), anyString()))
+                .thenReturn(new GeminiApiClient.GeminiResponse(leaked, 90, 60, 900L, true))
+                .thenReturn(new GeminiApiClient.GeminiResponse("Sữa đậu với quẩy giòn đây cháu nhé!", 90, 20, 900L, true));
+
+        AiMessageResponse reply = service.sendRoleplayMessage(
+                "s-leak", AiMessageSendRequest.builder().text("Cô cho cháu thêm cốc sữa đậu và đĩa quẩy giòn ạ").build());
+
+        assertThat(reply.getText()).isEqualTo("Sữa đậu với quẩy giòn đây cháu nhé!");
+        verify(aiProviderService, org.mockito.Mockito.times(2)).generateMultiTurn(anyString(), anyList(), anyString());
+        assertThat(AiRoleplayService.looksLikeRoleplayNotes("Ừ, cháu ngồi đi. Thế cháu ăn tái hay chín nào?")).isFalse();
+    }
 }

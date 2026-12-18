@@ -194,8 +194,16 @@ public class AiRoleplayService {
         int tokensOut = 120;
         int latency = 250;
 
-        if (geminiRes != null && geminiRes.text() != null && !geminiRes.text().isBlank()) {
-            ParsedRoleplayTurn parsed = parseAndSanitizeRoleplayTurn(geminiRes.text(), pronounProfile, personaName, isEnglish);
+        ParsedRoleplayTurn parsed = geminiRes == null ? null
+                : parseAndSanitizeRoleplayTurn(geminiRes.text(), pronounProfile, personaName, isEnglish);
+        if (geminiRes != null && parsed == null) {
+            // AI có trả lời nhưng chỉ là ghi chú/dàn ý (hoặc rỗng): hỏi lại một lần trước khi dùng câu soạn sẵn.
+            log.warn("Roleplay reply for session {} was not usable dialogue; asking the model once more", sessionId);
+            geminiRes = aiProviderService.generateMultiTurn(systemPrompt, multiTurnContents, activeModel);
+            parsed = geminiRes == null ? null
+                    : parseAndSanitizeRoleplayTurn(geminiRes.text(), pronounProfile, personaName, isEnglish);
+        }
+        if (geminiRes != null) {
             if (parsed != null && parsed.text() != null && !parsed.text().isBlank()) {
                 replyText = parsed.text();
                 translation = parsed.translation();
@@ -292,15 +300,26 @@ public class AiRoleplayService {
                 break;
             }
         }
+        // Mục tiêu nhiều phần thường được làm qua nhiều lượt (hỏi giá rồi mới trả tiền), nên giám khảo cần các câu trước.
+        List<String> earlierLearnerLines = previousMessages.stream()
+                .filter(m -> "user".equalsIgnoreCase(m.getSender()) && m.getText() != null && !m.getText().isBlank())
+                .map(AiMessage::getText)
+                .toList();
+        String earlierLearnerText = earlierLearnerLines.isEmpty() ? "(chưa có)"
+                : earlierLearnerLines.subList(Math.max(0, earlierLearnerLines.size() - 8), earlierLearnerLines.size()).stream()
+                        .map(line -> "- " + line)
+                        .collect(Collectors.joining("\n"));
         String objectiveLines = remaining.stream()
                 .map(o -> "- " + o.getKey() + ": " + o.getValue())
                 .collect(Collectors.joining("\n"));
         String systemPrompt = """
                 Bạn là giám khảo chấm tiến độ của một bài roleplay học tiếng Việt. Hãy chấm CHẶT và công bằng.
-                Nhiệm vụ: xác định câu nói MỚI NHẤT của học viên đã thực hiện TRỌN VẸN mục tiêu nào trong danh sách.
+                Nhiệm vụ: xác định SAU câu nói MỚI NHẤT, học viên đã hoàn thành TRỌN VẸN mục tiêu nào trong danh sách
+                (tính cả những phần học viên đã làm ở CÁC CÂU TRƯỚC CỦA HỌC VIÊN).
                 - Chấm theo Ý NGHĨA và Ý ĐỊNH, không cần đúng từng từ (ví dụ "Bao nhiêu tiền vậy chị?" là đã hỏi giá).
                 - Mục tiêu có nhiều phần (ví dụ "cảm ơn ... trước khi xin phép ra về", "tặng quà và giải thích ý nghĩa")
-                  thì câu của học viên phải làm ĐỦ mọi phần; làm một phần là CHƯA đạt.
+                  thì học viên phải làm ĐỦ mọi phần, ở câu mới nhất hoặc ở các câu trước; còn thiếu phần nào là CHƯA đạt.
+                - Mục tiêu chỉ được tính ĐẠT ở lượt này khi câu MỚI NHẤT làm ít nhất một phần của nó.
                 - Trùng vài từ nhưng khác hành động là KHÔNG đạt: "xin phép vào" khác "xin phép ra về";
                   "chào khi gặp" khác "chào tạm biệt"; hỏi về món ăn khác mời ăn.
                 - Mục tiêu yêu cầu kính ngữ hoặc cách xưng hô (ví dụ "Dạ ... ạ", "con/cháu - bác") thì câu phải có kính ngữ đó;
@@ -308,13 +327,16 @@ public class AiRoleplayService {
                   Câu trích trong mục tiêu chỉ là MẪU: biến thể tương đương vẫn đạt nếu đủ ý và đủ kính ngữ
                   (ví dụ "Dạ cháu chào bác ạ" đạt mục tiêu "Dạ con chào hai bác ạ").
                 - Chấp nhận câu tiếng Việt hoặc tiếng Anh, chấp nhận lỗi chính tả/thiếu dấu nhỏ.
-                - Chỉ tính khi học viên thực sự làm việc đó trong câu này; không tính vì nhân vật AI làm,
+                - Chỉ tính phần học viên thực sự đã nói/làm (ở câu mới nhất hoặc các câu trước của học viên); không tính vì nhân vật AI làm,
                   vì học viên chỉ nhắc đến, hay vì việc đó sắp xảy ra.
                 - Nếu phân vân, KHÔNG tính.
+                - Hỏi hoặc xin làm một việc là ĐÃ làm việc đó, không cần nhân vật AI đồng ý hay trả lời:
+                  hỏi bàn còn trống không / xin ngồi một chỗ là ĐẠT "xác nhận chỗ ngồi"; hỏi "hết bao nhiêu tiền" là ĐẠT "hỏi giá".
                 CÁCH CHẤM: với TỪNG mục tiêu, tách nó thành các hành động bắt buộc (nối bởi "và", "kèm", "trước khi", dấu phẩy...).
-                Ví dụ "Hỏi giá và thanh toán" gồm 2 phần: "hỏi giá" và "thanh toán / trả tiền". Hỏi "hết bao nhiêu tiền" mới là hỏi giá, CHƯA thanh toán.
+                Ví dụ "Hỏi giá và thanh toán" gồm 2 phần: "hỏi giá" và "thanh toán / trả tiền". Hỏi "hết bao nhiêu tiền" mới là hỏi giá, CHƯA thanh toán;
+                nếu câu trước học viên đã hỏi giá và câu mới nhất trả tiền kèm cảm ơn thì mục tiêu "Hỏi giá tiền và cảm ơn thanh toán" ĐẠT.
                 Ví dụ "Gọi món phở bò kèm yêu cầu khẩu vị": "Cho cháu bát phở bò" mới gọi món, CHƯA có yêu cầu khẩu vị (ít hành, không cay...).
-                Rồi xét câu MỚI NHẤT của học viên có làm phần đó không (done true/false).
+                Rồi xét học viên đã làm phần đó chưa, ở câu mới nhất hoặc các câu trước (done true/false).
                 GỢI Ý: viết thêm 2 câu mẫu ngắn, tự nhiên mà học viên có thể nói ở lượt tiếp theo để hoàn thành TRỌN VẸN
                 (đủ mọi phần) mục tiêu ĐẦU TIÊN trong danh sách vẫn chưa đạt sau câu này. Câu mẫu đúng vai học viên,
                 dùng cách xưng hô khớp với câu của nhân vật AI (ví dụ nhân vật gọi "cháu" thì học viên xưng "cháu"),
@@ -327,6 +349,7 @@ public class AiRoleplayService {
         String userPrompt = "KỊCH BẢN: " + (scenario != null && scenario.getTitle() != null ? scenario.getTitle() : "")
                 + "\nVAI HỌC VIÊN: " + (scenario != null && scenario.getLearnerRoleTitle() != null ? scenario.getLearnerRoleTitle() : "")
                 + "\nMỤC TIÊU CHƯA ĐẠT:\n" + objectiveLines
+                + "\nCÁC CÂU TRƯỚC CỦA HỌC VIÊN:\n" + earlierLearnerText
                 + "\nCÂU TRƯỚC ĐÓ CỦA NHÂN VẬT AI: " + (lastAiLine != null ? lastAiLine : "")
                 + "\nCÂU MỚI NHẤT CỦA HỌC VIÊN: " + userText;
         Set<String> remainingIds = remaining.stream().map(Map.Entry::getKey).collect(Collectors.toSet());
@@ -1013,11 +1036,20 @@ public class AiRoleplayService {
             }
         }
 
-        if (aiTutorService.isLeakedThinkingProcess(text)) {
+        if (aiTutorService.isLeakedThinkingProcess(text) || looksLikeRoleplayNotes(text)) {
             return null;
         }
         String sanitized = sanitizeVietnameseRoleplaySpeech(text, profile, personaName, isEnglish);
         return sanitized.isBlank() ? null : new ParsedRoleplayTurn(sanitized, translation, explanation);
+    }
+
+    /** Dòng ghi chú kiểu "Vai: ...", "Yêu cầu:", "- Xưng hô: ..." mà model đôi khi viết ra thay vì lời thoại. */
+    private static final java.util.regex.Pattern ROLEPLAY_NOTES = java.util.regex.Pattern.compile(
+            "(?imu)^\\s*[-*•]?\\s*(vai|vai diễn|yêu cầu|xác nhận|xưng hô|bối cảnh|phân tích|kế hoạch|nhân vật|ghi chú|lưu ý|mục tiêu|ý định|học viên|người học|role|context|plan|notes?)\\s*:");
+
+    /** Lời thoại nhập vai chỉ là 1-3 câu nói; có dòng ghi chú như trên là model đã lộ phần soạn ý. */
+    static boolean looksLikeRoleplayNotes(String text) {
+        return text != null && ROLEPLAY_NOTES.matcher(text).find();
     }
 
     String sanitizeVietnameseRoleplaySpeech(
