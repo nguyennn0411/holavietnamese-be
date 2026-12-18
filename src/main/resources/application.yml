@@ -157,6 +157,8 @@ app:
     gemini-fallback-models: ${AI_GEMINI_FALLBACK_MODELS:gemini-3.5-flash-lite}
     openai-api-key: ${OPENAI_API_KEY:}
     openai-base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    # When set, every AI call uses this model instead of the one saved in ai_settings (nothing is written to the DB).
+    force-model: ${AI_FORCE_MODEL:}
     default-model: ${AI_DEFAULT_MODEL:openrouter/free}
 
 logging:

@@ -34,7 +34,15 @@ public class OpenAiApiClient {
 
     private static final String CLOUDFLARE_SIN_EDGE_IP = "104.26.0.1";
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createRestTemplate();
+
+    /** Trước đây không đặt thời gian chờ, nên một model bị treo có thể giữ request mãi. */
+    private static RestTemplate createRestTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(10_000);
+        factory.setReadTimeout(50_000);
+        return new RestTemplate(factory);
+    }
     private final RestTemplate edgeFallbackRestTemplate = createEdgeRestTemplate(CLOUDFLARE_SIN_EDGE_IP);
     private final ObjectMapper objectMapper;
     private final String configuredApiKey;
@@ -176,7 +184,7 @@ public class OpenAiApiClient {
             request.put("temperature", 0.4);
             request.put("max_tokens", 4096);
             if (getEffectiveBaseUrl(apiKey).contains("openrouter.ai")) {
-                request.put("reasoning", Map.of("effort", "medium", "exclude", true));
+                request.put("reasoning", Map.of("effort", "low", "exclude", true));
             }
 
             ResponseEntity<String> response = exchange(apiKey, request);

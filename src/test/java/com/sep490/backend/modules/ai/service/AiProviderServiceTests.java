@@ -41,6 +41,7 @@ class AiProviderServiceTests {
         assertThat(providerService.isOpenAiModel("openrouter/free")).isTrue();
         assertThat(providerService.isOpenAiModel("anthropic/claude-3-opus")).isTrue();
         assertThat(providerService.isOpenAiModel("meta-llama/llama-3-70b")).isTrue();
+        assertThat(providerService.isOpenAiModel("meta/muse-ember-1.1:free")).isTrue();
 
         // Gemini models or unsupported/null
         assertThat(providerService.isOpenAiModel("gemini-2.0-flash")).isFalse();
@@ -77,6 +78,18 @@ class AiProviderServiceTests {
         assertThat(result.text()).isEqualTo("Gemini Answer");
         verify(geminiApiClient).generateMultiTurn("System prompt", contents, "gemini-2.0-flash");
         verifyNoInteractions(openAiApiClient);
+    }
+
+    @Test
+    void forcedModelReplacesTheSavedModelForEveryCall() {
+        org.springframework.test.util.ReflectionTestUtils.setField(providerService, "forcedModel", "meta/muse-ember-1.1:free");
+        var answer = new GeminiApiClient.GeminiResponse("OpenRouter Answer", 10, 20, 900L, true);
+        when(openAiApiClient.generateMultiTurn(anyString(), anyList(), eq("meta/muse-ember-1.1:free"))).thenReturn(answer);
+
+        var result = providerService.generateContent("System prompt", "Xin chào", "gemini-3.5-flash");
+
+        assertThat(result).isEqualTo(answer);
+        verifyNoInteractions(geminiApiClient);
     }
 
     @Test
