@@ -16,3 +16,4 @@ course-package-media-cache/
 outputs/
 .vercel
 .env.local
+logs/
