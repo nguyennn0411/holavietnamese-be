@@ -9,9 +9,15 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử xác thực dữ liệu workbook nhập khóa học.
+ * Loại kiểm thử: Unit Test; bao gồm khóa học hợp lệ, mã trùng và quan hệ bài học, bài tập.
+ */
 class CourseImportValidatorTests {
   private final CourseImportValidator validator = new CourseImportValidator();
 
+  // Trường hợp: Workbook chỉ có một dòng khóa học với các trường bắt buộc hợp lệ.
+  // Mong đợi: Không có lỗi xác thực.
   @Test
   void acceptsMinimalValidCourseWorkbook() {
     var command = command(Map.of(ImportSheet.COURSE, List.of(row(ImportSheet.COURSE, 2, Map.of(
@@ -22,6 +28,8 @@ class CourseImportValidatorTests {
     assertThat(validator.validate(command)).isEmpty();
   }
 
+  // Trường hợp: Hai dòng khóa học có mã trùng nhau khi bỏ qua chữ hoa, chữ thường.
+  // Mong đợi: Báo lỗi số lượng khóa học và khóa trùng.
   @Test
   void reportsDuplicateCourseAndCaseInsensitiveDuplicateCode() {
     var first = row(ImportSheet.COURSE, 2, courseValues("VI-A1"));
@@ -34,6 +42,8 @@ class CourseImportValidatorTests {
         .anyMatch(message -> message.toString().contains("Duplicate key"));
   }
 
+  // Trường hợp: Bài học tham chiếu module thiếu, số phút thập phân, thứ tự âm và trạng thái REVIEW.
+  // Mong đợi: Báo lỗi đúng bốn cột tương ứng.
   @Test
   void reportsOrphanLessonInvalidNumberAndUnsupportedStatus() {
     var lesson = row(ImportSheet.LESSONS, 2, Map.of(
@@ -48,6 +58,8 @@ class CourseImportValidatorTests {
         .contains("unit_code", "estimated_minutes", "sort_order", "status");
   }
 
+  // Trường hợp: Bài tập nhiều lựa chọn thiếu danh sách phương án.
+  // Mong đợi: Báo lỗi yêu cầu có các phương án lựa chọn.
   @Test
   void choiceExerciseRequiresOptionsAndCorrectOption() {
     var unit = row(ImportSheet.UNITS, 2, Map.of(

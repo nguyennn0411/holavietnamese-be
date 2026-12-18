@@ -23,6 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+/**
+ * Kiểm thử XP, chuỗi học và cài đặt tiến độ học viên.
+ * Loại kiểm thử: Unit Test với repository/dịch vụ huy hiệu giả lập.
+ * Bao gồm quy tắc thưởng, giới hạn ngày, mục tiêu học và tùy chọn email theo vai trò.
+ */
 class UserProgressServiceTests {
   private UserRepository users;
   private XpTransactionRepository transactions;
@@ -52,6 +57,8 @@ class UserProgressServiceTests {
     SecurityContextHolder.clearContext();
   }
 
+  // Trường hợp: Quy tắc thưởng LESSON_COMPLETED bị tắt.
+  // Mong đợi: Không cộng XP, không ghi giao dịch hoặc kiểm tra huy hiệu.
   @Test
   void disabledXpRuleAwardsNothing() {
     XpRule rule = rule(false, 20, 100);
@@ -64,6 +71,8 @@ class UserProgressServiceTests {
     verifyNoInteractions(transactions, users, achievements);
   }
 
+  // Trường hợp: Thưởng một lần cho sự kiện VOCAB_LEARNED đã có giao dịch cùng mô tả.
+  // Mong đợi: Trả 0 XP, không cộng hoặc lưu lại.
   @Test
   void onceOnlyAwardSkipsAnAlreadyRewardedEvent() {
     when(transactions.existsByUser_IdAndEventTypeAndDescription(3L, "VOCAB_LEARNED", "Lưu từ vựng: xin chào"))
@@ -77,6 +86,8 @@ class UserProgressServiceTests {
     verify(transactions, never()).save(any());
   }
 
+  // Trường hợp: Thưởng 10 XP nhưng quy tắc chỉ còn 5 XP trong hạn mức 25/ngày.
+  // Mong đợi: Chỉ cộng/lưu 5 XP, bắt đầu chuỗi 1 ngày và kiểm tra huy hiệu.
   @Test
   void dailyCapClampsRewardAndStartsStreak() {
     XpRule rule = rule(true, 20, 25);
@@ -95,6 +106,8 @@ class UserProgressServiceTests {
     verify(achievements).checkAndAwardBadges(user, "STREAK_DAYS", 1);
   }
 
+  // Trường hợp: Học viên có 175 XP, xong 4 bài, học 12 từ và vượt mục tiêu 5 phút.
+  // Mong đợi: Cấp 2, số bài/từ đúng và tiến độ mục tiêu chặn ở 100%.
   @Test
   void progressResponseUsesDefaultsAndCapsDailyGoalAtOneHundredPercent() {
     User user = user();
@@ -115,6 +128,9 @@ class UserProgressServiceTests {
     assertThat(result.getIsDailyGoalCompleted()).isTrue();
   }
 
+  // Trường hợp: LEARNER đổi nhiều tùy chọn email và cố bật email duyệt nội dung.
+  // Mong đợi: Lưu tùy chọn học tập, nhưng quyền email biên tập vẫn false;
+  // email bảo mật luôn bật.
   @Test
   void updateUserSettingsPersistsEmailPreferencesAndProtectsEditorialForLearners() {
     User learner = user();
@@ -149,6 +165,9 @@ class UserProgressServiceTests {
     assertThat(response.getSecurityEmailEnabled()).isTrue();
   }
 
+  // Trường hợp: ADMIN chỉ đổi mục tiêu ngày và bật email duyệt nội dung.
+  // Mong đợi: Giữ các tùy chọn email khác, cho bật email biên tập
+  // và giữ email bảo mật hoạt động.
   @Test
   void updateUserSettingsPreservesExistingEmailPreferencesOnPartialGoalUpdateAndAllowsAdminEditorial() {
     User admin = user();

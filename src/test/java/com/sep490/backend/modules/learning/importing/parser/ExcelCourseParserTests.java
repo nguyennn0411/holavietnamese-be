@@ -7,9 +7,15 @@ import java.io.ByteArrayOutputStream;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử đọc workbook Excel nhập khóa học.
+ * Loại kiểm thử: Unit Test; bao gồm định dạng file, sheet bắt buộc, giá trị ô và công thức.
+ */
 class ExcelCourseParserTests {
   private final ExcelCourseParser parser = new ExcelCourseParser();
 
+  // Trường hợp: File rỗng, sai phần mở rộng hoặc nội dung XLSX hỏng.
+  // Mong đợi: Mỗi trường hợp trả về lỗi phân tích file.
   @Test
   void rejectsEmptyWrongExtensionAndMalformedArchive() {
     assertThat(parser.parse(new byte[0], "course.xlsx").errors()).isNotEmpty();
@@ -18,6 +24,8 @@ class ExcelCourseParserTests {
         .extracting("column").contains("file");
   }
 
+  // Trường hợp: Workbook chỉ chứa sheet OTHER, thiếu toàn bộ sheet bắt buộc.
+  // Mong đợi: Báo lỗi cho từng sheet thiếu và cảnh báo sheet lạ.
   @Test
   void reportsEveryMissingRequiredSheet() throws Exception {
     byte[] bytes;
@@ -33,6 +41,8 @@ class ExcelCourseParserTests {
     assertThat(command.warnings()).extracting("sheet").contains("OTHER");
   }
 
+  // Trường hợp: Workbook đầy đủ có mã khóa học thừa khoảng trắng, số 12.5 và đuôi file viết hoa.
+  // Mong đợi: Đọc một dòng khóa học, chuẩn hóa mã và giữ giá trị số dạng chuỗi.
   @Test
   void parsesTrimmedTextAndNumericValuesFromCompleteWorkbook() throws Exception {
     byte[] bytes;
@@ -58,6 +68,8 @@ class ExcelCourseParserTests {
         .isEqualTo("12.5");
   }
 
+  // Trường hợp: Ô số giờ chứa công thức Excel.
+  // Mong đợi: Từ chối công thức và trả về lỗi thay vì tính toán.
   @Test
   void formulaCellsAreRejectedInsteadOfEvaluated() throws Exception {
     byte[] bytes;

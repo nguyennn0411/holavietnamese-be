@@ -14,7 +14,14 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử tổng hợp tiến độ bài học trong một khóa.
+ * Loại kiểm thử: Unit Test với repository/quyền truy cập giả lập.
+ * Bao gồm hoàn thành toàn bộ và bài chưa có bản ghi tiến độ.
+ */
 class LearningProgressServiceTests {
+  // Trường hợp: Hai bài đã xuất bản đều có tiến độ COMPLETED.
+  // Mong đợi: Tổng 2/2, 100%, enrollment tổng hợp thành COMPLETED.
   @Test
   void combinesLessonStatesAndMarksSummaryCompleted() {
     var access = mock(LearnerAccess.class);
@@ -38,6 +45,8 @@ class LearningProgressServiceTests {
         .containsExactly(LessonStatus.COMPLETED, LessonStatus.COMPLETED);
   }
 
+  // Trường hợp: Bài đã xuất bản chưa có lesson_progress và enrollment còn ACTIVE.
+  // Mong đợi: Tiến độ 0%, bài NOT_STARTED và trạng thái enrollment giữ ACTIVE.
   @Test
   void missingProgressDefaultsLessonToNotStartedAndKeepsEnrollmentStatus() {
     var access = mock(LearnerAccess.class);

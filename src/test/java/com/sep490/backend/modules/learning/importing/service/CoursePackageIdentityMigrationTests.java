@@ -12,10 +12,16 @@ import org.apache.commons.csv.CSVFormat;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+/**
+ * Kiểm thử đồng bộ danh tính activity từ manifest khi cập nhật gói khóa học.
+ * Loại kiểm thử: Unit Test; bao gồm giữ ID cũ, từ chối ánh xạ sai và sửa phát âm.
+ */
 class CoursePackageIdentityMigrationTests {
   private static final Path ROOT = Path.of("course-packages");
   private static final String NAME = "A1_2_Thoi_gian_cuoc_hen_va_gia_dinh";
 
+  // Trường hợp: Manifest bổ sung chỉ ra vị trí activity cũ và mới đã được xác thực.
+  // Mong đợi: Đổi khóa ánh xạ cho hơn 40 activity, giữ nguyên ID thực thể.
   @Test void supplementalManifestsRekeyVerifiedLegacyActivitiesAndPreserveIds() throws Exception {
     var db = mock(ContentStore.class);
     var identities = mock(CoursePackageEntityMap.class);
@@ -50,6 +56,8 @@ class CoursePackageIdentityMigrationTests {
     assertTrue(reused > 40);
   }
 
+  // Trường hợp: Activity cũ trong database khác loại hoặc tiêu đề so với manifest.
+  // Mong đợi: Ném IllegalStateException và không cập nhật ánh xạ.
   @Test void mismatchedLegacyActivityCannotBeSilentlyRemapped() throws Exception {
     var db = mock(ContentStore.class);
     var identities = mock(CoursePackageEntityMap.class);
@@ -94,12 +102,16 @@ class CoursePackageIdentityMigrationTests {
     return db;
   }
 
+  // Trường hợp: Nội dung cũ chỉ khác trường pronunciation đã được sửa.
+  // Mong đợi: Khóa activity được cập nhật để tái sử dụng bản ghi cũ.
   @Test void correctedPronunciationKeepsTheExistingActivity() throws Exception {
     var db = syncAfterEdit(c -> c.replaceFirst("\"pronunciation\"\\s*:\\s*\"[^\"]*\"", "\"pronunciation\":\"/old/\""));
     verify(db, times(1)).update(startsWith("UPDATE course_package_entities SET entity_key="),
         any(), any(), eq(OTHER), eq("old-key"));
   }
 
+  // Trường hợp: Nội dung cũ khác từ tiếng Việt thay vì chỉ khác pronunciation.
+  // Mong đợi: Không ánh xạ lại activity có nội dung không tương ứng.
   @Test void otherContentChangesAreNotRelinked() throws Exception {
     var db = syncAfterEdit(c -> c.replaceFirst("\"wordVi\"\\s*:\\s*\"[^\"]*\"", "\"wordVi\":\"khác\""));
     verify(db, never()).update(anyString(), any(), any(), any(), any());

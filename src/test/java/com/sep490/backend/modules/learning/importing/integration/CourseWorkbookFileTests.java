@@ -13,7 +13,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Opt-in smoke test for the authored workbook; all imported data is rolled back. */
+/**
+ * Kiểm thử workbook khóa học được chỉ định ngoài test bằng database kiểm thử riêng.
+ * Loại kiểm thử: Integration Test tùy chọn; bao gồm xem trước và nhập với rollback.
+ */
 @SpringBootTest
 @Transactional
 @EnabledIfSystemProperty(named = "course.workbook", matches = ".+")
@@ -22,6 +25,8 @@ class CourseWorkbookFileTests {
     @Autowired CourseImportService importer;
     @Autowired JdbcTemplate jdbc;
 
+    // Trường hợp: Workbook VFE được xác thực và nhập thử trên hola_vietnamese_test.
+    // Mong đợi: Thống kê đúng, có 25 bài nháp và dữ liệu nhập được rollback sau test.
     @Test void validatesAndImportsVietnameseForEveryoneWorkbook() throws Exception {
         try (var connection = jdbc.getDataSource().getConnection()) {
             assertThat(connection.getCatalog()).isEqualTo("hola_vietnamese_test");

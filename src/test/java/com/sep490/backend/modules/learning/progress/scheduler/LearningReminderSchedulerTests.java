@@ -21,12 +21,19 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Kiểm thử lịch nhắc học hằng ngày cho ghi danh ít hoạt động.
+ * Loại kiểm thử: Unit Test với ContentStore và cổng thông báo giả lập.
+ * Bao gồm khóa chống gửi trùng, tên khóa và đường dẫn học tiếp.
+ */
 @ExtendWith(MockitoExtension.class)
 class LearningReminderSchedulerTests {
 
     @Mock ContentStore db;
     @Mock NotificationPort notifications;
 
+    // Trường hợp: Học viên ID 7 có khóa ID 12 cần nhắc vào ngày 03/11/2026.
+    // Mong đợi: Gọi sendOnce với khóa theo ngày, link /learn/12 và tên khóa trong tin.
     @Test
     void createsOneDailyReminderForAnInactiveEnrollment() {
         NotificationProperties properties = new NotificationProperties();

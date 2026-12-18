@@ -11,8 +11,14 @@ import com.sep490.backend.modules.explore.service.RegionalVocabularyService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Unit tests for learner-facing Explore controller delegation. */
+/**
+ * Kiểm thử controller Explore phục vụ học viên với dịch vụ giả lập.
+ * Loại kiểm thử: Unit Test. Bao gồm tra cứu điểm đến, so sánh từ vùng miền,
+ * nội dung công khai/quản trị và các chiều liên kết học tập.
+ */
 class ExploreControllersTests {
+    // Trường hợp: Tìm điểm đến “Hà” miền Bắc và xem chi tiết ID 2.
+    // Mong đợi: Gọi đúng phương thức tìm mục đã xuất bản và xem chi tiết.
     @Test
     void destinationControllerDelegatesPublicSearchAndDetail() {
         var service = mock(DestinationService.class);
@@ -25,6 +31,8 @@ class ExploreControllersTests {
         verify(service).findPublishedById(2L);
     }
 
+    // Trường hợp: Liệt kê, phân trang số 2 và xem so sánh từ vùng miền ID 4.
+    // Mong đợi: Dịch vụ nhận đúng từ khóa, vùng và kích thước trang công khai.
     @Test
     void regionalControllerDelegatesComparisonQueries() {
         var service = mock(RegionalVocabularyService.class);
@@ -44,6 +52,8 @@ class ExploreControllersTests {
         verify(service).comparison(4L);
     }
 
+    // Trường hợp: Xem nội dung điểm đến ở chế độ công khai/quản trị rồi lưu liên kết.
+    // Mong đợi: Dịch vụ nhận cờ false/true đúng chế độ cùng trang và yêu cầu lưu.
     @Test
     void destinationContentControllerSeparatesPublicAndManagementViews() {
         var service = mock(DestinationExploreService.class);
@@ -59,6 +69,8 @@ class ExploreControllersTests {
         verify(service).save(3L, request);
     }
 
+    // Trường hợp: Đọc liên kết bài học, điểm đến, văn hóa và từ vựng theo cả hai chiều.
+    // Mong đợi: Mỗi endpoint chuyển đúng ID và gọi đúng truy vấn ngữ cảnh học tập.
     @Test
     void learningContextControllerDelegatesBothDirectionsOfEveryLearningLink() {
         var service = mock(LearnerLearningContextService.class);

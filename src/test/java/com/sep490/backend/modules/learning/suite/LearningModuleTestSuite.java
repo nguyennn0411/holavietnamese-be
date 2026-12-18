@@ -1,4 +1,4 @@
-package com.sep490.backend.suite;
+package com.sep490.backend.modules.learning.suite;
 
 import org.junit.platform.suite.api.IncludeClassNamePatterns;
 import org.junit.platform.suite.api.SelectPackages;

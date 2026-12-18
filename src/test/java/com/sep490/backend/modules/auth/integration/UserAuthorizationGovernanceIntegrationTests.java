@@ -24,9 +24,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Authorization boundary tests for the one-role account model. The ADMIN
- * fixture is inserted as a persisted record here (not created through an API),
- * mirroring production provisioning.
+ * Kiểm thử ranh giới phân quyền của mô hình mỗi tài khoản một vai trò.
+ * Loại kiểm thử: Integration Test qua API và database.
+ * Bao gồm đăng ký, đổi vai trò, chặn nâng quyền và hiệu lực của token cũ.
+ * Tài khoản ADMIN được tạo trực tiếp trong fixture như cách cấp tài khoản hệ thống.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -51,6 +52,8 @@ class UserAuthorizationGovernanceIntegrationTests {
         learnerToken = obtainToken(learnerUser.getUsername(), "LearnerPass123");
     }
 
+    // Trường hợp: Người dùng đăng ký công khai không yêu cầu vai trò.
+    // Mong đợi: API và database đều ghi LEARNER, response không có mảng roles.
     @Test
     void publicRegistrationAlwaysCreatesLearnerAndNeverReturnsRolesArray() throws Exception {
         String username = unique("registration");
@@ -68,6 +71,8 @@ class UserAuthorizationGovernanceIntegrationTests {
         assertThat(created.getRole()).isEqualTo("LEARNER");
     }
 
+    // Trường hợp: Chèn role ADMIN vào đăng ký hoặc CONTENT_CREATOR vào cập nhật hồ sơ.
+    // Mong đợi: Cả hai API trả 400, không tạo/nâng quyền tài khoản.
     @Test
     void registrationAndProfilePayloadsCannotSmuggleRole() throws Exception {
         String username = unique("blocked-registration");
@@ -89,6 +94,8 @@ class UserAuthorizationGovernanceIntegrationTests {
         assertThat(userRepository.findById(learnerUser.getId()).orElseThrow().getRole()).isEqualTo("LEARNER");
     }
 
+    // Trường hợp: Học viên gọi API quản trị để đổi vai trò chính mình.
+    // Mong đợi: HTTP 403 và vai trò trong database vẫn LEARNER.
     @Test
     void nonAdminCannotChangeOwnOrAnotherUsersRole() throws Exception {
         mvc.perform(put("/api/admin/users/" + learnerUser.getId() + "/role")
@@ -99,6 +106,8 @@ class UserAuthorizationGovernanceIntegrationTests {
         assertThat(userRepository.findById(learnerUser.getId()).orElseThrow().getRole()).isEqualTo("LEARNER");
     }
 
+    // Trường hợp: Admin đổi tài khoản khác từ LEARNER sang CONTENT_CREATOR rồi đổi lại.
+    // Mong đợi: Cả hai trả 200, database cập nhật đúng và response không có mảng roles.
     @Test
     void adminCanOnlySwitchAnotherAccountBetweenLearnerAndContent() throws Exception {
         mvc.perform(put("/api/admin/users/" + learnerUser.getId() + "/role")
@@ -119,6 +128,8 @@ class UserAuthorizationGovernanceIntegrationTests {
         assertThat(userRepository.findById(learnerUser.getId()).orElseThrow().getRole()).isEqualTo("LEARNER");
     }
 
+    // Trường hợp: Admin thử gán ADMIN, sửa tài khoản admin, gửi nhiều role hoặc role lạ.
+    // Mong đợi: Mọi yêu cầu trả 400; vai trò học viên/admin trong database giữ nguyên.
     @Test
     void apiRejectsAdminTargetAdminAssignmentManyRolesAndInvalidRole() throws Exception {
         String url = "/api/admin/users/" + learnerUser.getId() + "/role";
@@ -144,6 +155,8 @@ class UserAuthorizationGovernanceIntegrationTests {
         assertThat(userRepository.findById(adminUser.getId()).orElseThrow().getRole()).isEqualTo("ADMIN");
     }
 
+    // Trường hợp: Học viên đăng nhập, admin đổi vai trò, sau đó dùng token cũ và đăng nhập lại.
+    // Mong đợi: Token cũ bị từ chối 401; token mới nhận CONTENT_CREATOR.
     @Test
     void loginAndPriorTokenFollowCurrentSingleRole() throws Exception {
         mvc.perform(post("/api/auth/token")

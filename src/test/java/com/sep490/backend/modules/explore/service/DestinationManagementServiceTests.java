@@ -20,7 +20,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Unit tests for destination normalization, duplicate checks and review workflow. */
+/**
+ * Kiểm thử dịch vụ quản lý điểm đến với repository giả lập.
+ * Loại kiểm thử: Unit Test. Bao gồm chuẩn hóa slug, chống trùng,
+ * quy trình duyệt và bảo toàn metadata cũ.
+ */
 class DestinationManagementServiceTests {
     private DestinationRepository repository;
     private DestinationManagementService service;
@@ -42,6 +46,8 @@ class DestinationManagementServiceTests {
                         });
     }
 
+    // Trường hợp: Tạo điểm đến có slug viết hoa/khoảng trắng và trường tùy chọn rỗng.
+    // Mong đợi: Chuẩn hóa ha-noi, trim nội dung và lưu trạng thái DRAFT.
     @Test
     void createNormalizesSlugTrimsFieldsAndDefaultsToDraft() {
         var response = service.create(request("  HA-NOI  ", null));
@@ -55,6 +61,8 @@ class DestinationManagementServiceTests {
         assertThat(saved.getValue().getDescriptionVi()).isEqualTo("Thủ đô");
     }
 
+    // Trường hợp: Tạo hoặc sửa điểm đến bằng slug đã có sau chuẩn hóa.
+    // Mong đợi: Cả hai thao tác báo CONFLICT.
     @Test
     void createAndUpdateRejectDuplicateSlug() {
         when(repository.existsBySlug("ha-noi")).thenReturn(true);
@@ -65,6 +73,8 @@ class DestinationManagementServiceTests {
         assertKind(() -> service.update(1L, request("ha-noi", null)), LearningException.Kind.CONFLICT);
     }
 
+    // Trường hợp: Tạo nháp với PUBLISHED, sửa bản PUBLISHED hoặc đặt PUBLISHED khi sửa nháp.
+    // Mong đợi: Báo INVALID/CONFLICT, không bỏ qua quy trình duyệt.
     @Test
     void draftEndpointsRejectStatusBypass() {
         assertKind(
@@ -83,6 +93,8 @@ class DestinationManagementServiceTests {
                 LearningException.Kind.INVALID);
     }
 
+    // Trường hợp: Gửi duyệt, phê duyệt và lưu trữ điểm đến theo trạng thái hợp lệ.
+    // Mong đợi: Chuyển PENDING_REVIEW, PUBLISHED, ARCHIVED; có thời điểm xuất bản/lưu trữ.
     @Test
     void workflowTransitionsRecordPublicationAndArchiveTimes() {
         when(repository.findById(1L)).thenReturn(Optional.of(destination(1L, DestinationStatus.DRAFT)));
@@ -101,6 +113,8 @@ class DestinationManagementServiceTests {
         assertThat(archived.archivedAt()).isNotNull();
     }
 
+    // Trường hợp: Từ chối bản chờ duyệt, khôi phục bản lưu trữ và sửa bản xuất bản.
+    // Mong đợi: Cả ba kết quả trở về DRAFT.
     @Test
     void rejectRestoreAndReviseReturnContentToDraft() {
         when(repository.findById(1L))
@@ -116,6 +130,8 @@ class DestinationManagementServiceTests {
         assertThat(service.revise(3L).status()).isEqualTo(DestinationStatus.DRAFT);
     }
 
+    // Trường hợp: Lưu trữ mục chờ duyệt, lưu trữ lại mục đã lưu, hoặc thao tác sai với nháp.
+    // Mong đợi: Chuyển trạng thái sai báo CONFLICT; lưu trữ lại trả ARCHIVED mà không ghi mới.
     @Test
     void invalidTransitionsAndRepeatedArchiveDoNotWriteUnexpectedly() {
         when(repository.findById(1L))
@@ -135,6 +151,8 @@ class DestinationManagementServiceTests {
                 LearningException.Kind.CONFLICT);
     }
 
+    // Trường hợp: Điểm đến không có CEFR/topic được gửi duyệt và phê duyệt.
+    // Mong đợi: Hai bước thành công, các trường metadata tiếp tục null.
     @Test
     void workflowAllowsDestinationsWithoutCefrOrTopicOnSubmitAndApprove() {
         var noMetadataDraft = destination(10L, DestinationStatus.DRAFT);
@@ -156,6 +174,8 @@ class DestinationManagementServiceTests {
         assertThat(published.topic()).isNull();
     }
 
+    // Trường hợp: Cập nhật bản nháp cũ khi không truyền CEFR/topic, rồi truyền chuỗi rỗng.
+    // Mong đợi: Lần đầu giữ B1/CULTURE; lần sau xóa hai giá trị về null.
     @Test
     void updatePreservesLegacyMetadataWhenOmittedAndClearsOnlyWhenBlank() {
         var existing = destination(20L, DestinationStatus.DRAFT);

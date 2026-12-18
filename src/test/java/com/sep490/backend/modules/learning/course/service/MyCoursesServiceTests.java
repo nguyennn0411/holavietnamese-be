@@ -14,7 +14,15 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử danh sách khóa học đã ghi danh của học viên.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm lọc ghi danh hủy/bỏ và tính tỷ lệ hoàn thành bài học.
+ */
 class MyCoursesServiceTests {
+  // Trường hợp: Học viên có khóa IN_PROGRESS xong 2/3 bài,
+  // một khóa CANCELLED và một khóa DROPPED.
+  // Mong đợi: Chỉ trả khóa đang học với tiến độ làm tròn 67%; không đọc hai khóa bị loại.
   @Test
   void excludesCancelledAndDroppedEnrollmentsAndCalculatesProgress() {
     var enrollments = mock(EnrollmentRepository.class);

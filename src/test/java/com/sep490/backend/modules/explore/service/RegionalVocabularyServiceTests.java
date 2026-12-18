@@ -22,7 +22,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
-/** Unit tests for public regional comparison and destination filtering. */
+/**
+ * Kiểm thử tra cứu công khai biến thể từ vựng theo vùng miền và điểm đến.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm so sánh các biến thể, trường hợp thiếu dữ liệu và phân trang.
+ */
 class RegionalVocabularyServiceTests {
     private RegionalVocabularyRepository repository;
     private RegionalVocabularyService service;
@@ -33,6 +37,8 @@ class RegionalVocabularyServiceTests {
         service = new RegionalVocabularyService(repository);
     }
 
+    // Trường hợp: Tìm biến thể miền Nam “Thơm” của từ gốc “quả dứa”.
+    // Mong đợi: Chỉ chọn từ gốc khớp rồi trả cả biến thể Nam và Bắc của từ đó.
     @Test
     void comparisonsSelectMatchingMastersThenIncludeAllTheirPublishedVariants() {
         var masterOne = master(1L, "quả dứa");
@@ -57,6 +63,8 @@ class RegionalVocabularyServiceTests {
                         });
     }
 
+    // Trường hợp: Xem so sánh từ gốc ID 1 có biến thể và ID 99 không tồn tại.
+    // Mong đợi: Trả biến thể đã xuất bản; ID thiếu báo NOT_FOUND.
     @Test
     void comparisonReturnsAllVariantsOrNotFound() {
         var master = master(1L, "quả dứa");
@@ -71,6 +79,8 @@ class RegionalVocabularyServiceTests {
                         error -> assertThat(error.kind()).isEqualTo(LearningException.Kind.NOT_FOUND));
     }
 
+    // Trường hợp: Danh sách ID rỗng hoặc vùng miền null khi lọc theo điểm đến.
+    // Mong đợi: Trả rỗng mà không truy vấn repository; đầu vào hợp lệ trả từ ID 2.
     @Test
     void forDestinationShortCircuitsEmptyIdsAndNullRegion() {
         assertThat(service.forDestination(List.of(), VietnamRegion.SOUTH)).isEmpty();
@@ -87,6 +97,8 @@ class RegionalVocabularyServiceTests {
                 .containsExactly(2L);
     }
 
+    // Trường hợp: Phân trang kết quả tìm “ Thơm ” tại miền Nam.
+    // Mong đợi: Từ khóa được trim và biến thể của từ gốc ID 1 được tải theo lô.
     @Test
     void comparisonPagePagesMastersAndBatchLoadsTheirVariants() {
         var masterOne = master(1L, "quả dứa");
@@ -105,6 +117,9 @@ class RegionalVocabularyServiceTests {
                 .satisfies(row -> assertThat(row.vocabularyId()).isEqualTo(1L));
     }
 
+    // Trường hợp: Lấy trang số 2 từ biến thể của điểm đến.
+    // Mong đợi: Repository dùng kích thước trang công khai do backend quy định;
+    // kết quả giữ tổng 21 mục và từ “Thơm”.
     @Test
     void destinationPageUsesBackendOwnedPageSize() {
         var masterOne = master(1L, "quả dứa");

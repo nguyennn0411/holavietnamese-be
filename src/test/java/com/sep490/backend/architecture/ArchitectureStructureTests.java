@@ -17,6 +17,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử ràng buộc kiến trúc package của mã nguồn production.
+ * Loại kiểm thử: Architecture Test; kiểm tra vị trí file, phụ thuộc và các nhánh Learning.
+ */
 class ArchitectureStructureTests {
     private static final String BASE_PACKAGE = "com.sep490.backend";
     private static final Path SOURCE_ROOT = Path.of("src/main/java/com/sep490/backend");
@@ -36,6 +40,8 @@ class ArchitectureStructureTests {
     private static final Pattern MODULE_IMPORT = Pattern.compile(
             "(?m)^import\\s+(?:static\\s+)?com\\.sep490\\.backend\\.modules\\.([^.]+)[.;]");
 
+    // Trường hợp: Quét toàn bộ file Java production theo cấu trúc package by feature.
+    // Mong đợi: Package khai báo đúng thư mục và chỉ có module, tầng gốc được phép.
     @Test
     void productionSourcesFollowPackageByFeatureLayout() throws IOException {
         List<String> violations = new ArrayList<>();
@@ -72,6 +78,8 @@ class ArchitectureStructureTests {
         assertTrue(violations.isEmpty(), String.join(System.lineSeparator(), violations));
     }
 
+    // Trường hợp: Mã trong common có thể import từ các module tính năng.
+    // Mong đợi: Không phát hiện import module tính năng từ common.
     @Test
     void commonDoesNotDependOnFeatureModules() throws IOException {
         List<String> violations = new ArrayList<>();
@@ -87,6 +95,8 @@ class ArchitectureStructureTests {
         assertTrue(violations.isEmpty(), String.join(System.lineSeparator(), violations));
     }
 
+    // Trường hợp: File Learning thuộc các capability và tầng đã khai báo.
+    // Mong đợi: Không có capability lạ hoặc tầng sai vị trí.
     @Test
     void learningUsesCapabilityFirstPackages() throws IOException {
         List<String> violations = new ArrayList<>();
@@ -117,6 +127,8 @@ class ArchitectureStructureTests {
         assertTrue(violations.isEmpty(), String.join(System.lineSeparator(), violations));
     }
 
+    // Trường hợp: Các module tính năng import lẫn nhau.
+    // Mong đợi: Đồ thị phụ thuộc không tạo chu trình.
     @Test
     void featureModuleDependenciesAreAcyclic() throws IOException {
         Map<String, Set<String>> dependencies = new HashMap<>();

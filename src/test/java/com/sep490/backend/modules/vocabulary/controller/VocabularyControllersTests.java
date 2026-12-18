@@ -13,11 +13,17 @@ import com.sep490.backend.modules.vocabulary.service.VocabularyService;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Covers the thin learner controllers so parameter or endpoint wiring regressions are visible. */
+/**
+ * Kiểm thử controller từ điển, sổ tay và ôn tập của học viên.
+ * Loại kiểm thử: Unit Test với dịch vụ giả lập.
+ * Bao gồm chuyển bộ lọc, ID học viên và tham số phiên ôn tập.
+ */
 class VocabularyControllersTests {
     private final LearnerPrincipal learner =
             new LearnerPrincipal(21L, "learner@test.local", "", true, "LEARNER");
 
+    // Trường hợp: Gọi phân trang có/không có bộ lọc, tìm kiếm, chi tiết và liên kết từ.
+    // Mong đợi: Chuyển nguyên tham số và ID 8 đến đúng phương thức dịch vụ.
     @Test
     void catalogControllerDelegatesListPageDetailAndLinks() {
         var service = mock(VocabularyService.class);
@@ -36,6 +42,8 @@ class VocabularyControllersTests {
         verify(service).links(8L);
     }
 
+    // Trường hợp: Học viên ID 21 gọi tìm kiếm, phân trang, luyện tập và CRUD sổ tay.
+    // Mong đợi: Mọi lệnh đều dùng ID lấy từ principal cùng tham số tương ứng.
     @Test
     void notebookControllerAlwaysUsesAuthenticatedLearnerId() {
         var service = mock(VocabularyNotebookService.class);
@@ -61,6 +69,8 @@ class VocabularyControllersTests {
         verify(service).delete(21L, 7L);
     }
 
+    // Trường hợp: Học viên xem phiên ôn tập rồi chấm từ ID 12 với mức GOOD.
+    // Mong đợi: Dịch vụ nhận ID học viên 21, đúng ID phiên và yêu cầu chấm điểm.
     @Test
     void reviewControllerForwardsSessionAndRatingWithLearnerId() {
         var service = mock(VocabularyReviewService.class);

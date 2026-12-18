@@ -24,7 +24,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Unit tests for row assembly and validation before an Excel import can write data. */
+/**
+ * Kiểm thử ghép dòng, xác thực và ghi từ vựng từ Excel.
+ * Loại kiểm thử: Unit Test với dịch vụ lưu trữ giả lập.
+ * Bao gồm cột bắt buộc, lỗi dữ liệu, biến thể vùng miền và nhập lại không trùng.
+ */
 class VocabularyImportHandlerTests {
     private VocabularyManagementService vocabulary;
     private VocabularyRepository words;
@@ -39,6 +43,8 @@ class VocabularyImportHandlerTests {
         handler = new VocabularyImportHandler(vocabulary, words, regional, mock(Validator.class));
     }
 
+    // Trường hợp: Đọc metadata của handler nhập từ vựng.
+    // Mong đợi: Khóa module VOCABULARY, đủ cột bắt buộc và cột nghĩa/ví dụ/vùng miền.
     @Test
     void metadataDeclaresVocabularyLockAndRequiredColumns() {
         assertThat(handler.lockModule()).isEqualTo("VOCABULARY");
@@ -48,6 +54,8 @@ class VocabularyImportHandlerTests {
                 .contains("meaning_order", "example_vi", "region", "regional_word");
     }
 
+    // Trường hợp: Dòng từ vựng thiếu trình độ CEFR và chủ đề.
+    // Mong đợi: Báo lỗi ở cả hai cột cefr_level và topic.
     @Test
     void validateRequiresLevelAndTopicForEveryImportedWord() {
         var errors = handler.validate(List.of(row(
@@ -60,6 +68,9 @@ class VocabularyImportHandlerTests {
                 .contains("cefr_level", "topic");
     }
 
+    // Trường hợp: Hai dòng giống nhau, thứ tự nghĩa không phải số, trạng thái PUBLISHED,
+    // ví dụ thiếu tiếng Việt và thông tin vùng miền sai hoặc thiếu.
+    // Mong đợi: Trả lỗi đúng các cột liên quan trước khi ghi dữ liệu.
     @Test
     void validateReportsDuplicateRowsOrderStatusExampleAndRegionalErrors() {
         var invalid =
@@ -91,6 +102,8 @@ class VocabularyImportHandlerTests {
                         "regional_meaning");
     }
 
+    // Trường hợp: Hai dòng cùng từ/nghĩa nhưng phát âm khác nhau và trùng thứ tự ví dụ.
+    // Mong đợi: Báo xung đột pronunciation và example_order.
     @Test
     void validateDetectsConflictingMergedFieldsAndDuplicateExampleOrder() {
         var first =
@@ -123,6 +136,8 @@ class VocabularyImportHandlerTests {
                 .contains("pronunciation", "example_order");
     }
 
+    // Trường hợp: Ghi workbook có trạng thái ARCHIVED không hợp lệ.
+    // Mong đợi: Ném IllegalArgumentException và không gọi tạo từ hay biến thể.
     @Test
     void writeRejectsInvalidWorkbookBeforeAnyDatabaseWrite() {
         var invalid = row(2, "word", "xin", "part_of_speech", "noun", "cefr_level", "A1", "topic", "DAILY_LIFE", "status", "ARCHIVED");
@@ -134,6 +149,8 @@ class VocabularyImportHandlerTests {
         verify(regional, never()).createDraft(any(Long.class), any());
     }
 
+    // Trường hợp: Nhập từ cùng biến thể miền Nam, rồi nhập lại khi cả hai đã tồn tại.
+    // Mong đợi: Lần đầu tạo 2 mục nháp và chuẩn hóa A1/FOOD; lần sau không nhập thêm.
     @Test
     void writeCreatesDraftWordAndMapsRegionalVariantThenSkipsDuplicates() {
         var input =

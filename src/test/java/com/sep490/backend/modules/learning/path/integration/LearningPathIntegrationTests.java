@@ -20,6 +20,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Kiểm thử Learning Path, đánh giá nâng trình độ và tiến độ trên database.
+ * Loại kiểm thử: Integration Test với Spring context.
+ * Bao gồm mở khóa, retry, đổi lộ trình, khử câu trùng và đề xuất theo mức/mục tiêu.
+ */
 @SpringBootTest
 @Transactional
 class LearningPathIntegrationTests {
@@ -28,6 +33,9 @@ class LearningPathIntegrationTests {
   @Autowired LearningPathAssessmentService assessments;
   @Autowired UserService users;
 
+  // Trường hợp: Học viên A1 hoàn thành hai khóa, thi sai một câu rồi thi lại đạt 100%.
+  // Mong đợi: Đánh giá khóa trước khi xong khóa, lần đầu 50% NEEDS_REVIEW;
+  // lần sau hoàn thành lộ trình, chỉ một thông báo và mở khóa A2.
   @Test
   void gradesTheActivePathAndUnlocksTheNextLevelOnce() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
@@ -82,6 +90,9 @@ class LearningPathIntegrationTests {
         learner)).isEqualTo(1);
   }
 
+  // Trường hợp: Học viên đổi thứ tự cùng tập khóa khi đang làm bài, rồi thay một khóa.
+  // Mong đợi: Đổi thứ tự không tăng revision; thay khóa hủy bài đang mở,
+  // giữ tiến độ bài cũ và khi chọn lại khóa cũ bài đánh giá có thể mở.
   @Test
   void changingSelectedCoursesCancelsOnlyTheOpenAssessmentAndKeepsCourseProgress() {
     long learner = user("A1");
@@ -121,6 +132,10 @@ class LearningPathIntegrationTests {
     assertThat(cast(assessments.me(learner).get("finalAssessment"))).containsEntry("status", "AVAILABLE");
   }
 
+  // Trường hợp: Học viên A2 xong bài nhưng chưa đậu quiz cuối khóa, sau đó đậu quiz
+  // và đánh giá Learning Path để chọn khóa B1.
+  // Mong đợi: Đánh giá bị khóa trước quiz, mở sau quiz; đậu đánh giá cho nâng B1,
+  // lộ trình mới chọn đúng khóa B1 và chỉ một thông báo nâng trình độ.
   @Test
   void enforcesCourseFinalQuizAndProposesB1PathAfterCompletingA2() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
@@ -195,6 +210,8 @@ class LearningPathIntegrationTests {
         learner, "LEARNING_PATH_ADVANCED:" + learner + ":" + revision + ":B1")).isEqualTo(1);
   }
 
+  // Trường hợp: Lộ trình A2 hoàn thành nhưng không có câu hỏi cho đánh giá cuối.
+  // Mong đợi: Đánh giá UNAVAILABLE nhưng cho phép nâng thẳng B1 và chọn khóa tiếp.
   @Test
   void allowsDirectPromotionToNextLevelWhenCompletedPathHasNoAssessmentQuestions() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
@@ -223,6 +240,9 @@ class LearningPathIntegrationTests {
     assertThat(courseId(promoted, "activeCourse")).isEqualTo(b1Course);
   }
 
+  // Trường hợp: Câu cùng nội dung lặp trong và giữa hai khóa;
+  // snapshot lượt làm cũ cũng chứa câu lặp với ID/option khác.
+  // Mong đợi: Bài mới chỉ có ba câu khác nhau và khi mở lại snapshot được làm sạch.
   @Test
   void deduplicatesIdenticalQuestionsWithinAndAcrossCoursesAndSanitizesInProgressAttempts() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
@@ -277,6 +297,8 @@ class LearningPathIntegrationTests {
         .containsExactlyInAnyOrder(q1Original, q1Unique, q2Unique);
   }
 
+  // Trường hợp: Đăng ký tài khoản với ba đáp án thử trình độ, hai đáp án đúng.
+  // Mong đợi: Kết quả đã chấm lưu 2/3 trong trialResult.
   @Test
   void savesOnlyTheGradedTrialResultOnRegistration() {
     String username = "trial_" + UUID.randomUUID().toString().substring(0, 8);
@@ -306,6 +328,10 @@ class LearningPathIntegrationTests {
         + " VALUES(?,?,'COMPLETED',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,100)", enrollment, lesson);
   }
 
+  // Trường hợp: Onboarding A1, Placement B1 mới/cũ, người dùng xác nhận C1
+  // và hồ sơ có B2 khi onboarding gợi A1.
+  // Mong đợi: Mức mới ưu tiên đúng nguồn/thời điểm, khóa đề xuất đúng level;
+  // khóa DRAFT không được đề xuất.
   @Test
   void resolvesLevelPriorityAndRecommendsPublishedCourseRanges() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");
@@ -351,6 +377,9 @@ class LearningPathIntegrationTests {
     assertThat(pref(paths.me(profiledLearner), "level")).isEqualTo("B2");
   }
 
+  // Trường hợp: Áp dụng cùng lộ trình hai lần khi học viên đã có tiến độ ở khóa cũ.
+  // Mong đợi: Revision không tăng, khóa mới thành active; enrollment/tiến độ khóa cũ
+  // còn nguyên, vẫn trong continueLearning và học viên khác không thấy dữ liệu đó.
   @Test
   void applyingPathIsIdempotentAndPreservesExistingCourseProgress() {
     long learner = user("A1");
@@ -396,6 +425,8 @@ class LearningPathIntegrationTests {
     assertThat((List<?>) otherLearner.get("continueLearning")).isEmpty();
   }
 
+  // Trường hợp: A2 có khóa chung, du lịch và công việc; đổi thứ tự hai mục tiêu onboarding.
+  // Mong đợi: Khóa khớp mục tiêu đầu được ưu tiên thay vì khóa chung.
   @Test
   void ranksSameLevelCoursesByPrimaryAndSecondaryOnboardingGoals() {
     long learner = user(null);
@@ -416,6 +447,8 @@ class LearningPathIntegrationTests {
     assertThat(courseId(workFirst, "recommendation", "recommendedCourse")).isNotEqualTo(generic);
   }
 
+  // Trường hợp: Học viên C1 chỉ có khóa A1 xuất bản gần nhất về mức.
+  // Mong đợi: Không đề xuất khóa khớp C1; trả một tùy chọn NEAREST_LEVEL có giải thích.
   @Test
   void returnsAnEmptyExactMatchWithExplainedNearestOptions() {
     db.update("UPDATE courses SET status='DRAFT' WHERE status='PUBLISHED'");

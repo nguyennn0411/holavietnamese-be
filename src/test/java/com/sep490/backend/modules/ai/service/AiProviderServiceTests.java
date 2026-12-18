@@ -18,7 +18,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Isolated unit tests for the AI Provider router following the f9fac16 pattern.
+ * Kiểm thử định tuyến model và API key đến nhà cung cấp AI.
+ * Loại kiểm thử: Unit Test với hai client giả lập.
+ * Bao gồm OpenAI-compatible, Gemini, một/nhiều lượt và khóa không tương thích.
  */
 class AiProviderServiceTests {
 
@@ -33,6 +35,8 @@ class AiProviderServiceTests {
         providerService = new AiProviderService(geminiApiClient, openAiApiClient);
     }
 
+    // Trường hợp: Kiểm tra model GPT/OpenRouter/Claude/LLaMA, Gemini, null và model lạ.
+    // Mong đợi: Chỉ nhóm OpenAI-compatible trả true.
     @Test
     void isOpenAiModelIdentifiesOpenAiCompatibleModelPrefixes() {
         // OpenAI and OpenRouter/Claude/LLaMA routed models
@@ -50,6 +54,8 @@ class AiProviderServiceTests {
         assertThat(providerService.isOpenAiModel("custom-model")).isFalse();
     }
 
+    // Trường hợp: Sinh phản hồi nhiều lượt bằng model gpt-4o.
+    // Mong đợi: Chỉ gọi OpenAI client và trả câu trả lời từ client đó.
     @Test
     void generateMultiTurnRoutesToOpenAiClientWhenModelIsOpenAiCompatible() {
         var dummyResponse = new GeminiApiClient.GeminiResponse("OpenAI Answer", 40, 60, 200L, true);
@@ -65,6 +71,8 @@ class AiProviderServiceTests {
         verifyNoInteractions(geminiApiClient);
     }
 
+    // Trường hợp: Sinh phản hồi nhiều lượt bằng gemini-2.0-flash.
+    // Mong đợi: Chỉ gọi Gemini client và trả câu trả lời từ client đó.
     @Test
     void generateMultiTurnRoutesToGeminiClientWhenModelIsGemini() {
         var dummyResponse = new GeminiApiClient.GeminiResponse("Gemini Answer", 50, 70, 310L, true);
@@ -80,6 +88,8 @@ class AiProviderServiceTests {
         verifyNoInteractions(openAiApiClient);
     }
 
+    // Trường hợp: Gửi một user prompt cho model Gemini.
+    // Mong đợi: Chuyển thành yêu cầu nhiều lượt cho Gemini client với system prompt đúng.
     @Test
     void forcedModelReplacesTheSavedModelForEveryCall() {
         org.springframework.test.util.ReflectionTestUtils.setField(providerService, "forcedModel", "meta/muse-ember-1.1:free");
@@ -108,6 +118,8 @@ class AiProviderServiceTests {
         );
     }
 
+    // Trường hợp: Thử, đặt và kiểm tra API key cho GPT và Gemini.
+    // Mong đợi: Mỗi thao tác đi đúng client và trả trạng thái có khóa tương ứng.
     @Test
     void apiKeyMethodsRouteToAppropriateClient() {
         when(openAiApiClient.testApiKey("test-key", "gpt-4o")).thenReturn(true);
@@ -128,6 +140,8 @@ class AiProviderServiceTests {
         assertThat(providerService.isApiKeyAvailable("gemini-2.0-flash")).isFalse();
     }
 
+    // Trường hợp: Model OpenRouter cũ khi Gemini có khóa, và thử gắn khóa sk-or vào Gemini.
+    // Mong đợi: Nâng model mặc định sang Gemini, giữ GPT đã chọn và không gắn khóa sai loại.
     @Test
     void resolveEffectiveModelUpgradesLegacyOpenRouterFreeWhenGeminiConfiguredAndGuardsMismatchedKeys() {
         when(geminiApiClient.getDefaultModel()).thenReturn("gemini-3.8-flash");

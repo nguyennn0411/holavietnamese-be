@@ -18,11 +18,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
-/** Database coverage for transactional Lesson ↔ Vocabulary/Culture/Destination replacement. */
+/**
+ * Kiểm thử liên kết bài học với từ vựng, văn hóa, điểm đến trên database.
+ * Loại kiểm thử: Integration Test. Bao gồm thứ tự liên kết, giữ dữ liệu khi lỗi,
+ * quyền API và nội dung/khóa học hiển thị cho học viên.
+ */
 class LearningContentLinkIntegrationTests extends ContentApiTestSupport {
     @Autowired LearningContentLinkService links;
     @Autowired LearnerLearningContextService learnerContext;
 
+    // Trường hợp: Bài học liên kết hai từ, hai bài văn hóa và hai điểm đến theo thứ tự yêu cầu.
+    // Mong đợi: Dữ liệu trả về giữ thứ tự, vai trò học từ và quan hệ MAIN_CONTEXT trong database.
     @Test
     void savesAndReadsAllLessonContextsInRequestOrder() {
         long lesson = lesson(true, "DRAFT");
@@ -55,6 +61,8 @@ class LearningContentLinkIntegrationTests extends ContentApiTestSupport {
                 .containsExactly("MAIN_CONTEXT", "MAIN_CONTEXT");
     }
 
+    // Trường hợp: Thay liên kết đã lưu bằng từ vựng có ID không tồn tại.
+    // Mong đợi: Báo NOT_FOUND và giữ nguyên liên kết từ cùng điểm đến cũ trong database.
     @Test
     void invalidReferenceLeavesExistingLinksUntouched() {
         long lesson = lesson(true, "DRAFT");
@@ -89,6 +97,8 @@ class LearningContentLinkIntegrationTests extends ContentApiTestSupport {
                 .containsExactly(destination);
     }
 
+    // Trường hợp: Bài học liên kết cả mục PUBLISHED và DRAFT của ba loại nội dung.
+    // Mong đợi: Ngữ cảnh học viên chỉ trả từ, bài văn hóa và điểm đến đã xuất bản.
     @Test
     void learnerContextHidesEveryUnpublishedLinkedResource() {
         long lesson = lesson(true, "DRAFT");
@@ -117,6 +127,8 @@ class LearningContentLinkIntegrationTests extends ContentApiTestSupport {
                 .containsExactly(publishedDestination);
     }
 
+    // Trường hợp: LEARNER và CONTENT_CREATOR gọi API thay liên kết bài học.
+    // Mong đợi: LEARNER nhận 403; CONTENT_CREATOR nhận 200.
     @Test
     void onlyContentCreatorCanReplaceLinksThroughContentApi() throws Exception {
         long lesson = lesson(true, "DRAFT");
@@ -138,6 +150,9 @@ class LearningContentLinkIntegrationTests extends ContentApiTestSupport {
                 .andExpect(status().isOk());
     }
 
+    // Trường hợp: Một nội dung liên kết cùng khóa học qua hai bài học và bảng liên kết trực tiếp.
+    // Mong đợi: Mỗi nội dung chỉ trả một khóa học đã xuất bản; khóa DRAFT bị ẩn,
+    // xóa liên kết điểm đến trực tiếp thì khóa không còn trong kết quả điểm đến dù bài học vẫn liên kết.
     @Test
     void coursesForContentDeduplicateDirectAndMultipleLessonLinksAndFilterUnpublished() {
         String key = UUID.randomUUID().toString();

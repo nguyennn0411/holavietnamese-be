@@ -168,10 +168,22 @@ public class NotificationController {
      * GET /api/notifications/stream (Hỗ trợ cả Bearer Header hoặc ?token=... query parameter cho EventSource).
      */
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter stream(@RequestParam(name = "token", required = false) String tokenParam) {
-        Long userId = resolveUserId(tokenParam);
-        log.info("Khởi tạo kết nối SSE notification stream cho user id: {}", userId);
-        return streamHub.subscribe(userId);
+    public SseEmitter stream(
+            @RequestParam(name = "token", required = false) String tokenParam,
+            jakarta.servlet.http.HttpServletResponse response) {
+        try {
+            Long userId = resolveUserId(tokenParam);
+            log.info("Khởi tạo kết nối SSE notification stream cho user id: {}", userId);
+            return streamHub.subscribe(userId);
+        } catch (AppException e) {
+            ErrorCode err = e.getErrorCode();
+            log.warn("Từ chối kết nối SSE [errorCode={}, status={}]: {}",
+                    err.name(), err.getStatusCode().value(), err.getMessage());
+            if (response != null && !response.isCommitted()) {
+                response.setStatus(err.getStatusCode().value());
+            }
+            return null;
+        }
     }
 
     /**
@@ -245,11 +257,11 @@ public class NotificationController {
                         .map(User::getId)
                         .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
             } catch (Exception e) {
-                log.warn("Không thể giải mã token query param cho SSE stream: {}", e.getMessage());
-                throw new AppException(ErrorCode.UNAUTHENTICATED);
+                log.warn("Xác thực token SSE thất bại [errorCode=SSE_AUTH_FAILED]: {}", e.getMessage());
+                throw new AppException(ErrorCode.SSE_AUTH_FAILED);
             }
         }
 
-        throw new AppException(ErrorCode.UNAUTHENTICATED);
+        throw new AppException(ErrorCode.SSE_AUTH_FAILED);
     }
 }

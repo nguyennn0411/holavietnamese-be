@@ -20,6 +20,11 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
+/**
+ * Kiểm thử dịch vụ quản lý địa danh thuộc điểm đến.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm URL ảnh an toàn, đồng bộ danh sách, ID ổn định và slug duy nhất.
+ */
 class DestinationLandmarkServiceTests {
 
     private DestinationLandmarkRepository repository;
@@ -31,6 +36,8 @@ class DestinationLandmarkServiceTests {
         service = new DestinationLandmarkService(repository);
     }
 
+    // Trường hợp: URL ảnh null, rỗng, HTTP hoặc HTTPS hợp lệ.
+    // Mong đợi: Bộ kiểm tra chấp nhận, không ném ngoại lệ.
     @Test
     void validateImageUrlAllowsHttpHttpsAndBlank() {
         assertThatCode(() -> DestinationLandmarkService.validateImageUrl(null))
@@ -49,6 +56,9 @@ class DestinationLandmarkServiceTests {
                 .doesNotThrowAnyException();
     }
 
+    // Trường hợp: URL dùng javascript/data/file/blob/ftp, có thông tin đăng nhập,
+    // sai cú pháp hoặc quá dài khoảng 2.040 ký tự đường dẫn.
+    // Mong đợi: Mỗi URL đều bị từ chối bằng LearningException.
     @Test
     void validateImageUrlRejectsUnsafeSchemesUserinfoAndOversizedUrls() {
         for (String bad :
@@ -67,6 +77,8 @@ class DestinationLandmarkServiceTests {
         }
     }
 
+    // Trường hợp: Đồng bộ địa danh với danh sách yêu cầu null.
+    // Mong đợi: Trả địa danh cũ ID 10 và không xóa hoặc lưu lại.
     @Test
     void syncLandmarksNullLeavesExistingUntouched() {
         var existing = landmark(10L, 1L, "ho-hoan-kiem", "Hồ Hoàn Kiếm", "Hoan Kiem Lake", 1);
@@ -81,6 +93,8 @@ class DestinationLandmarkServiceTests {
         verify(repository, never()).saveAllAndFlush(anyList());
     }
 
+    // Trường hợp: Đồng bộ địa danh với danh sách rỗng.
+    // Mong đợi: Xóa địa danh cũ, flush và trả danh sách rỗng.
     @Test
     void syncLandmarksEmptyListRemovesAllExisting() {
         var existing = landmark(10L, 1L, "ho-hoan-kiem", "Hồ Hoàn Kiếm", "Hoan Kiem Lake", 1);
@@ -95,6 +109,8 @@ class DestinationLandmarkServiceTests {
         verify(repository).flush();
     }
 
+    // Trường hợp: Yêu cầu đồng bộ cho điểm đến ID 1 lại chứa địa danh ID 999 của nơi khác.
+    // Mong đợi: Ném LearningException có ID 999 và không lưu danh sách mới.
     @Test
     void syncLandmarksRejectsCrossDestinationId() {
         var existing = landmark(10L, 1L, "ho-hoan-kiem", "Hồ Hoàn Kiếm", "Hoan Kiem Lake", 1);
@@ -119,6 +135,8 @@ class DestinationLandmarkServiceTests {
         verify(repository, never()).saveAllAndFlush(anyList());
     }
 
+    // Trường hợp: Thêm hai địa danh tên tiếng Anh gần trùng và sửa địa danh ID 10.
+    // Mong đợi: Giữ ID/slug cũ khi sửa, tạo hai slug riêng và lưu thứ tự 1, 2, 3.
     @Test
     @SuppressWarnings("unchecked")
     void syncLandmarksPreservesOrderStableIdsAndGeneratesUniqueSlugs() {

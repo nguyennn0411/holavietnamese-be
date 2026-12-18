@@ -11,7 +11,11 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 
-/** Unit tests for workbook safety limits, schema validation and supported cell conversion. */
+/**
+ * Kiểm thử bộ đọc workbook Excel dùng để nhập từ vựng.
+ * Loại kiểm thử: Unit Test. Bao gồm kiểm tra file, sheet, header,
+ * kiểu ô, dữ liệu Unicode và giới hạn an toàn của workbook.
+ */
 class VocabularyExcelReaderTests {
     private final VocabularyExcelReader reader = new VocabularyExcelReader();
     private final Type type =
@@ -22,12 +26,16 @@ class VocabularyExcelReaderTests {
                     List.of("word", "part_of_speech"),
                     List.of("word", "part_of_speech"));
 
+    // Trường hợp: Đọc file rỗng hoặc file CSV không đúng định dạng XLSX.
+    // Mong đợi: Cả hai trả danh sách lỗi.
     @Test
     void rejectsEmptyAndUnsupportedFiles() {
         assertThat(reader.read(new byte[0], "empty.xlsx", type).errors()).isNotEmpty();
         assertThat(reader.read(new byte[] {1}, "words.csv", type).errors()).isNotEmpty();
     }
 
+    // Trường hợp: Đọc từ tiếng Việt có dấu rồi thay ô từ bằng công thức Excel.
+    // Mong đợi: Giữ nguyên Unicode ở file hợp lệ và báo lỗi khi có ô công thức.
     @Test
     void readsUnicodeValuesAndRejectsFormulaCells() throws Exception {
         try (XSSFWorkbook workbook = new XSSFWorkbook();
@@ -50,6 +58,8 @@ class VocabularyExcelReaderTests {
         }
     }
 
+    // Trường hợp: Workbook thiếu sheet VOCABULARY hoặc chỉ có header, không có dòng dữ liệu.
+    // Mong đợi: Báo lỗi sheet hoặc thông báo chưa có dòng tương ứng.
     @Test
     void rejectsMissingSheetAndWorkbookWithoutDataRows() throws Exception {
         // A syntactically valid XLSX is still invalid when the configured sheet is absent.
@@ -71,6 +81,8 @@ class VocabularyExcelReaderTests {
         }
     }
 
+    // Trường hợp: Header bị trùng, có cột lạ, thiếu cột bắt buộc và chứa công thức.
+    // Mong đợi: Kết quả nêu đủ bốn loại lỗi header.
     @Test
     void reportsUnsupportedDuplicateMissingAndFormulaHeaders() throws Exception {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
@@ -90,6 +102,8 @@ class VocabularyExcelReaderTests {
         }
     }
 
+    // Trường hợp: Dòng chứa số 12.50 và boolean true, tiếp theo là dòng hoàn toàn rỗng.
+    // Mong đợi: Chuyển hai ô thành chuỗi 12.5 và true, chỉ giữ một dòng nhập.
     @Test
     void convertsNumericAndBooleanCellsAndSkipsCompletelyBlankRows() throws Exception {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
@@ -111,6 +125,8 @@ class VocabularyExcelReaderTests {
         }
     }
 
+    // Trường hợp: File đuôi XLSX có nội dung hỏng hoặc workbook có 101 cột.
+    // Mong đợi: Cả hai đều báo không đọc được XLSX.
     @Test
     void rejectsCorruptArchivesAndColumnLimit() throws Exception {
         // The extension alone is insufficient: the content must be a real ZIP/XLSX archive.

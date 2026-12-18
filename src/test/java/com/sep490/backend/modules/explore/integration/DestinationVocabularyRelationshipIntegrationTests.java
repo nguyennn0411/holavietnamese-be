@@ -8,9 +8,18 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+/**
+ * Kiểm thử quan hệ điểm đến, từ gốc và biến thể vùng miền trên database.
+ * Loại kiểm thử: Integration Test. Bao gồm dùng chung từ giữa điểm đến
+ * và phân trang theo nhóm từ gốc thay vì số biến thể.
+ */
 class DestinationVocabularyRelationshipIntegrationTests extends ContentApiTestSupport {
     @Autowired DestinationExploreService explore;
 
+    // Trường hợp: Hai điểm đến Bắc/Nam dùng chung một từ, chỉ miền Nam có biến thể;
+    // sau đó xóa liên kết từ điểm đến Bắc.
+    // Mong đợi: Cả hai ban đầu thấy từ, biến thể chỉ ở Nam; xóa một liên kết
+    // không ảnh hưởng điểm đến Nam hoặc xóa từ gốc trong database.
     @Test
     void onePublishedMasterIsSharedAcrossDestinationsAndRemovingOneLinkPreservesTheOther() {
         String suffix = UUID.randomUUID().toString();
@@ -46,6 +55,9 @@ class DestinationVocabularyRelationshipIntegrationTests extends ContentApiTestSu
                 Integer.class, vocabularyId)).isEqualTo(1);
     }
 
+    // Trường hợp: Điểm đến có hai từ gốc, từ đầu có hai biến thể và từ sau có một.
+    // Mong đợi: Trang kích thước 1 tính tổng 2 nhóm từ gốc/2 trang;
+    // trang đầu có hai biến thể, trang sau một biến thể.
     @Test
     void regionalPagingCountsMasterGroupsEvenWhenOneMasterHasMultipleVariants() {
         String suffix = UUID.randomUUID().toString();

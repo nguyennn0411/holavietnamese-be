@@ -5,9 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Kiểm thử nhận diện câu hỏi trùng trong đánh giá Learning Path.
+ * Loại kiểm thử: Unit Test với JSON snapshot.
+ * Bao gồm khác ID/thứ tự lựa chọn, khác thanh điệu hoặc audio và phát hiện trùng nội dung.
+ */
 class LearningPathAssessmentServiceTests {
   private final ObjectMapper mapper = new ObjectMapper();
 
+  // Trường hợp: Hai câu cùng nội dung nhưng ID/thứ tự option khác và prompt khác khoảng trắng.
+  // Mong đợi: Sinh cùng khóa khử trùng.
   @Test
   void identicalQuestionsWithDifferentOptionIdsAndOrderProduceSameDedupKey() throws Exception {
     var optionsA = mapper.readTree("""
@@ -31,6 +38,8 @@ class LearningPathAssessmentServiceTests {
     assertThat(keyA).isEqualTo(keyB);
   }
 
+  // Trường hợp: Hai câu phân biệt má/mà hoặc cùng câu nghe dùng hai file audio khác.
+  // Mong đợi: Khóa khử trùng khác nhau để giữ cả hai câu.
   @Test
   void distinctToneOrListeningQuestionsProduceDistinctDedupKeys() throws Exception {
     var toneOptionsA = mapper.readTree("[{\"id\":\"1\",\"text\":\"má\"},{\"id\":\"2\",\"text\":\"mà\"}]");
@@ -51,6 +60,8 @@ class LearningPathAssessmentServiceTests {
     assertThat(listen1).isNotEqualTo(listen2);
   }
 
+  // Trường hợp: Snapshot có hai ID khác nhưng cùng nội dung, so với hai câu khác nghĩa.
+  // Mong đợi: Chỉ danh sách đầu được phát hiện trùng.
   @Test
   void hasDuplicateSnapshotsDetectsBothDuplicateIdsAndDuplicateContent() throws Exception {
     var duplicateByContent = mapper.readTree("""

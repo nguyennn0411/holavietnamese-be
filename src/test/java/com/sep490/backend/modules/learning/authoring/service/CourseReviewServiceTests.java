@@ -20,6 +20,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+/**
+ * Kiểm thử duyệt và xin sửa khóa học của người tạo nội dung.
+ * Loại kiểm thử: Unit Test với ContentStore và thông báo giả lập.
+ * Bao gồm quyền sở hữu, phê duyệt/từ chối, đường dẫn thông báo và điều kiện xuất bản.
+ */
 class CourseReviewServiceTests {
   private ContentStore db;
   private CourseContentService courses;
@@ -38,6 +43,8 @@ class CourseReviewServiceTests {
     service = new CourseReviewService(db, courses, notifications);
   }
 
+  // Trường hợp: Chủ khóa PUBLISHED ID 9 xin sửa với lý do có khoảng trắng dư.
+  // Mong đợi: Lưu lý do đã trim và gửi thông báo bắt buộc cho admin.
   @Test
   void ownerCanRequestEditingForPublishedCourseAndAdminIsNotified() {
     when(db.one(
@@ -60,6 +67,8 @@ class CourseReviewServiceTests {
     assertThat(message.getValue().mandatory()).isTrue();
   }
 
+  // Trường hợp: Người khác xin sửa, chủ khóa xin sửa bản DRAFT hoặc gửi yêu cầu trùng.
+  // Mong đợi: Báo COURSE_NOT_OWNED, COURSE_NOT_PUBLISHED, EDIT_REQUEST_PENDING tương ứng.
   @Test
   void editRequestRejectsNonOwnerNonPublishedAndDuplicateRequests() {
     when(db.one(
@@ -78,6 +87,9 @@ class CourseReviewServiceTests {
     assertCode(() -> service.requestEdit(9L, "Reason", manager), "EDIT_REQUEST_PENDING");
   }
 
+  // Trường hợp: Admin phê duyệt yêu cầu sửa ID 88 của khóa đã xuất bản.
+  // Mong đợi: Ghi APPROVED và ghi chú đã trim, mở khóa về DRAFT,
+  // gửi thông báo có link khu vực biên tập cho người yêu cầu.
   @Test
   void adminApprovalOpensPublishedCourseForEditingAndNotifiesRequester() {
     when(db.one("SELECT id,title,status FROM courses WHERE id=? FOR UPDATE", 9L))
@@ -104,6 +116,9 @@ class CourseReviewServiceTests {
     assertThat(message.getValue().linkUrl()).isEqualTo("/content/courses/9");
   }
 
+  // Trường hợp: Admin từ chối bản chờ duyệt rồi chủ khóa xin sửa bản đã xuất bản.
+  // Mong đợi: Thông báo cho tác giả trỏ /content/courses/9;
+  // thông báo cho admin trỏ /admin/courses/9?step=publish.
   @Test
   void courseReviewAndEditRequestRouteAdminToAdminAndCreatorToContentWorkspace() {
     when(db.one("SELECT status,title,COALESCE(submitted_by,created_by) AS recipient_id FROM courses WHERE id=? FOR UPDATE", 9L))
@@ -125,6 +140,9 @@ class CourseReviewServiceTests {
     assertThat(adminMessage.getValue().linkUrl()).isEqualTo("/admin/courses/9?step=publish");
   }
 
+  // Trường hợp: Admin từ chối yêu cầu sửa với lý do rỗng rồi lý do hợp lệ.
+  // Mong đợi: Lý do rỗng ném ContentException; từ chối hợp lệ ghi REJECTED
+  // và khóa học vẫn PUBLISHED.
   @Test
   void rejectingEditRequestRequiresReasonAndKeepsCoursePublished() {
     when(db.one("SELECT id,title,status FROM courses WHERE id=? FOR UPDATE", 9L))
@@ -146,6 +164,8 @@ class CourseReviewServiceTests {
     verify(courses, never()).status(9L, "DRAFT");
   }
 
+  // Trường hợp: Người tạo sửa nháp của mình, nháp người khác và khóa đã xuất bản.
+  // Mong đợi: Chỉ nháp thuộc mình được phép; hai trường hợp kia báo mã quyền/trạng thái.
   @Test
   void managerCanOnlyEditOwnedDraftOrRejectedCourse() {
     String sql = "SELECT c.created_by,c.submitted_by,c.status,u.role AS author_role FROM courses c"
@@ -163,6 +183,8 @@ class CourseReviewServiceTests {
     assertCode(() -> service.assertCanEdit(11L, manager), "COURSE_NOT_EDITABLE");
   }
 
+  // Trường hợp: Khóa DRAFT thiếu module, bài học, hoạt động và quiz đủ điều kiện.
+  // Mong đợi: readiness trả đủ tám yêu cầu xuất bản còn thiếu.
   @Test
   void readinessReportsEveryMissingPublicationRequirement() {
     when(db.one("SELECT status FROM courses WHERE id=?", 9L)).thenReturn(Map.of("status", "DRAFT"));

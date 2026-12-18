@@ -19,6 +19,11 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * Kiểm thử tài khoản mặc định trên database MySQL kiểm thử khi được bật bằng biến môi trường.
+ * Loại kiểm thử: Integration Test qua API.
+ * Bao gồm đăng nhập theo vai trò và quyền admin cấp vai trò người tạo nội dung.
+ */
 @SpringBootTest(properties = "app.account.seed.enabled=true")
 @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named = "RUN_MYSQL_TESTS", matches = "true")
@@ -30,6 +35,9 @@ class DefaultAccountsIntegrationTests {
     @Autowired ContentStore db;
     @Autowired PasswordEncoder passwords;
 
+    // Trường hợp: Đăng nhập các tài khoản learner, content và admin được seed.
+    // Mong đợi: Mỗi tài khoản nhận đúng vai trò; content không vào API admin,
+    // admin không vào API dành cho người tạo nội dung.
     @Test
     void seededAccountsAuthenticateWithTheirOwnRoles() throws Exception {
         String learner = token("learner", DEFAULT_PASSWORD);
@@ -56,6 +64,8 @@ class DefaultAccountsIntegrationTests {
                 .andExpect(status().isForbidden());
     }
 
+    // Trường hợp: Admin đổi tài khoản LEARNER mới sang CONTENT_CREATOR.
+    // Mong đợi: API trả 200 và lần đăng nhập sau nhận vai trò mới.
     @Test
     void adminCanAssignContentRole() throws Exception {
         String name = "new-manager-" + UUID.randomUUID();

@@ -15,6 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Kiểm thử tương thích liên kết nội dung Explore trên database kiểm thử.
+ * Loại kiểm thử: Integration Test. Bao gồm thứ tự liên kết, lọc nội dung công khai
+ * và bảo toàn dữ liệu nguồn/liên kết khi tham chiếu không hợp lệ.
+ */
 class ExploreContentCompatibilityTests extends ContentApiTestSupport {
     @Autowired DestinationManagementService destinations;
     @Autowired DestinationExploreService content;
@@ -47,6 +52,10 @@ class ExploreContentCompatibilityTests extends ContentApiTestSupport {
         return id;
     }
 
+    // Trường hợp: Gắn từ xuất bản/nháp, kịch bản AI active/inactive và bài văn hóa
+    // vào điểm đến đã xuất bản theo thứ tự bất kỳ.
+    // Mong đợi: Bản quản trị giữ thứ tự yêu cầu; bản công khai ẩn mục chưa sẵn sàng,
+    // dữ liệu nguồn và lượt ghi danh trong database không bị thay đổi.
     @Test
     void linksKeepRequestOrderAndPublicReadsFilterUnavailableContentWithoutEditingSources() {
         var destination =
@@ -102,6 +111,8 @@ class ExploreContentCompatibilityTests extends ContentApiTestSupport {
         assertThat(jdbc.queryForList("SELECT * FROM enrollments ORDER BY id")).isEqualTo(learning);
     }
 
+    // Trường hợp: Thay liên kết từ đã lưu bằng ID không tồn tại hoặc ID lặp lại.
+    // Mong đợi: Cả hai yêu cầu ném LearningException, liên kết từ cũ vẫn còn.
     @Test
     void invalidOrDuplicateReferencesPreserveThePreviousLinks() {
         var destination =

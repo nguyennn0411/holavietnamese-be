@@ -17,6 +17,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Kiểm thử tính tương thích giữa từ điển, sổ tay, ôn tập và quy trình duyệt từ.
+ * Loại kiểm thử: Integration Test với database và API. Bao gồm liên kết từ gốc,
+ * khôi phục phiên ôn tập, phân quyền duyệt hàng loạt và tìm kiếm có phân trang.
+ */
 class VocabularyCompatibilityTests extends ContentApiTestSupport {
     @Autowired VocabularyManagementService admin;
     @Autowired VocabularyService catalog;
@@ -35,6 +40,8 @@ class VocabularyCompatibilityTests extends ContentApiTestSupport {
                 List.of(new VocabularyMeaningRequest("hello", "greeting", null, 0, List.of())));
     }
 
+    // Trường hợp: Gắn từ sổ tay với từ gốc, cập nhật ghi chú và tiếp tục phiên ôn tập.
+    // Mong đợi: Giữ liên kết từ gốc, chặn thêm trùng/đổi từ, lưu kết quả GOOD và từ chối session ID khác.
     @Test
     void masterNotebookLinksSurviveNoteUpdatesAndReviewSessionsResume() {
         String email = UUID.randomUUID() + "@notebook.test";
@@ -84,6 +91,8 @@ class VocabularyCompatibilityTests extends ContentApiTestSupport {
                 .isInstanceOf(LearningException.class);
     }
 
+    // Trường hợp: Ôn 3 trong 5 thẻ rồi mở lại phiên và đánh giá 2 thẻ còn lại.
+    // Mong đợi: Còn đúng 2 thẻ chờ; 3 kết quả cũ giữ thứ tự và các khoảng 10, 60, 1.440 phút; database có 5 log.
     @Test
     void fiveWordSessionResumesWithPendingCardsAndCompleteReviewedFlashcards() {
         String email = UUID.randomUUID() + "@review-session.test";
@@ -159,6 +168,8 @@ class VocabularyCompatibilityTests extends ContentApiTestSupport {
                 .isEqualTo(5);
     }
 
+    // Trường hợp: Người tạo nội dung và quản trị viên gọi API duyệt hàng loạt khi có một từ chờ duyệt và một bản nháp.
+    // Mong đợi: Người tạo nội dung nhận HTTP 403; quản trị viên nhận HTTP 200; chỉ từ chờ duyệt được xuất bản.
     @Test
     void bulkReviewOnlyPublishesPendingWordsAndEnforcesReviewerPermission() throws Exception {
         var pending = admin.createDraft(word("bulk-pending", VocabularyStatus.DRAFT));
@@ -183,6 +194,8 @@ class VocabularyCompatibilityTests extends ContentApiTestSupport {
         assertThat(admin.approveAllPending()).isZero();
     }
 
+    // Trường hợp: Tìm từ đã xuất bản qua bản dịch, định nghĩa, trạng thái và yêu cầu trang kích thước 500.
+    // Mong đợi: Tìm trực tiếp "hello" nhưng không khớp định nghĩa "greeting"; trang bị giới hạn 100 và bản nháp được lọc riêng.
     @Test
     void dictionaryKeepsDirectBilingualSearchExactMatchingAndBoundedPages() {
         var published = admin.create(word("compat-xin-chao", VocabularyStatus.PUBLISHED));

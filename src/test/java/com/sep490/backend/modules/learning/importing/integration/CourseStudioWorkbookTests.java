@@ -15,6 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Kiểm thử mẫu workbook Course Studio qua quy trình nhập bản nháp và gửi duyệt.
+ * Loại kiểm thử: Integration Test; kiểm tra cấu trúc sheet, dữ liệu database và trạng thái xuất bản.
+ */
 @SpringBootTest
 @Transactional
 class CourseStudioWorkbookTests {
@@ -22,6 +26,8 @@ class CourseStudioWorkbookTests {
   @Autowired CourseReviewService reviews;
   @Autowired ContentStore db;
 
+  // Trường hợp: Nhập template đầy đủ rồi gửi khóa học cho người duyệt.
+  // Mong đợi: Các thực thể nháp và nội dung liên quan được tạo đúng, khóa học chuyển REVIEW.
   @Test
   void completeTemplateImportsAsReviewReadyDraft() throws Exception {
     byte[] sample=workbooks.template();

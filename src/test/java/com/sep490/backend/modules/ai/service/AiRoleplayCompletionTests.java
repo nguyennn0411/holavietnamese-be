@@ -43,7 +43,11 @@ import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-/** Roleplay completion is decided by the backend: real practice, server score, owner only, rewarded once. */
+/**
+ * Kiểm thử điều kiện hoàn thành AI Roleplay và phần thưởng do backend quyết định.
+ * Loại kiểm thử: Unit Test với repository/dịch vụ điểm giả lập.
+ * Bao gồm luyện tập thật, mục tiêu, điểm từ hội thoại, quyền sở hữu và chống thưởng trùng.
+ */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AiRoleplayCompletionTests {
@@ -109,6 +113,8 @@ class AiRoleplayCompletionTests {
         verify(notifications, never()).sendOnce(any(), any(), anyString());
     }
 
+    // Trường hợp: Đánh dấu hoàn thành kịch bản khi học viên chưa có phiên active.
+    // Mong đợi: Báo ROLEPLAY_NOT_COMPLETED, không tạo phiên hoặc trao thưởng.
     @Test
     void bug01_completingAScenarioWithoutAnActiveSessionIsRefusedAndCreatesNothing() {
         when(scenarioRepository.findById("goi-mon")).thenReturn(Optional.of(scenario));
@@ -121,6 +127,8 @@ class AiRoleplayCompletionTests {
         assertNoReward();
     }
 
+    // Trường hợp: Phiên đủ mục tiêu nhưng chưa có lời thoại hoặc có lời thoại nhưng thiếu mục tiêu.
+    // Mong đợi: Cả hai báo ROLEPLAY_NOT_COMPLETED, không trao thưởng.
     @Test
     void bug01_finishingWithoutPracticeOrWithUnfinishedObjectivesIsRefused() {
         session("s-empty", "ACTIVE", "[\"task-1\",\"task-2\"]");
@@ -135,6 +143,8 @@ class AiRoleplayCompletionTests {
         assertNoReward();
     }
 
+    // Trường hợp: Hoàn thành phiên hai lượt với 15 từ và đủ hai mục tiêu.
+    // Mong đợi: Điểm tính từ hội thoại là 78, lưu vào phiên và trao 25 XP một lần.
     @Test
     void bug02_scoreIsComputedFromTheTranscript() {
         AiSession s = session("s-done", "ACTIVE", "[\"task-1\",\"task-2\"]");
@@ -148,6 +158,9 @@ class AiRoleplayCompletionTests {
         verify(userProgressService).awardXp(eq(user), eq("AI_ROLEPLAY_COMPLETE"), eq(25), anyString(), eq("SESSION:s-done"));
     }
 
+    // Trường hợp: Học viên thử kết thúc phiên không thuộc mình rồi đăng xuất và thử tiếp.
+    // Mong đợi: Báo UNAUTHORIZED hoặc UNAUTHENTICATED, không truy vấn phiên chung
+    // hay trao thưởng.
     @Test
     void bug03_signedOutOrNotTheOwnerCannotFinish() {
         when(sessionRepository.findByIdAndUserId("someone-else", 7L)).thenReturn(Optional.empty());
@@ -161,6 +174,8 @@ class AiRoleplayCompletionTests {
         assertNoReward();
     }
 
+    // Trường hợp: Kết thúc lại phiên đã COMPLETED có điểm 80.
+    // Mong đợi: Trả điểm cũ với alreadyCompleted=true và không thưởng lại.
     @Test
     void bug04_anAlreadyCompletedSessionIsNotRewardedAgain() {
         AiSession s = session("s-old", "COMPLETED", "[\"task-1\",\"task-2\"]");
@@ -173,6 +188,8 @@ class AiRoleplayCompletionTests {
         assertNoReward();
     }
 
+    // Trường hợp: Hai yêu cầu hoàn thành đồng thời, yêu cầu này không giành được claim.
+    // Mong đợi: Trả alreadyCompleted=true và không trao thưởng trùng.
     @Test
     void bug04_aConcurrentSecondFinishLosesTheClaimAndIsNotRewarded() {
         session("s-race", "ACTIVE", "[\"task-1\",\"task-2\"]");

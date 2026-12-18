@@ -16,7 +16,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Unit tests for the public destination facade. */
+/**
+ * Kiểm thử dịch vụ tra cứu điểm đến công khai.
+ * Loại kiểm thử: Unit Test với repository giả lập.
+ * Bao gồm lọc trạng thái xuất bản và ẩn điểm đến nháp/không tồn tại.
+ */
 class DestinationServiceTests {
     private DestinationRepository repository;
     private DestinationService service;
@@ -27,6 +31,8 @@ class DestinationServiceTests {
         service = new DestinationService(repository, mock(DestinationLandmarkService.class));
     }
 
+    // Trường hợp: Tìm điểm đến “Hà” miền Bắc, có hoặc không truyền thêm A1/FOOD.
+    // Mong đợi: Cả hai truy vấn chỉ yêu cầu PUBLISHED và bỏ qua level/topic cũ.
     @Test
     void searchAlwaysAddsPublishedStatusFilterAndIgnoresLevelAndTopic() {
         when(repository.search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null))
@@ -38,6 +44,8 @@ class DestinationServiceTests {
                 .search("Hà", DestinationStatus.PUBLISHED, VietnamRegion.NORTH, null, null);
     }
 
+    // Trường hợp: Xem chi tiết điểm đến PUBLISHED, DRAFT và ID không tồn tại.
+    // Mong đợi: Chỉ ID 1 trả dữ liệu; ID 2 và 3 đều báo NOT_FOUND.
     @Test
     void detailReturnsPublishedDestinationAndHidesDraftOrMissingRows() {
         when(repository.findById(1L))

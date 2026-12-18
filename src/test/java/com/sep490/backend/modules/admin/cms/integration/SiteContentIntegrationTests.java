@@ -38,6 +38,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Kiểm thử CMS menu, banner và cờ tính năng trên database kiểm thử riêng.
+ * Loại kiểm thử: Integration Test qua API và MySQL.
+ * Bao gồm lọc nội dung công khai, quyền admin, audit và xác thực CRUD.
+ */
 @SpringBootTest(properties =
         "spring.datasource.url=jdbc:mysql://127.0.0.1:${MYSQL_PORT:3307}/hola_vietnamese_site_content_test?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false")
 @AutoConfigureMockMvc
@@ -64,6 +69,9 @@ class SiteContentIntegrationTests {
         jdbc.update("DELETE FROM audit_logs WHERE action LIKE 'TOGGLE_SITE_%'");
     }
 
+    // Trường hợp: Khách xem cấu hình có menu/banner bật, tắt, hẹn giờ
+    // và phụ thuộc cờ COURSES/BLOG.
+    // Mong đợi: Chỉ trả mục đủ điều kiện theo displayOrder và trạng thái cờ đúng.
     @Test
     void anonymousPublicConfigIsSortedAndFiltersDisabledScheduledAndFeatureLinkedContent() throws Exception {
         feature("COURSES", true);
@@ -99,6 +107,9 @@ class SiteContentIntegrationTests {
                 .andExpect(jsonPath("$.result.banners[1].code").value("GUEST_LATE_BANNER"));
     }
 
+    // Trường hợp: Khách/học viên vào API quản trị; admin tắt menu, banner và cờ.
+    // Mong đợi: Khách nhận 401, học viên 403; ba thao tác admin được audit,
+    // nội dung công khai không còn menu/banner đã tắt.
     @Test
     void onlyAdminsCanUseManagementEndpointsAndEveryToggleIsAudited() throws Exception {
         SiteFeatureFlag feature = feature("TOGGLE_FEATURE", true);
@@ -139,6 +150,10 @@ class SiteContentIntegrationTests {
                 .andExpect(jsonPath("$.result.features.TOGGLE_FEATURE").value(false));
     }
 
+    // Trường hợp: Admin tạo/sửa menu, banner và cờ tính năng;
+    // thử đường dẫn sai, ký tự điều khiển, lịch đảo và URL ảnh không an toàn.
+    // Mong đợi: CRUD hợp lệ trả 201/200, đầu vào sai trả 400;
+    // không xóa cờ đang được dùng (409), xóa được sau khi gỡ liên kết.
     @Test
     void adminCrudUsesStablePathsAndRejectsInvalidContent() throws Exception {
         mvc.perform(post("/api/admin/site-content/features")

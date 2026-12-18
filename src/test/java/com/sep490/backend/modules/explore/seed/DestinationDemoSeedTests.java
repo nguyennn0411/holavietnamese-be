@@ -23,7 +23,11 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests JSON seed validation, idempotent creation and preservation of managed content. */
+/**
+ * Kiểm thử khởi tạo điểm đến mẫu từ JSON.
+ * Loại kiểm thử: Unit Test với parser, validator và repository giả lập.
+ * Bao gồm kiểm tra dữ liệu, slug trùng, tạo mới và giữ nội dung đã quản lý.
+ */
 class DestinationDemoSeedTests {
     private ObjectMapper json;
     private Validator validator;
@@ -42,6 +46,8 @@ class DestinationDemoSeedTests {
         seed = new DestinationDemoSeed(json, validator, repository, destinations, landmarks);
     }
 
+    // Trường hợp: JSON có slug HA-NOI đã tồn tại và slug hue mới.
+    // Mong đợi: Chỉ tạo hue, ghi nhận một mục đã có và không cập nhật nội dung cũ.
     @Test
     void createsNewDestinationsAndPreservesExistingSlugsCaseInsensitively() throws Exception {
         var existingRequest = request("  HA-NOI  ");
@@ -62,6 +68,8 @@ class DestinationDemoSeedTests {
         verify(validator, times(2)).validate(any(DestinationRequest.class));
     }
 
+    // Trường hợp: JSON được đọc thành null hoặc danh sách rỗng.
+    // Mong đợi: Ném IllegalStateException báo dữ liệu trống, không truy cập repository.
     @Test
     void rejectsNullOrEmptyJsonBeforeTouchingRepository() throws Exception {
         parse(null);
@@ -75,6 +83,8 @@ class DestinationDemoSeedTests {
         verifyNoInteractions(repository, destinations);
     }
 
+    // Trường hợp: JSON chứa điểm đến null hoặc điểm đến vi phạm ràng buộc validator.
+    // Mong đợi: Ném IllegalStateException trước khi ghi dữ liệu.
     @Test
     void rejectsNullDestinationAndValidationViolationsBeforeAnyWrite() throws Exception {
         parse(java.util.Arrays.asList((DestinationRequest) null));
@@ -92,6 +102,8 @@ class DestinationDemoSeedTests {
         verifyNoInteractions(repository, destinations);
     }
 
+    // Trường hợp: JSON có hai slug Da-Nang và “  da-nang  ”.
+    // Mong đợi: Phát hiện trùng sau trim/viết thường và không ghi database.
     @Test
     void rejectsDuplicateSlugsAfterTrimAndLowercaseNormalization() throws Exception {
         parse(List.of(request("Da-Nang"), request("  da-nang  ")));
@@ -102,6 +114,8 @@ class DestinationDemoSeedTests {
         verifyNoInteractions(repository, destinations);
     }
 
+    // Trường hợp: Runner được kích hoạt một lần.
+    // Mong đợi: Gọi seed() đúng một lần trên dịch vụ khởi tạo.
     @Test
     void runnerExecutesSeedExactlyOnce() throws Exception {
         var delegatedSeed = mock(DestinationDemoSeed.class);
