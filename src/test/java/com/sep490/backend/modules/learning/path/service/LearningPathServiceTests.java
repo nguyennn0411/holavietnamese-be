@@ -63,6 +63,41 @@ class LearningPathServiceTests {
     verifyNoInteractions(enrollments);
   }
 
+  // Trường hợp: Cấp A1 có khóa bắt buộc 5 (A1) và 6 (A2); học viên 3 chưa chọn khóa 5.
+  // Mong đợi: Chỉ khóa 5 bị thiếu; chọn khóa 5 hoặc đã học xong khóa 5 thì không còn thiếu.
+  @Test
+  void missingRequiredCoursesAreThoseOfTheLevelNotChosenAndNotFinished() {
+    when(db.rows(contains("is_required=true"))).thenReturn(List.of(
+        Map.of("id", 5L, "code", "A1-CORE", "title", "Core A1", "titleVi", "Nền tảng A1", "level", "A1"),
+        Map.of("id", 6L, "code", "A2-CORE", "title", "Core A2", "titleVi", "Nền tảng A2", "level", "A2")));
+
+    assertThat(service.missingRequiredCourses(3L, "A1", List.of(1L)))
+        .extracting(course -> course.get("id")).containsExactly(5L);
+    assertThat(service.missingRequiredCourses(3L, "A1", List.of(1L, 5L))).isEmpty();
+    assertThat(service.missingRequiredCourses(3L, null, List.of())).isEmpty();
+
+    when(db.count(contains("status='COMPLETED'"), eq(3L), eq(5L))).thenReturn(1L);
+    assertThat(service.missingRequiredCourses(3L, "A1", List.of(1L))).isEmpty();
+  }
+
+  // Trường hợp: Học viên 3 (cấp A1) áp dụng lộ trình chỉ có khóa tự chọn 1, thiếu khóa bắt buộc 5.
+  // Mong đợi: Từ chối, nêu tên khóa bắt buộc và không ghi danh khóa nào.
+  @Test
+  void applyingAPathWithoutTheLevelsRequiredCourseIsRefused() {
+    when(db.one("SELECT target_level,learning_goal,daily_learning_goal_minutes FROM users WHERE id=?", 3L))
+        .thenReturn(Map.of("targetLevel", "A1", "learningGoal", ""));
+    when(db.rows("SELECT * FROM learning_path_preferences WHERE user_id=?", 3L)).thenReturn(List.of());
+    when(db.rows(anyString(), eq(1L))).thenReturn(List.of(
+        Map.of("id", 1L, "code", "A1-TRAVEL", "title", "Travel", "level", "A1", "isRequired", false)));
+    when(db.rows(contains("is_required=true"))).thenReturn(List.of(
+        Map.of("id", 5L, "code", "A1-CORE", "title", "Core A1", "titleVi", "Nền tảng A1", "level", "A1")));
+
+    assertThatThrownBy(() -> service.apply(3L, List.of(1L)))
+        .isInstanceOf(LearningException.class)
+        .hasMessageContaining("Nền tảng A1");
+    verifyNoInteractions(enrollments);
+  }
+
   // Trường hợp: Học viên chưa có mức CEFR trong hồ sơ hoặc preference.
   // Mong đợi: Yêu cầu Placement Test, không đoán khóa đề xuất.
   @Test

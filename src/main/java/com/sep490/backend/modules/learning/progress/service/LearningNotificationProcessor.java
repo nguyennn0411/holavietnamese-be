@@ -6,6 +6,7 @@ import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationProperties;
 import com.sep490.backend.common.notification.NotificationType;
 import com.sep490.backend.modules.auth.repository.UserRepository;
+import com.sep490.backend.modules.learning.path.service.LearningPathAssessmentService;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -39,6 +40,7 @@ public class LearningNotificationProcessor {
     private final Clock clock;
     private final AchievementService achievementService;
     private final UserRepository userRepository;
+    private final LearningPathAssessmentService learningPathAssessments;
 
     /** Xử lý một sự kiện. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -68,6 +70,11 @@ public class LearningNotificationProcessor {
 
         // Evaluate achievement badges linked to learning events
         evaluateBadgesForEvent(eventType, userId);
+
+        // Khóa cuối cùng của lộ trình vừa xong (hoặc vừa đạt bài kiểm tra cuối khóa): báo đã học hết lộ trình.
+        if ("COURSE_COMPLETED".equals(eventType) || "QUIZ_PASSED".equals(eventType)) {
+            learningPathAssessments.notifyIfAllPathCoursesCompleted(userId);
+        }
 
         db.update(
                 "UPDATE learning_events SET delivered_at=? WHERE event_key=? AND delivered_at IS NULL",

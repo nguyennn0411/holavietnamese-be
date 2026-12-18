@@ -8,8 +8,8 @@ import java.util.*;
 /** Workbook contract only: no spreadsheet library or database dependencies. */
 public enum ImportSheet {
     COURSE("01_COURSE", "courses", "code", null, null,
-        "code,level,title_en,title_vi,description_en,description_vi,estimated_hours,status",
-        "code,level,title_en,title_vi,estimated_hours,status"),
+        "code,level,title_en,title_vi,description_en,description_vi,estimated_hours,status,is_required",
+        "code,level,title_en,title_vi,estimated_hours,status,is_required"),
     UNITS("02_UNITS", "units", "unit_code", COURSE, "course_code",
         "course_code,unit_code,title_en,title_vi,description_en,description_vi,sort_order",
         "course_code,unit_code,title_en,title_vi,sort_order"),
@@ -61,7 +61,7 @@ public enum ImportSheet {
         if (column.endsWith("_code") || column.equals("code")) return 80;
         if (column.startsWith("title_") || column.equals("word") || column.equals("speaker")) return 200;
         if (column.equals("audio_url")) return 2048;
-        if (Set.of("type","status","level","part_of_speech","dialect","difficulty").contains(column)) return 40;
+        if (Set.of("type","status","level","part_of_speech","dialect","difficulty","is_required").contains(column)) return 40;
         if (column.equals("pronunciation")) return 200;
         return 10000;
     }

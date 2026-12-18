@@ -14,7 +14,7 @@ final class CourseImportWorkbookFixture {
                 var header = sheet.createRow(0);
                 for (int c = 0; c < spec.columns.size(); c++) header.createCell(c).setCellValue(spec.columns.get(c));
             }
-            add(workbook, ImportSheet.COURSE, "VI-A1,A1,Vietnamese A1,Tiếng Việt A1,Description,Mô tả,2.5,PUBLISHED");
+            add(workbook, ImportSheet.COURSE, "VI-A1,A1,Vietnamese A1,Tiếng Việt A1,Description,Mô tả,2.5,PUBLISHED,true");
             add(workbook, ImportSheet.UNITS, "VI-A1,A1-U1,Greetings,Chào hỏi,Introduction,Giới thiệu,1");
             add(workbook, ImportSheet.LESSONS, "A1-U1,A1-L1,Hello,Xin chào,Description,Mô tả,15,1,PUBLISHED");
             add(workbook, ImportSheet.BLOCKS, "A1-L1,A1-B1,INTRO,Welcome,Chào mừng,Hello world,Xin chào Việt Nam,1");

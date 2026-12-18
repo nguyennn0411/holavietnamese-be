@@ -75,6 +75,8 @@ public class CourseImportValidator {
                             errors.add(row.error("correct_answer", "Correct answer must be the option_code of the correct option."));
                     }
                 }
+                if (sheet == COURSE && !Set.of("true","false").contains(row.get("is_required").toLowerCase(Locale.ROOT)))
+                    errors.add(row.error("is_required", "Expected true (required course) or false (elective course)."));
                 if (sheet == OPTIONS && !Set.of("true","false").contains(row.get("is_correct").toLowerCase(Locale.ROOT)))
                     errors.add(row.error("is_correct", "Expected true or false."));
                 if (sheet.columns.contains("difficulty") && !row.get("difficulty").isBlank())

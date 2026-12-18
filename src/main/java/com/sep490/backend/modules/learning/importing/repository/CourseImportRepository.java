@@ -131,6 +131,7 @@ public class CourseImportRepository {
         course.setCode(row.get("code")); course.setTitle(row.get("title_en")); course.setTitleVi(row.get("title_vi"));
         course.setDescription(row.get("description_en")); course.setDescriptionVi(row.get("description_vi"));
         course.setLevel(row.get("level")); course.setStatus(CourseStatus.valueOf(row.get("status")));
+        course.setRequired("true".equalsIgnoreCase(row.get("is_required")));
         course.setEstimatedDuration(new BigDecimal(row.get("estimated_hours")).multiply(BigDecimal.valueOf(60)).intValueExact());
         if (existing == null) em.persist(course);
         em.flush();

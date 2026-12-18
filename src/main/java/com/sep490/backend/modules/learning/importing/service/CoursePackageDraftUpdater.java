@@ -40,7 +40,7 @@ public class CoursePackageDraftUpdater {
     var c=book.course();
     courses.edit(courseId,new ContentRequests.Course(c.get("code"),c.get("slug"),c.get("titleEn"),c.get("descriptionEn"),
         c.get("level"),blank(c.get("coverUrl")),integer(c,"estimatedMinutes"),c.get("learningOutcomes"),yes(c,"isFree"),
-        blank(c.get("titleVi")),blank(c.get("descriptionVi"))));
+        blank(c.get("titleVi")),blank(c.get("descriptionVi")),yes(c,"isRequired")));
     Map<String,Long> moduleIds=upsertModules(packageName,courseId,book);
     Map<String,Long> lessonIds=upsertLessons(packageName,book,moduleIds);
     Map<String,Long> quizIds=upsertQuizzes(packageName,courseId,book,lessonIds);

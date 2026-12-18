@@ -16,7 +16,9 @@ import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.text.Normalizer;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 @Transactional(readOnly = true)
 public class LearningPathAssessmentService {
   private static final int PASS_PERCENT = 70;
@@ -41,6 +44,38 @@ public class LearningPathAssessmentService {
 
   public Map<String, Object> me(long user, Long selectedCourseId) {
     return withAssessment(user, paths.me(user, selectedCourseId));
+  }
+
+  /**
+   * Báo một lần cho học viên khi đã học xong mọi khóa trong lộ trình đã áp dụng
+   * (mỗi lần áp dụng lộ trình mới là một lần báo). Không bao giờ ném lỗi ra ngoài.
+   */
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  public void notifyIfAllPathCoursesCompleted(long user) {
+    try {
+      if (db.count("SELECT COUNT(*) FROM learning_path_courses WHERE user_id=?", user) == 0) return;
+      var context = context(paths.me(user));
+      if (!lessonsComplete(user, context)) return;
+      if ("COMPLETED".equals(currentAssessment(user, context).get("status"))) return;
+      boolean hasFinalAssessment = !questionSet(context.courseIds()).isEmpty();
+      var message = hasFinalAssessment
+          ? NotificationMessage.standard(
+              "Bạn đã hoàn thành tất cả khóa học trong lộ trình!",
+              "Hãy làm bài kiểm tra tổng kết để hoàn tất lộ trình và mở khóa cấp độ tiếp theo.",
+              NotificationType.ACHIEVEMENT, "/learning-path").withEnglish(
+              "You finished every course in your learning path!",
+              "Take the final assessment to complete your path and unlock the next level.")
+          : NotificationMessage.standard(
+              "Bạn đã hoàn thành tất cả khóa học trong lộ trình!",
+              "Mở lộ trình học để chuyển sang cấp độ tiếp theo.",
+              NotificationType.ACHIEVEMENT, "/learning-path").withEnglish(
+              "You finished every course in your learning path!",
+              "Open your learning path to move on to the next level.");
+      notifications.sendOnce(user, message.withEvent(NotificationEventCode.LEARNING_PATH_COURSES_COMPLETED),
+          "LEARNING_PATH_COURSES_COMPLETED:" + user + ":" + context.revision());
+    } catch (RuntimeException exception) {
+      log.warn("Could not check learning path completion for user {}: {}", user, exception.getMessage());
+    }
   }
 
   /** Gợi ý cho cấp tiếp theo. */
