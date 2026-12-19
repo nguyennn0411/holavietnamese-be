@@ -96,8 +96,31 @@ public interface VocabularyRepository
             int size,
             boolean exact,
             boolean includeDefinitions) {
+        return searchPage(
+                keyword, status, null, part, level, topic, page, size, exact, includeDefinitions);
+    }
+
+    default org.springframework.data.domain.Page<VocabularyWord> searchPage(
+            String keyword,
+            VocabularyStatus status,
+            String editRequestStatus,
+            String part,
+            String level,
+            String topic,
+            int page,
+            int size,
+            boolean exact,
+            boolean includeDefinitions) {
         return findAll(
-                specification(keyword, status, part, level, topic, exact, includeDefinitions),
+                specification(
+                        keyword,
+                        status,
+                        editRequestStatus,
+                        part,
+                        level,
+                        topic,
+                        exact,
+                        includeDefinitions),
                 org.springframework.data.domain.PageRequest.of(
                         Math.max(0, page), Math.max(1, Math.min(size, 100))));
     }
@@ -135,12 +158,31 @@ public interface VocabularyRepository
             String topic,
             boolean exact,
             boolean includeDefinitions) {
+        return specification(
+                keyword, status, null, part, level, topic, exact, includeDefinitions);
+    }
+
+    private Specification<VocabularyWord> specification(
+            String keyword,
+            VocabularyStatus status,
+            String editRequestStatus,
+            String part,
+            String level,
+            String topic,
+            boolean exact,
+            boolean includeDefinitions) {
         String text =
                 keyword == null ? "" : VocabularyText.normalize(keyword).toLowerCase(Locale.ROOT);
         String folded = VocabularyText.searchKey(text);
         return (root, query, cb) -> {
             var predicates = new ArrayList<Predicate>();
             if (status != null) predicates.add(cb.equal(root.get("status"), status));
+            if (editRequestStatus != null && !editRequestStatus.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                root.get("editRequestStatus"),
+                                editRequestStatus.strip().toUpperCase(Locale.ROOT)));
+            }
             List<String> equivalentParts = VocabularyPartOfSpeech.equivalentValues(part);
             if (!equivalentParts.isEmpty()) {
                 var normalizedPart = cb.lower(cb.trim(root.get("partOfSpeech")));

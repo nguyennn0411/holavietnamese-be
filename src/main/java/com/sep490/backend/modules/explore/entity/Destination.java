@@ -76,6 +76,27 @@ public class Destination {
     @Column(name = "archived_at")
     private Instant archivedAt;
 
+    @Column(name = "edit_request_status", length = 20)
+    private String editRequestStatus;
+
+    @Column(name = "edit_request_reason", columnDefinition = "TEXT")
+    private String editRequestReason;
+
+    @Column(name = "edit_requested_by")
+    private Long editRequestedBy;
+
+    @Column(name = "edit_requested_at")
+    private Instant editRequestedAt;
+
+    @Column(name = "edit_request_reviewed_by")
+    private Long editRequestReviewedBy;
+
+    @Column(name = "edit_request_review_note", columnDefinition = "TEXT")
+    private String editRequestReviewNote;
+
+    @Column(name = "edit_request_reviewed_at")
+    private Instant editRequestReviewedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

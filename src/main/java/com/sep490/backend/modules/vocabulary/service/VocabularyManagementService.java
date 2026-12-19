@@ -1,7 +1,13 @@
 package com.sep490.backend.modules.vocabulary.service;
 
+import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.exception.LearningException;
+import com.sep490.backend.common.notification.NotificationEventCode;
+import com.sep490.backend.common.notification.NotificationMessage;
+import com.sep490.backend.common.notification.NotificationPort;
+import com.sep490.backend.common.notification.NotificationType;
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyRequest;
 import com.sep490.backend.modules.vocabulary.dto.response.DictionaryMetadata;
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyResponse;
@@ -10,24 +16,50 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import com.sep490.backend.modules.vocabulary.mapper.VocabularyMapper;
 import com.sep490.backend.modules.vocabulary.repository.VocabularyRepository;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Nghiệp vụ quản trị kho từ vựng (vòng đời duyệt).
  */
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class VocabularyManagementService {
 
     private final VocabularyRepository repository;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+    private final EntityManager entityManager;
+    private final AuditLogPort auditLog;
+    private final NotificationPort notifications;
+
+    @Autowired
+    public VocabularyManagementService(
+            VocabularyRepository repository,
+            org.springframework.jdbc.core.JdbcTemplate jdbc,
+            EntityManager entityManager,
+            AuditLogPort auditLog,
+            NotificationPort notifications) {
+        this.repository = repository;
+        this.jdbc = jdbc;
+        this.entityManager = entityManager;
+        this.auditLog = auditLog;
+        this.notifications = notifications;
+    }
+
+    public VocabularyManagementService(
+            VocabularyRepository repository, org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this(repository, jdbc, null, null, null);
+    }
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     public List<VocabularyResponse> search(
@@ -159,15 +191,42 @@ public class VocabularyManagementService {
     /** Chuyen ban nhap sang cho duyet sau khi kiem tra trang thai. */
     @Transactional
     public VocabularyResponse submitReview(Long id) {
-        var current = findWord(id);
+        return submitReview(id, null);
+    }
 
-        if (current.status() != VocabularyStatus.DRAFT) {
-            throw invalidTransition(current.status(), VocabularyStatus.PENDING_REVIEW);
+    @Transactional
+    public VocabularyResponse submitReview(Long id, LearnerPrincipal actor) {
+        VocabularyWord entity = findLockedEntity(id);
+
+        if (entity.getStatus() != VocabularyStatus.DRAFT) {
+            throw invalidTransition(entity.getStatus(), VocabularyStatus.PENDING_REVIEW);
         }
 
-        requireLearningMetadata(current.cefrLevel(), current.topic());
+        requireLearningMetadata(entity.getCefrLevel(), entity.getTopic());
 
-        return changeStatus(current, VocabularyStatus.PENDING_REVIEW);
+        entity.setStatus(VocabularyStatus.PENDING_REVIEW);
+        entity.setEditRequestStatus(null);
+        entity.setEditRequestReason(null);
+        entity.setEditRequestReviewNote(null);
+        VocabularyWord saved = repository.saveAndFlush(entity);
+        recordAudit(
+                "SUBMIT_VOCABULARY",
+                "/api/content/vocabulary/" + saved.getId(),
+                "status=PENDING_REVIEW");
+        notifyRole(
+                "ADMIN",
+                NotificationMessage.mandatory(
+                                "Từ vựng mới đang chờ duyệt",
+                                "Từ vựng \"" + saved.getWord() + "\" vừa được gửi để phê duyệt.",
+                                NotificationType.CONTENT_REVIEW,
+                                "/admin/vocabulary")
+                        .withEnglish(
+                                "Vocabulary awaiting review",
+                                "The vocabulary entry \""
+                                        + saved.getWord()
+                                        + "\" was submitted for approval.")
+                        .withEvent(NotificationEventCode.CONTENT_REVIEW_SUBMITTED));
+        return VocabularyMapper.toResponse(saved);
     }
 
     /** Luu tru noi dung theo quy tac chuyen trang thai hien tai. */
@@ -187,7 +246,7 @@ public class VocabularyManagementService {
         return changeStatus(current, VocabularyStatus.ARCHIVED);
     }
 
-    /** Khoi phuc noi dung da luu tru ve ban nhap. */
+    /** Khoi phuc noi dung da luu tru: ve PUBLISHED neu tung xuat ban, nguoc lai DRAFT. */
     @Transactional
     public VocabularyResponse restore(Long id) {
         var current = findWord(id);
@@ -196,10 +255,14 @@ public class VocabularyManagementService {
             throw invalidTransition(current.status(), VocabularyStatus.DRAFT);
         }
 
-        return changeStatus(current, VocabularyStatus.DRAFT);
+        VocabularyStatus target =
+                current.publishedAt() != null
+                        ? VocabularyStatus.PUBLISHED
+                        : VocabularyStatus.DRAFT;
+        return changeStatus(current, target);
     }
 
-    /** Chuyen noi dung da xuat ban ve ban nhap de chinh sua. */
+    /** Chuyen noi dung da xuat ban ve ban nhap de chinh sua (chi Admin). */
     @Transactional
     public VocabularyResponse revise(Long id) {
         var current = findWord(id);
@@ -211,26 +274,206 @@ public class VocabularyManagementService {
         return changeStatus(current, VocabularyStatus.DRAFT);
     }
 
+    /** Content Creator gui yeu cau mo chinh sua tu vung da xuat ban. Tu van giu PUBLISHED. */
+    @Transactional
+    public VocabularyResponse requestEdit(Long id, String reason, LearnerPrincipal actor) {
+        String cleanReason = trimToNull(reason);
+        if (cleanReason == null) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Vui lòng nhập lý do cần chỉnh sửa từ vựng.");
+        }
+        if (cleanReason.length() > 2000) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Lý do chỉnh sửa tối đa 2000 ký tự.");
+        }
+
+        VocabularyWord entity = findLockedEntity(id);
+        if (entity.getStatus() != VocabularyStatus.PUBLISHED) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Chỉ từ vựng đã xuất bản mới cần gửi yêu cầu mở chỉnh sửa.");
+        }
+        if ("PENDING".equals(entity.getEditRequestStatus())) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Yêu cầu mở chỉnh sửa của từ vựng này đang chờ Admin duyệt.");
+        }
+
+        entity.setEditRequestStatus("PENDING");
+        entity.setEditRequestReason(cleanReason);
+        entity.setEditRequestedBy(actor != null ? actor.id() : null);
+        entity.setEditRequestedAt(Instant.now());
+        entity.setEditRequestReviewedBy(null);
+        entity.setEditRequestReviewNote(null);
+        entity.setEditRequestReviewedAt(null);
+        VocabularyWord saved = repository.saveAndFlush(entity);
+
+        recordAudit(
+                "REQUEST_EDIT_VOCABULARY",
+                "/api/content/vocabulary/" + saved.getId(),
+                "reason=" + cleanReason);
+        notifyRole(
+                "ADMIN",
+                NotificationMessage.mandatory(
+                                "Yêu cầu chỉnh sửa từ vựng đã xuất bản",
+                                "Content Creator yêu cầu mở chỉnh sửa từ vựng \""
+                                        + saved.getWord()
+                                        + "\". Lý do: "
+                                        + cleanReason,
+                                NotificationType.CONTENT_REVIEW,
+                                "/admin/vocabulary")
+                        .withEnglish(
+                                "Edit request for a published vocabulary entry",
+                                "A Content Creator asked to edit \""
+                                        + saved.getWord()
+                                        + "\". Reason: "
+                                        + cleanReason)
+                        .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_REQUEST));
+        return VocabularyMapper.toResponse(saved);
+    }
+
+    /** Admin duyet (chuyen ve DRAFT) hoac tu choi (giu PUBLISHED, bat buoc ghi chu) yeu cau sua. */
+    @Transactional
+    public VocabularyResponse reviewEditRequest(
+            Long id, String decision, String note, LearnerPrincipal actor) {
+        VocabularyWord entity = findLockedEntity(id);
+        if (entity.getStatus() != VocabularyStatus.PUBLISHED) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Từ vựng này không còn ở trạng thái đã xuất bản.");
+        }
+        if (!"PENDING".equals(entity.getEditRequestStatus())) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Không có yêu cầu mở chỉnh sửa nào đang chờ duyệt cho từ vựng này.");
+        }
+
+        String normalized = decision != null ? decision.trim().toUpperCase(Locale.ROOT) : "";
+        String cleanNote = trimToNull(note);
+        if (cleanNote != null && cleanNote.length() > 2000) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Phản hồi tối đa 2000 ký tự.");
+        }
+
+        boolean approved;
+        if ("APPROVE".equals(normalized)) {
+            entity.setEditRequestStatus("APPROVED");
+            entity.setStatus(VocabularyStatus.DRAFT);
+            approved = true;
+        } else if ("REJECT".equals(normalized)) {
+            if (cleanNote == null) {
+                throw new LearningException(
+                        LearningException.Kind.INVALID,
+                        "Vui lòng nhập phản hồi khi từ chối yêu cầu chỉnh sửa.");
+            }
+            entity.setEditRequestStatus("REJECTED");
+            approved = false;
+        } else {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Quyết định phải là APPROVE hoặc REJECT.");
+        }
+
+        entity.setEditRequestReviewedBy(actor != null ? actor.id() : null);
+        entity.setEditRequestReviewNote(cleanNote);
+        entity.setEditRequestReviewedAt(Instant.now());
+        VocabularyWord saved = repository.saveAndFlush(entity);
+
+        recordAudit(
+                approved ? "APPROVE_VOCABULARY_EDIT_REQUEST" : "REJECT_VOCABULARY_EDIT_REQUEST",
+                "/api/admin/vocabulary/" + saved.getId(),
+                "status=" + saved.getStatus());
+        if (saved.getEditRequestedBy() != null) {
+            notifyUser(
+                    saved.getEditRequestedBy(),
+                    NotificationMessage.mandatory(
+                                    approved
+                                            ? "Đã mở quyền chỉnh sửa từ vựng"
+                                            : "Yêu cầu chỉnh sửa từ vựng bị từ chối",
+                                    approved
+                                            ? "Yêu cầu chỉnh sửa từ vựng \""
+                                                    + saved.getWord()
+                                                    + "\" đã được duyệt. Từ vựng đã chuyển về Bản nháp để bạn chỉnh sửa và gửi duyệt lại."
+                                            : "Yêu cầu chỉnh sửa từ vựng \""
+                                                    + saved.getWord()
+                                                    + "\" đã bị từ chối. Phản hồi: "
+                                                    + cleanNote,
+                                    NotificationType.CONTENT_REVIEW,
+                                    "/content/vocabulary")
+                            .withEnglish(
+                                    approved
+                                            ? "Vocabulary editing unlocked"
+                                            : "Vocabulary edit request rejected",
+                                    approved
+                                            ? "Your edit request for \""
+                                                    + saved.getWord()
+                                                    + "\" was approved. The entry is back in Draft for editing and resubmission."
+                                            : "Your edit request for \""
+                                                    + saved.getWord()
+                                                    + "\" was rejected. Feedback: "
+                                                    + cleanNote)
+                            .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_DECISION));
+        }
+        return VocabularyMapper.toResponse(saved);
+    }
+
     /** Phe duyet hoac tra noi dung ve ban nhap theo quyet dinh kiem duyet. */
     @Transactional
     public VocabularyResponse review(Long id, ContentReviewRequest.Decision decision) {
-        var current = findWord(id);
+        return review(id, decision, null);
+    }
 
-        if (current.status() != VocabularyStatus.PENDING_REVIEW) {
+    @Transactional
+    public VocabularyResponse review(
+            Long id, ContentReviewRequest.Decision decision, LearnerPrincipal actor) {
+        VocabularyWord entity = findLockedEntity(id);
+
+        if (entity.getStatus() != VocabularyStatus.PENDING_REVIEW) {
             throw new LearningException(
                     LearningException.Kind.CONFLICT,
                     "Chỉ nội dung PENDING_REVIEW mới có thể được duyệt.");
         }
 
-        if (decision == ContentReviewRequest.Decision.APPROVE) {
-            requireLearningMetadata(current.cefrLevel(), current.topic());
+        boolean approved = decision == ContentReviewRequest.Decision.APPROVE;
+        if (approved) {
+            requireLearningMetadata(entity.getCefrLevel(), entity.getTopic());
+            entity.setStatus(VocabularyStatus.PUBLISHED);
+            entity.setPublishedAt(Instant.now());
+        } else {
+            entity.setStatus(VocabularyStatus.DRAFT);
         }
-
-        return changeStatus(
-                current,
-                decision == ContentReviewRequest.Decision.APPROVE
-                        ? VocabularyStatus.PUBLISHED
-                        : VocabularyStatus.DRAFT);
+        VocabularyWord saved = repository.saveAndFlush(entity);
+        recordAudit(
+                approved ? "APPROVE_VOCABULARY" : "REJECT_VOCABULARY",
+                "/api/admin/vocabulary/" + saved.getId(),
+                "status=" + saved.getStatus());
+        if (saved.getEditRequestedBy() != null) {
+            notifyUser(
+                    saved.getEditRequestedBy(),
+                    NotificationMessage.mandatory(
+                                    approved
+                                            ? "Từ vựng đã được phê duyệt"
+                                            : "Từ vựng cần chỉnh sửa thêm",
+                                    approved
+                                            ? "Từ vựng \""
+                                                    + saved.getWord()
+                                                    + "\" đã được phê duyệt và xuất bản."
+                                            : "Từ vựng \""
+                                                    + saved.getWord()
+                                                    + "\" đã được trả về Bản nháp để chỉnh sửa.",
+                                    NotificationType.CONTENT_REVIEW,
+                                    "/content/vocabulary")
+                            .withEnglish(
+                                    approved ? "Vocabulary approved" : "Vocabulary returned to draft",
+                                    approved
+                                            ? "The vocabulary entry \""
+                                                    + saved.getWord()
+                                                    + "\" was approved and published."
+                                            : "The vocabulary entry \""
+                                                    + saved.getWord()
+                                                    + "\" was returned to Draft for revision.")
+                            .withEvent(NotificationEventCode.CONTENT_REVIEW_DECISION));
+        }
+        return VocabularyMapper.toResponse(saved);
     }
 
     /** Phe duyet cac noi dung dang cho duyet trong cung mot thao tac. */
@@ -283,6 +526,32 @@ public class VocabularyManagementService {
                 .findById(id)
                 .map(VocabularyMapper::toResponse)
                 .orElseThrow(() -> LearningException.notFound("Vocabulary"));
+    }
+
+    private VocabularyWord findLockedEntity(Long id) {
+        if (entityManager == null) {
+            return repository
+                    .findById(id)
+                    .orElseThrow(() -> LearningException.notFound("Vocabulary"));
+        }
+        VocabularyWord entity =
+                entityManager.find(VocabularyWord.class, id, LockModeType.PESSIMISTIC_WRITE);
+        if (entity == null) {
+            throw LearningException.notFound("Vocabulary");
+        }
+        return entity;
+    }
+
+    private void recordAudit(String action, String path, String detail) {
+        if (auditLog != null) auditLog.record(action, path, detail, null);
+    }
+
+    private void notifyRole(String role, NotificationMessage message) {
+        if (notifications != null) notifications.sendToRole(role, message);
+    }
+
+    private void notifyUser(Long userId, NotificationMessage message) {
+        if (notifications != null && userId != null) notifications.send(userId, message);
     }
 
     /** Chuan hoa gia tri tuy chon, giu quy uoc null cua du lieu cu. */
@@ -384,8 +653,31 @@ public class VocabularyManagementService {
             int page,
             int size,
             boolean exact) {
+        return searchPage(keyword, status, null, part, level, topic, page, size, exact);
+    }
+
+    public org.springframework.data.domain.Page<VocabularyResponse> searchPage(
+            String keyword,
+            VocabularyStatus status,
+            String editRequestStatus,
+            String part,
+            String level,
+            String topic,
+            int page,
+            int size,
+            boolean exact) {
         return repository
-                .searchPage(keyword, status, part, level, topic, page, size, exact, true)
+                .searchPage(
+                        keyword,
+                        status,
+                        editRequestStatus,
+                        part,
+                        level,
+                        topic,
+                        page,
+                        size,
+                        exact,
+                        true)
                 .map(VocabularyMapper::toResponse);
     }
 

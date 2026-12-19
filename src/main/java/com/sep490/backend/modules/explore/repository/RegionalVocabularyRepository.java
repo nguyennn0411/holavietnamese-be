@@ -87,6 +87,7 @@ public interface RegionalVocabularyRepository
             """
             update RegionalVocabulary variant
                set variant.status = ?2,
+                   variant.publishedAt = ?3,
                    variant.updatedAt = ?3
              where variant.status = ?1
             """)

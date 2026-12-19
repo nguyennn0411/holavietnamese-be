@@ -40,7 +40,14 @@ public final class DestinationMapper {
                 entity.getArchivedAt(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
-                landmarks == null ? List.of() : landmarks);
+                landmarks == null ? List.of() : landmarks,
+                entity.getEditRequestStatus(),
+                entity.getEditRequestReason(),
+                entity.getEditRequestedBy(),
+                entity.getEditRequestedAt(),
+                entity.getEditRequestReviewedBy(),
+                entity.getEditRequestReviewNote(),
+                entity.getEditRequestReviewedAt());
     }
 
     /** Cập nhật entity từ DTO. */

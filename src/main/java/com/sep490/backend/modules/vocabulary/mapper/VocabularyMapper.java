@@ -40,7 +40,14 @@ public final class VocabularyMapper {
                 DictionaryMetadata.decode(
                         entity.getSourceMetadata(), DictionaryMetadata.Source.class),
                 DictionaryMetadata.decode(
-                        entity.getLexicalData(), DictionaryMetadata.Lexical.class));
+                        entity.getLexicalData(), DictionaryMetadata.Lexical.class),
+                entity.getEditRequestStatus(),
+                entity.getEditRequestReason(),
+                entity.getEditRequestedBy(),
+                entity.getEditRequestedAt(),
+                entity.getEditRequestReviewedBy(),
+                entity.getEditRequestReviewNote(),
+                entity.getEditRequestReviewedAt());
     }
 
     /** Nghĩa → DTO. */

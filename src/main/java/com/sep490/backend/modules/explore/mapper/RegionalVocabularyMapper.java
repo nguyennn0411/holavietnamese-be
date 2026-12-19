@@ -26,6 +26,13 @@ public final class RegionalVocabularyMapper {
                 e.getUsageNoteEn(),
                 e.getStatus(),
                 e.getCreatedAt(),
-                e.getUpdatedAt());
+                e.getUpdatedAt(),
+                e.getEditRequestStatus(),
+                e.getEditRequestReason(),
+                e.getEditRequestedBy(),
+                e.getEditRequestedAt(),
+                e.getEditRequestReviewedBy(),
+                e.getEditRequestReviewNote(),
+                e.getEditRequestReviewedAt());
     }
 }
