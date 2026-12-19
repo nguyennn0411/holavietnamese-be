@@ -47,9 +47,16 @@ final class CoursePackageWorkbookRows {
   List<Map<String,String>> rows(String sheet) {return sheets.getOrDefault(sheet,List.of());}
   Map<String,String> course() {return rows("COURSE").getFirst();}
   String activityKey(Map<String,String> row) {return activityKey(row,MEDIA_FIELDS);}
-  /** Identity without transcriptions: equal for an activity whose only change is a corrected pronunciation. */
-  String activityKeyIgnoringPronunciation(Map<String,String> row) {
+  /**
+   * Identity without correctable wording: the pronunciation, and for exercises also the option labels and
+   * explanations. The prompt, option ids and correct answer still have to be the same.
+   */
+  String activityKeyIgnoringWording(Map<String,String> row) {
     Set<String> ignored=new HashSet<>(MEDIA_FIELDS);ignored.add("pronunciation");
+    try {
+      if(json.readTree(row.get("contentJson")).hasNonNull("correctAnswer"))
+        ignored.addAll(Set.of("textVi","textEn","explanationVi","explanationEn"));
+    } catch(Exception ex) {throw new IllegalArgumentException("Invalid activity JSON",ex);}
     return activityKey(row,ignored);
   }
   private String activityKey(Map<String,String> row,Set<String> ignored) {

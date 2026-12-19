@@ -13,6 +13,7 @@ import com.sep490.backend.common.notification.NotificationPort;
 import com.sep490.backend.common.notification.NotificationProperties;
 import com.sep490.backend.common.notification.NotificationType;
 import com.sep490.backend.modules.auth.repository.UserRepository;
+import com.sep490.backend.modules.learning.path.service.LearningPathAssessmentService;
 import com.sep490.backend.modules.learning.shared.repository.ContentStore;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -48,6 +49,9 @@ class LearningNotificationProcessorTests {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private LearningPathAssessmentService learningPathAssessments;
+
     private LearningNotificationProcessor processor;
 
     @BeforeEach
@@ -60,7 +64,8 @@ class LearningNotificationProcessorTests {
                 props,
                 Clock.fixed(Instant.parse("2026-10-24T00:00:00Z"), ZoneOffset.UTC),
                 achievementService,
-                userRepository);
+                userRepository,
+                learningPathAssessments);
     }
 
     // Trường hợp: Xử lý sự kiện học viên ID 7 hoàn thành khóa ID 3.
@@ -80,6 +85,7 @@ class LearningNotificationProcessorTests {
         assertThat(captor.getValue().title()).contains("hoàn thành khóa học");
         assertThat(captor.getValue().linkUrl()).isEqualTo("/learn/3");
         verify(db).update(contains("UPDATE learning_events SET delivered_at=?"), any(Timestamp.class), eq(eventKey));
+        verify(learningPathAssessments).notifyIfAllPathCoursesCompleted(7L);
     }
 
     // Trường hợp: Sự kiện học tập có loại UNKNOWN.

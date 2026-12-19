@@ -54,6 +54,7 @@ class CourseContentServiceTests {
         eq(60),
         eq("Outcome"),
         eq(true),
+        eq(false),
         eq(7L));
     verify(db).update(
         "UPDATE courses SET title_vi=COALESCE(?,title_vi),description_vi=COALESCE(?,description_vi) WHERE id=?",

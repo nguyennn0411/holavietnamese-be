@@ -20,5 +20,7 @@ public class CourseJpaEntity {
     @Column(length = 2048) private String thumbnailUrl;
     @Column(nullable = false, length = 30) private String level;
     @Column(nullable = false) private int estimatedDuration;
+    /** Khóa bắt buộc của cấp độ (học viên phải học để lên cấp). */
+    @Column(name = "is_required", nullable = false) private boolean required;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20) private CourseStatus status;
 }

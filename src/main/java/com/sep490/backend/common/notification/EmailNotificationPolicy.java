@@ -33,6 +33,7 @@ public final class EmailNotificationPolicy {
                 case ONBOARDING_COMPLETED -> new Decision(false, false, EmailCategory.WELCOME);
                 case LEARNING_COURSE_ENROLLED,
                         LEARNING_COURSE_COMPLETED,
+                        LEARNING_PATH_COURSES_COMPLETED,
                         LEARNING_PATH_COMPLETED,
                         LEARNING_PATH_LEVEL_ADVANCED -> new Decision(true, false, EmailCategory.LEARNING);
                 case LEARNING_LESSON_COMPLETED,

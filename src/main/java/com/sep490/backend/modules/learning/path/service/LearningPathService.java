@@ -185,6 +185,7 @@ public class LearningPathService {
       return selected;
     }).toList());
     List<Long> courseIds = selectedCourses.stream().map(selected -> id(selected, "id")).toList();
+    requireLevelCourses(user, courseIds);
     ensureRow(user);
     var current = db.one("SELECT active_course_id,preference_version FROM learning_path_preferences WHERE user_id=? FOR UPDATE", user);
     Long active = nullableId(current.get("activeCourseId"));
@@ -269,7 +270,7 @@ public class LearningPathService {
     }
     var goals = list(preferences.get("learningGoals"));
     var courses = db.rows("SELECT id,code,slug,title,title_vi,description,description_vi,level,thumbnail_url,"
-        + "estimated_duration,learning_outcomes,is_free FROM courses WHERE status='PUBLISHED' ORDER BY updated_at DESC,id");
+        + "estimated_duration,learning_outcomes,is_free,is_required FROM courses WHERE status='PUBLISHED' ORDER BY updated_at DESC,id");
     courses.removeIf(c -> !supportedLevel(c));
     courses.forEach(c -> score(c,target,goals));
     courses.sort(Comparator.<Map<String,Object>>comparingInt(c -> ((Number)c.get("recommendationScore")).intValue()).reversed()
@@ -277,7 +278,7 @@ public class LearningPathService {
     var exact = courses.stream().filter(c -> bool(c.get("levelMatch"))).toList();
     // Keep highest goal-match as recommendedCourse, while presenting the path & course list in strict curriculum order (A2.1, A2.2, …).
     var orderedExact = inCourseOrder(exact);
-    var recommendedPath = orderedExact.stream().limit(8).toList();
+    var recommendedPath = withAllRequired(orderedExact, orderedExact.stream().limit(8).toList());
     result.put("requiresLevel", false);
     result.put("recommendedCourse", exact.isEmpty() ? null : exact.getFirst());
     result.put("recommendedPath", recommendedPath);
@@ -313,11 +314,13 @@ public class LearningPathService {
     var preferences = resolvedPreferences(user);
     preferences.put("level", nextLevel);
     var recommendation = recommendationFor(user, preferences);
-    var courses = ((List<?>) recommendation.get("courses")).stream()
+    // A required course of the next level is always offered: the next path cannot be applied without it.
+    var eligible = ((List<?>) recommendation.get("courses")).stream()
         .map(course -> cast((Map<?, ?>) course))
-        .filter(course -> !excludedIds.contains(id(course, "id")) && bool(course.get("prerequisitesSatisfied")))
-        .limit(8).toList();
-    courses = inCourseOrder(courses);
+        .filter(course -> !excludedIds.contains(id(course, "id"))
+            && (bool(course.get("prerequisitesSatisfied")) || bool(course.get("isRequired"))))
+        .toList();
+    var courses = withAllRequired(eligible, eligible.stream().limit(8).toList());
     int currentIndex = LEVELS.indexOf(assessedLevel.trim().toUpperCase(Locale.ROOT));
     var nearest = courses.isEmpty()
         ? ((List<?>) recommendation.get("nearestCourses")).stream()
@@ -383,7 +386,7 @@ public class LearningPathService {
 
   private List<Map<String,Object>> activePath(long user) {
     var courses = db.rows("SELECT c.id,c.code,c.slug,c.title,c.title_vi,c.description,c.description_vi,c.level,"
-        + "c.thumbnail_url,c.estimated_duration,c.learning_outcomes,c.is_free,c.final_assessment_quiz_id,p.position "
+        + "c.thumbnail_url,c.estimated_duration,c.learning_outcomes,c.is_free,c.is_required,c.final_assessment_quiz_id,p.position "
         + "FROM learning_path_courses p JOIN courses c ON c.id=p.course_id "
         + "WHERE p.user_id=? AND c.status='PUBLISHED' ORDER BY p.position", user);
     var orderedCourses = sortCoursesInCurriculumOrder(courses);
@@ -413,6 +416,52 @@ public class LearningPathService {
       if (!completed && lessons > 0) blocked = true;
       previous = course;
     }
+  }
+
+  /** The shown courses plus every required course of the list, in curriculum order. */
+  private List<Map<String,Object>> withAllRequired(List<Map<String,Object>> all, List<Map<String,Object>> shown) {
+    var result = new ArrayList<>(shown);
+    var shownIds = new HashSet<Long>();
+    shown.forEach(course -> shownIds.add(id(course, "id")));
+    for (var course : all) {
+      if (bool(course.get("isRequired")) && shownIds.add(id(course, "id"))) result.add(course);
+    }
+    return inCourseOrder(result);
+  }
+
+  /**
+   * Khóa bắt buộc (đã xuất bản) của cấp độ mà học viên chưa chọn và chưa học xong.
+   * Danh sách được xét lúc áp dụng lộ trình, nên khóa bắt buộc thêm sau không ảnh hưởng lộ trình đang học.
+   */
+  List<Map<String,Object>> missingRequiredCourses(long user, String level, Collection<Long> chosenIds) {
+    if (level == null || level.isBlank()) return List.of();
+    int target = LEVELS.indexOf(level.trim().toUpperCase(Locale.ROOT));
+    if (target < 0) return List.of();
+    var chosen = new HashSet<>(chosenIds);
+    var missing = new ArrayList<Map<String,Object>>();
+    for (var course : db.rows("SELECT id,code,slug,title,title_vi,level FROM courses"
+        + " WHERE status='PUBLISHED' AND is_required=true ORDER BY id")) {
+      if (!supportedLevel(course)) continue;
+      int[] courseRange = range(course);
+      if (target < courseRange[0] || target > courseRange[1]) continue;
+      long courseId = id(course, "id");
+      if (chosen.contains(courseId)) continue;
+      if (db.count("SELECT COUNT(*) FROM enrollments WHERE user_id=? AND course_id=? AND status='COMPLETED'",
+          user, courseId) > 0) continue;
+      missing.add(course);
+    }
+    return inCourseOrder(missing);
+  }
+
+  private void requireLevelCourses(long user, List<Long> courseIds) {
+    String level = (String) resolvedPreferences(user).get("level");
+    var missing = missingRequiredCourses(user, level, courseIds);
+    if (missing.isEmpty()) return;
+    String titles = missing.stream()
+        .map(course -> Objects.toString(course.get("titleVi"), Objects.toString(course.get("title"), "")))
+        .collect(java.util.stream.Collectors.joining(", "));
+    throw new LearningException(LearningException.Kind.INVALID,
+        "Lộ trình cấp " + level + " phải có các khóa học bắt buộc: " + titles + ".");
   }
 
   private void validatePathCourseRetention(
@@ -647,7 +696,7 @@ public class LearningPathService {
     out.put("allCoursesCompleted", false);
     return out;
   }
-  private Map<String,Object> course(long id){ var r=db.rows("SELECT id,code,slug,title,title_vi,description,description_vi,level,thumbnail_url,estimated_duration,learning_outcomes,is_free FROM courses WHERE id=? AND status='PUBLISHED'",id); return r.isEmpty()?null:r.getFirst(); }
+  private Map<String,Object> course(long id){ var r=db.rows("SELECT id,code,slug,title,title_vi,description,description_vi,level,thumbnail_url,estimated_duration,learning_outcomes,is_free,is_required FROM courses WHERE id=? AND status='PUBLISHED'",id); return r.isEmpty()?null:r.getFirst(); }
   private void ensureRow(long user){ db.update("INSERT IGNORE INTO learning_path_preferences(user_id) VALUES(?)",user); }
   private void score(Map<String,Object> course,String target,List<String> goals) {
     int[] range=range(course);

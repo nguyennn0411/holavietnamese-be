@@ -40,7 +40,7 @@ public class CourseWorkbookService {
 
   private static final LinkedHashMap<String, List<String>> COLUMNS = new LinkedHashMap<>();
   static {
-    COLUMNS.put("COURSE", List.of("code","slug","titleEn","titleVi","descriptionEn","descriptionVi","level","estimatedMinutes","learningOutcomes","isFree","coverUrl"));
+    COLUMNS.put("COURSE", List.of("code","slug","titleEn","titleVi","descriptionEn","descriptionVi","level","estimatedMinutes","learningOutcomes","isFree","isRequired","coverUrl"));
     COLUMNS.put("MODULES", List.of("moduleKey","titleEn","titleVi","descriptionEn","descriptionVi"));
     COLUMNS.put("LESSONS", List.of("lessonKey","moduleKey","code","slug","titleEn","titleVi","descriptionEn","descriptionVi","lessonType","estimatedMinutes","learningObjectiveEn","learningObjectiveVi","prerequisiteKeys"));
     COLUMNS.put("QUIZZES", List.of("quizKey","lessonKey","quizType","titleEn","titleVi","descriptionEn","descriptionVi","passingScore","timeLimitMinutes","maxAttempts","randomizeQuestions","isFinal"));
@@ -54,7 +54,7 @@ public class CourseWorkbookService {
   /** Tạo file mẫu. */
   public byte[] template() {
     var data=empty();
-    data.get("COURSE").add(row("COURSE","EXCEL-CAFE-A1","excel-cafe-a1","Vietnamese at the café","Tiếng Việt ở quán cà phê","A complete beginner course for ordering drinks, asking prices, and paying at a Vietnamese café.","Khóa học nhập môn đầy đủ về gọi đồ uống, hỏi giá và thanh toán tại quán cà phê Việt Nam.","A1","90","Gọi đồ uống, hỏi giá, xác nhận đơn và thanh toán bằng tiếng Việt.","true","/media/tv123/images/scans/cover.jpg"));
+    data.get("COURSE").add(row("COURSE","EXCEL-CAFE-A1","excel-cafe-a1","Vietnamese at the café","Tiếng Việt ở quán cà phê","A complete beginner course for ordering drinks, asking prices, and paying at a Vietnamese café.","Khóa học nhập môn đầy đủ về gọi đồ uống, hỏi giá và thanh toán tại quán cà phê Việt Nam.","A1","90","Gọi đồ uống, hỏi giá, xác nhận đơn và thanh toán bằng tiếng Việt.","true","true","/media/tv123/images/scans/cover.jpg"));
     data.get("MODULES").add(row("MODULES","M1","Ordering at the café","Gọi món tại quán cà phê","Learn the words and sentence patterns needed to order.","Học từ vựng và mẫu câu cần thiết để gọi món."));
     data.get("MODULES").add(row("MODULES","M2","Prices and payment","Giá cả và thanh toán","Ask for the price, confirm the bill, and pay politely.","Hỏi giá, xác nhận hóa đơn và thanh toán lịch sự."));
     data.get("LESSONS").add(row("LESSONS","L1","M1","EXCEL-CAFE-A1-L1","excel-cafe-a1-goi-do-uong","Ordering a drink","Gọi đồ uống","Practice greeting staff and ordering a drink.","Luyện chào nhân viên và gọi một đồ uống.","CONVERSATION","40","Order a drink using a polite complete sentence.","Gọi một đồ uống bằng câu đầy đủ và lịch sự.",""));
@@ -99,7 +99,7 @@ public class CourseWorkbookService {
     String code=c.get("code");
     if(db.count("SELECT count(*) FROM courses WHERE code=? OR slug=?",code,c.get("slug"))>0)
       throw ContentException.conflict("COURSE_EXISTS","Mã hoặc đường dẫn khóa học đã tồn tại. Hãy đổi code và slug trong Excel.");
-    long courseId=courses.create(new ContentRequests.Course(code,c.get("slug"),c.get("titleEn"),c.get("descriptionEn"),c.get("level"),blank(c.get("coverUrl")),integer(c,"estimatedMinutes"),c.get("learningOutcomes"),yes(c,"isFree"),blank(c.get("titleVi")),blank(c.get("descriptionVi"))),author);
+    long courseId=courses.create(new ContentRequests.Course(code,c.get("slug"),c.get("titleEn"),c.get("descriptionEn"),c.get("level"),blank(c.get("coverUrl")),integer(c,"estimatedMinutes"),c.get("learningOutcomes"),yes(c,"isFree"),blank(c.get("titleVi")),blank(c.get("descriptionVi")),yes(c,"isRequired")),author);
     Map<String,Long> modules=new HashMap<>(),lessons=new HashMap<>(),quizIds=new HashMap<>();
     for(var m:book.rows("MODULES")) modules.put(m.get("moduleKey"),courses.addModule(courseId,new ContentRequests.Module(m.get("titleEn"),m.get("descriptionEn"),blank(m.get("titleVi")),blank(m.get("descriptionVi")))));
     for(var l:book.rows("LESSONS")) lessons.put(l.get("lessonKey"),courses.addLesson(modules.get(l.get("moduleKey")),new ContentRequests.Lesson(l.get("code"),l.get("slug"),l.get("titleEn"),l.get("descriptionEn"),l.get("lessonType"),integer(l,"estimatedMinutes"),List.of(),l.get("learningObjectiveEn"),blank(l.get("titleVi")),blank(l.get("descriptionVi")),blank(l.get("learningObjectiveVi")))));
@@ -142,7 +142,7 @@ public class CourseWorkbookService {
       if(!c.get("slug").matches("[a-z0-9]+(?:-[a-z0-9]+)*")) error(c,errors,"slug không hợp lệ.");
       if(c.get("slug").length()>200||c.get("titleEn").length()>200||c.get("titleVi").length()>200)error(c,errors,"slug/tên khóa học vượt quá 200 ký tự.");
       if(!ContentRules.LEVELS.contains(c.get("level"))) error(c,errors,"level không hợp lệ.");
-      nonnegative(c,"estimatedMinutes",errors);booleanValue(c,"isFree",errors);
+      nonnegative(c,"estimatedMinutes",errors);booleanValue(c,"isFree",errors);booleanValue(c,"isRequired",errors);
       try {ContentRules.url(blank(c.get("coverUrl")));}catch(RuntimeException ex){error(c,errors,"coverUrl không hợp lệ.");}
       if(!allowExisting&&db.count("SELECT count(*) FROM courses WHERE code=? OR slug=?",c.get("code"),c.get("slug"))>0) error(c,errors,"code hoặc slug đã tồn tại; đổi để nhập thành khóa mới.");
     }
@@ -205,7 +205,10 @@ public class CourseWorkbookService {
     }
     var counts=new LinkedHashMap<String,Integer>();for(String name:COLUMNS.keySet())counts.put(name,name.equals("QUESTIONS")?questionDefinitions.size():book.rows(name).size());
     counts.put("QUIZ_QUESTION_LINKS",book.rows("QUESTIONS").size());
-    return Map.of("valid",errors.isEmpty(),"errors",errors,"counts",counts,"pendingMedia",pending);
+    // Course level and type, shown in the import preview so the content creator can check them.
+    var course=new LinkedHashMap<String,Object>();
+    if(book.rows("COURSE").size()==1){var c=book.rows("COURSE").getFirst();course.put("level",c.getOrDefault("level",""));course.put("isRequired",yes(c,"isRequired"));}
+    return Map.of("valid",errors.isEmpty(),"errors",errors,"counts",counts,"pendingMedia",pending,"course",course);
   }
 
   private Book read(byte[] bytes,String filename) {
@@ -245,12 +248,20 @@ public class CourseWorkbookService {
     try(var workbook=new XSSFWorkbook();var out=new ByteArrayOutputStream()){
       CellStyle headerStyle=workbook.createCellStyle();Font font=workbook.createFont();font.setBold(true);headerStyle.setFont(font);headerStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
       Sheet guide=workbook.createSheet("HUONG_DAN");
-      String[] lines={"MẪU COURSE STUDIO – một khóa học hoàn chỉnh để nhập thành khóa học NHÁP mới","Mỗi sheet giữ nguyên tên cột. Đổi mã khóa học, slug, mã bài và slug bài học trước mỗi lần nhập.","Liên kết bằng moduleKey, lessonKey, quizKey; questionKey có thể dùng lại ở nhiều quiz.","Mỗi dòng QUESTIONS gắn một questionKey với một quizKey; đáp án của cùng questionKey phải giống nhau.","contentJson, optionsJson, correctAnswerJson là JSON. Mẫu đã có ví dụ hợp lệ.","Mẫu gồm học phần, bài học, hoạt động bắt buộc, quiz từng bài, câu hỏi/đáp án và quiz cuối khóa.","Cột mediaFile chỉ ghi tên tệp cần bổ sung; file ảnh/âm thanh/video không được nhúng vào Excel.","Sau khi nhập, khóa học ở trạng thái DRAFT nhưng nội dung mẫu đã sẵn sàng để kiểm tra và gửi Admin duyệt.","Điền hoặc thay nội dung mẫu, bấm kiểm tra file rồi nhập thành khóa học mới."};
+      String[] lines={"MẪU COURSE STUDIO – một khóa học hoàn chỉnh để nhập thành khóa học NHÁP mới","Mỗi sheet giữ nguyên tên cột. Đổi mã khóa học, slug, mã bài và slug bài học trước mỗi lần nhập.","Liên kết bằng moduleKey, lessonKey, quizKey; questionKey có thể dùng lại ở nhiều quiz.","Mỗi dòng QUESTIONS gắn một questionKey với một quizKey; đáp án của cùng questionKey phải giống nhau.","contentJson, optionsJson, correctAnswerJson là JSON. Mẫu đã có ví dụ hợp lệ.","Mẫu gồm học phần, bài học, hoạt động bắt buộc, quiz từng bài, câu hỏi/đáp án và quiz cuối khóa.","Cột mediaFile chỉ ghi tên tệp cần bổ sung; file ảnh/âm thanh/video không được nhúng vào Excel.","Sau khi nhập, khóa học ở trạng thái DRAFT nhưng nội dung mẫu đã sẵn sàng để kiểm tra và gửi Admin duyệt.","Điền hoặc thay nội dung mẫu, bấm kiểm tra file rồi nhập thành khóa học mới.","Sheet COURSE, cột isRequired: true = khóa BẮT BUỘC của cấp độ (học viên phải học để lên cấp), false = khóa TỰ CHỌN. Admin sẽ xem lại khi duyệt."};
       for(int i=0;i<lines.length;i++)guide.createRow(i).createCell(0).setCellValue(lines[i]);guide.setColumnWidth(0,110*256);
       for(var spec:COLUMNS.entrySet()){
         Sheet sheet=workbook.createSheet(spec.getKey());Row header=sheet.createRow(0);
         for(int i=0;i<spec.getValue().size();i++){Cell cell=header.createCell(i);cell.setCellValue(spec.getValue().get(i));cell.setCellStyle(headerStyle);sheet.setColumnWidth(i,Math.min(48,Math.max(18,spec.getValue().get(i).length()+5))*256);}
         sheet.createFreezePane(0,1);sheet.setAutoFilter(new org.apache.poi.ss.util.CellRangeAddress(0,Math.max(1,data.get(spec.getKey()).size()),0,spec.getValue().size()-1));
+        int isRequiredColumn=spec.getKey().equals("COURSE")?spec.getValue().indexOf("isRequired"):-1;
+        if(isRequiredColumn>=0){
+          var validation=sheet.getDataValidationHelper();
+          var choice=validation.createValidation(validation.createExplicitListConstraint(new String[]{"true","false"}),
+              new org.apache.poi.ss.util.CellRangeAddressList(1,1,isRequiredColumn,isRequiredColumn));
+          choice.setShowErrorBox(true);choice.createErrorBox("isRequired","Chọn true (bắt buộc) hoặc false (tự chọn).");
+          sheet.addValidationData(choice);
+        }
         int row=1;for(var values:data.get(spec.getKey())){Row dest=sheet.createRow(row++);for(int i=0;i<spec.getValue().size();i++){String value=values.getOrDefault(spec.getValue().get(i),"");if(value.length()>32767)throw ContentException.invalid(spec.getKey()+": nội dung "+spec.getValue().get(i)+" quá dài cho một ô Excel.");dest.createCell(i).setCellValue(value);}}
       }
       workbook.write(out);return out.toByteArray();

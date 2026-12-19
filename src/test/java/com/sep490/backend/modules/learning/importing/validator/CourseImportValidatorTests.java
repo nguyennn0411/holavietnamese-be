@@ -23,9 +23,22 @@ class CourseImportValidatorTests {
     var command = command(Map.of(ImportSheet.COURSE, List.of(row(ImportSheet.COURSE, 2, Map.of(
         "code", "VI-A1", "level", "A1", "title_en", "Vietnamese A1", "title_vi", "Tiếng Việt A1",
         "description_en", "Description", "description_vi", "Mô tả",
-        "estimated_hours", "10", "status", "DRAFT")))));
+        "estimated_hours", "10", "status", "DRAFT", "is_required", "true")))));
 
     assertThat(validator.validate(command)).isEmpty();
+  }
+
+  // Trường hợp: Cột is_required của khóa học để trống hoặc ghi "có".
+  // Mong đợi: Báo lỗi ở cột is_required, vì phải ghi true (bắt buộc) hoặc false (tự chọn).
+  @Test
+  void courseMustSayWhetherItIsRequired() {
+    for (String value : List.of("", "có")) {
+      var values = new java.util.HashMap<>(courseValues("VI-A1"));
+      values.put("is_required", value);
+      var errors = validator.validate(command(Map.of(
+          ImportSheet.COURSE, List.of(row(ImportSheet.COURSE, 2, values)))));
+      assertThat(errors).extracting(error -> error.column()).contains("is_required");
+    }
   }
 
   // Trường hợp: Hai dòng khóa học có mã trùng nhau khi bỏ qua chữ hoa, chữ thường.
@@ -96,6 +109,6 @@ class CourseImportValidatorTests {
     return Map.of(
         "code", code, "level", "A1", "title_en", "Vietnamese A1", "title_vi", "Tiếng Việt A1",
         "description_en", "Description", "description_vi", "Mô tả",
-        "estimated_hours", "10", "status", "DRAFT");
+        "estimated_hours", "10", "status", "DRAFT", "is_required", "false");
   }
 }

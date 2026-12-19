@@ -257,8 +257,8 @@ public class CourseContentService {
     validate(r);
     long course = db.insert(
         "INSERT INTO"
-            + " courses(code,slug,title,description,level,thumbnail_url,estimated_duration,learning_outcomes,is_free,status,created_by)"
-            + " VALUES(?,?,?,?,?,?,?,?,?,'DRAFT',?)",
+            + " courses(code,slug,title,description,level,thumbnail_url,estimated_duration,learning_outcomes,is_free,is_required,status,created_by)"
+            + " VALUES(?,?,?,?,?,?,?,?,?,?,'DRAFT',?)",
         r.code(),
         r.slug(),
         r.title(),
@@ -268,6 +268,7 @@ public class CourseContentService {
         r.estimatedMinutes(),
         r.learningOutcomes(),
         r.isFree(),
+        r.isRequired(),
         author);
     bilingualCourse(course, r);
     return course;
@@ -280,7 +281,7 @@ public class CourseContentService {
     validate(r);
     db.update(
         "UPDATE courses SET"
-            + " code=?,slug=?,title=?,description=?,level=?,thumbnail_url=?,estimated_duration=?,learning_outcomes=?,is_free=?,updated_at=CURRENT_TIMESTAMP"
+            + " code=?,slug=?,title=?,description=?,level=?,thumbnail_url=?,estimated_duration=?,learning_outcomes=?,is_free=?,is_required=?,updated_at=CURRENT_TIMESTAMP"
             + " WHERE id=?",
         r.code(),
         r.slug(),
@@ -291,6 +292,7 @@ public class CourseContentService {
         r.estimatedMinutes(),
         r.learningOutcomes(),
         r.isFree(),
+        r.isRequired(),
         id);
     bilingualCourse(id, r);
   }

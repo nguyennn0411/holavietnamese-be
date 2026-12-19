@@ -24,10 +24,16 @@ public final class ContentRequests {
       String thumbnailUrl,
       @Min(0) int estimatedMinutes,
       String learningOutcomes,
-      boolean isFree, @Size(max=200) String titleVi, String descriptionVi) {
+      boolean isFree, @Size(max=200) String titleVi, String descriptionVi,
+      /** Khóa bắt buộc của cấp độ: học viên áp dụng lộ trình cấp này luôn phải có khóa này. */
+      boolean isRequired) {
     public Course(String code, String slug, String title, String description, String level, String thumbnailUrl,
         int estimatedMinutes, String learningOutcomes, boolean isFree) {
-      this(code,slug,title,description,level,thumbnailUrl,estimatedMinutes,learningOutcomes,isFree,null,null);
+      this(code,slug,title,description,level,thumbnailUrl,estimatedMinutes,learningOutcomes,isFree,null,null,false);
+    }
+    public Course(String code, String slug, String title, String description, String level, String thumbnailUrl,
+        int estimatedMinutes, String learningOutcomes, boolean isFree, String titleVi, String descriptionVi) {
+      this(code,slug,title,description,level,thumbnailUrl,estimatedMinutes,learningOutcomes,isFree,titleVi,descriptionVi,false);
     }
   }
 
