@@ -3,6 +3,7 @@ package com.sep490.backend.modules.vocabulary.controller.management;
 import com.sep490.backend.common.dto.ApiResponse;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.security.ContentPermissions;
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.vocabulary.dto.request.VocabularyRequest;
 import com.sep490.backend.modules.vocabulary.dto.response.VocabularyResponse;
 import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
@@ -14,9 +15,11 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * API quản trị kho từ vựng: tạo, sửa, gửi duyệt, duyệt (cả hàng loạt), lưu trữ.
@@ -28,19 +31,32 @@ public class VocabularyManagementController {
 
     private final VocabularyManagementService service;
 
+    public ApiResponse<org.springframework.data.domain.Page<VocabularyResponse>> page(
+            String keyword,
+            VocabularyStatus status,
+            String partOfSpeech,
+            String level,
+            String topic,
+            int page,
+            int size) {
+        return page(keyword, status, null, partOfSpeech, level, topic, page, size);
+    }
+
     /** Tim kiem va phan trang du lieu theo bo loc tu request. */
     @PreAuthorize(ContentPermissions.VOCABULARY_READ_ACCESS)
     @GetMapping("/search")
     public ApiResponse<org.springframework.data.domain.Page<VocabularyResponse>> page(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) VocabularyStatus status,
+            @RequestParam(required = false) String editRequestStatus,
             @RequestParam(required = false) String partOfSpeech,
             @RequestParam(required = false) String level,
             @RequestParam(required = false) String topic,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.success(
-                service.searchPage(keyword, status, partOfSpeech, level, topic, page, size, false));
+                service.searchPage(
+                        keyword, status, editRequestStatus, partOfSpeech, level, topic, page, size, false));
     }
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
@@ -84,12 +100,17 @@ public class VocabularyManagementController {
                 .build();
     }
 
+    public ApiResponse<VocabularyResponse> submitReview(Long id) {
+        return submitReview(id, null);
+    }
+
     /** Chuyen ban nhap sang cho duyet sau khi kiem tra trang thai. */
     @PostMapping("/{id}/submit-review")
     @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)
-    public ApiResponse<VocabularyResponse> submitReview(@PathVariable Long id) {
+    public ApiResponse<VocabularyResponse> submitReview(
+            @PathVariable Long id, @AuthenticationPrincipal LearnerPrincipal principal) {
         return ApiResponse.<VocabularyResponse>builder()
-                .result(service.submitReview(id))
+                .result(service.submitReview(id, principal))
                 .message("Vocabulary submitted for review.")
                 .build();
     }
@@ -122,9 +143,9 @@ public class VocabularyManagementController {
         return ApiResponse.success(service.restore(id));
     }
 
-    /** Chuyen noi dung da xuat ban ve ban nhap de chinh sua. */
+    /** Chuyen noi dung da xuat ban ve ban nhap de chinh sua (chi Admin). */
     @PostMapping("/{id}/revise")
-    @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)
+    @PreAuthorize(ContentPermissions.VOCABULARY_REVIEW_ACCESS)
     public ApiResponse<VocabularyResponse> revise(@PathVariable Long id) {
         return ApiResponse.<VocabularyResponse>builder()
                 .result(service.revise(id))
@@ -132,13 +153,51 @@ public class VocabularyManagementController {
                 .build();
     }
 
+    /** Content Creator gui yeu cau mo chinh sua tu vung da xuat ban. */
+    @PostMapping("/{id}/edit-request")
+    @PreAuthorize(ContentPermissions.VOCABULARY_WRITE_ACCESS)
+    public ApiResponse<VocabularyResponse> requestEdit(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal principal) {
+        String reason = body != null ? body.get("reason") : null;
+        return ApiResponse.<VocabularyResponse>builder()
+                .result(service.requestEdit(id, reason, principal))
+                .message("Đã gửi yêu cầu mở chỉnh sửa từ vựng cho Admin.")
+                .build();
+    }
+
+    /** Admin duyet hoac tu choi yeu cau mo chinh sua tu vung. */
+    @PostMapping("/{id}/edit-request/review")
+    @PreAuthorize(ContentPermissions.VOCABULARY_REVIEW_ACCESS)
+    public ApiResponse<VocabularyResponse> reviewEditRequest(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal LearnerPrincipal principal) {
+        String decision = body != null ? body.getOrDefault("decision", "") : "";
+        String note = body != null ? body.get("note") : null;
+        return ApiResponse.<VocabularyResponse>builder()
+                .result(service.reviewEditRequest(id, decision, note, principal))
+                .message(
+                        "APPROVE".equalsIgnoreCase(decision)
+                                ? "Đã duyệt và mở khóa từ vựng về Bản nháp."
+                                : "Đã từ chối yêu cầu mở chỉnh sửa.")
+                .build();
+    }
+
+    public ApiResponse<VocabularyResponse> review(Long id, ContentReviewRequest request) {
+        return review(id, request, null);
+    }
+
     /** Phe duyet hoac tra noi dung ve ban nhap theo quyet dinh kiem duyet. */
     @PostMapping("/{id}/review")
     @PreAuthorize(ContentPermissions.VOCABULARY_REVIEW_ACCESS)
     public ApiResponse<VocabularyResponse> review(
-            @PathVariable Long id, @Valid @RequestBody ContentReviewRequest request) {
+            @PathVariable Long id,
+            @Valid @RequestBody ContentReviewRequest request,
+            @AuthenticationPrincipal LearnerPrincipal principal) {
         return ApiResponse.<VocabularyResponse>builder()
-                .result(service.review(id, request.decision()))
+                .result(service.review(id, request.decision(), principal))
                 .message(
                         request.decision() == ContentReviewRequest.Decision.APPROVE
                                 ? "Vocabulary approved and published."

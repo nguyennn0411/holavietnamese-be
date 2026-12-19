@@ -62,23 +62,44 @@ public interface DestinationRepository
     /** Truy van du lieu theo bo loc va gioi han kich thuoc trang. */
     default Page<Destination> searchPage(
             String keyword, DestinationStatus status, VietnamRegion region, int page, int size) {
+        return searchPage(keyword, status, null, region, page, size);
+    }
+
+    default Page<Destination> searchPage(
+            String keyword,
+            DestinationStatus status,
+            String editRequestStatus,
+            VietnamRegion region,
+            int page,
+            int size) {
         var pageable =
                 PageRequest.of(
                         Math.max(0, page),
                         Math.max(1, Math.min(size, 100)),
                         Sort.by(Sort.Order.asc("nameVi"), Sort.Order.asc("id")));
-        return findAll(specification(keyword, status, region, null, null), pageable);
+        return findAll(
+                specification(keyword, status, editRequestStatus, region, null, null), pageable);
     }
 
     /** Tao dieu kien truy van theo cac bo loc ma van giu thu tu sap xep cu. */
     private Specification<Destination> specification(
             String keyword, DestinationStatus status, VietnamRegion region) {
-        return specification(keyword, status, region, null, null);
+        return specification(keyword, status, null, region, null, null);
     }
 
     private Specification<Destination> specification(
             String keyword,
             DestinationStatus status,
+            VietnamRegion region,
+            String level,
+            String topic) {
+        return specification(keyword, status, null, region, level, topic);
+    }
+
+    private Specification<Destination> specification(
+            String keyword,
+            DestinationStatus status,
+            String editRequestStatus,
             VietnamRegion region,
             String level,
             String topic) {
@@ -94,6 +115,12 @@ public interface DestinationRepository
             }
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (editRequestStatus != null && !editRequestStatus.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                root.get("editRequestStatus"),
+                                editRequestStatus.strip().toUpperCase(Locale.ROOT)));
             }
             if (region != null) {
                 predicates.add(cb.equal(root.get("region"), region));

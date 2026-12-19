@@ -1,7 +1,13 @@
 package com.sep490.backend.modules.explore.service;
 
+import com.sep490.backend.common.audit.AuditLogPort;
 import com.sep490.backend.common.dto.request.ContentReviewRequest;
 import com.sep490.backend.common.exception.LearningException;
+import com.sep490.backend.common.notification.NotificationEventCode;
+import com.sep490.backend.common.notification.NotificationMessage;
+import com.sep490.backend.common.notification.NotificationPort;
+import com.sep490.backend.common.notification.NotificationType;
+import com.sep490.backend.common.security.LearnerPrincipal;
 import com.sep490.backend.modules.explore.dto.request.RegionalVocabularyRequest;
 import com.sep490.backend.modules.explore.dto.response.RegionalVocabularyResponse;
 import com.sep490.backend.modules.explore.entity.RegionalVocabulary;
@@ -12,10 +18,13 @@ import com.sep490.backend.modules.vocabulary.entity.enums.VocabularyStatus;
 import com.sep490.backend.modules.vocabulary.service.VocabularyManagementService;
 import com.sep490.backend.modules.vocabulary.service.VocabularyText;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.criteria.Predicate;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -30,11 +39,32 @@ import java.util.*;
  * Nghiệp vụ quản trị từ vựng vùng miền (vòng đời duyệt).
  */
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class RegionalVocabularyManagementService {
     private final RegionalVocabularyRepository repository;
     private final VocabularyManagementService vocabulary;
+    private final EntityManager entityManager;
+    private final AuditLogPort auditLog;
+    private final NotificationPort notifications;
+
+    @Autowired
+    public RegionalVocabularyManagementService(
+            RegionalVocabularyRepository repository,
+            VocabularyManagementService vocabulary,
+            EntityManager entityManager,
+            AuditLogPort auditLog,
+            NotificationPort notifications) {
+        this.repository = repository;
+        this.vocabulary = vocabulary;
+        this.entityManager = entityManager;
+        this.auditLog = auditLog;
+        this.notifications = notifications;
+    }
+
+    public RegionalVocabularyManagementService(
+            RegionalVocabularyRepository repository, VocabularyManagementService vocabulary) {
+        this(repository, vocabulary, null, null, null);
+    }
 
     /** Tim kiem theo cac bo loc va giu thu tu hien thi hien tai. */
     private List<RegionalVocabularyResponse> search(
@@ -67,6 +97,17 @@ public class RegionalVocabularyManagementService {
             VocabularyStatus status,
             int page,
             int size) {
+        return searchPage(keyword, region, vocabularyId, status, null, page, size);
+    }
+
+    public Page<RegionalVocabularyResponse> searchPage(
+            String keyword,
+            VietnamRegion region,
+            Long vocabularyId,
+            VocabularyStatus status,
+            String editRequestStatus,
+            int page,
+            int size) {
         var pageable =
                 PageRequest.of(
                         Math.max(0, page),
@@ -74,7 +115,14 @@ public class RegionalVocabularyManagementService {
                         Sort.by("vocabulary.word", "vocabulary.id", "region", "word", "id"));
         return repository
                 .findAll(
-                        specification(keyword, region, vocabularyId, null, status, false),
+                        specification(
+                                keyword,
+                                region,
+                                vocabularyId,
+                                null,
+                                status,
+                                editRequestStatus,
+                                false),
                         pageable)
                 .map(RegionalVocabularyMapper::toResponse);
     }
@@ -87,6 +135,18 @@ public class RegionalVocabularyManagementService {
             Collection<Long> vocabularyIds,
             VocabularyStatus status,
             boolean publishedOnly) {
+        return specification(
+                keyword, region, vocabularyId, vocabularyIds, status, null, publishedOnly);
+    }
+
+    private Specification<RegionalVocabulary> specification(
+            String keyword,
+            VietnamRegion region,
+            Long vocabularyId,
+            Collection<Long> vocabularyIds,
+            VocabularyStatus status,
+            String editRequestStatus,
+            boolean publishedOnly) {
         return (root, query, cb) -> {
             var predicates = new ArrayList<Predicate>();
             var master = root.join("vocabulary");
@@ -94,6 +154,12 @@ public class RegionalVocabularyManagementService {
                 predicates.add(cb.equal(root.get("status"), VocabularyStatus.PUBLISHED));
                 predicates.add(cb.equal(master.get("status"), VocabularyStatus.PUBLISHED));
             } else if (status != null) predicates.add(cb.equal(root.get("status"), status));
+            if (editRequestStatus != null && !editRequestStatus.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                root.get("editRequestStatus"),
+                                editRequestStatus.strip().toUpperCase(Locale.ROOT)));
+            }
             if (region != null) predicates.add(cb.equal(root.get("region"), region));
             if (vocabularyId != null) predicates.add(cb.equal(master.get("id"), vocabularyId));
             if (vocabularyIds != null && !vocabularyIds.isEmpty()) {
@@ -162,12 +228,40 @@ public class RegionalVocabularyManagementService {
     /** Chuyen ban nhap sang cho duyet sau khi kiem tra trang thai. */
     @Transactional
     public RegionalVocabularyResponse submitReview(long id) {
-        var row = find(id);
+        return submitReview(id, null);
+    }
+
+    @Transactional
+    public RegionalVocabularyResponse submitReview(long id, LearnerPrincipal actor) {
+        var row = findLocked(id);
         if (row.getStatus() != VocabularyStatus.DRAFT)
             throw new LearningException(
                     LearningException.Kind.CONFLICT, "Chỉ nội dung DRAFT mới có thể gửi duyệt.");
         row.setStatus(VocabularyStatus.PENDING_REVIEW);
-        return RegionalVocabularyMapper.toResponse(repository.saveAndFlush(row));
+        row.setEditRequestStatus(null);
+        row.setEditRequestReason(null);
+        row.setEditRequestReviewNote(null);
+        RegionalVocabulary saved = repository.saveAndFlush(row);
+        recordAudit(
+                "SUBMIT_REGIONAL_VOCABULARY",
+                "/api/content/regional-language/" + saved.getId(),
+                "status=PENDING_REVIEW");
+        notifyRole(
+                "ADMIN",
+                NotificationMessage.mandatory(
+                                "Từ vựng vùng miền mới đang chờ duyệt",
+                                "Biến thể vùng miền \""
+                                        + saved.getWord()
+                                        + "\" vừa được gửi để phê duyệt.",
+                                NotificationType.CONTENT_REVIEW,
+                                "/admin/regional-language")
+                        .withEnglish(
+                                "Regional vocabulary awaiting review",
+                                "The regional variant \""
+                                        + saved.getWord()
+                                        + "\" was submitted for approval.")
+                        .withEvent(NotificationEventCode.CONTENT_REVIEW_SUBMITTED));
+        return RegionalVocabularyMapper.toResponse(saved);
     }
 
     /** Luu tru noi dung theo quy tac chuyen trang thai hien tai. */
@@ -181,18 +275,21 @@ public class RegionalVocabularyManagementService {
         return RegionalVocabularyMapper.toResponse(repository.saveAndFlush(row));
     }
 
-    /** Khoi phuc noi dung da luu tru ve ban nhap. */
+    /** Khoi phuc noi dung da luu tru: ve PUBLISHED neu tung xuat ban, nguoc lai DRAFT. */
     @Transactional
     public RegionalVocabularyResponse restore(long id) {
         var row = find(id);
         if (row.getStatus() != VocabularyStatus.ARCHIVED)
             throw new LearningException(
                     LearningException.Kind.CONFLICT, "Chỉ nội dung ARCHIVED mới có thể khôi phục.");
-        row.setStatus(VocabularyStatus.DRAFT);
+        row.setStatus(
+                row.getPublishedAt() != null
+                        ? VocabularyStatus.PUBLISHED
+                        : VocabularyStatus.DRAFT);
         return RegionalVocabularyMapper.toResponse(repository.saveAndFlush(row));
     }
 
-    /** Chuyen noi dung da xuat ban ve ban nhap de chinh sua. */
+    /** Chuyen noi dung da xuat ban ve ban nhap de chinh sua (chi Admin). */
     @Transactional
     public RegionalVocabularyResponse revise(long id) {
         var row = find(id);
@@ -204,19 +301,227 @@ public class RegionalVocabularyManagementService {
         return RegionalVocabularyMapper.toResponse(repository.saveAndFlush(row));
     }
 
+    /** Content Creator gui yeu cau mo chinh sua bien the vung mien da xuat ban. */
+    @Transactional
+    public RegionalVocabularyResponse requestEdit(long id, String reason, LearnerPrincipal actor) {
+        String cleanReason = optional(reason);
+        if (cleanReason == null) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID,
+                    "Vui lòng nhập lý do cần chỉnh sửa từ vựng vùng miền.");
+        }
+        if (cleanReason.length() > 2000) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Lý do chỉnh sửa tối đa 2000 ký tự.");
+        }
+
+        RegionalVocabulary row = findLocked(id);
+        if (row.getStatus() != VocabularyStatus.PUBLISHED) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Chỉ từ vựng vùng miền đã xuất bản mới cần gửi yêu cầu mở chỉnh sửa.");
+        }
+        if ("PENDING".equals(row.getEditRequestStatus())) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Yêu cầu mở chỉnh sửa của biến thể này đang chờ Admin duyệt.");
+        }
+
+        row.setEditRequestStatus("PENDING");
+        row.setEditRequestReason(cleanReason);
+        row.setEditRequestedBy(actor != null ? actor.id() : null);
+        row.setEditRequestedAt(Instant.now());
+        row.setEditRequestReviewedBy(null);
+        row.setEditRequestReviewNote(null);
+        row.setEditRequestReviewedAt(null);
+        RegionalVocabulary saved = repository.saveAndFlush(row);
+
+        recordAudit(
+                "REQUEST_EDIT_REGIONAL_VOCABULARY",
+                "/api/content/regional-language/" + saved.getId(),
+                "reason=" + cleanReason);
+        notifyRole(
+                "ADMIN",
+                NotificationMessage.mandatory(
+                                "Yêu cầu chỉnh sửa từ vựng vùng miền đã xuất bản",
+                                "Content Creator yêu cầu mở chỉnh sửa biến thể \""
+                                        + saved.getWord()
+                                        + "\". Lý do: "
+                                        + cleanReason,
+                                NotificationType.CONTENT_REVIEW,
+                                "/admin/regional-language")
+                        .withEnglish(
+                                "Edit request for a published regional variant",
+                                "A Content Creator asked to edit \""
+                                        + saved.getWord()
+                                        + "\". Reason: "
+                                        + cleanReason)
+                        .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_REQUEST));
+        return RegionalVocabularyMapper.toResponse(saved);
+    }
+
+    /** Admin duyet (chuyen ve DRAFT) hoac tu choi (giu PUBLISHED, bat buoc ghi chu) yeu cau sua. */
+    @Transactional
+    public RegionalVocabularyResponse reviewEditRequest(
+            long id, String decision, String note, LearnerPrincipal actor) {
+        RegionalVocabulary row = findLocked(id);
+        if (row.getStatus() != VocabularyStatus.PUBLISHED) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Biến thể này không còn ở trạng thái đã xuất bản.");
+        }
+        if (!"PENDING".equals(row.getEditRequestStatus())) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Không có yêu cầu mở chỉnh sửa nào đang chờ duyệt cho biến thể này.");
+        }
+
+        String normalized = decision != null ? decision.trim().toUpperCase(Locale.ROOT) : "";
+        String cleanNote = optional(note);
+        if (cleanNote != null && cleanNote.length() > 2000) {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Phản hồi tối đa 2000 ký tự.");
+        }
+
+        boolean approved;
+        if ("APPROVE".equals(normalized)) {
+            row.setEditRequestStatus("APPROVED");
+            row.setStatus(VocabularyStatus.DRAFT);
+            approved = true;
+        } else if ("REJECT".equals(normalized)) {
+            if (cleanNote == null) {
+                throw new LearningException(
+                        LearningException.Kind.INVALID,
+                        "Vui lòng nhập phản hồi khi từ chối yêu cầu chỉnh sửa.");
+            }
+            row.setEditRequestStatus("REJECTED");
+            approved = false;
+        } else {
+            throw new LearningException(
+                    LearningException.Kind.INVALID, "Quyết định phải là APPROVE hoặc REJECT.");
+        }
+
+        row.setEditRequestReviewedBy(actor != null ? actor.id() : null);
+        row.setEditRequestReviewNote(cleanNote);
+        row.setEditRequestReviewedAt(Instant.now());
+        RegionalVocabulary saved = repository.saveAndFlush(row);
+
+        recordAudit(
+                approved
+                        ? "APPROVE_REGIONAL_VOCABULARY_EDIT_REQUEST"
+                        : "REJECT_REGIONAL_VOCABULARY_EDIT_REQUEST",
+                "/api/admin/regional-language/" + saved.getId(),
+                "status=" + saved.getStatus());
+        if (saved.getEditRequestedBy() != null) {
+            notifyUser(
+                    saved.getEditRequestedBy(),
+                    NotificationMessage.mandatory(
+                                    approved
+                                            ? "Đã mở quyền chỉnh sửa từ vựng vùng miền"
+                                            : "Yêu cầu chỉnh sửa từ vựng vùng miền bị từ chối",
+                                    approved
+                                            ? "Yêu cầu chỉnh sửa biến thể \""
+                                                    + saved.getWord()
+                                                    + "\" đã được duyệt. Biến thể đã chuyển về Bản nháp để bạn chỉnh sửa và gửi duyệt lại."
+                                            : "Yêu cầu chỉnh sửa biến thể \""
+                                                    + saved.getWord()
+                                                    + "\" đã bị từ chối. Phản hồi: "
+                                                    + cleanNote,
+                                    NotificationType.CONTENT_REVIEW,
+                                    "/content/regional-language")
+                            .withEnglish(
+                                    approved
+                                            ? "Regional vocabulary editing unlocked"
+                                            : "Regional vocabulary edit request rejected",
+                                    approved
+                                            ? "Your edit request for \""
+                                                    + saved.getWord()
+                                                    + "\" was approved. The variant is back in Draft for editing and resubmission."
+                                            : "Your edit request for \""
+                                                    + saved.getWord()
+                                                    + "\" was rejected. Feedback: "
+                                                    + cleanNote)
+                            .withEvent(NotificationEventCode.CONTENT_REVIEW_EDIT_DECISION));
+        }
+        return RegionalVocabularyMapper.toResponse(saved);
+    }
+
     /** Phe duyet hoac tra noi dung ve ban nhap theo quyet dinh kiem duyet. */
     @Transactional
     public RegionalVocabularyResponse review(long id, ContentReviewRequest.Decision decision) {
-        var row = find(id);
+        return review(id, decision, null);
+    }
+
+    @Transactional
+    public RegionalVocabularyResponse review(
+            long id, ContentReviewRequest.Decision decision, LearnerPrincipal actor) {
+        var row = findLocked(id);
         if (row.getStatus() != VocabularyStatus.PENDING_REVIEW)
             throw new LearningException(
                     LearningException.Kind.CONFLICT,
                     "Chỉ nội dung PENDING_REVIEW mới có thể được duyệt.");
-        row.setStatus(
-                decision == ContentReviewRequest.Decision.APPROVE
-                        ? VocabularyStatus.PUBLISHED
-                        : VocabularyStatus.DRAFT);
-        return RegionalVocabularyMapper.toResponse(repository.saveAndFlush(row));
+        boolean approved = decision == ContentReviewRequest.Decision.APPROVE;
+        if (approved) {
+            row.setStatus(VocabularyStatus.PUBLISHED);
+            row.setPublishedAt(Instant.now());
+        } else {
+            row.setStatus(VocabularyStatus.DRAFT);
+        }
+        RegionalVocabulary saved = repository.saveAndFlush(row);
+        recordAudit(
+                approved ? "APPROVE_REGIONAL_VOCABULARY" : "REJECT_REGIONAL_VOCABULARY",
+                "/api/admin/regional-language/" + saved.getId(),
+                "status=" + saved.getStatus());
+        if (saved.getEditRequestedBy() != null) {
+            notifyUser(
+                    saved.getEditRequestedBy(),
+                    NotificationMessage.mandatory(
+                                    approved
+                                            ? "Từ vựng vùng miền đã được phê duyệt"
+                                            : "Từ vựng vùng miền cần chỉnh sửa thêm",
+                                    approved
+                                            ? "Biến thể \""
+                                                    + saved.getWord()
+                                                    + "\" đã được phê duyệt và xuất bản."
+                                            : "Biến thể \""
+                                                    + saved.getWord()
+                                                    + "\" đã được trả về Bản nháp để chỉnh sửa.",
+                                    NotificationType.CONTENT_REVIEW,
+                                    "/content/regional-language")
+                            .withEnglish(
+                                    approved
+                                            ? "Regional variant approved"
+                                            : "Regional variant returned to draft",
+                                    approved
+                                            ? "The regional variant \""
+                                                    + saved.getWord()
+                                                    + "\" was approved and published."
+                                            : "The regional variant \""
+                                                    + saved.getWord()
+                                                    + "\" was returned to Draft for revision.")
+                            .withEvent(NotificationEventCode.CONTENT_REVIEW_DECISION));
+        }
+        return RegionalVocabularyMapper.toResponse(saved);
+    }
+
+    private RegionalVocabulary findLocked(long id) {
+        if (entityManager == null) return find(id);
+        RegionalVocabulary row =
+                entityManager.find(RegionalVocabulary.class, id, LockModeType.PESSIMISTIC_WRITE);
+        if (row == null) throw LearningException.notFound("Regional vocabulary");
+        return row;
+    }
+
+    private void recordAudit(String action, String path, String detail) {
+        if (auditLog != null) auditLog.record(action, path, detail, null);
+    }
+
+    private void notifyRole(String role, NotificationMessage message) {
+        if (notifications != null) notifications.sendToRole(role, message);
+    }
+
+    private void notifyUser(Long userId, NotificationMessage message) {
+        if (notifications != null && userId != null) notifications.send(userId, message);
     }
 
     /** Phe duyet cac noi dung dang cho duyet trong cung mot thao tac. */

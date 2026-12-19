@@ -248,8 +248,14 @@ public class DestinationExploreService {
     @Transactional
     public DestinationExploreContentResponse save(
             long id, DestinationExploreContentRequest request) {
-        if (em.find(Destination.class, id, LockModeType.PESSIMISTIC_WRITE) == null)
+        Destination destination = em.find(Destination.class, id, LockModeType.PESSIMISTIC_WRITE);
+        if (destination == null)
             throw LearningException.notFound("Destination");
+        if (destination.getStatus() != DestinationStatus.DRAFT) {
+            throw new LearningException(
+                    LearningException.Kind.CONFLICT,
+                    "Chỉ điểm đến DRAFT mới được chỉnh sửa nội dung liên kết.");
+        }
         unique(request.vocabularyIds());
         unique(request.cultureIds());
         unique(request.scenarioIds());
