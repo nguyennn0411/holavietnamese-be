@@ -33,6 +33,9 @@ public class CoursePackageMediaRepair {
     if(cover!=null&&!cover.isBlank())
       updated+=db.update("UPDATE courses SET thumbnail_url=? WHERE id=? AND (thumbnail_url IS NULL OR thumbnail_url<>?)",
           cover,courseId,cover);
+    boolean isRequired="true".equalsIgnoreCase(book.course().get("isRequired"));
+    updated+=db.update("UPDATE courses SET is_required=? WHERE id=? AND (is_required IS NULL OR is_required<>?)",
+        isRequired,courseId,isRequired);
     var activityIds=identities.entities(packageName,"ACTIVITY");
     for(var row:book.rows("ACTIVITIES")) {
       var mapped=activityIds.get(book.activityKey(row));

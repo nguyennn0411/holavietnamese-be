@@ -112,7 +112,11 @@ public class DemoLearningProgressSeed {
   }
 
   /** Completes every lesson activity and lesson quiz, then the course final quiz, so the course is COMPLETED. */
-  private void seedCourse(long user, long course, Long finalQuiz) {
+  void seedCourse(long user, long course, Long finalQuiz) {
+    seedCourse(user, course, finalQuiz, true);
+  }
+
+  void seedCourse(long user, long course, Long finalQuiz, boolean completeFinal) {
     var lessons = db.rows("SELECT id FROM lessons WHERE course_id=? AND published=true ORDER BY lesson_order,id", course);
     if (lessons.isEmpty()) throw new IllegalStateException("Demo course has no published lessons: " + course);
     for (var lesson : lessons) {
@@ -126,18 +130,7 @@ public class DemoLearningProgressSeed {
           if ("QUIZ".equals(type)) {
             if (activity.get("quizId") == null) throw new IllegalStateException("Unlinked quiz activity");
             completeQuiz(user, id(activity, "quizId"));
-          } else {
-            JsonNode answer = null;
-            if (Set.of("MULTIPLE_CHOICE", "MULTIPLE_SELECT", "TRUE_FALSE", "FILL_BLANK", "MATCHING",
-                "REORDER_SENTENCE", "REORDER", "IMAGE_SELECTION", "LISTEN_AND_CHOOSE", "LISTEN_AND_TYPE",
-                "LISTENING", "TRANSLATION", "PRACTICE").contains(type)) {
-              JsonNode content = db.json(activity.get("contentJson"));
-              String questionType = ActivityService.questionType(type, content);
-              answer = correctAnswer(questionType, content.path("options"), content.path("correctAnswer"));
-            }
-            if (!Boolean.TRUE.equals(activities.interact(user, activityId, answer, true).get("activityCompleted")))
-              throw new IllegalStateException("Activity did not complete");
-          }
+          } else completeActivity(user, activityId);
         } catch (Exception ex) {
           throw new IllegalStateException("Demo seed failed: course=" + course + " lesson=" + id(lesson, "id")
               + " activity=" + activityId + " type=" + type
@@ -146,7 +139,7 @@ public class DemoLearningProgressSeed {
         }
       }
     }
-    if (finalQuiz != null) {
+    if (finalQuiz != null && completeFinal) {
       try {
         completeQuiz(user, finalQuiz);
       } catch (Exception ex) {
@@ -154,6 +147,21 @@ public class DemoLearningProgressSeed {
             + ": " + ex.getMessage(), ex);
       }
     }
+  }
+
+  void completeActivity(long user, long activityId) {
+    var activity = db.one("SELECT activity_type,content_json FROM lesson_activities WHERE id=?", activityId);
+    String type = activity.get("activityType").toString();
+    JsonNode answer = null;
+    if (Set.of("MULTIPLE_CHOICE", "MULTIPLE_SELECT", "TRUE_FALSE", "FILL_BLANK", "MATCHING",
+        "REORDER_SENTENCE", "REORDER", "IMAGE_SELECTION", "LISTEN_AND_CHOOSE", "LISTEN_AND_TYPE",
+        "LISTENING", "TRANSLATION", "PRACTICE").contains(type)) {
+      JsonNode content = db.json(activity.get("contentJson"));
+      String questionType = ActivityService.questionType(type, content);
+      answer = correctAnswer(questionType, content.path("options"), content.path("correctAnswer"));
+    }
+    if (!Boolean.TRUE.equals(activities.interact(user, activityId, answer, true).get("activityCompleted")))
+      throw new IllegalStateException("Activity did not complete: " + activityId);
   }
 
   private void verifySeed(long user, List<Long> pathCourses) {
@@ -165,7 +173,7 @@ public class DemoLearningProgressSeed {
       throw new IllegalStateException("Demo seed verification: the level-up assessment must not be started");
   }
 
-  private void completeQuiz(long user, long quiz) {
+  void completeQuiz(long user, long quiz) {
     var attempt = quizzes.start(user, quiz);
     long attemptId = id(attempt, "id");
     var answers = db.rows("SELECT a.question_id,v.question_type,v.options_snapshot_json,v.correct_answer_json "
