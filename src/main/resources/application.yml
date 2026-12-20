@@ -107,6 +107,9 @@ app:
   account:
     seed:
       enabled: ${APP_ACCOUNT_SEED_ENABLED:true}
+  demo:
+    additional-seed:
+      enabled: ${APP_DEMO_ADDITIONAL_SEED_ENABLED:false}
   mail:
     enabled: ${MAIL_ENABLED:false}
     sender-name: ${MAIL_SENDER_NAME:HolaVietnamese}
